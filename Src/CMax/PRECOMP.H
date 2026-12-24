@@ -16,7 +16,7 @@
 // DBCS code that is auto-compiled out.
 #pragma warning ( disable : 4127 )
 #endif
-#define _WIN32_WINNT 0x0400 // for WM_MOUSEWHEEL
+#define _WIN32_WINNT 0x0501 // for WM_MOUSEWHEEL
 
 #define NOTOOLBAR
 #define NOUPDOWN
@@ -46,9 +46,6 @@
 #include "misc.h"
 
 #include <atlbase.h>
-#include <atlimpl.cpp>
-#include <atlctl.cpp>
-#include <atlwin.cpp>
 
 #pragma warning ( disable : 4100 )
 #include <climits>

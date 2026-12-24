@@ -130,13 +130,14 @@ CPropInfo::~CPropInfo()
 
 void CPropInfo::AddHotKey( CM_HOTKEY &cmHotKey, WORD wCmd )
 {
+	int i;
 	BOOL bAppend = TRUE;
 
 	CEdit::NormalizeHotKey( cmHotKey );
 
 	// check to see if already have 'add' record for this hotkey
 	// and modify it if so
-	for ( int i = 0; i < m_nAddCount; i++ )
+	for ( i = 0; i < m_nAddCount; i++ )
 	{
 		if ( m_pcmAddKey[ i ] == cmHotKey )
 		{
@@ -170,12 +171,13 @@ void CPropInfo::AddHotKey( CM_HOTKEY &cmHotKey, WORD wCmd )
 
 void CPropInfo::RemoveHotKey( CM_HOTKEY &cmHotKey )
 {
+	int i;
 	BOOL bAppend = TRUE;
 	CEdit::NormalizeHotKey( cmHotKey );
 
 	// check to see if already have a 'remove' record for this hotkey
 	// and ignore this one if so
-	for ( int i = 0; i < m_nRemoveCount; i++ )
+	for ( i = 0; i < m_nRemoveCount; i++ )
 	{
 		if ( m_pcmRemoveKey[ i ] == cmHotKey )
 		{
@@ -206,6 +208,7 @@ void CPropInfo::RemoveHotKey( CM_HOTKEY &cmHotKey )
 
 void CPropInfo::ResetHotKeys()
 {
+	int i;
 	// remove all pending changes
 	if ( m_pcmAddKey )
 	{
@@ -225,7 +228,7 @@ void CPropInfo::ResetHotKeys()
 	m_nAddCount = m_nRemoveCount = 0;
 
 	// Now, add 'remove' records for all existing hotkeys
-	for ( int i = 0; i < CEdit::g_nHotKeyCount; i++ )
+	for ( i = 0; i < CEdit::g_nHotKeyCount; i++ )
 	{
 		CHotKey *pHotKey = CEdit::g_pHotKeys + i;
 		if ( !CEdit::IsRegisteredCommand( pHotKey->wCmd ) )

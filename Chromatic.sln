@@ -1,0 +1,37 @@
+Microsoft Visual Studio Solution File, Format Version 11.00
+# Visual Studio 2010
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Chromatic", "Chromatic.vcxproj", "{D6F05997-5993-6711-CD8D-21BDA9532B79}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "lua514", "Src\Script_Engine\lua514\lua514.vcxproj", "{7F7AAD0C-1E8C-5964-DFC3-A56D0B232A5C}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Codemax", "Src\CMax\Codemax.vcxproj", "{2E5B7243-C4C1-9BBE-1B68-A9A98E6B2C5A}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libdisasm", "Src\libdisasm\libdisasm.vcxproj", "{5E41B0A5-EEF3-6A6F-5342-551C9A359D70}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D6F05997-5993-6711-CD8D-21BDA9532B79}.Debug|Win32.ActiveCfg = Debug|Win32
+		{D6F05997-5993-6711-CD8D-21BDA9532B79}.Debug|Win32.Build.0 = Debug|Win32
+		{D6F05997-5993-6711-CD8D-21BDA9532B79}.Release|Win32.ActiveCfg = Release|Win32
+		{D6F05997-5993-6711-CD8D-21BDA9532B79}.Release|Win32.Build.0 = Release|Win32
+		{7F7AAD0C-1E8C-5964-DFC3-A56D0B232A5C}.Debug|Win32.ActiveCfg = Debug|Win32
+		{7F7AAD0C-1E8C-5964-DFC3-A56D0B232A5C}.Debug|Win32.Build.0 = Debug|Win32
+		{7F7AAD0C-1E8C-5964-DFC3-A56D0B232A5C}.Release|Win32.ActiveCfg = Release|Win32
+		{7F7AAD0C-1E8C-5964-DFC3-A56D0B232A5C}.Release|Win32.Build.0 = Release|Win32
+		{2E5B7243-C4C1-9BBE-1B68-A9A98E6B2C5A}.Debug|Win32.ActiveCfg = Debug|Win32
+		{2E5B7243-C4C1-9BBE-1B68-A9A98E6B2C5A}.Debug|Win32.Build.0 = Debug|Win32
+		{2E5B7243-C4C1-9BBE-1B68-A9A98E6B2C5A}.Release|Win32.ActiveCfg = Release|Win32
+		{2E5B7243-C4C1-9BBE-1B68-A9A98E6B2C5A}.Release|Win32.Build.0 = Release|Win32
+		{5E41B0A5-EEF3-6A6F-5342-551C9A359D70}.Debug|Win32.ActiveCfg = Debug|Win32
+		{5E41B0A5-EEF3-6A6F-5342-551C9A359D70}.Debug|Win32.Build.0 = Debug|Win32
+		{5E41B0A5-EEF3-6A6F-5342-551C9A359D70}.Release|Win32.ActiveCfg = Release|Win32
+		{5E41B0A5-EEF3-6A6F-5342-551C9A359D70}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

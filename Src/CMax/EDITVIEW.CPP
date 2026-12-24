@@ -75,6 +75,7 @@ void CEditView::DrawVDividerLine( HDC hDC, const RECT &rcView, int xPos ) const
 #pragma warning(disable:4701)
 void CEditView::Draw( HDC hDC, LPRECT prcClipBox, CSelection *pSel ) const
 {
+	int nLine;
 	// prcClipBox is control-relative, not view-relative
 	int nRowStart = ( max( m_rcView.top, prcClipBox->top ) - m_rcView.top ) / m_cyLine;
 	int ySnap = m_rcView.top + nRowStart * m_cyLine;
@@ -157,7 +158,7 @@ void CEditView::Draw( HDC hDC, LPRECT prcClipBox, CSelection *pSel ) const
 	}
 
 	int cyDescentShiftNormal = m_pCtrl->m_font->cyDescentShift;
-	for ( int nLine = nRowStart; nLine <= nLastLine; nLine++ )
+	for ( nLine = nRowStart; nLine <= nLastLine; nLine++ )
 	{
 		// draw the bookmark and images if present
 		// TODO

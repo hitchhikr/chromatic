@@ -2,7 +2,7 @@
 // Chromatic
 // Integrated Development Environment
 //
-// Copyright (C) 2001-2022 Franck Charlet.
+// Copyright (C) 2001-2026 Franck Charlet.
 // All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
@@ -28,7 +28,7 @@
 // OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 // SUCH DAMAGE.
 // -----------------------------------------------------------------------
-// ConstCodeMax.h: Constants for CMaxXX.dll
+// ConstCodeMax.h: Constants for Codemax.dll
 // -----------------------------------------------------------------------
 
 #ifndef _CONSTCODEMAX_H_

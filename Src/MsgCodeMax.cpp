@@ -2,7 +2,7 @@
 // Chromatic
 // Integrated Development Environment
 //
-// Copyright (C) 2001-2022 Franck Charlet.
+// Copyright (C) 2001-2026 Franck Charlet.
 // All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
@@ -54,7 +54,7 @@ void InitCodeMax(HINSTANCE hInst)
 {
     int Cm_Flags = 0;
 
-    hCodeMax = LoadLibrary("CMaxXX.dll");
+    hCodeMax = LoadLibrary("Codemax.dll");
     if(hCodeMax == 0) return;
     hCodeMaxCMRegisterControl = (void (*) (long, long)) GetProcAddress(hCodeMax, "CMRegisterControl");
     hCodeMaxCMUnregisterControl = (void (*) (void)) GetProcAddress(hCodeMax, "CMUnregisterControl");

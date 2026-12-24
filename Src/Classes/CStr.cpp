@@ -2,7 +2,7 @@
 // Chromatic
 // Integrated Development Environment
 //
-// Copyright (C) 2001-2022 Franck Charlet.
+// Copyright (C) 2001-2026 Franck Charlet.
 // All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
@@ -37,7 +37,7 @@
 
 // -----------------------------------------------------------------------
 // Default constructors
-CStr::CStr(CStr &Datas_To_Set)
+CStr::CStr(const CStr &Datas_To_Set)
 {
     this->Datas = _strdup(Datas_To_Set.Datas);
     this->Loaded = true;
@@ -1030,7 +1030,7 @@ CStr operator & (long double String_Left, CStr String_Right)
 */
 // -----------------------------------------------------------------------
 // = operator
-void CStr::operator = (CStr &DatasToLoad)
+void CStr::operator = (const CStr &DatasToLoad)
 {
     char *Temp_String;
 
@@ -1195,7 +1195,7 @@ char CStr::operator [] (unsigned char Index_To_Get)
 
 // -----------------------------------------------------------------------
 // += Operator
-void CStr::operator += (CStr &Datas_To_Add)
+void CStr::operator += (const CStr &Datas_To_Add)
 {
     CStr BToReturn;
 

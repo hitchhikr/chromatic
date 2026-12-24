@@ -68,6 +68,7 @@ class CEditView
 
 		enum { MAXCOL = 3000, MAXROW = INT_MAX, CXY_MIN_VIEW = 20 };	
 		void RecalcScrollInfo() const;
+		void DrawLine( int nLine, HDC hDC, int x, int y, int xDividerStart ) const;
 
 	private:
 
@@ -76,7 +77,6 @@ class CEditView
 		    CX_DIVIDERLINE = 1,		// vert divider line thickness (pixels)
 		    CY_DIVIDERLINE = 1
 		}; // horz divider line thickness (pixels)
-		void DrawLine( int nLine, HDC hDC, int x, int y, int xDividerStart ) const;
 		void DrawVDividerLine( HDC hDC, const RECT &rcView, int xPos ) const;
 		void DrawLeftMarginImages( HDC hDC, BOOL bBookMark, BOOL bBreakpoint, BYTE byImages, int x, int y ) const;
 		enum { LINEWIDTH_EXTRA = 1 };  // extra chars to pad in line number margin

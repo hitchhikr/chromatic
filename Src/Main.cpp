@@ -2,7 +2,7 @@
 // Chromatic
 // Integrated Development Environment
 //
-// Copyright (C) 2001-2022 Franck Charlet.
+// Copyright (C) 2001-2026 Franck Charlet.
 // All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
@@ -60,7 +60,7 @@
 // Constants
 #define CHROMATIC_VERSION 1
 #define CHROMATIC_REV_MAJ 3
-#define CHROMATIC_REV_MIN 8
+#define CHROMATIC_REV_MIN 9
 
 // -----------------------------------------------------------------------
 // Variables
@@ -211,7 +211,7 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
             else
             {
                 BufString = AppTitle;
-                BufString = BufString + (CStr) " can't find CMaxXX.dll.\rPlease, be sure that this file is located in the Dlls directory\ror in Windows System directory.";
+                BufString = BufString + (CStr) " can't find Codemax.dll.\rPlease, be sure that this file is located in the Dlls directory\ror in Windows System directory.";
                 MiscMsgBox(NULL, BufString, MB_ERROR, Requesters);
             }
             // Release mutex before exiting

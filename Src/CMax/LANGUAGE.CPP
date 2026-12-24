@@ -6,6 +6,7 @@ int CEdit::g_nLanguageCount = 0;
 
 CME_CODE CEdit::RegisterLanguage( LPCTSTR pszName, CM_LANGUAGE *pLang )
 {
+	int i;
 	if ( !pLang )
 	{
 		return CME_BADARGUMENT;
@@ -13,7 +14,7 @@ CME_CODE CEdit::RegisterLanguage( LPCTSTR pszName, CM_LANGUAGE *pLang )
 
 	// make sure the same language is not registered twice
 	BOOL bDupe = FALSE;
-	for ( int i = 0; i < g_nLanguageCount; i++ )
+	for ( i = 0; i < g_nLanguageCount; i++ )
 	{
 		if ( _tcsicmp( g_pLanguages[ i ]->m_szName, pszName ) == 0 )
 		{
@@ -53,11 +54,12 @@ CME_CODE CEdit::RegisterLanguage( LPCTSTR pszName, CM_LANGUAGE *pLang )
 
 BOOL CEdit::UnregisterLanguage( LPCTSTR pszName )
 {
+	int nLanguage;
 	BOOL bFound = FALSE;
 	if ( g_pLanguages )
 	{
 		// find the language
-		for ( int nLanguage = 0; nLanguage < g_nLanguageCount; nLanguage++ )
+		for ( nLanguage = 0; nLanguage < g_nLanguageCount; nLanguage++ )
 		{
 			if ( _tcsicmp( g_pLanguages[ nLanguage ]->m_szName, pszName ) == 0 )
 			{

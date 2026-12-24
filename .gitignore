@@ -9,3 +9,7 @@
 *.chw
 *.exp
 *.sdf
+*.suo
+*.opensdf
+*.bsc
+ipch

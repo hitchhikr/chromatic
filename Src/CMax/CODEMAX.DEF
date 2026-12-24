@@ -1,5 +1,3 @@
-DESCRIPTION  'CodeMax Edit Control'
-
 EXPORTS
 	CMRegisterControl			@1
 	CMUnregisterControl			@2

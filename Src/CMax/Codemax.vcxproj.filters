@@ -1,0 +1,158 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Includes">
+      <UniqueIdentifier>{c3694eda-2b02-443b-b574-47ca02505e8f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resources">
+      <UniqueIdentifier>{b7fa8285-509f-4938-a986-da1b72482af9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source">
+      <UniqueIdentifier>{b3823147-609d-4373-a93e-df929ba6279d}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="BUFFER.H">
+      <Filter>Includes</Filter>
+    </ClInclude>
+    <ClInclude Include="CEDIT.H">
+      <Filter>Includes</Filter>
+    </ClInclude>
+    <ClInclude Include="CODEMAX.H">
+      <Filter>Includes</Filter>
+    </ClInclude>
+    <ClInclude Include="DRAGDROP.H">
+      <Filter>Includes</Filter>
+    </ClInclude>
+    <ClInclude Include="EDITDLGS.H">
+      <Filter>Includes</Filter>
+    </ClInclude>
+    <ClInclude Include="EDITSEL.H">
+      <Filter>Includes</Filter>
+    </ClInclude>
+    <ClInclude Include="EDITVIEW.H">
+      <Filter>Includes</Filter>
+    </ClInclude>
+    <ClInclude Include="HKEYCTRL.H">
+      <Filter>Includes</Filter>
+    </ClInclude>
+    <ClInclude Include="MISC.H">
+      <Filter>Includes</Filter>
+    </ClInclude>
+    <ClInclude Include="PRECOMP.H">
+      <Filter>Includes</Filter>
+    </ClInclude>
+    <ClInclude Include="regexp.h">
+      <Filter>Includes</Filter>
+    </ClInclude>
+    <ClInclude Include="resource.h">
+      <Filter>Includes</Filter>
+    </ClInclude>
+    <ClInclude Include="resource2.h">
+      <Filter>Includes</Filter>
+    </ClInclude>
+    <ClInclude Include="UNDO.H">
+      <Filter>Includes</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="codemax.rc">
+      <Filter>Resources</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="bookmark.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="BreakPoint.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="buffer.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="cedit.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="ceditmsg.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="cmdarry.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="dragdrop.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="editcmd1.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="editdlgs.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="editsel.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="editview.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="exports.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="findrepl.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="hkeyctrl.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="hotkey.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="language.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="line.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="misc.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="msgpump.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="print.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="props.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="regexp.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="splitter.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="syntax.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="undo.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="CODEMAX.RC2">
+      <Filter>Resources</Filter>
+    </CustomBuild>
+    <CustomBuild Include="hsplit.cur">
+      <Filter>Resources</Filter>
+    </CustomBuild>
+    <CustomBuild Include="hvsplit.cur">
+      <Filter>Resources</Filter>
+    </CustomBuild>
+    <CustomBuild Include="leftmarg.cur">
+      <Filter>Resources</Filter>
+    </CustomBuild>
+    <CustomBuild Include="vsplit.cur">
+      <Filter>Resources</Filter>
+    </CustomBuild>
+    <CustomBuild Include="codemax.def" />
+  </ItemGroup>
+</Project>

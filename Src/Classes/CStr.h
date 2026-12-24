@@ -2,7 +2,7 @@
 // Chromatic
 // Integrated Development Environment
 //
-// Copyright (C) 2001-2022 Franck Charlet.
+// Copyright (C) 2001-2026 Franck Charlet.
 // All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
@@ -56,7 +56,7 @@ class CStr
 
 public:
     // Default Constructors/Destructor
-    CStr(CStr &Datas_To_Set);
+    CStr(const CStr &Datas_To_Set);
     CStr(CStr *Datas_To_Set);
     CStr(char *Datas_To_Set = (char *) 0);
     CStr(int Datas_To_Set);
@@ -273,7 +273,7 @@ public:
         return LongDoubleResult;
     }
 
-    void operator = (CStr &);
+    void operator = (const CStr &);
     void operator = (CStr *);
     void operator = (char *);
     void operator = (const char *);
@@ -288,7 +288,7 @@ public:
     void operator = (double);
     void operator = (long double);
 
-    void operator += (CStr &);
+    void operator += (const CStr &);
     void operator += (CStr *);
     void operator += (char *);
     void operator += (const char *);

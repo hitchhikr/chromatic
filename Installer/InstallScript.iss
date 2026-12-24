@@ -2,7 +2,7 @@
 ; Chromatic
 ; Integrated Development Environment
 ;
-; Copyright (C) 2001-2022 Franck Charlet.
+; Copyright (C) 2001-2026 Franck Charlet.
 ; All rights reserved.
 ;
 ; Redistribution and use in source and binary forms, with or without
@@ -34,11 +34,11 @@
 
 [Setup]
 AppName=Chromatic IDE
-AppVerName=Chromatic IDE v1.3.8
+AppVerName=Chromatic IDE v1.3.9
 AppPublisher=hitchhikr SoftWorks
-AppPublisherURL=http://franck.charlet.pagesperso-orange.fr/
-AppSupportURL=http://franck.charlet.pagesperso-orange.fr/
-AppUpdatesURL=http://franck.charlet.pagesperso-orange.fr/
+AppPublisherURL=https://hitchhikr.net/
+AppSupportURL=https://hitchhikr.net/
+AppUpdatesURL=https://hitchhikr.net/
 DefaultDirName=c:\Chromatic\
 DefaultGroupName=Chromatic IDE
 DisableProgramGroupPage=yes
@@ -46,8 +46,8 @@ LicenseFile=..\Debug\LicenseInstall.txt
 Compression=lzma
 SolidCompression=yes
 VersionInfoCompany=hitchhikr SoftWorks
-VersionInfoTextVersion=Chromatic IDE v1.3.8
-VersionInfoVersion=1.3.8.0
+VersionInfoTextVersion=Chromatic IDE v1.3.9
+VersionInfoVersion=1.3.9.0
 OutputBaseFilename=Chromatic
 OutputDir=.\
 

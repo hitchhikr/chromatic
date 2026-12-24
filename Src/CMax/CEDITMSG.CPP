@@ -28,6 +28,7 @@ LRESULT CEdit::OnCreate( HWND hWnd, WPARAM /* wParam */, LPARAM lParam )
 LRESULT CEdit::OnDestroy( WPARAM /* wParam */, LPARAM /* lParam */ )
 {
 	NotifyParent( CMN_DESTROY );
+	int nhWnd;
 
 	if ( m_hDlgRecord )
 	{
@@ -49,7 +50,7 @@ LRESULT CEdit::OnDestroy( WPARAM /* wParam */, LPARAM /* lParam */ )
 	DeleteOffScreenBitmap();
 
 	// find the hWnd in the master list so it can be removed
-	for ( int nhWnd = 0; nhWnd < g_nhWndCount; nhWnd++ )
+	for ( nhWnd = 0; nhWnd < g_nhWndCount; nhWnd++ )
 	{
 		if ( g_phWnds[ nhWnd ] == m_hWnd )
 		{
@@ -672,11 +673,12 @@ LRESULT CEdit::OnRButtonDblClk( WPARAM /* wParam */, LPARAM /* lParam */ ) {
 
 LRESULT CEdit::OnHScroll( WPARAM wParam, LPARAM lParam ) {
 	CSelTransaction trans( this );
+	int i;
 	HWND hWndScrollBar = ( HWND ) lParam;
 	int nSBCode = ( int ) LOWORD( wParam );
 	int nPos = ( int ) HIWORD( wParam );
 
-	for ( int i = 0; i < m_nViews; i++ )
+	for ( i = 0; i < m_nViews; i++ )
 	{
 		if ( m_Views[ i ]->OnHScroll( hWndScrollBar, nSBCode, nPos ) )
 		{
@@ -691,6 +693,7 @@ LRESULT CEdit::OnHScroll( WPARAM wParam, LPARAM lParam ) {
 
 LRESULT CEdit::OnVScroll( WPARAM wParam, LPARAM lParam )
 {
+	int i;
 	CSelTransaction trans( this );
 	HWND hWndScrollBar = ( HWND ) lParam;
 	int nSBCode = ( int ) LOWORD( wParam );
@@ -706,7 +709,7 @@ LRESULT CEdit::OnVScroll( WPARAM wParam, LPARAM lParam )
 	VERIFY( GetScrollInfo( hWndScrollBar, SB_CTL, &si ) );
 	int nPos = si.nTrackPos;
 
-	for ( int i = 0; i < m_nViews; i++ )
+	for ( i = 0; i < m_nViews; i++ )
 	{
 		if ( m_Views[ i ]->OnVScroll( hWndScrollBar, nSBCode, nPos ) )
 		{
