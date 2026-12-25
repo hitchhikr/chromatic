@@ -75,7 +75,6 @@ Editor:
 - Keyboard shortcuts editor.
 - Create a bookmarks browser.
 - Add a sort function for selected blocks of text.
-- Text zooming (based on selected font).
 - Add customization abilities for the statusbar (not very important).
 - Include a hex editor mode for windows childs (Maybe an AddIn)
   (it could be interesting to be able to paste unknown data from clipboard in
