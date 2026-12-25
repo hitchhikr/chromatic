@@ -1466,6 +1466,14 @@ void FillProperties(void)
 }
 
 // -----------------------------------------------------------------------
+// Save the current font
+void SaveFont(void)
+{
+	IniWriteKey("Layout", "FontName", CurFontName, MainIniFile);
+    IniWriteKey("Layout", "FontSize", CurFontSize, MainIniFile);
+}
+
+// -----------------------------------------------------------------------
 // Save the preferences
 void SavePrefs(void)
 {
@@ -1559,11 +1567,8 @@ void SavePrefs(void)
     LnStart = ControlGetText(FRMPropertiesTxtLines).Get_Long();
 
     // Font
-    IniWriteKey("Layout", "FontName", CurFontName, MainIniFile);
-    IniWriteKey("Layout", "FontSize", CurFontSize, MainIniFile);
-    if(CurFontHandle != 0) DeleteObject(CurFontHandle);
-    CurFontHandle = Text_EditorFont(CurFontName, CurFontSize);
-	if(NbForms != 0) ChFontAllChilds(hMDIform.hClient);
+	SaveFont();
+	TextReFont();
 
     // Other
     if(ControlGetText(FRMPropertiesTabulations).Len() == 0) ControlSetText(FRMPropertiesTabulations, "8");
@@ -2107,24 +2112,10 @@ void FRMPropertiesInitCodeMax(HWND hwnd)
     CM_EnableColumnSel(hwnd, 0);
     CM_EnableHideSel(hwnd, 0);
     CM_SetLanguage(hwnd, "Cpp");
-
-    BufString = "BOOL APIENTRY DllMain(HANDLE hModule,\r\n";
-    BufString = BufString + (CStr) "                      DWORD ul_reason_for_call,\r\n";
-    BufString = BufString + (CStr) "                      LPVOID lpReserved)\r\n";
-    BufString = BufString + (CStr) "{\r\n";
-    BufString = BufString + (CStr) "    switch(ul_reason_for_call)\r\n";
-    BufString = BufString + (CStr) "    {\r\n";
-    BufString = BufString + (CStr) "        case DLL_PROCESS_ATTACH:\r\n";
-    BufString = BufString + (CStr) "            break;\r\n";
-    BufString = BufString + (CStr) "        case DLL_THREAD_ATTACH:\r\n";
-    BufString = BufString + (CStr) "            break;\r\n";
-    BufString = BufString + (CStr) "        case DLL_THREAD_DETACH:\r\n";
-    BufString = BufString + (CStr) "            break;\r\n";
-    BufString = BufString + (CStr) "        case DLL_PROCESS_DETACH:\r\n";
-    BufString = BufString + (CStr) "            break;\r\n";
-    BufString = BufString + (CStr) "    }\r\n";
-    BufString = BufString + (CStr) "    return TRUE;\r\n";
-    BufString = BufString + (CStr) "}";
+	BufString = "int main(int argc, char *argv[]) {\r\n";
+    BufString = BufString + (CStr) "    printf(\"Hello world\\n\");\r\n";
+    BufString = BufString + (CStr) "    return(0);\r\n";
+	BufString = BufString + (CStr) "}\r\n";
     CM_SetText(hwnd,BufString.Get_String());
 }
 

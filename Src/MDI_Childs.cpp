@@ -563,6 +563,14 @@ void SetCodeMaxFont(HWND hWnd)
 }
 
 // -----------------------------------------------------------------------
+// Load a font into codemax and redraw the array
+void SetCodeMaxFontRedraw(HWND hWnd)
+{
+    ControlSetFont(hWnd, CurFontHandle);
+    InvalidateRect(hWnd, NULL, TRUE);
+}
+
+// -----------------------------------------------------------------------
 // Set the colors of the codemax control
 void SetCodeMaxColors(HWND hWnd)
 {
@@ -917,7 +925,7 @@ long LoadFile(HWND hWnd)
     //long UnixModified = 0;
 
     ChildStruct = LoadStructure(hWnd);
-    if(Text_LoadUtf8(ChildStruct->hChildCodeMax, CMGetRealFile(ChildStruct->RFile).Get_String())) goto X68Loaded;
+    if(TextLoadUtf8(ChildStruct->hChildCodeMax, CMGetRealFile(ChildStruct->RFile).Get_String())) goto X68Loaded;
     if(FileIsUnix(CMGetRealFile(ChildStruct->RFile)) == 1)
     {
         // Read value in ini file
@@ -1042,7 +1050,7 @@ long SaveCodeMax(HWND hWnd, CStr FName)
 
     ChildStruct = LoadStructure(hWnd);
     if(CM_SaveFile(ChildStruct->hChildCodeMax, FName.Get_String(), 0) != CME_SUCCESS) goto ErrSave;
-    Text_AfterSave(FName.Get_String());
+    TextAfterSave(FName.Get_String());
     // Create the backup
     if(CreateBak == 1)
     {
@@ -1459,6 +1467,72 @@ ForceItRight:
 }
 
 // -----------------------------------------------------------------------
+// Keys of the font size
+// 0 = not a font size key, 1 = larger, 2 = smaller, 3 = default size
+int GetFontSizeKeys(UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+    if(uMsg == WM_KEYDOWN && (GetKeyState(VK_CONTROL) & 0x8000) && !(GetKeyState(VK_MENU) & 0x8000))
+    {
+        // by the character of the key: the keyboard layouts put + - 0 on different keys
+        // (with Shift as it is held: on the Hungarian layout + is Shift+3)
+        UINT Ch = MapVirtualKey((UINT) wParam, MAPVK_VK_TO_CHAR) & 0x7FFF;
+        BYTE Ks[256];
+        WCHAR Wc[4];
+        if(GetKeyboardState(Ks))
+        {
+            Ks[VK_CONTROL] = Ks[VK_LCONTROL] = Ks[VK_RCONTROL] = 0;
+            // flag 4: the keyboard state (dead keys) stays as it is
+            if(ToUnicode((UINT) wParam, (UINT) ((lParam >> 16) & 0xFF), Ks, Wc, 4, 4) == 1)
+			{
+				Ch = Wc[0];
+			}
+        }
+        if(wParam == VK_ADD || Ch == '+' || Ch == '=')
+		{
+			return(1);
+		}
+        if(wParam == VK_SUBTRACT || Ch == '-')
+		{
+			return(2);
+		}
+        // the key with the virtual code '0' too: on the Hungarian 101 key
+        // layout it types an accented letter, 0 is AltGr + that key
+        if(wParam == VK_NUMPAD0 || wParam == '0' || Ch == '0')
+		{
+			return(3);
+		}
+    }
+    // AltGr (Ctrl+Alt) + a key that types 0 so (Hungarian 101 key layout)
+    if(uMsg == WM_KEYDOWN && (GetKeyState(VK_CONTROL) & 0x8000) && (GetKeyState(VK_MENU) & 0x8000))
+    {
+        BYTE Ks[256];
+        WCHAR Wc[4];
+        if(GetKeyboardState(Ks) && (ToUnicode((UINT) wParam, (UINT) ((lParam >> 16) & 0xFF), Ks, Wc, 4, 4) == 1) && (Wc[0] == '0'))
+		{
+			return(3);
+		}
+    }
+    if(uMsg == WM_MOUSEWHEEL && ((GET_KEYSTATE_WPARAM(wParam) & MK_CONTROL) || (GetKeyState(VK_CONTROL) & 0x8000)))
+    {
+        return((GET_WHEEL_DELTA_WPARAM(wParam) > 0) ? 1 : 2);
+    }
+    return(0);
+}
+
+// -----------------------------------------------------------------------
+void SetFontSize(int Delta)
+{
+	int Size;
+
+	if(Delta == 0) Size = FB_DEFAULT_SIZE;
+    else Size = CurFontSize + Delta;
+	if(Size < FB_MIN_SIZE) Size = FB_MIN_SIZE;
+    if(Size > FB_MAX_SIZE) Size = FB_MAX_SIZE;
+	CurFontSize = Size;
+	TextReFont();
+}
+
+// -----------------------------------------------------------------------
 // CodeMax hook
 LRESULT CALLBACK CodeMaxProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
@@ -1510,7 +1584,15 @@ LRESULT CALLBACK CodeMaxProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
     }
     if((long) HaveToDie == HOOK_DIE) return(0);
     
-    switch(uMsg)
+	
+    int c = GetFontSizeKeys(uMsg, wParam, lParam);
+    if(c)
+    {
+        SetFontSize((c == 1) ? +1 : (c == 2) ? -1 : 0);
+        return(0);
+    }
+
+	switch(uMsg)
     {
         // ----------------------- RichTexBox emulation -----------
         case EM_EXGETSEL:

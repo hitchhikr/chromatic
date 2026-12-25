@@ -57,7 +57,7 @@ Dialog editor:
 - Handle properties of the various controls (add interactivity).
 - Handle multiple selection of the controls.
 - Handle alignments functions.
-- Handle  file loading/saving of dialogs.
+- Handle file loading/saving of dialogs.
 - Add the test engine.
 - Add dialog to resources export.
   To be considered: An extra option to use scripts here in order to add the ability

@@ -95,6 +95,7 @@ void CALLBACK SetCodeMaxProperties(HWND hWnd);
 void RefreshIdentScope(HWND hWnd);
 void StoreLanguage(CStr LngToStore);
 void SetCodeMaxFont(HWND hWnd);
+void SetCodeMaxFontRedraw(HWND hWnd);
 void SetCodeMaxColors(HWND hWnd);
 void SetCodeMaxLineStyle(HWND hWnd, long LnStyle);
 void WritePositionInStatus(HWND hWnd);

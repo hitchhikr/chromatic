@@ -11,6 +11,7 @@
 // (with the BOM if they had one) when they are saved.
 // -----------------------------------------------------------------------
 
+// -----------------------------------------------------------------------
 #include "Classes/WALib.h"
 #include "Globals.h"
 #include "MDI_Form.h"
@@ -36,7 +37,7 @@ static std::string Lower(const std::string &s)
     return(r);
 }
 
-int Text_ShiftJis(void)
+int TextShiftJis(void)
 {
     return(SjisMode);
 }
@@ -47,6 +48,8 @@ static int CALLBACK HasFace(const LOGFONT *Lf, const TEXTMETRIC *Tm, DWORD Type,
     return(0);
 }
 
+// -----------------------------------------------------------------------
+// Check if a given font exists
 static int FontExists(const char *Face)
 {
     LOGFONT Lf;
@@ -61,8 +64,9 @@ static int FontExists(const char *Face)
     return(Found);
 }
 
-// the font of the editors
-HFONT Text_EditorFont(CStr Name, long Size)
+// -----------------------------------------------------------------------
+// The font of the editors
+HFONT TextEditorFont(CStr Name, long Size)
 {
     LOGFONT Lf;
     HDC hDC;
@@ -72,7 +76,7 @@ HFONT Text_EditorFont(CStr Name, long Size)
 	};
     int i;
 
-    if(!Text_ShiftJis())
+    if(!TextShiftJis())
 	{
 		return(GDIObtainFont(Name, Size, hMDIform.hWnd, 0, 0));
 	}
@@ -109,33 +113,7 @@ HFONT Text_EditorFont(CStr Name, long Size)
     return(h);
 }
 
-static BOOL CALLBACK RefontChild(HWND hWnd, LPARAM lParam)
-{
-    LPCHILDDAT Child;
-
-    if(GetParent(hWnd) != hMDIform.hClient) return(TRUE);
-    Child = LoadStructure(hWnd);
-    if(Child && Child->hChildCodeMax)
-    {
-        SendMessage(Child->hChildCodeMax, WM_SETFONT, (WPARAM) CurFontHandle, TRUE);
-        InvalidateRect(Child->hChildCodeMax, NULL, TRUE);
-    }
-    return(TRUE);
-}
-
-// every open editor gets the font of CurFontName / CurFontSize
-void Text_Refont(void)
-{
-    HFONT hOld = CurFontHandle;
-
-    CurFontHandle = Text_EditorFont(CurFontName, CurFontSize);
-    EnumChildWindows(hMDIform.hClient, RefontChild, 0);
-    if(hOld)
-	{
-		DeleteObject(hOld);
-	}
-}
-
+// -----------------------------------------------------------------------
 // UTF-8 with at least one multi-byte character (and nothing invalid)
 static int IsUtf8(const std::string &s, size_t From)
 {
@@ -180,6 +158,7 @@ static int IsUtf8(const std::string &s, size_t From)
     return(Multi);
 }
 
+// -----------------------------------------------------------------------
 static std::string Convert(const std::string &s, UINT From, UINT To)
 {
     int n;
@@ -199,6 +178,7 @@ static std::string Convert(const std::string &s, UINT From, UINT To)
     return(r);
 }
 
+// -----------------------------------------------------------------------
 static std::string ReadAll(const char *Path)
 {
     FILE *f = fopen(Path, "rb");
@@ -218,9 +198,10 @@ static std::string ReadAll(const char *Path)
     return(d);
 }
 
+// -----------------------------------------------------------------------
 // load a UTF-8 file converted to the editor's code page; 0 if it is not UTF-8
 // (then the editor loads it as it is)
-int Text_LoadUtf8(HWND hCodeMax, const char *Path)
+int TextLoadUtf8(HWND hCodeMax, const char *Path)
 {
     std::string d = ReadAll(Path), Key = Lower(Path);
     size_t From = 0;
@@ -241,7 +222,7 @@ int Text_LoadUtf8(HWND hCodeMax, const char *Path)
 	{
 		/* only ASCII after the BOM: still UTF-8 */
 	}
-	std::string t = Convert(d.substr(From), CP_UTF8, Text_ShiftJis() ? 932 : CP_ACP), c;
+	std::string t = Convert(d.substr(From), CP_UTF8, TextShiftJis() ? 932 : CP_ACP), c;
 	// the editor wants CR LF line ends (a lone LF hangs CodeMax)
 	for(size_t i = 0; i < t.size(); i++)
 	{
@@ -256,12 +237,13 @@ int Text_LoadUtf8(HWND hCodeMax, const char *Path)
 	{
 		Utf8Bom.insert(Key);
 	}
-	WriteToStatus((CStr) (char *) (std::string("UTF-8 file: shown as ") + (Text_ShiftJis() ? "Shift-JIS" : "ANSI") + ", saved as UTF-8 again: " + Path).c_str());
+	WriteToStatus((CStr) (char *) (std::string("UTF-8 file: shown as ") + (TextShiftJis() ? "Shift-JIS" : "ANSI") + ", saved as UTF-8 again: " + Path).c_str());
 	return(1);
 }
 
+// -----------------------------------------------------------------------
 // after the editor saved a file: back to UTF-8 when it was UTF-8
-void Text_AfterSave(const char *Path)
+void TextAfterSave(const char *Path)
 {
     std::string Key = Lower(Path);
     std::string d, u;
@@ -269,7 +251,7 @@ void Text_AfterSave(const char *Path)
 
     if(!Utf8Files.count(Key)) return;
     d = ReadAll(Path);
-    u = Convert(d, Text_ShiftJis() ? 932 : CP_ACP, CP_UTF8);
+    u = Convert(d, TextShiftJis() ? 932 : CP_ACP, CP_UTF8);
     if(Utf8Bom.count(Key)) u = "\xEF\xBB\xBF" + u;
     f = fopen(Path, "wb");
     if(!f)
@@ -278,4 +260,13 @@ void Text_AfterSave(const char *Path)
 	}
     fwrite(u.data(), 1, u.size(), f);
     fclose(f);
+}
+
+// -----------------------------------------------------------------------
+// Refresh the font for all childs
+void TextReFont(void)
+{
+	if(CurFontHandle != 0) DeleteObject(CurFontHandle);
+    CurFontHandle = TextEditorFont(CurFontName, CurFontSize);
+	if(NbForms != 0) ChFontAllChilds(hMDIform.hClient);
 }

@@ -206,7 +206,7 @@ void CALLBACK MDIInitProc(HWND hWnd)
 
     ShowHideStatusBar(ShowStatusbar);
     CreateTimer(hWnd);
-	CurFontHandle = Text_EditorFont(CurFontName, CurFontSize);
+	CurFontHandle = TextEditorFont(CurFontName, CurFontSize);
 
     // All context is set
     // We can run AddIns system now
@@ -303,7 +303,8 @@ LRESULT CALLBACK MDIProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
         SetForegroundWindow(hMDIform.hWnd);
         return(0);
     }
-    switch(uMsg)
+
+	switch(uMsg)
     {
         case WM_SYSCOLORCHANGE:
             TreeViewSetBackColor(hTreeView, GetSysColor(COLOR_WINDOW));
@@ -331,7 +332,6 @@ LRESULT CALLBACK MDIProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 //          if(ControlIsVisible(hOutputContainer)) ControlRepaint(hOutputContainer);
 //          if(ControlIsVisible(hDebugContainer)) ControlRepaint(hDebugContainer);
 //          if(ControlIsVisible(hRegistersContainer)) ControlRepaint(hRegistersContainer);
-
             break;
 
         case WM_ACTIVATEAPP:
@@ -1234,7 +1234,8 @@ ForcePersistantMenu:                        // Just trigger the menu routine if 
 // -------------------------------------------------------------------------------
 // Recent files
 // -------------------------------------------------------------------------------
-            } else if((wParam & 0xFFFF) >= MENU_RECENTFILES_IDBASE)
+            }
+			else if((wParam & 0xFFFF) >= MENU_RECENTFILES_IDBASE)
             {
                 if((wParam & 0xFFFF) < MENU_RECENTPROJECTS_IDBASE)
                 {
@@ -1567,7 +1568,7 @@ int CALLBACK EnumChFontChildProc(HWND hWnd, long lParam)
             if(GetWindowLong(hWnd, GWL_USERDATA) != 0)
             {
                 ChildStruct = LoadStructure(hWnd);
-                SetCodeMaxFont(ChildStruct->hChildCodeMax);
+                SetCodeMaxFontRedraw(ChildStruct->hChildCodeMax);
             }
         }
         return(TRUE);

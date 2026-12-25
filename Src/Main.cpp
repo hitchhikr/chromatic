@@ -54,6 +54,7 @@
 #include "CmdMenus.h"
 #include "Dlg_Splash.h"
 #include "Dlg_Tips.h"
+#include "Dlg_Properties.h"
 #include "Script_Engine/Scripts.h"
 
 // -----------------------------------------------------------------------
@@ -183,7 +184,8 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
   //                  X68Prj_FillTree();
                     AllocScriptEngine();
                     MiscWaitEvents(hMDIform.hClient, hGlobAccelerators, hMDIform.hWnd);
-                    ReleaseScriptEngine();
+					SaveFont();
+					ReleaseScriptEngine();
                     // Stop running addins at the end
                     StopAddIns();
                     // Remove all image lists

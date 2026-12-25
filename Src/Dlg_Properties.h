@@ -104,6 +104,7 @@ void CreatePropPage4(HWND hParent);
 void CreatePropPage5(HWND hParent);
 void FillProfil(void);
 void FillProperties(void);
+void SaveFont(void);
 void SavePrefs(void);
 void SetBackupEn(void);
 void SetFontView(void);

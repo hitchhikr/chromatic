@@ -46,6 +46,10 @@
 #define WM_FINDREPLACEALL_WRAP WM_USER + 915
 #define WM_FOUND_TEXT WM_USER + 916
 
+#define FB_DEFAULT_SIZE 14
+#define FB_MIN_SIZE 6
+#define FB_MAX_SIZE 36
+
 // -----------------------------------------------------------------------
 // FTP Manager constants
 #define WM_MAINSOCKET WM_USER + 500
