@@ -45,13 +45,10 @@
 #include "cedit.h"
 #include "misc.h"
 
-#include <atlbase.h>
-
 #pragma warning ( disable : 4100 )
 #include <climits>
 #include <memory>
 #pragma warning ( disable : 4245 )
-#include <stdexcpt.h>
 #include <xutility>
 #pragma warning ( disable : 4663 4097 4189 4018 )
 #include <vector>

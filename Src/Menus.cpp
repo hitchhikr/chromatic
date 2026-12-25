@@ -132,6 +132,9 @@ void CreateMenuBar(HWND hParent)
     SubMenusArray[18] = hFileMenuIncludeFilters;
     SubMenusArray[19] = hEditMenuBreakpoint;
     SubMenusArray[20] = hViewMenuDisplay;
+    // make the frame reserve the (possibly multi-row) menu height right away
+    SetWindowPos(hParent, NULL, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
+    DrawMenuBar(hParent);
 }
 
 // -----------------------------------------------------------------------
@@ -451,7 +454,14 @@ void SetRecentFiles(HMENU hParent)
     if(hMenuRecent != 0)
     {
         // Delete it
-        DeleteMenu(hMenu, 27 - 6 + 2, MF_BYPOSITION);
+        for(i = 0; i < GetMenuItemCount(hMenu); i++)
+        {
+            if(GetSubMenu(hMenu, i) == hMenuRecent)
+            {
+                DeleteMenu(hMenu, i, MF_BYPOSITION);
+                break;
+            }
+        }
     }
     NbrRc = 0;
     hMenuRecent = CreateMenu();
@@ -468,7 +478,12 @@ void SetRecentFiles(HMENU hParent)
         MenuAddSeparator(hMenuRecent);
         MenuAddString(hMenuRecent, "Remove obsoletes entries", MENU_RECENTFILESPURGE_IDBASE, TRUE);
         MenuAddString(hMenuRecent, "Clear all entries", MENU_RECENTFILESPURGEALL_IDBASE, TRUE);
-        InsertMenu(hMenu, 27 - 6 + 2, MF_POPUP + MF_BYPOSITION, (UINT) hMenuRecent, "Recent files");
+        for(i = 0; i < GetMenuItemCount(hMenu); i++)
+        {
+            if(GetMenuItemID(hMenu, i) == (UINT) (MENU_FILE_IDBASE + MENU_FILE_SETWORKINGDIRECTORY_ID)) break;
+        }
+        if(i > 0) i--;
+        InsertMenu(hMenu, i, MF_POPUP + MF_BYPOSITION, (UINT) hMenuRecent, "Recent files");
         EntryInRecent = 1;
     }
     else
@@ -494,8 +509,15 @@ void SetRecentProjects(HMENU hParent)
     // No recent projects ?
     if(hMenuRecentPrj != 0)
     {
-        if(EntryInRecent == 0) DeleteMenu(hMenu, 27 - 6 + 2, MF_BYPOSITION);
-        else DeleteMenu(hMenu, 28 - 6 + 2, MF_BYPOSITION);
+        // Delete it
+        for(i = 0; i < GetMenuItemCount(hMenu); i++)
+        {
+            if(GetSubMenu(hMenu, i) == hMenuRecentPrj)
+            {
+                DeleteMenu(hMenu, i, MF_BYPOSITION);
+                break;
+            }
+        }
     }
     NbrRc = 0;
     hMenuRecentPrj = CreateMenu();
@@ -512,9 +534,13 @@ void SetRecentProjects(HMENU hParent)
         MenuAddSeparator(hMenuRecentPrj);
         MenuAddString(hMenuRecentPrj, "Remove obsoletes entries", MENU_RECENTPROJECTSPURGE_IDBASE, TRUE);
         MenuAddString(hMenuRecentPrj, "Clear all entries", MENU_RECENTPROJECTSPURGEALL_IDBASE, TRUE);
-        // Recent file list there ?
-        if(EntryInRecent == 1) InsertMenu(hMenu, 28 - 6 + 2, MF_BYPOSITION + MF_POPUP, (UINT) hMenuRecentPrj, "Recent projects");
-        else InsertMenu(hMenu, 27 - 6 + 2, MF_BYPOSITION + MF_POPUP, (UINT) hMenuRecentPrj, "Recent projects");
+
+		for(i = 0; i < GetMenuItemCount(hMenu); i++)
+        {
+            if(GetMenuItemID(hMenu, i) == (UINT) (MENU_FILE_IDBASE + MENU_FILE_SETWORKINGDIRECTORY_ID)) break;
+        }
+        if(i > 0) i--;
+        InsertMenu(hMenu, i, MF_BYPOSITION + MF_POPUP, (UINT) hMenuRecentPrj, "Recent projects");
     }
     else
     {
@@ -1028,7 +1054,7 @@ void InitMenuComments(void)
     MenuEditComments[MENU_EDIT_FINDNEXT_ID] = "Find next occurence";
     MenuEditComments[MENU_EDIT_FINDPREVIOUS_ID] = "Find previous occurence";
     MenuEditComments[MENU_EDIT_REPLACE_ID] = "Replace in text";
-    MenuEditComments[MENU_EDIT_PROCVARIABLESSEARCH_ID] = "Search for procedures/variables/constants in windows or project";
+    MenuEditComments[MENU_EDIT_PROCVARIABLESSEARCH_ID] = "Search for procedures/variables/constants in opened files or project";
     MenuEditComments[MENU_EDIT_SEARCHINFILES_ID] = "Search for procedures/variables in external files";
     MenuEditComments[MENU_EDIT_BOOKMARKS_TOGGLE_ID] = "Toggle bookmark at current line";
     MenuEditComments[MENU_EDIT_BOOKMARKS_FIRST_ID] = "Jump to first bookmark";

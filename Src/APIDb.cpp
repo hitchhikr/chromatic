@@ -44,11 +44,8 @@
 // -----------------------------------------------------------------------
 // Variables
 char *APiLib;
-char *APIName;
 CStr APIFuckStrLib;
-CStr APIFuckStrName;
 long *APIBlockLib;
-long *APIBlockName;
 long *APIInfosLib;
 long *APIInfosName;
 CStr LibToFind;
@@ -174,29 +171,17 @@ CStr DisplayAPI(long dx, long dy)
                 SecondSplit = &StringGetSplitElement(FirstSplit, APIInfos, 3);
                 APIArgs = StringSplit(SecondSplit, ",");
                 if(StringGetSplitUBound(APIArgs) == 0) if(strcmp(StringGetSplitElement(SecondSplit, APIArgs, 0).Get_String(), "-") == 0) goto NoArgs;
+                // Arguments, two per line (the original assigned instead of appending)
                 for(i = 0; i <= StringGetSplitUBound(APIArgs); i++)
                 {
-                    if(i == 2) break;
-                    StArgs = StringGetSplitElement(SecondSplit, APIArgs, i).Get_String();
-                    StArgs += ",";
+                    StArgs = StArgs + (CStr) " " + (CStr) StringGetSplitElement(SecondSplit, APIArgs, i).Trim().Get_String() + (CStr) ",";
+                    if((i & 1) == 1) StArgs = StArgs + (CStr) "\r\n";
                 }
-                StArgs += "\r\n";
-                while(i <= StringGetSplitUBound(APIArgs))
-                {
-                    for(j = 0; j <= StringGetSplitUBound(APIArgs); j++)
-                    {
-                        if(j == 2) break;
-                        if((i + j) > StringGetSplitUBound(APIArgs)) break;
-                        StArgs = StringGetSplitElement(SecondSplit, APIArgs, i + j).Get_String();
-                        StArgs += ",";
-                    }
-                    i = j + i;
-                    StArgs += "\r\n";
-                }
+                if(strcmp(StArgs.Right(2).Get_String(), "\r\n") != 0) StArgs = StArgs + (CStr) "\r\n";
                 if(strcmp(StArgs.Right(3).Get_String(), ",\r\n") == 0) StArgs = StArgs.Left(StArgs.Len() - 3).Get_String() + (CStr) "\r\n";
-NoArgs:         
+NoArgs:
                 APIString = "Function: " + (CStr) StringGetSplitElement(FirstSplit, APIInfos, 0).Get_String() + (CStr) "\r\n";
-                APIString += "Import lib: " + (CStr) StringGetSplitElement(FirstSplit, APIInfos, 1).Get_String() + (CStr) "\r\n";
+                APIString += "Call: " + (CStr) StringGetSplitElement(FirstSplit, APIInfos, 1).Get_String() + (CStr) "\r\n";
                 APIString += "Return: " + (CStr) StringGetSplitElement(FirstSplit, APIInfos, 2).Get_String() + (CStr) "\r\n";
                 if(StringGetSplitUBound(APIArgs) == 0) if(strcmp(StringGetSplitElement(SecondSplit, APIArgs, 0).Get_String(), "-") == 0) goto NoStoreArgs;
                 APIString += "Arguments (" + (CStr) (StringGetSplitUBound(APIArgs) + 1) + (CStr) ") : \r\n" + (CStr) StArgs + (CStr) "\r\n";
@@ -205,9 +190,8 @@ NoStoreArgs:    APIString += "-\r\n\r\n";
 StoreArgs:      MaxAPIArgs = StringGetSplitUBound(APIArgs);
                 StringReleaseSplit(APIArgs);
                 APIString += "Note: " + (CStr) StringGetSplitElement(FirstSplit, APIInfos, 4).Get_String() + (CStr) "\r\n";
-                APIString += "WinNT: " + (CStr) StringGetSplitElement(FirstSplit, APIInfos, 5).Get_String() + (CStr) "\r\n";
-                APIString += "Win95: " + (CStr) StringGetSplitElement(FirstSplit, APIInfos, 6).Get_String() + (CStr) "\r\n";
-                APIString += "Win32s: " + (CStr) StringGetSplitElement(FirstSplit, APIInfos, 7).Get_String();
+                // Database: field 5 = header file or include file, 6-7 unused
+                APIString += "Header: " + (CStr) StringGetSplitElement(FirstSplit, APIInfos, 5).Get_String();
                 if(APIhText == 0)
                 {
                     ChildStruct = LoadStructure(CurrentForm);

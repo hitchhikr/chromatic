@@ -187,6 +187,27 @@ void CEditView::Draw( HDC hDC, LPRECT prcClipBox, CSelection *pSel ) const
 	for ( nLine = nRowStart, y = ySnap; nLine <= nLastLine; nLine++, y += m_cyLine )
     {
 		DrawLine( nLine, hDC, x, y, xDividerStart );
+		// compiler / syntax check marks (margin image bit 2 = error,
+		// bit 3 = warning): a wavy line under the text of the line
+		BYTE byDiag = ( BYTE ) ( m_pBuffer->GetMarginImages( nLine ) & 0x0c );
+		if ( byDiag )
+		{
+			int nLen = m_pBuffer->ConvertBufferColToViewCol( nLine, m_pBuffer->GetLineLength( nLine ) );
+			int xs = x;
+			int xe = m_rcView.left + cxLeftMargin3 + ( max( nLen - m_nLeftIndex, 0 ) ) * m_cxChar;
+			if ( xe <= xs + m_cxChar ) xe = xs + 2 * m_cxChar;
+			if ( xe > m_rcView.right ) xe = m_rcView.right;
+			int yb = y + m_cyLine - 2;
+			HPEN hpen = CreatePen( PS_SOLID, 1, ( byDiag & 0x04 ) ? RGB( 255, 0, 0 ) : RGB( 230, 180, 0 ) );
+			HPEN hpenOld = ( HPEN ) SelectObject( hDC, hpen );
+			MoveToEx( hDC, xs, yb, NULL );
+			for ( int xx = xs; xx < xe; xx += 2 )
+			{
+				LineTo( hDC, xx + 2, ( ( ( xx - xs ) / 2 ) & 1 ) ? yb : yb - 2 );
+			}
+			SelectObject( hDC, hpenOld );
+			DeleteObject( hpen );
+		}                                                                       
     }
 
 	// draw the selection as a separate pass, because the text will overlap slightly
@@ -295,6 +316,24 @@ void CEditView::DrawLeftMarginImages( HDC hDC, BOOL bBookmark, BOOL bBreakpoint,
 		HPEN hpenOld;
 		POINT pt[ 3 ];
 
+		// bit 2 = error (red disc), bit 3 = warning (yellow disc)
+		if ( byImages & 0x0c )
+		{
+			COLORREF cr = ( byImages & 0x04 ) ? RGB( 230, 0, 0 ) : RGB( 240, 190, 0 );
+			int d = min( m_cyLine - 4, 10 );
+			int xc = x + 3;
+			int yc = y + ( m_cyLine - d ) / 2;
+			hbr = CreateSolidBrush( cr );
+			hpen = CreatePen( PS_SOLID, 1, RGB( 90, 0, 0 ) );
+			hbrOld = ( HBRUSH ) SelectObject( hDC, hbr );
+			hpenOld = ( HPEN ) SelectObject( hDC, hpen );
+			Ellipse( hDC, xc, yc, xc + d, yc + d );
+			SelectObject( hDC, hbrOld );
+			DeleteObject( hbr );
+			SelectObject( hDC, hpenOld );
+			DeleteObject( hpen );
+        }
+        
 		if ( bBookmark )
 		{
 			hbr = CreateSolidBrush( m_pCtrl->GetBookmarkColor() );

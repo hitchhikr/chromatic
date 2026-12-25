@@ -36,6 +36,9 @@
 #include "Classes/WALib.h"
 #include "MDI_Childs.h"
 #include "MDI_Form.h"
+#include "APIDb.h"
+#include "Dlg_API.h"
+#include "Dlg_APIList.h"
 #include "MiscFunctions.h"
 #include "Globals.h"
 #include "Statusbar.h"
@@ -44,15 +47,13 @@
 #include "ConstMisc.h"
 #include "ConstCodeMax.h"
 #include "ConstMenus.h"
-#include "APIDb.h"
 #include "CmdMenus.h"
 #include "Splitters.h"
 #include "Menus.h"
 #include "Languages.h"
+#include "Text.h"
 #include "Script_Engine/Scripts.h"
 #include "Languages.h"
-#include "Dlg_API.h"
-#include "Dlg_APIList.h"
 #include "Dlg_Filters.h"
 
 // -----------------------------------------------------------------------
@@ -205,11 +206,18 @@ LRESULT CALLBACK MDIChildProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
                     }
                     break;
 
+//                case CMN_CHANGE:
+  //                  // X68IDE: syntax check while typing
+    //                ChildStruct = LoadStructure(hWnd);
+      //              if(ChildStruct->RFile != 0) X68Diag_Changed(ChildStruct->hChildCodeMax, ChildStruct->RFile->Get_String());
+        //            break;
                 case CMN_SELCHANGE:
                     ChildStruct = LoadStructure(hWnd);
                     // Load the current selection
                     LoadCurrentSel(ChildStruct->hChildCodeMax);
                     WritePositionInStatus(ChildStruct->hChildCodeMax);
+//                    // X68IDE: the message of a marked line
+  //                  if(ChildStruct->RFile != 0) X68Diag_Caret(ChildStruct->hChildCodeMax, ChildStruct->RFile->Get_String(), CodeMaxCurRange.posStart.nLine);
                     if(ShowH == 1) if(CodeMaxCurRange.posStart.nLine != (long) CM_GetHighlightedLine(ChildStruct->hChildCodeMax)) CM_SetHighlightedLine(ChildStruct->hChildCodeMax, CodeMaxCurRange.posStart.nLine);
                     // Functions/Constants list
                     if(APIListMode == 1)
@@ -909,6 +917,7 @@ long LoadFile(HWND hWnd)
     //long UnixModified = 0;
 
     ChildStruct = LoadStructure(hWnd);
+    if(Text_LoadUtf8(ChildStruct->hChildCodeMax, CMGetRealFile(ChildStruct->RFile).Get_String())) goto X68Loaded;
     if(FileIsUnix(CMGetRealFile(ChildStruct->RFile)) == 1)
     {
         // Read value in ini file
@@ -941,6 +950,7 @@ DirectConvertUnix:
     {
         CM_OpenFile(ChildStruct->hChildCodeMax, CMGetRealFile(ChildStruct->RFile).Get_String());
     }
+X68Loaded:
     // Set title
     FileTitle = CMGetRealFile(ChildStruct->RFile);
     //if(UnixModified == 1) {
@@ -953,6 +963,9 @@ DirectConvertUnix:
     // Fill with last write time
     FileGetWriteTime(FileTitle, ChildStruct->FileDateOpen);
     ChildStruct->FileLoaded = 1;
+//    // X68IDE: marks of the last build, then a syntax check
+//    X68Diag_FileOpened(ChildStruct->hChildCodeMax, FileTitle.Get_String());
+//    X68Diag_CheckNow(ChildStruct->hChildCodeMax, FileTitle.Get_String());
     if(FileIsReadOnly(FileTitle))
     {
         SetChildReadOnly(hWnd, TRUE);
@@ -1029,6 +1042,7 @@ long SaveCodeMax(HWND hWnd, CStr FName)
 
     ChildStruct = LoadStructure(hWnd);
     if(CM_SaveFile(ChildStruct->hChildCodeMax, FName.Get_String(), 0) != CME_SUCCESS) goto ErrSave;
+    Text_AfterSave(FName.Get_String());
     // Create the backup
     if(CreateBak == 1)
     {
@@ -2102,6 +2116,19 @@ LRESULT CALLBACK CodeMaxProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             }
             if(APITTip == 1)
             {
+                // The key of "(" and "," depends on the keyboard layout (the
+                // original checked the French keys): look at the typed character
+                {
+                    CStr KeyLine = CMGetCurrentLine(hWnd, GetCurrentLineNumber(hWnd));
+                    long KeyCol = GetCurrentColNumber(hWnd);
+                    if(KeyCol >= 1 && KeyCol <= (long) KeyLine.Len())
+                    {
+                        CStr KeyCh = KeyLine.Mid(KeyCol, 1);
+                        if(strcmp(KeyCh.Get_String(), "(") == 0) wParam = 53;
+                        else if(strcmp(KeyCh.Get_String(), ",") == 0) wParam = 188;
+                        else if(wParam == 53 || wParam == 188) wParam = 0;
+                    }
+                }
                 switch(wParam)
                 {
                     case 188:

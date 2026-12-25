@@ -327,6 +327,7 @@ long CALLBACK SysTabAddItem(HWND htab, CStr TabText, long TabIndex, long ImgInde
 long CALLBACK SysTabGetCurrentItem(HWND htab);
 HIMAGELIST CALLBACK SysTabGetImagelist(HWND htab);
 long CALLBACK SysTabSetCurrentItem(HWND htab, long TabItem);
+extern int (*WAPreTranslateHook)(MSG *);
 long CALLBACK SysTabSetFocusItem(HWND htab, long TabItem);
 long CALLBACK SysTabHighLightItem(HWND htab, long TabItem, long HighState);
 long CALLBACK SysTabItemsCount(HWND htab);

@@ -43,8 +43,11 @@
 #include "ConstRes.h"
 #include "ConstMisc.h"
 #include "Toolbars.h"
+#include "Text.h"
 #include "Splitters.h"
 #include "AddIns.h"
+#include "Dlg_APIList.h"
+#include "Dlg_API.h"
 #include "MiscFunctions.h"
 #include "Languages.h"
 #include "ProjectsBuilder.h"
@@ -54,10 +57,8 @@
 #include "MDI_Childs.h"
 #include "Dlg_Splash.h"
 #include "Dlg_Args.h"
-#include "Dlg_APIList.h"
 #include "Dlg_Tips.h"
 #include "Dlg_Filters.h"
-#include "Dlg_API.h"
 #include "Dlg_SelFiles.h"
 
 // -----------------------------------------------------------------------
@@ -205,7 +206,7 @@ void CALLBACK MDIInitProc(HWND hWnd)
 
     ShowHideStatusBar(ShowStatusbar);
     CreateTimer(hWnd);
-    CurFontHandle = GDIObtainFont(CurFontName, CurFontSize, hMDIform.hWnd, 0, 0);
+	CurFontHandle = Text_EditorFont(CurFontName, CurFontSize);
 
     // All context is set
     // We can run AddIns system now
@@ -514,8 +515,24 @@ LRESULT CALLBACK MDIProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             WriteComment("");
             return(0);
 
+/*        case WM_X68DBG_LINE: !!!!
+            X68Dbg_OnLine((char *) lParam);
+            return(0);
+        case WM_X68DBG_EXIT:
+            X68Dbg_OnExit();
+            return(0);*/
         case WM_COMMAND:
             if(CursorDisabled) DisplayCursor();
+ /* !!!!           if(((wParam & 0xFFFF) >= MENU_X68DEBUG_IDBASE) && ((wParam & 0xFFFF) <= MENU_X68DEBUG_IDBASE + X68DBG_LAST))
+            {
+                X68Dbg_Command((wParam & 0xFFFF) - MENU_X68DEBUG_IDBASE);
+                return(0);
+            }
+            if(((wParam & 0xFFFF) >= MENU_X68DEBUG_IDBASE + X68DBG_RECENT_BASE) && ((wParam & 0xFFFF) < MENU_X68DEBUG_IDBASE + X68DBG_RECENT_BASE + X68DBG_RECENT_MAX))
+            {
+                X68Prj_OpenRecent((wParam & 0xFFFF) - (MENU_X68DEBUG_IDBASE + X68DBG_RECENT_BASE));
+                return(0);
+            }*/
             switch(wParam & 0xFFFF)
             {
 
@@ -1356,6 +1373,7 @@ ForcePersistantMenu:                        // Just trigger the menu routine if 
                     {
                         if(ToolBarMenus.Get(TbDroppedId)->Content == -1) goto NoDropDown;
                         else if(ToolBarMenus.Get(TbDroppedId)->Content > MAXSUBMENUS) goto NoDropDown;
+                        else if(SubMenusArray[ToolBarMenus.Get(TbDroppedId)->Content] == 0) goto NoDropDown;
                         else ToolBarDisplayPopupMenu(ToolBarArray.Get(TbDroppedId)->Content, TbDroppedId, SubMenusArray[ToolBarMenus.Get(TbDroppedId)->Content], hWnd);
                     }
 NoDropDown:         return(0);
@@ -1377,6 +1395,18 @@ NoDropDown:         return(0);
         case WM_SIZE:
             if(wParam != SIZE_MINIMIZED)
             {
+/* !!!!                // the menu bar wraps to several rows when the window is narrow;
+                // recompute the frame so the reserved menu height is correct and
+                // the CCS_TOP toolbars stay below the menu instead of over it
+                {
+                    static int X68InFrameCalc = 0;
+                    if(!X68InFrameCalc)
+                    {
+                        X68InFrameCalc = 1;
+                        SetWindowPos(hWnd, NULL, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
+                        X68InFrameCalc = 0;
+                    }
+                }*/
                 SendMessage(hStatusBar, uMsg, wParam, lParam);
                 SetStatusBarParts();
                 RebarResize(hRebar);
@@ -1436,6 +1466,7 @@ NoDropDown:         return(0);
         case WM_ERASEBKGND:
             return(0);
         case WM_CLOSE:
+// !!!!!            if(X68Dbg_Active()) X68Dbg_Command(X68DBG_STOP);
             // Check if a program is being debugged
             if(SnapRunning != 0) if(Ask_Debug_Break()) return(0);
             // Proceed...
@@ -2201,7 +2232,7 @@ void SearchModified(HWND hWnd)
             FRMFilesScheme = FILESSCHEME_EXTERNMODIFIED;
             FRMFilesSelArray.Erase();
             FRMFilesSelArray.MAdd(ExternModified, 0L);
-            CreateModalDialog(-1, -1, 402, 244, hMDIform.hWnd, &FRMFilesProc, WS_BORDER | WS_CAPTION | WS_SYSMENU, 1);
+            CreateModalDialog(-1, -1, 502, 344, hMDIform.hWnd, &FRMFilesProc, WS_BORDER | WS_CAPTION | WS_SYSMENU, 1);
             switch(FRMFilesChoice)
             {
                 case IDYES:
@@ -2344,7 +2375,7 @@ long CheckLastModified(HWND hWnd, int CheckProject)
             FRMFilesSelArray.Erase();
             // Add the number of entries corresponding to the number of modified files found.
             FRMFilesSelArray.MAdd(ExternModified, 0L);
-            CreateModalDialog(-1, -1, 402, 244, hMDIform.hWnd, &FRMFilesProc, WS_BORDER | WS_CAPTION | WS_SYSMENU, 1);
+            CreateModalDialog(-1, -1, 502, 344, hMDIform.hWnd, &FRMFilesProc, WS_BORDER | WS_CAPTION | WS_SYSMENU, 1);
             switch(FRMFilesChoice)
             {
                 case IDYES:
@@ -2504,7 +2535,7 @@ void CheckAutoSave(HWND hWnd)
         FRMFilesSelArray.MAdd(ExternModified, 0L);
         if(VerboseSave == 1)
         {
-            CreateModalDialog(-1, -1, 402, 244, hMDIform.hWnd, &FRMFilesProc, WS_BORDER | WS_CAPTION | WS_SYSMENU, 1);
+            CreateModalDialog(-1, -1, 502, 344, hMDIform.hWnd, &FRMFilesProc, WS_BORDER | WS_CAPTION | WS_SYSMENU, 1);
         }
         else
         {

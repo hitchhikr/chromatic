@@ -1,3 +1,4 @@
+#include <mbctype.h>                    
 #include "precomp.h"
 #include "cedit.h"
 #include "resource.h"
@@ -2177,6 +2178,7 @@ void CEdit::SetDisplayFont( HFONT hFont, BOOL bFirstTime )
 	int nSize = GetObject( hFont, sizeof( LOGFONT ), NULL );
 	LOGFONT lf;
 	VERIFY( GetObject( hFont, nSize, &lf ) );
+    _setmbcp( ( lf.lfCharSet == SHIFTJIS_CHARSET ) ? 932 : _MB_CP_ANSI );                                                                         
 	NormalizeLOGFONT( lf );
 
 	GenerateFontVariations( NULL, lf, m_font, m_cxChar );
@@ -2350,6 +2352,10 @@ void CEdit::RemapAnsiFontToKeyboardLocale()
 		return;
     }
 
+    if ( lf.lfCharSet == SHIFTJIS_CHARSET )
+	{
+		return;
+	}                                                          
 	WORD wKBLocale = LOWORD( ( DWORD ) GetKeyboardLayout( 0 ) );
 
 	BYTE byCharSetNew = lf.lfCharSet;

@@ -37,11 +37,8 @@
 // -----------------------------------------------------------------------
 // Variables
 extern char *APiLib;
-extern char *APIName;
 extern CStr APIFuckStrLib;
-extern CStr APIFuckStrName;
 extern long *APIBlockLib;
-extern long *APIBlockName;
 extern long *APIInfosLib;
 extern long *APIInfosName;
 extern CStr LibToFind;

@@ -38,7 +38,6 @@
 // Variables
 extern HWND hSplash;
 extern HWND FRMSplashStatusLabel;
-extern HFONT SerFont8;
 
 // -----------------------------------------------------------------------
 // Functions declarations

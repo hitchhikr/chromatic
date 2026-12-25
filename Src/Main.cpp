@@ -41,12 +41,12 @@
 #include "ConstRes.h"
 #include "IniFiles.h"
 #include "Languages.h"
-#include "APIDb.h"
 #include "ImageLists.h"
 #include "Debugger.h"
 #include "Menus.h"
 #include "MDI_Form.h"
 #include "MDI_Childs.h"
+#include "APIDb.h"
 #include "MiscFunctions.h"
 #include "ProjectsBuilder.h"
 #include "AddIns.h"
@@ -118,6 +118,8 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
             BroadCastMutex = CreateMutex(0, -1, "ChromaticMutex");
             // Start initializations
             InitCodeMax(ApphInstance);
+//            // X68IDE: debugger keys before the accelerators
+  //          WAPreTranslateHook = X68Dbg_PreTranslate;
             if(hCodeMax != 0)
             {
                 if((WidgetInit(ApphInstance,
@@ -177,6 +179,8 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
                     {
                         DisplayTip(hMDIform.hWnd);
                     }
+//                    // X68000 project files in the Project dock
+  //                  X68Prj_FillTree();
                     AllocScriptEngine();
                     MiscWaitEvents(hMDIform.hClient, hGlobAccelerators, hMDIform.hWnd);
                     ReleaseScriptEngine();

@@ -5068,6 +5068,10 @@ void CALLBACK MiscShellAddFileToRecents(CStr FileName)
 }
 
 // -----------------------------------------------------------------------
+// Message filter called before the accelerators (debugger keys)
+int (*WAPreTranslateHook)(MSG *) = 0;
+
+// -----------------------------------------------------------------------
 // Wait for events
 long CALLBACK MiscWaitEvents(HWND hClient, HACCEL hAccelerator, HWND hWndAccelerators)
 {
@@ -5078,6 +5082,7 @@ long CALLBACK MiscWaitEvents(HWND hClient, HACCEL hAccelerator, HWND hWndAcceler
     {
         while(GetMessage(&WAMsg, 0, 0, 0) != 0)
         {
+            if(WAPreTranslateHook && WAPreTranslateHook(&WAMsg)) continue;
             if(TranslateMDISysAccel(hClient, &WAMsg) == 0)
             {
                 if(TranslateAccelerator(hWndAccelerators, hAccelerator, &WAMsg) == 0)
@@ -5093,6 +5098,7 @@ long CALLBACK MiscWaitEvents(HWND hClient, HACCEL hAccelerator, HWND hWndAcceler
     {
         while(GetMessage(&WAMsg, 0, 0, 0) != 0)
         {
+            if(WAPreTranslateHook && WAPreTranslateHook(&WAMsg)) continue;
             if(TranslateMDISysAccel(hClient, &WAMsg) == 0)
             {
                 TranslateMessage(&WAMsg);
@@ -5105,6 +5111,7 @@ long CALLBACK MiscWaitEvents(HWND hClient, HACCEL hAccelerator, HWND hWndAcceler
     {
         while(GetMessage(&WAMsg, 0, 0, 0) != 0)
         {
+            if(WAPreTranslateHook && WAPreTranslateHook(&WAMsg)) continue;
             if(TranslateAccelerator(hWndAccelerators, hAccelerator, &WAMsg) == 0)
             {
                 TranslateMessage(&WAMsg);
@@ -5117,6 +5124,7 @@ long CALLBACK MiscWaitEvents(HWND hClient, HACCEL hAccelerator, HWND hWndAcceler
     {
         while(GetMessage(&WAMsg, 0, 0, 0) != 0)
         {
+            if(WAPreTranslateHook && WAPreTranslateHook(&WAMsg)) continue;
             TranslateMessage(&WAMsg);
             DispatchMessage(&WAMsg);
         }

@@ -58,7 +58,6 @@ extern HWND FRMFileSearchChkRaw;
 extern HWND FRMFileSearchOk;
 extern HWND FRMFileSearchCancel;
 extern HWND FRMFileSearchFileLabel;
-extern long SearchRawResult;
 extern CStr FRMFileSearchSearchDir;
 extern CList <char *> Directories;
 extern CStr FRMFileSearchCommChar;

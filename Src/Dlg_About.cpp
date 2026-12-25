@@ -70,7 +70,6 @@ CStr AbLine5;
 CStr AbLine6;
 CStr AbLine7;
 CStr AbLine8;
-CStr AboutTxtLine;
 LOGBRUSH AboutBrush;
 HBRUSH hAboutBrush;
 long LetterWidth;

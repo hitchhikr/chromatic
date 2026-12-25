@@ -224,7 +224,9 @@ LRESULT CEdit::OnSetFont( WPARAM wParam, LPARAM lParam )
 
 	// only allow fixed pitch fonts to be selected.  This edit control
 	// does not support variable pitch fonts.
-	if ( ( tm.tmPitchAndFamily & TMPF_FIXED_PITCH ) == 0 )
+	// Japanese fonts count as fixed pitch (full width = 2 columns),
+	// though some (e.g. under Wine) report their double width glyphs as variable                                                                              
+	if ( ( tm.tmPitchAndFamily & TMPF_FIXED_PITCH ) == 0 || tm.tmCharSet == SHIFTJIS_CHARSET )
 	{
 		SetDisplayFont( hFont, FALSE );
 		OnFontChanged();

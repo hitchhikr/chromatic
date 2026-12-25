@@ -1399,7 +1399,7 @@ long RealOpenPrj(CStr PrjName)
 
     if(PossibleMissingFiles.Amount() != 0)
     {
-        CreateModalDialog(-1, -1, 402, 204, hMDIform.hWnd, &FRMMissingFiles, WS_BORDER | WS_CAPTION | WS_SYSMENU, 1);
+        CreateModalDialog(-1, -1, 502, 304, hMDIform.hWnd, &FRMMissingFiles, WS_BORDER | WS_CAPTION | WS_SYSMENU, 1);
     }
 
     // Store the new writing date

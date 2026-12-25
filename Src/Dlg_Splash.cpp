@@ -49,7 +49,6 @@
 HWND hSplash;
 HWND FRMSplashStatusLabel;
 HWND FRMSplashVersionLabel;
-HFONT SerFont8;
 HBRUSH hBandBrush;
 
 // -----------------------------------------------------------------------

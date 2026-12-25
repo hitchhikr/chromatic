@@ -2,6 +2,12 @@ Chromatic history file
 Copyright (C) 2001-2026 Franck Charlet.
 
 --------------------------------------------------------------------------------
+Version 1.3.9
+
+- Caret will always stay on current row after 'Replace All' command.
+- Editor can now display Shift-JIS chars.
+
+--------------------------------------------------------------------------------
 Version 1.3.8
 
 - RemoveRelativePaths() is now longer confused by empty paths.

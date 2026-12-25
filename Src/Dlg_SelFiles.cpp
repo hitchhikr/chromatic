@@ -76,30 +76,30 @@ int CALLBACK FRMFilesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             switch(FRMFilesScheme)
             {
                 case FILESSCHEME_EXTERNMODIFIED:
-                    FRMFilesCmdYes = CreateButton(324, 1, 77, 23, hwndDlg, "Reload", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
-                    FRMFilesCmdCancel = CreateButton(324, 25, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-                    FRMFilesCmdSelAll = CreateButton(324, 51, 77, 23, hwndDlg, "Select all", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-                    FRMFilesCmdUnSelAll = CreateButton(324, 75, 77, 23, hwndDlg, "Unselect all", 5, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+                    FRMFilesCmdYes = CreateButton(424, 1, 77, 23, hwndDlg, "Reload", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
+                    FRMFilesCmdCancel = CreateButton(424, 25, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+                    FRMFilesCmdSelAll = CreateButton(424, 51, 77, 23, hwndDlg, "Select all", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+                    FRMFilesCmdUnSelAll = CreateButton(424, 75, 77, 23, hwndDlg, "Unselect all", 5, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
                     break;
                 case FILESSCHEME_INTERNMODIFIED:
-                    FRMFilesCmdYes = CreateButton(324, 1, 77, 23, hwndDlg, "Yes", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
-                    FRMFilesCmdNo = CreateButton(324, 25, 77, 23, hwndDlg, "No", 3, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-                    FRMFilesCmdCancel = CreateButton(324, 49, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-                    FRMFilesCmdSelAll = CreateButton(324, 75, 77, 23, hwndDlg, "Select all", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-                    FRMFilesCmdUnSelAll = CreateButton(324, 99, 77, 23, hwndDlg, "Unselect all", 5, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+                    FRMFilesCmdYes = CreateButton(424, 1, 77, 23, hwndDlg, "Yes", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
+                    FRMFilesCmdNo = CreateButton(424, 25, 77, 23, hwndDlg, "No", 3, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+                    FRMFilesCmdCancel = CreateButton(424, 49, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+                    FRMFilesCmdSelAll = CreateButton(424, 75, 77, 23, hwndDlg, "Select all", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+                    FRMFilesCmdUnSelAll = CreateButton(424, 99, 77, 23, hwndDlg, "Unselect all", 5, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
                     break;
                 case FILESSCHEME_AUTOSAVE:
-                    FRMFilesCmdYes = CreateButton(324, 1, 77, 23, hwndDlg, "Save", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
-                    FRMFilesCmdCancel = CreateButton(324, 25, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-                    FRMFilesCmdSelAll = CreateButton(324, 51, 77, 23, hwndDlg, "Select all", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-                    FRMFilesCmdUnSelAll = CreateButton(324, 75, 77, 23, hwndDlg, "Unselect all", 5, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+                    FRMFilesCmdYes = CreateButton(424, 1, 77, 23, hwndDlg, "Save", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
+                    FRMFilesCmdCancel = CreateButton(424, 25, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+                    FRMFilesCmdSelAll = CreateButton(424, 51, 77, 23, hwndDlg, "Select all", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+                    FRMFilesCmdUnSelAll = CreateButton(424, 75, 77, 23, hwndDlg, "Unselect all", 5, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
                     break;
             }
-            FRMFilesListview = CreateListView(2, 2, 319, 240, hwndDlg, 6, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_CHECKBOXES | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
-            ListViewAddCol(FRMFilesListview, "", 320, 0);
+            FRMFilesListview = CreateListView(2, 2, 419, 340, hwndDlg, 6, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_CHECKBOXES | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
+            ListViewAddCol(FRMFilesListview, "", 420, 0);
             FRMFileshDC = GetDC(hwndDlg);
             LngCol = FillFilesList(FRMFileshDC);
-            if(LngCol < 314) LngCol = 314;
+            if(LngCol < 414) LngCol = 414;
             ListViewSetColWidth(FRMFilesListview, 0, LngCol);
             ReleaseDC(hwndDlg, FRMFileshDC);
             FreezeTimer = 1;

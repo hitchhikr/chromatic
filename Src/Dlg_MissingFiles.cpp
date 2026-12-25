@@ -70,16 +70,16 @@ int CALLBACK FRMMissingFiles(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
         case WM_INITDIALOG:
             FRMMissingFileshwnd = hwndDlg;
             ControlSetText(hwndDlg, "Missing files");
-            FRMMissingFilesListview = CreateListView(2, 1, 318, 201, hwndDlg, 0, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
-            ListViewAddCol(FRMMissingFilesListview, "", 320, 0);
-            FRMMissingFilesCmdClose = CreateButton(323, 1, 77, 23, hwndDlg, "Close", 2, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
-            FRMMissingFilesCmdToFile = CreateButton(323, 26, 77, 23, hwndDlg, "To file", 3, 0, 0, 0, WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
-            FRMMissingFilesCmdToDoc = CreateButton(323, 50, 77, 23, hwndDlg, "To doc", 4, 0, 0, 0, WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
-            FRMMissingFilesCmdBrowse = CreateButton(323, 75, 77, 23, hwndDlg, "Replace...", 5, 0, 0, 0, WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
+            FRMMissingFilesListview = CreateListView(2, 1, 418, 301, hwndDlg, 0, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
+            ListViewAddCol(FRMMissingFilesListview, "", 420, 0);
+            FRMMissingFilesCmdClose = CreateButton(423, 1, 77, 23, hwndDlg, "Close", 2, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
+            FRMMissingFilesCmdToFile = CreateButton(423, 26, 77, 23, hwndDlg, "To file", 3, 0, 0, 0, WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
+            FRMMissingFilesCmdToDoc = CreateButton(423, 50, 77, 23, hwndDlg, "To doc", 4, 0, 0, 0, WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
+            FRMMissingFilesCmdBrowse = CreateButton(423, 75, 77, 23, hwndDlg, "Replace...", 5, 0, 0, 0, WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
             FRMMissingFileshDC = GetDC(hwndDlg);
             LngCol = FillMissingFilesList(FRMMissingFileshDC);
             ReleaseDC(hwndDlg, FRMMissingFileshDC);
-            if(LngCol < 314) LngCol = 314;
+            if(LngCol < 414) LngCol = 414;
             ListViewSetColWidth(FRMMissingFilesListview, 0, LngCol);
             ListViewSetItemSel(FRMMissingFilesListview, 0);
             FreezeTimer = 1;

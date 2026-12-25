@@ -53,7 +53,6 @@ extern CStr AbLine5;
 extern CStr AbLine6;
 extern CStr AbLine7;
 extern CStr AbLine8;
-extern CStr AboutTxtLine;
 extern LOGBRUSH AboutBrush;
 extern HBRUSH hAboutBrush;
 extern long LetterWidth;

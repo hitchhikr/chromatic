@@ -67,7 +67,6 @@ HWND FRMFileSearchChkRaw;
 HWND FRMFileSearchOk;
 HWND FRMFileSearchCancel;
 HWND FRMFileSearchFileLabel;
-long SearchRawResult;
 CStr FRMFileSearchSearchDir;
 CList <char *> Directories;
 CStr FRMFileSearchCommChar;

@@ -48,6 +48,7 @@
 #include "APIDb.h"
 #include "Crypt.h"
 #include "MDI_Childs.h"
+#include "Text.h"
 #include "Dlg_Properties.h"
 #include "Dlg_EnterValue.h"
 #include "Dlg_Registry.h"
@@ -1561,8 +1562,8 @@ void SavePrefs(void)
     IniWriteKey("Layout", "FontName", CurFontName, MainIniFile);
     IniWriteKey("Layout", "FontSize", CurFontSize, MainIniFile);
     if(CurFontHandle != 0) DeleteObject(CurFontHandle);
-    CurFontHandle = GDIObtainFont(CurFontName, CurFontSize, hMDIform.hWnd, 0, 0);
-    if(NbForms != 0) ChFontAllChilds(hMDIform.hClient);
+    CurFontHandle = Text_EditorFont(CurFontName, CurFontSize);
+	if(NbForms != 0) ChFontAllChilds(hMDIform.hClient);
 
     // Other
     if(ControlGetText(FRMPropertiesTabulations).Len() == 0) ControlSetText(FRMPropertiesTabulations, "8");
@@ -2946,6 +2947,38 @@ void SaveFTPProps(void)
 }
 
 // -----------------------------------------------------------------------
+/*
+// -----------------------------------------------------------------------
+// Show the controls of the selected page
+void FRMPropertiesChangeCurrentTab(void)
+{
+    HWND Page0[] = { FRMPropertiesPageEditor, FRMPropertiesPageFileExtensions, FRMPropertiesTbFileExt, FRMPropertiesPageOther, FRMPropertiesPageFont, FRMPropertiesCmdFontChoose, FRMPropertiesPageAutoSave, FRMPropertiesPageEditor2, FRMPropertiesPageLineNumbering, FRMPropertiesPageBackup, FRMPropertiesTbBackup };
+    HWND Page1[] = { FRMPropertiesPageColors, FRMPropertiesTbColors, FRMPropertiesPageAPIHelp, FRMPropertiesCmdWindowsAPI, FRMPropertiesPageCodeMax, FRMPropertiesPageExtrasLayouts, FRMPropertiesCmdRegs };
+    HWND Page2[] = { FRMPropertiesPageCodingHelp, FRMPropertiesPageLanguages, FRMPropertiesTbLanguages, FRMPropertiesLbLanguages, FRMPropertiesTxtLanguageFile, FRMPropertiesTxtLanguageExtensions, FRMPropertiesLbLanguageFile, FRMPropertiesLbLanguageExtensions, FRMPropertiesLbLanguageDescName, FRMPropertiesLbLanguageDescCopyright, FRMPropertiesLbLanguageDescComment, FRMPropertiesPageExtrasLayouts2 };
+    int Cur = SysTabGetCurrentItem(FRMPropertiesSysTab);
+    int i;
+
+    for(i = 0; i < sizeof(Page0) / sizeof(HWND); i++) ControlVisible(Page0[i], Cur == 0);
+    for(i = 0; i < sizeof(Page1) / sizeof(HWND); i++) ControlVisible(Page1[i], Cur == 1);
+    for(i = 0; i < sizeof(Page2) / sizeof(HWND); i++) ControlVisible(Page2[i], Cur == 2);
+    switch(Cur)
+    {
+        case 0:
+            ControlBringToTop(FRMPropertiesTbBackup);
+            ControlBringToTop(FRMPropertiesTbFileExt);
+            ControlBringToTop(FRMPropertiesPageEditor);
+            break;
+        case 1:
+            BuildPreview(FRMPropertiesCodeMax);
+            ControlBringToTop(FRMPropertiesTbColors);
+            break;
+        case 2:
+            ControlBringToTop(FRMPropertiesTbLanguages);
+            break;
+    }
+}
+*/
+
 // Set the current tab to view
 void FRMPropertiesChangeCurrentTab(void)
 {

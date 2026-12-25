@@ -243,6 +243,9 @@
     <ClCompile Include="Src\Script_Engine\Classes\SplitterDat.cpp">
       <Filter>Script Engine\Script Classes</Filter>
     </ClCompile>
+    <ClCompile Include="Src\Text.cpp">
+      <Filter>Main</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Src\AddIns.h">
@@ -484,6 +487,9 @@
     </ClInclude>
     <ClInclude Include="Src\Script_Engine\Classes\SplitterDat.h">
       <Filter>Script Engine\Script Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Text.h">
+      <Filter>Main headers</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

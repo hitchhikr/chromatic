@@ -35,8 +35,8 @@
 // Includes
 #include "Classes/WALib.h"
 #include "Globals.h"
-#include "MiscFunctions.h"
 #include "APIDb.h"
+#include "MiscFunctions.h"
 #include "IniFiles.h"
 
 // -----------------------------------------------------------------------
@@ -368,7 +368,7 @@ long ReadIniFile(void)
     LnStyle = 0;
     InitRetVal = IniReadKey("Layout", "LinesStyle", MainIniFile);
     if(InitRetVal.Len() != 0) LnStyle = InitRetVal.Get_Long();
-    LnStart = 0;
+    LnStart = 1;
     InitRetVal = IniReadKey("Layout", "LinesStart", MainIniFile);
     if(InitRetVal.Len() != 0) LnStart = InitRetVal.Get_Long();
     AutoMaximizeChilds = 0;

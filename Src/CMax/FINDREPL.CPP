@@ -160,6 +160,7 @@ void CEdit::ReplaceAllInBuffer()
 		m_Selection.MakeEmpty();
 		int nStartRow = m_Selection.GetStartRow();
 		int nStartCol = m_Selection.GetStartCol();
+		int nReturnRow = nStartRow;
 		m_Buffer.BeginEdit( nStartRow, nStartCol );
 		BOOL bFoundText = FALSE;
 		int nFirstRow = 0, nFirstCol = 0;
@@ -207,8 +208,6 @@ void CEdit::ReplaceAllInBuffer()
 				break;
 			}
 		}
-
-
 		if ( FoundReplace )
 		{
 			if ( bFoundText && !m_pActiveView->LineIsVisible( nFirstRow ) )
@@ -216,7 +215,8 @@ void CEdit::ReplaceAllInBuffer()
 				// found occurrences of the find text.  Go to the location of the first bookmark
 				GoToLine( nFirstRow, TRUE );
 			}
-			if(g_FindReplaceData.m_bAllOpened == TRUE) {
+			if(g_FindReplaceData.m_bAllOpened == TRUE)
+            {
 				NotifyParentOfCmdFailure( CMDERR_NOTFOUND_FORWARD_REPLACEALL );
 			}
 		}
@@ -231,9 +231,9 @@ void CEdit::ReplaceAllInBuffer()
 				NotifyParentOfCmdFailure( CMDERR_NOTFOUND );
 			}
 		}
+        GoToLine( nReturnRow, TRUE );
 		Repaint( FALSE );
 		m_Buffer.EndEdit( nStartRow, nStartCol );
-	
 	}
 }
 
@@ -245,6 +245,7 @@ void CEdit::ReplaceAllInSelection()
 	{
 		int nStartCol, nStartRow, nEndCol, nEndRow;
 		m_Selection.GetNormalizedBufferSelection( nStartCol, nStartRow, nEndCol, nEndRow );
+		int nReturnRow = nStartRow;
 		m_Buffer.BeginEdit( nStartRow, nStartCol );
 		BOOL bFoundText = FALSE;
 		int nFirstRow = 0, nFirstCol = 0;
@@ -303,6 +304,10 @@ void CEdit::ReplaceAllInSelection()
 			// found occurrences of the find text.  Go to the location of the first bookmark
 			GoToLine( nFirstRow, TRUE );
 		}
+        else
+        {
+            GoToLine( nReturnRow, TRUE );
+        }
 		Repaint( FALSE );
 		m_Buffer.EndEdit( nStartRow, nStartCol );
 	}
