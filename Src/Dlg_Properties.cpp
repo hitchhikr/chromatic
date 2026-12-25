@@ -246,6 +246,7 @@ HWND FRMPropertiesChkUseFileDir;
 HWND FRMPropertiesChkCreateDrop;
 HWND FRMPropertiesChkSaveProjectState;
 HWND FRMPropertiesChkConfirmBeforeExit;
+HWND FRMPropertiesChkSaveFontWhenExiting;
 HWND FRMPropertiesPageLanguages;
 HWND FRMPropertiesTbLanguages;
 HWND FRMPropertiesLbLanguages;
@@ -1133,32 +1134,33 @@ void CreatePropPage4(HWND hParent)
 // Create fifth properties page
 void CreatePropPage5(HWND hParent)
 {
-    FRMPropertiesPageCodingHelp = CreateFrame(4, 26, 185, 123, hParent, "Coding help", 0, 0, 0);
-    FRMPropertiesPageExtrasLayouts2 = CreateFrame(4, 149, 185, 183, hParent, "Extras layouts", 0, 0, 0);
+    FRMPropertiesPageCodingHelp = CreateFrame(4, 26, 185, 118, hParent, "Coding help", 0, 0, 0);
+    FRMPropertiesPageExtrasLayouts2 = CreateFrame(4, 144, 185, 188, hParent, "Extras layouts", 0, 0, 0);
    
     FRMPropertiesChkAutoCorrectKeywords = CreateCheckBox(11, 18, 160, 15, FRMPropertiesPageCodingHelp, "Auto correct keywords", 22, 0, WS_TABSTOP, 0);
-    FRMPropertiesChkWinAPITooltipInfos = CreateCheckBox(11, 18 + (19 * 1), 160, 15, FRMPropertiesPageCodingHelp, "Display functions tooltips", 2, 0, WS_TABSTOP | WS_GROUP, 0);
-    CreateLabel(37, 18 + (19 * 2) + 3, 110, 15, FRMPropertiesPageCodingHelp, "lines in keywords list", 0, 0, 0, 0);
-    FRMPropertiesTxtAPILines = CreateTextBox(11, 18 + (19 * 2), 20, 20, FRMPropertiesPageCodingHelp, "", 3, 0, WS_TABSTOP | ES_NUMBER, WS_EX_STATICEDGE);
-    FRMPropertiesChkUseFncDB = CreateCheckBox(11, 18 + (19 * 3) + 5, 160, 15, FRMPropertiesPageCodingHelp, "Use functions database", 4, 0, WS_TABSTOP, 0);
-    FRMPropertiesChkUseConstDB = CreateCheckBox(11, 18 + + (19 * 4) + 5, 160, 15, FRMPropertiesPageCodingHelp, "Use constants database", 5, 0, WS_TABSTOP, 0);
+    FRMPropertiesChkWinAPITooltipInfos = CreateCheckBox(11, 18 + (18 * 1), 160, 15, FRMPropertiesPageCodingHelp, "Display functions tooltips", 2, 0, WS_TABSTOP | WS_GROUP, 0);
+    CreateLabel(37, 18 + (18 * 2) + 3, 110, 15, FRMPropertiesPageCodingHelp, "lines in keywords list", 0, 0, 0, 0);
+    FRMPropertiesTxtAPILines = CreateTextBox(11, 18 + (18 * 2), 20, 20, FRMPropertiesPageCodingHelp, "", 3, 0, WS_TABSTOP | ES_NUMBER, WS_EX_STATICEDGE);
+    FRMPropertiesChkUseFncDB = CreateCheckBox(11, 18 + (18 * 3) + 5, 160, 15, FRMPropertiesPageCodingHelp, "Use functions database", 4, 0, WS_TABSTOP, 0);
+    FRMPropertiesChkUseConstDB = CreateCheckBox(11, 18 + + (18 * 4) + 5, 160, 15, FRMPropertiesPageCodingHelp, "Use constants database", 5, 0, WS_TABSTOP, 0);
 
     FRMPropertiesChkShowSplash = CreateCheckBox(11, 19, 160, 15, FRMPropertiesPageExtrasLayouts2, "Show splash screen", 6, 0, WS_TABSTOP | WS_GROUP, 0);
-    FRMPropertiesChkTVSingle = CreateCheckBox(11, 19 + (18 * 1), 160, 15, FRMPropertiesPageExtrasLayouts2, "Single click expand treeview", 7, 0, WS_TABSTOP | WS_GROUP, 0);
-    FRMPropertiesChkTVTool = CreateCheckBox(11, 19 + (18 * 2), 160, 15, FRMPropertiesPageExtrasLayouts2, "Tooltips in treeview", 8, 0, WS_TABSTOP, 0);
-    FRMPropertiesChkRecentDoc = CreateCheckBox(11, 19 + (18 * 3), 160, 15, FRMPropertiesPageExtrasLayouts2, "Store in Windows docs", 9, 0, WS_TABSTOP, 0);
-    FRMPropertiesChkAutoOut = CreateCheckBox(11, 19 + (18 * 4), 160, 15, FRMPropertiesPageExtrasLayouts2, "Silent output", 10, 0, WS_TABSTOP, 0);
-    FRMPropertiesChkUseFileDir = CreateCheckBox(11, 19 + (18 * 5), 160, 15, FRMPropertiesPageExtrasLayouts2, "Use files directories", 11, 0, WS_TABSTOP, 0);
-    FRMPropertiesChkCreateDrop = CreateCheckBox(11, 19 + (18 * 6), 160, 15, FRMPropertiesPageExtrasLayouts2, "New window for dropped files", 12, 0, WS_TABSTOP, 0);
-    FRMPropertiesChkSaveProjectState = CreateCheckBox(11, 19 + (18 * 7), 160, 15, FRMPropertiesPageExtrasLayouts2, "Save project state", 13, 0, WS_TABSTOP, 0);
-    FRMPropertiesChkConfirmBeforeExit = CreateCheckBox(11, 19 + (18 * 8), 160, 15, FRMPropertiesPageExtrasLayouts2, "Confirm before exit", 14, 0, WS_TABSTOP, 0);
+    FRMPropertiesChkTVSingle = CreateCheckBox(11, 19 + (16 * 1), 160, 15, FRMPropertiesPageExtrasLayouts2, "Single click expand treeview", 7, 0, WS_TABSTOP | WS_GROUP, 0);
+    FRMPropertiesChkTVTool = CreateCheckBox(11, 19 + (16 * 2), 160, 15, FRMPropertiesPageExtrasLayouts2, "Tooltips in treeview", 8, 0, WS_TABSTOP, 0);
+    FRMPropertiesChkRecentDoc = CreateCheckBox(11, 19 + (16 * 3), 160, 15, FRMPropertiesPageExtrasLayouts2, "Store in Windows docs", 9, 0, WS_TABSTOP, 0);
+    FRMPropertiesChkAutoOut = CreateCheckBox(11, 19 + (16 * 4), 160, 15, FRMPropertiesPageExtrasLayouts2, "Silent output", 10, 0, WS_TABSTOP, 0);
+    FRMPropertiesChkUseFileDir = CreateCheckBox(11, 19 + (16 * 5), 160, 15, FRMPropertiesPageExtrasLayouts2, "Use files directories", 11, 0, WS_TABSTOP, 0);
+    FRMPropertiesChkCreateDrop = CreateCheckBox(11, 19 + (16 * 6), 160, 15, FRMPropertiesPageExtrasLayouts2, "New window for dropped files", 12, 0, WS_TABSTOP, 0);
+    FRMPropertiesChkSaveProjectState = CreateCheckBox(11, 19 + (16 * 7), 160, 15, FRMPropertiesPageExtrasLayouts2, "Save project state", 13, 0, WS_TABSTOP, 0);
+    FRMPropertiesChkConfirmBeforeExit = CreateCheckBox(11, 19 + (16 * 8), 160, 15, FRMPropertiesPageExtrasLayouts2, "Confirm before exit", 14, 0, WS_TABSTOP, 0);
+    FRMPropertiesChkSaveFontWhenExiting = CreateCheckBox(11, 19 + (16 * 9), 160, 15, FRMPropertiesPageExtrasLayouts2, "Save font when exiting", 15, 0, WS_TABSTOP, 0);
 
-    FRMPropertiesPageLanguages = CreateFrame(191, 26, 234, 306, hParent, "Languages", 15, &FRMPropertiesFrameLanguages, 0);
+    FRMPropertiesPageLanguages = CreateFrame(191, 26, 234, 306, hParent, "Languages", 16, &FRMPropertiesFrameLanguages, 0);
 
     FRMPropertiesTbLanguages = CreateToolBar(396, 16 + 27, 25, 136,
                                              hParent,
                                              GlobalImageList1,
-                                             16, -1, 0,
+                                             17, -1, 0,
                                              TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBSTYLE_WRAPABLE | WS_TABSTOP | TBS_FIXEDLENGTH,
                                              0);
     ToolBarAddButton(FRMPropertiesTbLanguages, "", EXT_REPLACE_LANG, ICON_REPLACE, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
@@ -1167,13 +1169,13 @@ void CreatePropPage5(HWND hParent)
     ToolBarAddSeparator(FRMPropertiesTbLanguages, 0);
     ToolBarAddButton(FRMPropertiesTbLanguages, "", EXT_UP_LANG, ICON_UP, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
     ToolBarAddButton(FRMPropertiesTbLanguages, "", EXT_DOWN_LANG, ICON_DOWN, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
-    FRMPropertiesLbLanguages = CreateListBox(4, 16, 199, 143, FRMPropertiesPageLanguages, 17, 0, 0, WS_TABSTOP | WS_HSCROLL, WS_EX_STATICEDGE);
+    FRMPropertiesLbLanguages = CreateListBox(4, 16, 199, 143, FRMPropertiesPageLanguages, 18, 0, 0, WS_TABSTOP | WS_HSCROLL, WS_EX_STATICEDGE);
     
     FRMPropertiesLbLanguageFile = CreateLabel(5, 158, 195, 15, FRMPropertiesPageLanguages, "Filename", 0, 0, 0, 0);
-    FRMPropertiesTxtLanguageFile = CreateTextBox(5, 170, 224, 20, FRMPropertiesPageLanguages, "", 18, 0, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
+    FRMPropertiesTxtLanguageFile = CreateTextBox(5, 170, 224, 20, FRMPropertiesPageLanguages, "", 19, 0, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
     
     FRMPropertiesLbLanguageExtensions = CreateLabel(5, 188, 195, 15, FRMPropertiesPageLanguages, "Extensions", 0, 0, 0, 0);
-    FRMPropertiesTxtLanguageExtensions = CreateTextBox(5, 200, 224, 20, FRMPropertiesPageLanguages, "", 19, 0, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
+    FRMPropertiesTxtLanguageExtensions = CreateTextBox(5, 200, 224, 20, FRMPropertiesPageLanguages, "", 20, 0, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
 
     FRMPropertiesLbLanguageDescName = CreateLabel(5, 222, 195, 15, FRMPropertiesPageLanguages, "", 0, 0, 0, 0);
     FRMPropertiesLbLanguageDescCopyright = CreateLabel(5, 237, 195, 15, FRMPropertiesPageLanguages, "", 0, 0, 0, 0);
@@ -1435,6 +1437,8 @@ void FillProperties(void)
     if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkSaveProjectState, FRMPropertiesRetVal.Get_Long());
     FRMPropertiesRetVal = IniReadKey("Layout", "ConfirmBeforeExit", MainIniFile);
     if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkConfirmBeforeExit, FRMPropertiesRetVal.Get_Long());
+    FRMPropertiesRetVal = IniReadKey("Layout", "SaveFontWhenExiting", MainIniFile);
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkSaveFontWhenExiting, FRMPropertiesRetVal.Get_Long());
     // Load building steps
     FRMPropertiesRetVal = IniReadKey("Layout", "StepRes", MainIniFile);
     if(FRMPropertiesRetVal.Len() != 0) ListViewSetItemCheckbox(FRMStepListView, 0, FRMPropertiesRetVal.Get_Long());
@@ -1469,8 +1473,11 @@ void FillProperties(void)
 // Save the current font
 void SaveFont(void)
 {
-	IniWriteKey("Layout", "FontName", CurFontName, MainIniFile);
-    IniWriteKey("Layout", "FontSize", CurFontSize, MainIniFile);
+    if(IniReadBoolKey("Layout", "SaveFontWhenExiting", MainIniFile))
+	{
+		IniWriteKey("Layout", "FontName", CurFontName, MainIniFile);
+		IniWriteKey("Layout", "FontSize", CurFontSize, MainIniFile);
+	}
 }
 
 // -----------------------------------------------------------------------
@@ -1647,6 +1654,7 @@ void SavePrefs(void)
     IniWriteKey("Layout", "NewWindowOnDrop", CheckBoxGetState(FRMPropertiesChkCreateDrop), MainIniFile);
     IniWriteKey("Layout", "SaveProjectState", CheckBoxGetState(FRMPropertiesChkSaveProjectState), MainIniFile);
     IniWriteKey("Layout", "ConfirmBeforeExit", CheckBoxGetState(FRMPropertiesChkConfirmBeforeExit), MainIniFile);
+    IniWriteKey("Layout", "SaveFontWhenExiting", CheckBoxGetState(FRMPropertiesChkSaveFontWhenExiting), MainIniFile);
 
     // Default backup directory
     TmpBakDir = ControlGetText(FRMPropertiesTxtBackupDir);
