@@ -132,7 +132,7 @@ template<class T>
 class CSplitterBar
 {
 public:
-    LONG m_cxySplitter;
+    int m_cxySplitter;
     bool m_bTracking;
     bool m_bDragging;
     static HCURSOR s_hVertCursor;

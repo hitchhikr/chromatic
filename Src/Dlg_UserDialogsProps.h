@@ -63,8 +63,8 @@
 void CALLBACK FrmUserDiagPropsInitProc(HWND hWnd);
 LRESULT CALLBACK FrmUserDiagPropsProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void FillPropertiesStrings(void);
-long AllocSubListBox(CStr StringToStore);
-void FillPropertiesListbox(long Entries);
+int AllocSubListBox(CStr StringToStore);
+void FillPropertiesListbox(int Entries);
 LRESULT CALLBACK PropBooleanHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK PropComboHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK PropFileHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
@@ -73,7 +73,7 @@ LRESULT CALLBACK PropSubComboHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lP
 LRESULT CALLBACK PropEditHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK PropListboxHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK PropSubListboxHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
-void RefreshProperty(long Position, long Value);
+void RefreshProperty(int Position, int Value);
 
 void Prop_DialogDimWidth(void);
 void Prop_DialogDimHeight(void);

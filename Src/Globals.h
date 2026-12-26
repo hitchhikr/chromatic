@@ -89,15 +89,15 @@ typedef struct
 // Variables
 extern HWND CurrentForm;
 extern CStr CurrentLanguage;
-extern long NbForms;
+extern int NbForms;
 extern CList <char *> RegisteredExts;
 extern CStr CurrentDir;
 extern CStr NotifiedCurrentdir;
-extern long DirChangedNotify;
+extern int DirChangedNotify;
 extern CStr LanguageToOpen;
 extern CStr FileToOpen;
 extern CStr FileUnderCursor;
-extern long LoadResultGlob;
+extern int LoadResultGlob;
 extern CStr PassValueSnippet;
 extern CStr PassValueTemplate;
 
@@ -105,7 +105,7 @@ extern CStr MSDNDir;
 extern CStr MSDNWord;
 
 extern CStr WorkSpaceFileName;
-extern long WorkSpaceNumber;
+extern int WorkSpaceNumber;
 
 extern CStr LastLoadDir;
 extern CStr LastLoadAsDBDir;
@@ -137,22 +137,22 @@ extern CList <char *> RecentsPrj;
 extern CStr TextToOp;
 extern CStr TextToOpEnd;
 
-extern long FoundOpened;
+extern int FoundOpened;
 extern HWND FoundOpenedhWnd;
 extern CStr SearchFileName;
 //extern char *TabHex[16 + 1];
 extern char *TabRc[16 + 1];
 extern char *TabRcComma[16 + 1];
 extern char *TabRcCommaEnd[16 + 1];
-extern long TabConvHexCoher[23 + 1];
+extern int TabConvHexCoher[23 + 1];
 extern CStr TabLangRc[87 + 1];
 extern char *TabAccelerators[84 + 1];
 
 // -----------------------------------------------------------------------
 // Startup variables
-extern long AppVersion;
-extern long AppRevMaj;
-extern long AppRevMin;
+extern int AppVersion;
+extern int AppRevMaj;
+extern int AppRevMin;
 extern CStr AppPath;
 extern CStr VersionString;
 extern CStr AppTitle;
@@ -162,14 +162,14 @@ extern CStr AppCredits;
 extern CStr PassedFile;
 extern HANDLE BroadCastMutex;
 extern UINT BroadCastMessage;
-extern long AddOnMessage;
+extern int AddOnMessage;
 
 extern CList <char *> SnipArray;
 extern CList <char *> TemplatesArray;
 extern CList <char *> LUAArray;
 extern CList <char *> RunProgArray;
 extern CList <char *> FavoritesArray;
-extern long OldCursor;
+extern int OldCursor;
 
 // -----------------------------------------------------------------------
 // Public directories
@@ -204,55 +204,55 @@ extern char *DirsRepl[DIR_MAX + 1];
 
 // -----------------------------------------------------------------------
 // CodeMax preferences
-extern long ShowStatusbar;
-extern long ShowProjetDockWin;
-extern long ShowWindowsDockWin;
-extern long ShowOutputDockWin;
-extern long ShowDebugDockWin;
-extern long ShowRegistersDockWin;
-extern long LeftM;
-extern long White;
-extern long ShowH;
-extern long SyntaxH;
-extern long OutputDates;
-extern long IndentScope;
-extern long EnDragDrop;
-extern long Remember;
-extern long LineTTip;
-extern long APITTip;
-extern long Smooth;
-extern long CursorFollow;
-extern long AcceptFiles;
-extern long ItalicFont;
-extern long Wrap;
-extern long AutoSaveDelay;
-extern long VerboseSave;
-extern long AutoSave;
-extern long AutoExpand;
-extern long CreateBak;
-extern long DecorateBak;
-extern long HorizSplit;
-extern long DetectChange;
-extern long AutoCorrectKey;
-extern long MaxRecent;
-extern long MaxRecentPrj;
-extern long LnStyle;
-extern long LnStart;
-extern long Tabulations;
+extern int ShowStatusbar;
+extern int ShowProjetDockWin;
+extern int ShowWindowsDockWin;
+extern int ShowOutputDockWin;
+extern int ShowDebugDockWin;
+extern int ShowRegistersDockWin;
+extern int LeftM;
+extern int White;
+extern int ShowH;
+extern int SyntaxH;
+extern int OutputDates;
+extern int IndentScope;
+extern int EnDragDrop;
+extern int Remember;
+extern int LineTTip;
+extern int APITTip;
+extern int Smooth;
+extern int CursorFollow;
+extern int AcceptFiles;
+extern int ItalicFont;
+extern int Wrap;
+extern int AutoSaveDelay;
+extern int VerboseSave;
+extern int AutoSave;
+extern int AutoExpand;
+extern int CreateBak;
+extern int DecorateBak;
+extern int HorizSplit;
+extern int DetectChange;
+extern int AutoCorrectKey;
+extern int MaxRecent;
+extern int MaxRecentPrj;
+extern int LnStyle;
+extern int LnStart;
+extern int Tabulations;
 extern CStr CurFontName;
-extern long CurFontSize;
-extern long CurFontBold;
+extern int CurFontSize;
+extern int CurFontBold;
 extern HFONT CurFontHandle;
-extern long AutoMaximizeChilds;
-extern long AutoClearOut;
+extern int AutoMaximizeChilds;
+extern int AutoClearOut;
 extern COLORREF CurBackColor;
 extern COLORREF CurNormTextColor;
 extern COLORREF CurHighTextColor;
 extern COLORREF CurMarginColor;
 extern COLORREF CurLineColor;
-extern long UseTVToolTips;
-extern long UseWinRecent;
-extern long FirstStart;
+extern int UseTVToolTips;
+extern int UseWinRecent;
+extern int FirstStart;
 
 // -----------------------------------------------------------------------
 // PSApi imports
@@ -262,9 +262,9 @@ extern BOOL (__stdcall *Ptr_InitializeProcessForWsWatch)(HANDLE);
 
 // -----------------------------------------------------------------------
 // User commands variables
-extern long UserArgs;
+extern int UserArgs;
 extern CStr CommandToEx;
-extern long ArgRequired;
+extern int ArgRequired;
 extern CStr EnteredArg;
 
 extern COLORREF LangNumbersColor;
@@ -281,7 +281,7 @@ extern COLORREF LangColorGColor;
 extern COLORREF LangColorHColor;
 extern COLORREF APIColor;
 
-extern long NbrCmds;
+extern int NbrCmds;
 extern CList <HWND> MainMenuH;
 extern CList <char *> MenusCmds;
 extern CList <char *> MenusCmdsLbl;
@@ -295,28 +295,28 @@ extern CStr EmulTxtToRep;
 // -----------------------------------------------------------------------
 // Search variables
 // Search processed or not ?
-extern long OkSearch;
+extern int OkSearch;
 extern CStr LastSearch;
 extern CStr LastWild;
-extern long LastSearchFiles;
-extern long LastSearchLines;
-extern long ProcLines;
+extern int LastSearchFiles;
+extern int LastSearchLines;
+extern int ProcLines;
 extern CStr ProcType;
 
 extern CStr CurrentFileOpen;
 extern CStr CurrentFileOpenBis;
-extern long CurrentFilePointer;
-extern long CurrentFileSize;
-extern long CurrentFilePointerBis;
-extern long CurrentFileSizeBis;
-extern long CurrentFilePointerBisL;
-extern long CurrentFileSizeBisL;
-extern long CurrentFileLines;
+extern int CurrentFilePointer;
+extern int CurrentFileSize;
+extern int CurrentFilePointerBis;
+extern int CurrentFileSizeBis;
+extern int CurrentFilePointerBisL;
+extern int CurrentFileSizeBisL;
+extern int CurrentFileLines;
 extern char *CurrentFileCLine;
-extern long CurrentFileLineLen;
+extern int CurrentFileLineLen;
 extern CStr CurrentFileDat;
 extern CStr CurrentFileSearchKey;
-extern long CurrentRetriPosition;
+extern int CurrentRetriPosition;
 
 #define NBR_VARS 78 - 1
 extern CList <char *> TabCheckVars;
@@ -336,32 +336,32 @@ extern CStr VarProcToSearch;
 extern CStr VarProcToSearchReal;
 extern CStr VarProcText;
 extern CStr VarProcTextStrip;
-extern long VarProcFound;
-extern long VarProcFoundPos;
-extern long VarProcFoundLine;
-extern long VarProcFoundLineAddr;
+extern int VarProcFound;
+extern int VarProcFoundPos;
+extern int VarProcFoundLine;
+extern int VarProcFoundLineAddr;
 extern CStr VarProcFoundLineTxt;
 extern HWND VarProcFoundhwnd;
 
 // -----------------------------------------------------------------------
 // Projects variables
-extern long ForcePrj;
+extern int ForcePrj;
 
 // -----------------------------------------------------------------------
 // Dos output datas
 extern STARTUPINFO MyProcStartup;
 extern PROCESS_INFORMATION MyProcInfos;
 
-extern long RefreshProperties;
+extern int RefreshProperties;
 extern CStr RetVal;
 
 extern HANDLE PipeIn;
 extern HANDLE PipeOut;
 
-extern long ExternModified;
+extern int ExternModified;
 extern CList <HWND> ModifiedArrayhWnd;
-extern long QuitNotif;
-extern long InQuitProc;
+extern int QuitNotif;
+extern int InQuitProc;
 
 extern CList <char *> LastOpened;
 extern CList <int> LastOpenedLine;
@@ -389,30 +389,30 @@ extern CStr MsgBoxStr;
 extern CList <char *> FilesList;
 extern CList <HWND> FilesListhWnd;
 
-extern long RefreshSBStat;
+extern int RefreshSBStat;
 
-extern long SBFlags[7 + 1];
-extern long SBPosX[7 + 1];
-extern long SBPosY[7 + 1];
+extern int SBFlags[7 + 1];
+extern int SBPosX[7 + 1];
+extern int SBPosY[7 + 1];
 
 // -----------------------------------------------------------------------
 // OS infos
-extern long WindowsNT;
-extern long Windows2K;
-extern long WindowsXP;
-extern long Windows7;
+extern int WindowsNT;
+extern int Windows2K;
+extern int WindowsXP;
+extern int Windows7;
 
-extern long FullScreenMode;
-extern long SysTrayMode;
-extern long XPosToRestore;
-extern long YPosToRestore;
-extern long XToRestore;
-extern long YToRestore;
+extern int FullScreenMode;
+extern int SysTrayMode;
+extern int XPosToRestore;
+extern int YPosToRestore;
+extern int XToRestore;
+extern int YToRestore;
 
-extern long NotifGrepError;
-extern long NotifDirStructureError;
+extern int NotifGrepError;
+extern int NotifDirStructureError;
 
-extern long Buttons_StaticEdge;
+extern int Buttons_StaticEdge;
 
 extern CStr ConversionStringHead;
 extern CStr ConversionStringBody;
@@ -428,7 +428,7 @@ extern WNDPROC CurrentMDIChildProc;
 extern WNDPROC CurrentCodeMaxProc;
 extern WNDPROC CurrentMDIProc;
 
-extern long PrimaryMDIChildInitProc;
+extern int PrimaryMDIChildInitProc;
 extern WNDPROC PrimaryMDIChildProc;
 extern WNDPROC PrimaryCodeMaxProc;
 extern WNDPROC PrimaryMDIProc;
@@ -438,8 +438,8 @@ extern CList <int> ChildsLVPos;
 
 extern CStr EnteredCustComment;
 
-extern long FncBase;
-extern long ConstBase;
+extern int FncBase;
+extern int ConstBase;
 
 extern CStr TipFileName;
 

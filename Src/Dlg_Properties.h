@@ -74,13 +74,13 @@ extern COLORREF Prof_ColorGValue;
 // FRMPropertiesColExtraHighLight3
 extern COLORREF Prof_ColorHValue;
 
-extern long Prof_ItalicComment;
+extern int Prof_ItalicComment;
 
-extern long FRMPropertiesFirstTab;
+extern int FRMPropertiesFirstTab;
 
 extern CM_RANGE LineRange;
 extern CStr NewAccountName;
-extern long FRMPropertiesInFtpCreation;
+extern int FRMPropertiesInFtpCreation;
 
 extern CStr PrefsGenProg;
 extern CStr PrefsGenCmd;
@@ -116,19 +116,19 @@ void GetGenProtoProg(void);
 void FRMPropertiesSelectFont(void);
 void FRMPropertiesChooseROOTDIR(HWND hwnd);
 void LoadColorsProfile(CStr ProfileName);
-long SaveColorsProfile(CStr ProfileName);
+int SaveColorsProfile(CStr ProfileName);
 void SetLines(HWND hWnd);
-long FRMPropertiesGetCurrentLineNumber(HWND hwnd);
+int FRMPropertiesGetCurrentLineNumber(HWND hwnd);
 void FRMPropertiesSetItalicComments(HWND hwnd, int Italic);
 void FRMPropertiesSetCodeMaxColors(HWND hwnd);
 void FRMPropertiesSelectBakDir(void);
 void FRMProPertiesConfineCaret(void);
 void RefreshChilds(void);
-int CALLBACK EnumRefreshChilds(HWND hWnd, long lParam);
+int CALLBACK EnumRefreshChilds(HWND hWnd, int lParam);
 void BuildFTP(HWND hComboBox);
 void FillFTPProps(void);
 void ResetFTPProps(void);
-void SetAnonymousState(long DontFocus);
+void SetAnonymousState(int DontFocus);
 void SaveFTPProps(void);
 void FRMPropertiesChangeCurrentTab(void);
 void DeleteAccountFromIni(CStr AccountToDelete);

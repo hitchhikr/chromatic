@@ -46,13 +46,13 @@
 // -----------------------------------------------------------------------
 // Variables
 HWND FRMAcceleratorshwnd;
-long EditAccelerators;
-long AccelBase;
+int EditAccelerators;
+int AccelBase;
 CStr AcceleratorsTitle;
 CStr AcceleratorsFileToEdit;
 CStr AcceleratorsBaseToEdit;
 HWND FRMAcceleratorsListview;
-long LVAcceleratorsInEdit;
+int LVAcceleratorsInEdit;
 HWND FRMAcceleratorsOk;
 HWND FRMAcceleratorsCancel;
 HWND FRMAcceleratorsToolbar;
@@ -67,7 +67,7 @@ HWND FRMAcceleratorsGetKey;
 // Create an empty accelerators resource
 void CreateAccelerators(void)
 {
-    long EntryAccCount = 0;
+    int EntryAccCount = 0;
 
     EditAccelerators = 0;
     EntryAccCount = TreeViewGetChildItemsCount(hTreeView, hTreeViewAccelerators);
@@ -97,19 +97,19 @@ void EditAcceleratorsTable(CStr AcceleratorsEditBase, CStr AcceleratorsFile)
 int CALLBACK FRMAcceleratorsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     PAINTSTRUCT EnterValuePs;
-    long CurrentSelected = 0;
-    long OldSelected = 0;
+    int CurrentSelected = 0;
+    int OldSelected = 0;
     CStr AccelToPut;
     HWND LvEdit = 0;
     CStr AccelText;
-    long CurrentSelectedAccel = 0;
+    int CurrentSelectedAccel = 0;
     int i = 0;
-    long LV_TextbStyle = 0;
+    int LV_TextbStyle = 0;
     CStr CurrentKe;
-    long PosInKey = 0;
-    long CurCtrlState = 0;
-    long CurAltState = 0;
-    long CurShiftState = 0;
+    int PosInKey = 0;
+    int CurCtrlState = 0;
+    int CurAltState = 0;
+    int CurShiftState = 0;
     CStr CurrentAccelFromIni;
     CStr CurrentAccelCmdFromIni;
     NM_LISTVIEW SelLV;
@@ -330,7 +330,7 @@ GetCurrentAccel:                BufString = CurrentKe.Mid(PosInKey, 5);
                     case ACCELDELETE:
                         OldSelected = ListViewGetSelItem(FRMAcceleratorsListview, -1);
                         ListViewDeleteItem(FRMAcceleratorsListview, ListViewGetSelItem(FRMAcceleratorsListview, -1));
-                        if((long) OldSelected > (long) (ListViewItemCount(FRMAcceleratorsListview) - 1)) OldSelected = ListViewItemCount(FRMAcceleratorsListview) - 1;
+                        if((int) OldSelected > (int) (ListViewItemCount(FRMAcceleratorsListview) - 1)) OldSelected = ListViewItemCount(FRMAcceleratorsListview) - 1;
                         ListViewSetItemSel(FRMAcceleratorsListview, OldSelected);
                         if(ListViewItemCount(FRMAcceleratorsListview) != 0)
                         {
@@ -399,10 +399,10 @@ LRESULT CALLBACK LVAcceleratorsHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM 
 
 // -----------------------------------------------------------------------
 // Check the validity of an accelerator entry
-long CheckAcceleratorValidity(CStr AccelToCheck)
+int CheckAcceleratorValidity(CStr AccelToCheck)
 {
     int i = 0;
-    long FoundVirtualKey = 0;
+    int FoundVirtualKey = 0;
     
     if(AccelToCheck.Len() == 0) return(0);
     FoundVirtualKey = 0;
@@ -420,13 +420,13 @@ long CheckAcceleratorValidity(CStr AccelToCheck)
 
 // -----------------------------------------------------------------------
 // Check validity of accelerators list
-long CheckAcceCList(void)
+int CheckAcceCList(void)
 {
-    long ReturnValue = 1;
+    int ReturnValue = 1;
     CStr AccelToCheck;
     int i = 0;
     
-    for(i = 0; i <= (long) (ListViewItemCount(FRMAcceleratorsListview) - 1); i++)
+    for(i = 0; i <= (int) (ListViewItemCount(FRMAcceleratorsListview) - 1); i++)
     {
         AccelToCheck = ListViewGetItemText(FRMAcceleratorsListview, i, 0);
         if(AccelToCheck.Len() == 0)
@@ -464,7 +464,7 @@ void CreateNewAcceleratorsFile(void)
     FileWriteLine(AccelFileHandle, "[ACCELDAT]");
     FileClose(AccelFileHandle);
     EntryToAdd = AccelName + (CStr) " (" + (CStr) AccelFileName + (CStr) ")";
-    for(i = 0; i <= (long) (ListViewItemCount(FRMAcceleratorsListview) - 1); i++)
+    for(i = 0; i <= (int) (ListViewItemCount(FRMAcceleratorsListview) - 1); i++)
     {
         IniWriteKey("ACCELDAT", "ACCEL" + (CStr) StringNumberComplement(i, 3).Get_String(),
                       ListViewGetItemText(FRMAcceleratorsListview, i, 1), AccelFileName);
@@ -492,7 +492,7 @@ void SaveAcceleratorsFile(void)
         FileWriteLine(AccelFileHandle, "");
         FileWriteLine(AccelFileHandle, "[ACCELDAT]");
         FileClose(AccelFileHandle);
-        for(i = 0; i <= (long) ListViewItemCount(FRMAcceleratorsListview) - 1; i++)
+        for(i = 0; i <= (int) ListViewItemCount(FRMAcceleratorsListview) - 1; i++)
         {
             IniWriteKey("ACCELDAT", "ACCEL" + (CStr) StringNumberComplement(i, 3).Get_String(), ListViewGetItemText(FRMAcceleratorsListview, i, 1), AcceleratorsFileToEdit);
             IniWriteKey("ACCELDAT", "COMMAND" + (CStr) StringNumberComplement(i, 3).Get_String(), ListViewGetItemText(FRMAcceleratorsListview, i, 0), AcceleratorsFileToEdit);

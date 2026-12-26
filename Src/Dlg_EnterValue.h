@@ -44,7 +44,7 @@
 
 // -----------------------------------------------------------------------
 // Public functions declarations
-CStr MiscInputBox(HWND hParent, CStr NameTitle, long Icon, CStr ValueToPass,
-                  long PromptLen, long PromptType, CStr PromptIniKey);
+CStr MiscInputBox(HWND hParent, CStr NameTitle, int Icon, CStr ValueToPass,
+                  int PromptLen, int PromptType, CStr PromptIniKey);
 
 #endif

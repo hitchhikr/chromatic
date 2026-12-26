@@ -4,7 +4,7 @@
 #include "hkeyctrl.h"
 
 extern HINSTANCE hInstance;
-LPBYTE CEdit::g_Macros[ CM_MAX_MACROS ];
+MacroInfo CEdit::g_Macros[ CM_MAX_MACROS ];
 
 void CEdit::PlayMacro( int nMacro )
 {
@@ -21,7 +21,7 @@ void CEdit::PlayMacro( int nMacro )
 		SetMode( eMacroPlayback );
 		m_bAbortMacro = FALSE;
 
-		m_pActiveMacro = g_Macros[ nMacro ];
+		m_pActiveMacro = g_Macros[ nMacro ].Buffer;
 		if ( m_pActiveMacro )
 		{
 			CDelayRepaint delay( this );
@@ -32,7 +32,7 @@ void CEdit::PlayMacro( int nMacro )
 			m_pActiveMacro += 2;
 			#endif
 
-			int nSize = ( int ) ( *( DWORD * )m_pActiveMacro );
+			int nSize = ( int ) ( *( DWORD * ) m_pActiveMacro );
 			m_pActiveMacro += sizeof( DWORD );
 
 			LPBYTE pMacroEnd = m_pActiveMacro + nSize;
@@ -82,9 +82,9 @@ void CEdit::RecordMacro( BOOL bAbortRecording )
 			LPBYTE pMacro = NULL;
 			if ( cbCmds && !m_bAbortMacro )
 			{
-				int nMacro;
-				CM_HOTKEY cmHotKey;
-				if ( PromptUserToSaveMacro( nMacro, cmHotKey ) )
+				SaveMacroInfo info;
+				//CM_HOTKEY cmHotKey;
+				if ( PromptUserToSaveMacro( info, NULL ) )
 				{
 					// embed the macro version number and unicode state
 					//
@@ -103,13 +103,14 @@ void CEdit::RecordMacro( BOOL bAbortRecording )
 					*( DWORD * )( m_pMacroRecordBuffer + 2 ) = cbCmds;
 					pMacro = ( LPBYTE ) malloc( cbMacro );
 					memcpy( pMacro, m_pMacroRecordBuffer, cbMacro );
-					if ( g_Macros[ nMacro ] )
+					if ( g_Macros[ info.nMacro ].Buffer )
 					{
-						free( g_Macros[ nMacro ] );
+						free( g_Macros[ info.nMacro ].Buffer );
 					}
-					g_Macros[ nMacro ] = pMacro;
+					g_Macros[ info.nMacro ].Buffer = pMacro;
+					memcpy(g_Macros[ info.nMacro ].sMacroName, info.sMacroName, sizeof(info.sMacroName));
 
-					RegisterHotKey( cmHotKey, ( WORD ) ( CMD_PLAYMACRO1 + nMacro ) );
+					//RegisterHotKey( cmHotKey, ( WORD ) ( CMD_PLAYMACRO1 + info.nMacro ) );
 
 					bNotifyPropsChange = TRUE;
 				}
@@ -212,7 +213,7 @@ BOOL CALLBACK RecordMacroDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM
 			SetWindowPos( hWndDlg,
 			              NULL,
 						  rcEdit.right - ( rcDlg.right - rcDlg.left ) - 10, 
-						  rcEdit.top + 10, 
+						  rcEdit.top + 10,
 						  -1, 
 						  -1, 
 						  SWP_SHOWWINDOW | SWP_NOZORDER | SWP_NOSIZE | SWP_NOACTIVATE );
@@ -228,6 +229,7 @@ BOOL CALLBACK RecordMacroDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM
 			bProcessed = TRUE;
 			break;
 		}
+
 		case WM_COMMAND:
 		{
 			WORD wID = LOWORD(wParam);  
@@ -269,15 +271,9 @@ void CEdit::DisplayRecordMacroDialog( BOOL bShow )
 	}
 }
 
-typedef struct
-{
-	CEdit *pCtrl;
-	int nMacro;
-	CM_HOTKEY cmHotKey;
-} SaveMacroInfo;
-
 BOOL CALLBACK SaveMacroDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam )
 {
+	int NameLen;
 	SaveMacroInfo *pInfo = ( SaveMacroInfo * )GetWindowLong( hWndDlg, GWL_USERDATA );
 
 	BOOL bProcessed = FALSE;
@@ -289,20 +285,21 @@ BOOL CALLBACK SaveMacroDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM l
 			( ( SaveMacroInfo * ) lParam )->pCtrl->RestoreDlgPos( hWndDlg, IDD_SAVE_MACRO );
 			SetWindowLong( hWndDlg, GWL_USERDATA, lParam );
 			HWND hWndCombo = GetDlgItem( hWndDlg, IDC_MACROS );
-			HWND hWndHotKey = GetDlgItem( hWndDlg, IDC_HOTKEY );
+			HWND hWndMacroName = GetDlgItem( hWndDlg, IDC_MACRO_NAME );
 
 			TCHAR szMacro[ 150 ];
 			TCHAR szNum[ 5 ];
-			TCHAR szHotKey[ 100 ];
+//			TCHAR szHotKey[ 100 ];
 			int nSel = -1;
 			for ( int i = 0; i < CM_MAX_MACROS; i++ )
 			{
 				_itot( 1 + i, szNum, 10 );
 				_tcscpy( szMacro, szNum );
 				_tcscat( szMacro, _T(" : ") );
-				if ( pInfo->pCtrl->g_Macros[ i ] )
+				if ( pInfo->pCtrl->g_Macros[ i ].Buffer )
 				{
-					int nHotKeys = CEdit::FindHotKeysForCommand( ( WORD ) ( CMD_PLAYMACRO1 + i ), NULL );
+					_tcscat( szMacro, pInfo->pCtrl->g_Macros[ i ].sMacroName );
+					/*int nHotKeys = CEdit::FindHotKeysForCommand( ( WORD ) ( CMD_PLAYMACRO1 + i ), NULL );
 					if ( nHotKeys )
 					{
 						CM_HOTKEY *pHotKeys = new CM_HOTKEY[ nHotKeys ];
@@ -315,24 +312,23 @@ BOOL CALLBACK SaveMacroDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM l
 					else
 					{
 						goto unassigned;
-					}
+					}*/
 				}
 				else
 				{
-					unassigned:
+//					unassigned:
 					_tcscat( szMacro, LoadStringPtr( IDS_UNASSIGNED ) );
 					if ( nSel == -1 )
 					{
 						nSel = i;
 					}
 				}
-				SendMessage( hWndCombo, CB_ADDSTRING, 0, ( LPARAM )szMacro );
+				SendMessage( hWndCombo, CB_ADDSTRING, 0, ( LPARAM ) szMacro );
 			}
 			nSel = ( ( nSel == -1 ) ? 0 : nSel );
 			SendMessage( hWndCombo, CB_SETCURSEL, nSel, 0 );
-			SendMessage( hWndHotKey, HOTM_SETHOTKEY, 0, 0 );
-			SendMessage( hWndDlg, WM_COMMAND, MAKEWPARAM( IDC_HOTKEY, EN_CHANGE ), 0 );
-
+			SendMessage(hWndMacroName, EM_LIMITTEXT, 20, (LPARAM) 0);
+			SendMessage( hWndDlg, WM_COMMAND, MAKEWPARAM( IDC_MACRO_NAME, EN_CHANGE ), 0 );
 			return TRUE;
 		}
 
@@ -344,15 +340,29 @@ BOOL CALLBACK SaveMacroDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM l
 			{
 				case BN_CLICKED:
 				{
-					if ( !SendMessage( GetDlgItem( hWndDlg, IDC_HOTKEY ), HOTM_QUERYEATCOMMAND, 0, 0 ) )
+					if ( !SendMessage( GetDlgItem( hWndDlg, IDC_MACRO_NAME ), HOTM_QUERYEATCOMMAND, 0, 0 ) )
 					{
 						switch ( wID )
 						{
 							case IDOK:
 							{
-								pInfo->nMacro = SendMessage( GetDlgItem( hWndDlg, IDC_MACROS ), CB_GETCURSEL, 0, 0 );
-								SendMessage( GetDlgItem( hWndDlg, IDC_HOTKEY ), HOTM_GETHOTKEY, 0, ( LPARAM ) &pInfo->cmHotKey );
-								BOOL bBadHotKey = FALSE;
+								NameLen = SendMessage(GetDlgItem( hWndDlg, IDC_MACRO_NAME ), WM_GETTEXTLENGTH, (WPARAM) 0, (LPARAM) 0);
+								if(NameLen > 0 && NameLen <= 20)
+								{
+									memset(pInfo->sMacroName, 0, sizeof(pInfo->sMacroName));
+									SendMessage(GetDlgItem( hWndDlg, IDC_MACRO_NAME ), WM_GETTEXT, NameLen + 1, (LPARAM) pInfo->sMacroName);
+									pInfo->nMacro = SendMessage( GetDlgItem( hWndDlg, IDC_MACROS ), CB_GETCURSEL, 0, 0 );
+									pInfo->pCtrl->SetMacro( pInfo->nMacro, NULL );
+									pInfo->pCtrl->SaveDlgPos( hWndDlg, IDD_SAVE_MACRO );
+									EndDialog( hWndDlg, IDOK );
+							    }
+								else
+								{
+									SetFocus(GetDlgItem( hWndDlg, IDC_MACRO_NAME ));
+								}
+
+								//SendMessage( GetDlgItem( hWndDlg, IDC_MACRO_NAME ), HOTM_GETHOTKEY, 0, ( LPARAM ) &sMacroName );
+								/*BOOL bBadHotKey = FALSE;
 								int nHotKeys = CEdit::FindHotKeysForCommand( CMD_RECORDMACRO, NULL );
 								if ( nHotKeys )
 								{
@@ -371,10 +381,10 @@ BOOL CALLBACK SaveMacroDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM l
 
 								}
 								if ( !bBadHotKey )
-								{
+								{*/
 									// If reassigning a keystroke that once was assigned to a macro,
 									// ask the user if can delete the macro.
-									int nDontCare;
+									/*int nDontCare;
 									WORD wCmd;
 									if ( pInfo->pCtrl->LookupHotKey( pInfo->cmHotKey, wCmd, nDontCare ) &&
 									     wCmd >= CMD_PLAYMACRO1 &&
@@ -386,11 +396,9 @@ BOOL CALLBACK SaveMacroDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM l
 										{
 											pInfo->pCtrl->SetMacro( wCmd - CMD_PLAYMACRO1, NULL );
 										}
-									}
+									}*/
 
-									pInfo->pCtrl->SaveDlgPos( hWndDlg, IDD_SAVE_MACRO );
-									EndDialog( hWndDlg, IDOK );
-								}
+								//}
 								bProcessed = TRUE;
 								break;
 							}
@@ -406,12 +414,12 @@ BOOL CALLBACK SaveMacroDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM l
 					}
 					break;
 				}
-				case EN_CHANGE:
+/*				case EN_CHANGE:
 				{
-					if ( wID == IDC_HOTKEY )
+					if ( wID == IDC_MACRO_NAME )
 					{
 						CM_HOTKEY cmHotKey;
-						SendMessage( GetDlgItem( hWndDlg, IDC_HOTKEY ), HOTM_GETHOTKEY, 0, ( LPARAM ) &cmHotKey );
+						SendMessage( GetDlgItem( hWndDlg, IDC_MACRO_NAME ), HOTM_GETHOTKEY, 0, ( LPARAM ) &cmHotKey );
 						EnableWindow( GetDlgItem( hWndDlg, IDOK ), cmHotKey.nVirtKey1 != 0 );
 
 						TCHAR szHotKey[ 250 ];
@@ -432,11 +440,11 @@ BOOL CALLBACK SaveMacroDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM l
 							_tcscat( szHotKey, LoadStringPtr( IDS_UNASSIGNED ) );
 						}
 
-						SetDlgItemText(	hWndDlg, IDC_HOTKEY_ASSIGNMENT, szHotKey );
+						SetDlgItemText(	hWndDlg, IDC_MACRO_ASSIGNMENT, szHotKey );
 						return 0;
 					}
 					break;
-				}
+				}*/
 			}
 			break;
 		}
@@ -445,10 +453,9 @@ BOOL CALLBACK SaveMacroDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM l
 	return bProcessed;
 }
 
-BOOL CEdit::PromptUserToSaveMacro( int &nMacro, CM_HOTKEY &cmHotKey )
+BOOL CEdit::PromptUserToSaveMacro( SaveMacroInfo &info, HWND hMenu)
 {
 	CNoHideSel disable( this );  // don't honor hidesel behavior here
-	SaveMacroInfo info;
 	info.pCtrl = this;
 	BOOL bOK = IDOK == DialogBoxParam( hInstance, 
                                        IDD_SAVE_MACRO, 
@@ -456,13 +463,12 @@ BOOL CEdit::PromptUserToSaveMacro( int &nMacro, CM_HOTKEY &cmHotKey )
 	                                   ( DLGPROC ) SaveMacroDlgProc,
 	                                   ( LPARAM )&info );
 
-	if ( bOK )
+/*	if ( bOK )
 	{
 		nMacro = info.nMacro;
-		cmHotKey = info.cmHotKey;
-	}
+		//cmHotKey = info.cmHotKey;
+	}*/
 
-	// some ActiveX containers cause the caret to go away -- put it back
 	FlashCaret();
 
 	return bOK;
@@ -472,7 +478,7 @@ int CEdit::GetMacro( int nMacro, LPBYTE pMacroBuff )
 {
 	int cbMacro = 0;
 	{
-		LPBYTE pMacro = g_Macros[ nMacro ];
+		LPBYTE pMacro = g_Macros[ nMacro ].Buffer;
 
 		if ( pMacro )
 		{
@@ -492,12 +498,12 @@ int CEdit::SetMacro( int nMacro, const LPBYTE pMacroBuff )
 	int cbMacro = 0;
 	if ( nMacro < CM_MAX_MACROS )
 	{
-		LPBYTE pMacro = g_Macros[ nMacro ];
+		LPBYTE pMacro = g_Macros[ nMacro ].Buffer;
 		if ( pMacro )
 		{
 			free( pMacro );
 			pMacro = NULL;
-			g_Macros[ nMacro ] = NULL;
+			g_Macros[ nMacro ].Buffer = NULL;
 		}
 
 		if ( pMacroBuff )
@@ -512,7 +518,7 @@ int CEdit::SetMacro( int nMacro, const LPBYTE pMacroBuff )
 				cbMacro = MACRO_SIZE( pMacroBuff );
 				LPBYTE pMacroCopy = ( LPBYTE ) malloc( cbMacro );
 				memcpy( pMacroCopy, pMacroBuff, cbMacro );
-				g_Macros[ nMacro ] = pMacroCopy;
+				g_Macros[ nMacro ].Buffer = pMacroCopy;
 			}
 		}
 	}

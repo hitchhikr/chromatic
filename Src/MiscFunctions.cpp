@@ -252,7 +252,7 @@ CStr RemoveRelativePaths(CStr Path)
 
 // -----------------------------------------------------------------------
 // Change absolute paths to relative
-CStr ChangeAbsolutePaths(CStr Path, long AvoidSource)
+CStr ChangeAbsolutePaths(CStr Path, int AvoidSource)
 {
     CStr CurrentFileD;
     CStr BufString;
@@ -433,31 +433,31 @@ void RunUserCommandRec(CStr CommandRec)
 
 // -----------------------------------------------------------------------
 // Execute a shell command
-void Exec(CStr CmdName, CStr CmdFakeName, long IsInHelp)
+void Exec(CStr CmdName, CStr CmdFakeName, int IsInHelp)
 {
     CStr LocalCmdName;
-    long *CmdParsed = 0;
+    int *CmdParsed = 0;
     CStr LangComm;
     CStr TempReArgs;
     CStr TempPrep;
-    long UserCmdNbr = 0;
+    int UserCmdNbr = 0;
     CStr UserCmdErr;
-    long CurrentPosPrep = 0;
-    long *ArrayPrep = 0;
+    int CurrentPosPrep = 0;
+    int *ArrayPrep = 0;
     CStr PrepLine;
     CStr Args;
     CStr VideStr;
     int i = 0;
     int Script_Return_Code;
-    long RunWithsnap = 0;
-    long RunCatch = 0;
-    long RunHtml = 0;
-    long RunDocu = 0;
-    long RunBuiltin = 0;
-    long RunScript = 0;
+    int RunWithsnap = 0;
+    int RunCatch = 0;
+    int RunHtml = 0;
+    int RunDocu = 0;
+    int RunBuiltin = 0;
+    int RunScript = 0;
     CStr TrimedCommand;
-    long DBlockBeg = 0;
-    long DBlockEnd = 0;
+    int DBlockBeg = 0;
+    int DBlockEnd = 0;
     CStr CurSourceText;
     CStr CurSourceTextBlock;
     CStr BufString;
@@ -564,11 +564,11 @@ ReAssembleArg:
             Args = Args.Trim();
             if(Args.Len() != 0)
             {
-                UserCmdNbr = WinHelp(hMDIform.hWnd, TrimedCommand.Get_String(), HELP_PARTIALKEY, (long) Args.Get_String());
+                UserCmdNbr = WinHelp(hMDIform.hWnd, TrimedCommand.Get_String(), HELP_PARTIALKEY, (int) Args.Get_String());
             }
             else
             {
-                UserCmdNbr = WinHelp(hMDIform.hWnd, TrimedCommand.Get_String(), HELP_INDEX, (long) VideStr.Get_String());
+                UserCmdNbr = WinHelp(hMDIform.hWnd, TrimedCommand.Get_String(), HELP_INDEX, (int) VideStr.Get_String());
             }
             if(UserCmdNbr == 0) UserCmdErr = "Error while opening help file.";
         }
@@ -653,7 +653,7 @@ CheckPrepcommand:       DBlockBeg = CurSourceText.In_Str(CurrentPosPrep, "BUILDB
                                     PrepLine = PrepLine.Trim();
                                     if(_strcmpi(PrepLine.Get_String(), TrimedCommand.Get_String()) == 0)
                                     {
-                                        for(i = 1; i <= (long) StringGetSplitUBound(ArrayPrep) - 1; i++)
+                                        for(i = 1; i <= (int) StringGetSplitUBound(ArrayPrep) - 1; i++)
                                         {
                                             PrepLine = StringGetSplitElement(TempPrep, ArrayPrep, i).Trim();
                                             if(_strcmpi(PrepLine.Left(LangComm.Len()).Get_String(), LangComm.Get_String()) == 0) PrepLine = PrepLine.Mid(LangComm.Len() + 1);
@@ -689,7 +689,7 @@ CheckPrepcommand:       DBlockBeg = CurSourceText.In_Str(CurrentPosPrep, "BUILDB
             goto NoRunSnap;
         }
         TrimedCommand = StringGetSplitElement(LocalCmdName, CmdParsed, 0).Trim();
-        UserCmdNbr = (long) ShellExecute(hMDIform.hWnd, "open", StringReplace(TrimedCommand, "\"", "", 1, -1, Binary_Compare).Get_String(), Args.Get_String(), GetCurrentFileDir().Get_String(), SW_SHOW);
+        UserCmdNbr = (int) ShellExecute(hMDIform.hWnd, "open", StringReplace(TrimedCommand, "\"", "", 1, -1, Binary_Compare).Get_String(), Args.Get_String(), GetCurrentFileDir().Get_String(), SW_SHOW);
         switch(UserCmdNbr)
         {
             case 0:
@@ -747,13 +747,13 @@ NoRunSnap:
 
 // -----------------------------------------------------------------------
 // Run an user command
-void RunUserCommand(long CommandNumber)
+void RunUserCommand(int CommandNumber)
 {
-    long InHelpFile = 0;
+    int InHelpFile = 0;
     CStr TmpCom;
     CStr BufString;
 
-    if((long) (CommandNumber - (MENU_USER_IDBASE + 1)) > MenusCmdsHelp.Amount()) return;
+    if((int) (CommandNumber - (MENU_USER_IDBASE + 1)) > MenusCmdsHelp.Amount()) return;
     // Save the files before running any external command
     InHelpFile = MenusCmdsHelp.Get(CommandNumber - (MENU_USER_IDBASE + 1))->Content;
     if(MenusCmds.Amount() > 6)
@@ -806,7 +806,7 @@ CStr TranslateCommands(CStr Comd, CStr Cm)
     CStr ProducedPrj;
     CStr CDir;
     CStr Arg8;
-    long PosOpenFileDlg = 0;
+    int PosOpenFileDlg = 0;
     CStr StartupDir;
     CStr DefaultFilters;
     CStr BufString;
@@ -897,13 +897,13 @@ CStr TranslateCommands(CStr Comd, CStr Cm)
 // -----------------------------------------------------------------------
 // Retrieve an optional argument and remove it from a command
 // Argument must be enclosed inside <>
-CStr GetCommandArg(CStr *ComLine, long InitPos)
+CStr GetCommandArg(CStr *ComLine, int InitPos)
 {
     CStr ReturnValue;
     CStr CurrentChar;
     CStr InitialDirectory;
     CStr BufString;
-    long LineLen = 0;
+    int LineLen = 0;
 
     InitialDirectory = "";
     // Pass blank chars
@@ -1111,9 +1111,9 @@ void DisplayChmVB(CStr ChmFile, CStr ChmWord)
 
 // -----------------------------------------------------------------------
 // Run a DOS command
-long RunDOSCmd(CStr DOSCmdName, CStr DOSCmdArgs, CStr DOSCmdDir, CStr OutputFile)
+int RunDOSCmd(CStr DOSCmdName, CStr DOSCmdArgs, CStr DOSCmdDir, CStr OutputFile)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     HANDLE hTempDosFile = 0;
     SECURITY_ATTRIBUTES SecAt;
     CStr BufStringCmdDir;
@@ -1185,8 +1185,8 @@ long RunDOSCmd(CStr DOSCmdName, CStr DOSCmdArgs, CStr DOSCmdDir, CStr OutputFile
 void CaptureDOSOutput(CStr DOSCmdName, CStr DOSCmdArgs, CStr DOSCmdDir)
 {
     CStr StrCapture;
-    unsigned long OutSizeRead = 0;
-    long *ArrayCapture = 0;
+    unsigned int OutSizeRead = 0;
+    int *ArrayCapture = 0;
     SECURITY_ATTRIBUTES SecAt;
     int i = 0;
     CStr BufStringCmdDir;
@@ -1229,13 +1229,13 @@ void CaptureDOSOutput(CStr DOSCmdName, CStr DOSCmdArgs, CStr DOSCmdDir)
         WaitForSingleObject(MyProcInfos.hProcess, -1);
         CloseHandle(PipeOut);
         StrCapture = StrCapture.String(65535, 1);
-        if(ReadFile(PipeIn, StrCapture.Get_String(), 65535, &OutSizeRead, 0) != 0)
+        if(ReadFile(PipeIn, StrCapture.Get_String(), 65535, (LPDWORD) &OutSizeRead, 0) != 0)
         {
             StrCapture.Get_String()[OutSizeRead] = 0;
             if(AutoClearOut == 1) ClearStatus();
             ArrayCapture = StringSplit(StrCapture, "\n");
             WriteToStatus(PutStatusDatePrefix().Get_String() + (CStr) "*** Captured from command: " + (CStr) DOSCmdName.Get_String() + (CStr) " " + (CStr) DOSCmdArgs.Get_String());
-            for(i = 0; i <= (long) StringGetSplitUBound(ArrayCapture); i++)
+            for(i = 0; i <= (int) StringGetSplitUBound(ArrayCapture); i++)
             {
                 WriteToStatus(StringReplace(StringReplace(StringGetSplitElement(StrCapture, ArrayCapture, i), "\r", "", 1, -1, Binary_Compare), BufString.Chr(0xFF), " ", 1, -1, Binary_Compare));
             }
@@ -1553,11 +1553,11 @@ void PrepareHexConvTab(void)
 
 // -----------------------------------------------------------------------
 // Check for project file validity
-long CheckWorkSpaceFile(CStr FileName)
+int CheckWorkSpaceFile(CStr FileName)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     HANDLE WorkFileHandle = 0;
-    unsigned long WorkFileRead = 0;
+    unsigned int WorkFileRead = 0;
     CStr WorkHeader;
     CStr BufString;
 
@@ -1565,7 +1565,7 @@ long CheckWorkSpaceFile(CStr FileName)
     if(WorkFileHandle != INVALID_HANDLE_VALUE)
     {
         WorkHeader = WorkHeader.String(15,1);
-        ReadFile(WorkFileHandle, WorkHeader.Get_String(), 15, &WorkFileRead, 0);
+        ReadFile(WorkFileHandle, WorkHeader.Get_String(), 15, (LPDWORD) &WorkFileRead, 0);
         FileClose(WorkFileHandle);
     }
     BufString = "[" + (CStr) AppTitle + (CStr) "workspc]";
@@ -1575,7 +1575,7 @@ long CheckWorkSpaceFile(CStr FileName)
 
 // -----------------------------------------------------------------------
 // Retrieve current child state
-long GetChildState(void)
+int GetChildState(void)
 {
     if(NbForms == 0) return(0);
     return(ControlGetWindowState(CurrentForm));
@@ -1586,8 +1586,8 @@ long GetChildState(void)
 CStr RemoveQuotesVB(CStr Str)
 {
     CStr ReturnValue;
-    long PosQuote = 0;
-    long PosQuoteEnd = 0;
+    int PosQuote = 0;
+    int PosQuoteEnd = 0;
     CStr BufString;
 
     BufString = Str;
@@ -1615,33 +1615,33 @@ CStr RemoveQuotesVB(CStr Str)
 // -----------------------------------------------------------------------
 // Select a procedure
 // Core routine !
-long SelectProcedure(HWND hForm)
+int SelectProcedure(HWND hForm)
 {
-    long ReturnValue = 0;
-    long CurLinePos = 0;
-    long CurLinePosBack = 0;
+    int ReturnValue = 0;
+    int CurLinePos = 0;
+    int CurLinePosBack = 0;
     CStr CurLangProc1;
     CStr CurLangProc2;
     CM_RANGE ProcRange;
     CStr CurLine;
-    long ProcPos = 0;
-    long EndpPos = 0;
-    long PosCommentLine = 0;
+    int ProcPos = 0;
+    int EndpPos = 0;
+    int PosCommentLine = 0;
     int i = 0;
     int j = 0;
     CStr CurLangComment;
     CStr CurLangProc;
-    long *CurLangProcArray = 0;
-    long *CurLangEndpArray = 0;
+    int *CurLangProcArray = 0;
+    int *CurLangEndpArray = 0;
     CStr OpenBalance;
     CStr CloseBalance;
     CStr SelToCheck;
-    long CurrentBalancePos = 0;
-    long OpenBalanceNumber = 0;
-    long CloseBalanceNumber = 0;
-    long BalanceMaxLines = 0;
-    long BalanceOrphanState = 0;
-    long BalanceInterlaceState = 0;
+    int CurrentBalancePos = 0;
+    int OpenBalanceNumber = 0;
+    int CloseBalanceNumber = 0;
+    int BalanceMaxLines = 0;
+    int BalanceOrphanState = 0;
+    int BalanceInterlaceState = 0;
     CStr BufString;
 
     ChildStruct = LoadStructure(hForm);
@@ -1669,7 +1669,7 @@ RechckProc:
     CurLinePosBack = CurLinePos;
     EndpPos = -1;
     // Check text to the end
-    for(i = CurLinePos; i <= (long) CM_GetLineCount(ChildStruct->hChildCodeMax) - 1; i++)
+    for(i = CurLinePos; i <= (int) CM_GetLineCount(ChildStruct->hChildCodeMax) - 1; i++)
     {
         CurLinePos = i + 1;
         CurLine = CMGetCurrentLine(ChildStruct->hChildCodeMax, i).Trim();
@@ -1683,7 +1683,7 @@ RechckProc:
         {
             CurLine = RemoveQuotesVB(StringReplace(CurLine, "\t", " ", 1, -1, Binary_Compare)).Trim();
             // Check if we found a proc entry point before endpoint
-            for(j = 0; j <= (long) StringGetSplitUBound(CurLangProcArray); j++)
+            for(j = 0; j <= (int) StringGetSplitUBound(CurLangProcArray); j++)
             {
                 // xxx proc xxx
                 BufString = " " + (CStr) StringGetSplitElement(CurLangProc1, CurLangProcArray, j).Get_String() + (CStr) " ";
@@ -1755,7 +1755,7 @@ RechckProc:
             }
 FuturBalancing:
             // Put first one
-            for(j = 0; j <= (long) StringGetSplitUBound(CurLangEndpArray); j++)
+            for(j = 0; j <= (int) StringGetSplitUBound(CurLangEndpArray); j++)
             {
                 // xxx endp xxx
                 BufString = " " + (CStr) StringGetSplitElement(CurLangProc2, CurLangEndpArray, j).Get_String() + (CStr) " ";
@@ -1816,7 +1816,7 @@ FoundEndp:
                 if(_strcmpi(CurLine.Get_String(), "NULL") != 0)
                 {
                     CurLine = RemoveQuotesVB(StringReplace(CurLine, "\t", " ", 1, -1, Binary_Compare)).Trim();
-                    for(j = 0; j <= (long) StringGetSplitUBound(CurLangEndpArray); j++)
+                    for(j = 0; j <= (int) StringGetSplitUBound(CurLangEndpArray); j++)
                     {
                         // Check if we found a proc end point before endpoint
                         // xxx endp xxx
@@ -1836,7 +1836,7 @@ FoundEndp:
                         }
                     }
 
-                    for(j = 0; j <= (long) StringGetSplitUBound(CurLangProcArray); j++)
+                    for(j = 0; j <= (int) StringGetSplitUBound(CurLangProcArray); j++)
                     {
                         // xxx proc xxx
                         BufString = " " + (CStr) StringGetSplitElement(CurLangProc1, CurLangProcArray, j).Get_String() + (CStr) " ";
@@ -1932,7 +1932,7 @@ StopCheckCloseBalance:
                 if(OpenBalanceNumber != CloseBalanceNumber)
                 {
                     EndpPos++;
-                    if((long) EndpPos > (long) BalanceMaxLines)
+                    if((int) EndpPos > (int) BalanceMaxLines)
                     {
 StopBalanceCheck:       MiscMsgBox(hMDIform.hWnd, "Unmatched block in procedure.", MB_ERROR, Requesters);
                         if(ControlIsVisible(ChildStruct->hChildCodeMax) != 0) SetFocus(ChildStruct->hChildCodeMax);
@@ -1962,9 +1962,9 @@ FreeSplits:
 CStr GetProcName(CStr ProcBlock, CStr ProcKeyWord)
 {
     CStr ProcChar;
-    long ProcPos = 0;
+    int ProcPos = 0;
     CStr ExprCharToTest;
-    long BracketBalance = 0;
+    int BracketBalance = 0;
     CStr TempProcName;
     int i = 0;
     CStr ReturnValue;
@@ -2056,11 +2056,11 @@ CStr GetProcName(CStr ProcBlock, CStr ProcKeyWord)
 
 // -----------------------------------------------------------------------
 // Open a file referenced at current line
-long OpenFileUnderCursor(long FileToInclude, long ExecFile)
+int OpenFileUnderCursor(int FileToInclude, int ExecFile)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     CStr CollapsedInclude;
-    long PosCollapsedInclude = 0;
+    int PosCollapsedInclude = 0;
     CStr BegCollapsedInclude;
     CStr EndCollapsedInclude;
     CStr FileLine;
@@ -2068,12 +2068,12 @@ long OpenFileUnderCursor(long FileToInclude, long ExecFile)
     CStr CollapsedLine;
     CStr CollapsedDir;
     CStr OpFilters;
-    long CurPos = 0;
-    long PosLeft = 0;
-    long PosLeft2 = 0;
-    long PosRight2 = 0;
-    long CurPos2 = 0;
-    long NbrChars = 0;
+    int CurPos = 0;
+    int PosLeft = 0;
+    int PosLeft2 = 0;
+    int PosRight2 = 0;
+    int CurPos2 = 0;
+    int NbrChars = 0;
     CStr FileRight;
     CStr FileLeft;
     CStr CharF;
@@ -2082,8 +2082,8 @@ long OpenFileUnderCursor(long FileToInclude, long ExecFile)
     CStr TrimedFileLine;
     CStr TrimedFileUnderCursor;
     int i = 0;
-    long DidRight = 0;
-    long DidLeft = 0;
+    int DidRight = 0;
+    int DidLeft = 0;
     CStr CompleteLine;
     CStr BufString;
 
@@ -2273,14 +2273,14 @@ ForceInInclude:
 
 // -----------------------------------------------------------------------
 // Check for a file
-long TestUnderFile(CStr FileName)
+int TestUnderFile(CStr FileName)
 {
     CStr FDirec;
     CStr FDirec2;
     CStr RepDir;
     CStr Extensions;
-    LONG *MainSplit = NULL;
-    LONG *ExtSplit = NULL;
+    int *MainSplit = NULL;
+    int *ExtSplit = NULL;
     int i;
 
     FileUnderCursor = FileName;
@@ -2406,12 +2406,12 @@ FileOk:
 CStr RemoveComments(CStr Str)
 {
     CStr ReturnValue;
-    long *CLines = 0;
+    int *CLines = 0;
     CStr LineToCheck;
-    long InComment = 0;
+    int InComment = 0;
     CStr CommentChar;
     CStr TempLines;
-    long PosSngComment = 0;
+    int PosSngComment = 0;
     CStr CurLangComment;
     CStr BufString;
     int i = 0;
@@ -2422,7 +2422,7 @@ CStr RemoveComments(CStr Str)
     if(StringGetSplitUBound(CLines) != -1)
     {
         InComment = 0;
-        for(i = 0; i <= (long) StringGetSplitUBound(CLines); i++)
+        for(i = 0; i <= (int) StringGetSplitUBound(CLines); i++)
         {
             LineToCheck = StringReplace(StringGetSplitElement(Str, CLines, i), "\t", " ", 1, -1, Binary_Compare).Trim();
             if(LineToCheck.Len() != 0)
@@ -2465,7 +2465,7 @@ NoStoreLine:;
     CLines = StringSplit(TempLines, "\r\n");
     if(StringGetSplitUBound(CLines) != -1)
     {
-        for(i = 0; i <= (long) StringGetSplitUBound(CLines); i++)
+        for(i = 0; i <= (int) StringGetSplitUBound(CLines); i++)
         {
             if(StringGetSplitElement(TempLines, CLines, i).Len() != 0)
             {
@@ -2491,9 +2491,9 @@ NoStoreLine:;
 // -----------------------------------------------------------------------
 // Go to referenced line
 // Returns handle of the child window or 0
-HWND GoToLine(CStr FileName, long LineNumber, long FNoAddRecent)
+HWND GoToLine(CStr FileName, int LineNumber, int FNoAddRecent)
 {
-    long fFile = 0;
+    int fFile = 0;
     HWND hwndRegs = 0;
     HWND ReturnValue = 0;
     CStr ExtraCurrentDir;
@@ -2581,9 +2581,9 @@ Undecorated_Found:
 
 // -----------------------------------------------------------------------
 // Go to referenced file
-HWND FocusFile(CStr FileName, long FNoAddRecent)
+HWND FocusFile(CStr FileName, int FNoAddRecent)
 {
-    long fFile = 0;
+    int fFile = 0;
     HWND hwndRegs = 0;
 
     fFile = 0;
@@ -2618,7 +2618,7 @@ CStr GetFileNameFromTreeView(HTREEITEM hItem)
 {
     CStr ReturnValue;
     CStr BufString;
-    long PosRefFile = 0;
+    int PosRefFile = 0;
 
     BufString = TreeViewGetItemText(hTreeView, hItem);
     if(BufString.Len() != 0)
@@ -2645,7 +2645,7 @@ CStr GetLabelFromTreeView(HTREEITEM hItem)
 {
     CStr ReturnValue;
     CStr BufString;
-    long PosRefFile = 0;
+    int PosRefFile = 0;
 
     BufString = TreeViewGetItemText(hTreeView, hItem);
     if(BufString.Len() != 0)
@@ -2675,7 +2675,7 @@ void RemFile(CStr FileKey)
 
 // -----------------------------------------------------------------------
 // Add a file to the results listview
-void AddFile(CStr FileKey, long j, CStr Info, CStr Comment)
+void AddFile(CStr FileKey, int j, CStr Info, CStr Comment)
 {
     CStr jStr;
 
@@ -2692,7 +2692,7 @@ void AddFile(CStr FileKey, long j, CStr Info, CStr Comment)
 void SearchOpenFile(CStr FileToSearch)
 {
     CurrentFileOpen = FileToSearch;
-    CurrentFilePointer = (long) MLoadFile(CurrentFileOpen.Get_String(), &CurrentFileSize);
+    CurrentFilePointer = (int) MLoadFile(CurrentFileOpen.Get_String(), &CurrentFileSize);
     CurrentFileLines = CountFileLines((char *) CurrentFilePointer, CurrentFileSize);
 }
 
@@ -2712,24 +2712,24 @@ void SearchOpenFileCM(HWND hWnd)
 // -----------------------------------------------------------------------
 // Search a keyword in a text
 // Return found line
-long SearchInText(long Txt, long TxtLen, CStr KeyW, long SearchType, long StartPo)
+int SearchInText(int Txt, int TxtLen, CStr KeyW, int SearchType, int StartPo)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     ReturnValue = Str_InString(StartPo, (char *) Txt, KeyW.Lower_Case().Get_String());
     // Don't check if no keyword
     CurrentRetriPosition = ReturnValue;
-    if(ReturnValue != 0) ReturnValue = (long) GetCurrentLine((char *) Txt, TxtLen, ReturnValue);
+    if(ReturnValue != 0) ReturnValue = (int) GetCurrentLine((char *) Txt, TxtLen, ReturnValue);
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve a line from a text
-CStr SearchGetTextLine(long Txt, long TxtLen, long LineNumber)
+CStr SearchGetTextLine(int Txt, int TxtLen, int LineNumber)
 {
     char *TxtLineAddr = 0;
-    long TxtLineAddrLen = 0;
-    long TxtLineLenAll = 0;
+    int TxtLineAddrLen = 0;
+    int TxtLineLenAll = 0;
     CStr ReturnValue;
     CStr BufString;
 
@@ -2745,17 +2745,17 @@ CStr SearchGetTextLine(long Txt, long TxtLen, long LineNumber)
 
 // -----------------------------------------------------------------------
 // Retrieve a line from a text with string passed
-CStr SearchGetTextLineStr(CStr Txt, long TxtLen, long LineNumber)
+CStr SearchGetTextLineStr(CStr Txt, int TxtLen, int LineNumber)
 {
-    long TxtLineAddr = 0;
-    long TxtLineAddrLen = 0;
-    long TxtLineLenAll = 0;
+    int TxtLineAddr = 0;
+    int TxtLineAddrLen = 0;
+    int TxtLineLenAll = 0;
     CStr ReturnValue;
     CStr BufString;
    
-    TxtLineAddr = (long) GetFileLineAddress(Txt.Get_String(), TxtLen, LineNumber);
+    TxtLineAddr = (int) GetFileLineAddress(Txt.Get_String(), TxtLen, LineNumber);
     // Get line len
-    TxtLineLenAll = TxtLineAddr - (long) Txt.Get_String();
+    TxtLineLenAll = TxtLineAddr - (int) Txt.Get_String();
     TxtLineAddrLen = MGetStrLenCR((char *) TxtLineAddr, TxtLineLenAll);
     BufString = BufString.String(TxtLineAddrLen, 1);
     RtlCopyMemory(BufString.Get_String(), (void *) TxtLineAddr, TxtLineAddrLen);
@@ -2765,9 +2765,9 @@ CStr SearchGetTextLineStr(CStr Txt, long TxtLen, long LineNumber)
 
 // -----------------------------------------------------------------------
 // Retrieve a line
-CStr SearchGetLines(long LineNumber)
+CStr SearchGetLines(int LineNumber)
 {
-    long TxtLineLenAll = 0;
+    int TxtLineLenAll = 0;
     CStr ReturnValue;
     CStr BufString;
 
@@ -2784,9 +2784,9 @@ CStr SearchGetLines(long LineNumber)
 // -----------------------------------------------------------------------
 // Search a keyword from CodeMax
 // Return found line
-long SearchInFileCM(HWND hWnd, CStr KeyW, long SearchType, long StartPo, CStr CommentC, long RawMode)
+int SearchInFileCM(HWND hWnd, CStr KeyW, int SearchType, int StartPo, CStr CommentC, int RawMode)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     CurrentFileSizeBis = CM_GetTextLengthAll(hWnd, 1);
     CurrentFilePointerBis = AllocMem(CurrentFileSizeBis);
@@ -2803,33 +2803,33 @@ long SearchInFileCM(HWND hWnd, CStr KeyW, long SearchType, long StartPo, CStr Co
     ReturnValue = Str_InString(StartPo, (char *) CurrentFilePointerBis, CurrentFileSearchKey.Get_String());
     CurrentRetriPosition = ReturnValue;
     // Don't check if no keyword
-    if(ReturnValue != 0) ReturnValue = (long) GetCurrentLine((char *) CurrentFilePointerBis, CurrentFileSizeBis, ReturnValue);
+    if(ReturnValue != 0) ReturnValue = (int) GetCurrentLine((char *) CurrentFilePointerBis, CurrentFileSizeBis, ReturnValue);
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Search a keyword from CodeMax (continued from previous function)
 // Return found line
-long ContinueSearchInFileCM(HWND hWnd, CStr KeyW, long SearchType, long StartPo, CStr CommentC)
+int ContinueSearchInFileCM(HWND hWnd, CStr KeyW, int SearchType, int StartPo, CStr CommentC)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     CurrentFileSearchKey = KeyW.Lower_Case().Get_String();
     ReturnValue = Str_InString(StartPo, (char *) CurrentFilePointerBis, CurrentFileSearchKey.Get_String());
     CurrentRetriPosition = ReturnValue;
-    if(ReturnValue != 0) ReturnValue = (long) GetCurrentLine((char *) CurrentFilePointerBis, CurrentFileSizeBis, ReturnValue);
+    if(ReturnValue != 0) ReturnValue = (int) GetCurrentLine((char *) CurrentFilePointerBis, CurrentFileSizeBis, ReturnValue);
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Search a keyword in a file
 // Return found line
-long SearchInFile(CStr FileName, CStr KeyW, long SearchType, long StartPo, long RawMode)
+int SearchInFile(CStr FileName, CStr KeyW, int SearchType, int StartPo, int RawMode)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
   
     CurrentFileOpenBis = FileName;
-    CurrentFilePointerBis = (long) MLoadFile(CurrentFileOpenBis.Get_String(), &CurrentFileSizeBis);
+    CurrentFilePointerBis = (int) MLoadFile(CurrentFileOpenBis.Get_String(), &CurrentFileSizeBis);
     // lower case all if vbText_Compare
     LoCase((char *) CurrentFilePointerBis);
     CurrentFileSearchKey = KeyW.Lower_Case().Get_String();
@@ -2842,21 +2842,21 @@ long SearchInFile(CStr FileName, CStr KeyW, long SearchType, long StartPo, long 
     ReturnValue = Str_InString(StartPo, (char *) CurrentFilePointerBis, CurrentFileSearchKey.Get_String());
     CurrentRetriPosition = ReturnValue;
     // Don't check if no keyword
-    if(ReturnValue != 0) ReturnValue = (long) GetCurrentLine((char *) CurrentFilePointerBis, CurrentFileSizeBis, ReturnValue);
+    if(ReturnValue != 0) ReturnValue = (int) GetCurrentLine((char *) CurrentFilePointerBis, CurrentFileSizeBis, ReturnValue);
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Search a keyword in a file (continued from previous function)
 // Return found line
-long ContinueSearchInFile(CStr FileName, CStr KeyW, long SearchType, long StartPo)
+int ContinueSearchInFile(CStr FileName, CStr KeyW, int SearchType, int StartPo)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     CurrentFileSearchKey = KeyW.Lower_Case().Get_String();
     ReturnValue = Str_InString(StartPo, (char *) CurrentFilePointerBis, CurrentFileSearchKey.Get_String());
     CurrentRetriPosition = ReturnValue;
-    if(ReturnValue != 0) ReturnValue = (long) GetCurrentLine((char *) CurrentFilePointerBis, CurrentFileSizeBis, ReturnValue);
+    if(ReturnValue != 0) ReturnValue = (int) GetCurrentLine((char *) CurrentFilePointerBis, CurrentFileSizeBis, ReturnValue);
     return(ReturnValue);
 }
 
@@ -2882,7 +2882,7 @@ void FillVarCheckTable(void)
 {
     CStr GrepSep;
     CStr GrepLine;
-    long *GrepLineArray = 0;
+    int *GrepLineArray = 0;
     int i = 0;
 
     if(cGrepIniFile.Len() != 0)
@@ -2898,7 +2898,7 @@ void FillVarCheckTable(void)
             if(GrepLine.Len() == 0) break;
             GrepLineArray = StringSplit(GrepLine, GrepSep);
             if(StringGetSplitUBound(GrepLineArray) != 2) goto ErrInGrepParse;
-            FillVarEntry(StringGetSplitElement(GrepLine, GrepLineArray, 0), StringGetSplitElement(GrepLine, GrepLineArray, 1).Get_Long(), StringGetSplitElement(GrepLine, GrepLineArray, 2));
+            FillVarEntry(StringGetSplitElement(GrepLine, GrepLineArray, 0), StringGetSplitElement(GrepLine, GrepLineArray, 1).Get_Int(), StringGetSplitElement(GrepLine, GrepLineArray, 2));
             StringReleaseSplit(GrepLineArray);
         }
     }
@@ -2991,7 +2991,7 @@ ErrInGrep:
 
 // -----------------------------------------------------------------------
 // Fill an entry in variables arrays
-void FillVarEntry(CStr KeyWord, long Position, CStr Comment)
+void FillVarEntry(CStr KeyWord, int Position, CStr Comment)
 {
     TabCheckVars.Add(KeyWord.Get_String());
     TabCheckVarsPos.Add(Position);
@@ -3004,7 +3004,7 @@ void FillFuncCheckTable(void)
 {
     CStr GrepSep;
     CStr GrepLine;
-    long *GrepLineArray = 0;
+    int *GrepLineArray = 0;
     int i = 0;
 
     if(cGrepIniFile.Len() != 0)
@@ -3021,7 +3021,7 @@ void FillFuncCheckTable(void)
             if(GrepLine.Len() == 0) break;
             GrepLineArray = StringSplit(GrepLine, GrepSep);
             if(StringGetSplitUBound(GrepLineArray) != 2) goto ErrInGrepParse;
-            FillFuncEntry(StringGetSplitElement(GrepLine, GrepLineArray, 0), StringGetSplitElement(GrepLine, GrepLineArray, 1).Get_Long(), StringGetSplitElement(GrepLine, GrepLineArray, 2));
+            FillFuncEntry(StringGetSplitElement(GrepLine, GrepLineArray, 0), StringGetSplitElement(GrepLine, GrepLineArray, 1).Get_Int(), StringGetSplitElement(GrepLine, GrepLineArray, 2));
             StringReleaseSplit(GrepLineArray);
         }
     }
@@ -3049,7 +3049,7 @@ ErrInGrep:
 
 // -----------------------------------------------------------------------
 // Fill an entry in functions arrays
-void FillFuncEntry(CStr KeyWord, long Position, CStr Comment)
+void FillFuncEntry(CStr KeyWord, int Position, CStr Comment)
 {
     TabCheckFunc.Add(KeyWord.Get_String());
     TabCheckFuncPos.Add(Position);
@@ -3058,20 +3058,7 @@ void FillFuncEntry(CStr KeyWord, long Position, CStr Comment)
 
 // -----------------------------------------------------------------------
 // Search for a variable declaration
-long SearchVarEntry(HWND hWnd, CStr KeyWord)
-{
-    VarProcFound = 0;
-    VarProcToSearch = KeyWord.Lower_Case();
-    VarProcToSearchReal = KeyWord;
-    VarProcFoundhwnd = 0;
-    if(KeyWord.Len() == 0) return(VarProcFound);
-    if(strcmp(KeyWord.Get_String(), ".") == 0) return(VarProcFound);
-    if(strcmp(KeyWord.Get_String(), ",") == 0) return(VarProcFound);
-    if(NbForms != 0) EnumChildWindows(hWnd, &EnumSearchVarEntry, 0);
-    return(VarProcFound);
-}
-
-int CALLBACK EnumSearchVarEntry(HWND hWnd, long lParam)
+BOOL CALLBACK EnumSearchVarEntry(HWND hWnd, LPARAM lParam)
 {
     CStr BufString;
 
@@ -3105,7 +3092,7 @@ SearchVarEntryLoop:
                     VarProcFoundPos = Str_InString(VarProcFoundPos, VarProcText.Get_String(), VarProcToSearch.Get_String());
                     if(VarProcFoundPos != 0)
                     {
-                        VarProcFoundLine = (long) GetCurrentLine(VarProcText.Get_String(), VarProcText.Len(), VarProcFoundPos);
+                        VarProcFoundLine = (int) GetCurrentLine(VarProcText.Get_String(), VarProcText.Len(), VarProcFoundPos);
                         VarProcFoundLineTxt = SearchGetTextLineStr(VarProcText, VarProcText.Len(), VarProcFoundLine - 1);
                         VarProcFoundLineTxt = StringReplace(VarProcFoundLineTxt, VarProcFoundLineTxt.Chr(2).Get_String(), "", 1, -1, Binary_Compare);
                         if(VarProcFoundLineTxt.In_Str(1, "LOCAL" + (CStr) VarProcToSearch, Text_Compare) != 0) goto FoundVarEntry;
@@ -3116,7 +3103,7 @@ SearchVarEntryLoop:
                         if(VarProcFoundLineTxt.In_Str(1, VarProcToSearch + (CStr) "DQ", Text_Compare) != 0) goto FoundVarEntry;
                         if(VarProcFoundLineTxt.In_Str(1, VarProcToSearch + (CStr) "DT", Text_Compare) != 0) goto FoundVarEntry;
                         if(VarProcFoundLineTxt.In_Str(1, VarProcToSearch + (CStr) "QWORD", Text_Compare) != 0) goto FoundVarEntry;
-                        if(VarProcFoundLineTxt.In_Str(1, VarProcToSearch + (CStr) "long", Text_Compare) != 0) goto FoundVarEntry;
+                        if(VarProcFoundLineTxt.In_Str(1, VarProcToSearch + (CStr) "int", Text_Compare) != 0) goto FoundVarEntry;
                         if(VarProcFoundLineTxt.In_Str(1, VarProcToSearch + (CStr) "WORD", Text_Compare) != 0) goto FoundVarEntry;
                         if(VarProcFoundLineTxt.In_Str(1, VarProcToSearch + (CStr) "BYTE", Text_Compare) != 0) goto FoundVarEntry;
                         if(VarProcFoundLineTxt.In_Str(1, VarProcToSearch + (CStr) "BOOLEAN", Text_Compare) != 0) goto FoundVarEntry;
@@ -3144,7 +3131,7 @@ SearchVarEntryLoop:
                         if(VarProcFoundLineTxt.In_Str(1, VarProcToSearch + (CStr) ":DQ", Text_Compare) != 0) goto FoundVarEntry;
                         if(VarProcFoundLineTxt.In_Str(1, VarProcToSearch + (CStr) ":DT", Text_Compare) != 0) goto FoundVarEntry;
                         if(VarProcFoundLineTxt.In_Str(1, VarProcToSearch + (CStr) ":QWORD", Text_Compare) != 0) goto FoundVarEntry;
-                        if(VarProcFoundLineTxt.In_Str(1, VarProcToSearch + (CStr) ":long", Text_Compare) != 0) goto FoundVarEntry;
+                        if(VarProcFoundLineTxt.In_Str(1, VarProcToSearch + (CStr) ":int", Text_Compare) != 0) goto FoundVarEntry;
                         if(VarProcFoundLineTxt.In_Str(1, VarProcToSearch + (CStr) ":WORD", Text_Compare) != 0) goto FoundVarEntry;
                         if(VarProcFoundLineTxt.In_Str(1, VarProcToSearch + (CStr) ":BYTE", Text_Compare) != 0) goto FoundVarEntry;
                         if(VarProcFoundLineTxt.In_Str(1, VarProcToSearch + (CStr) ":BOOLEAN", Text_Compare) != 0) goto FoundVarEntry;
@@ -3182,9 +3169,7 @@ FoundVarEntry:          // Mark as found and exit
     return(0);
 }
 
-// -----------------------------------------------------------------------
-// Search for a variable next use
-long SearchVarNextUse(HWND hWnd, CStr KeyWord, long FirstLine)
+int SearchVarEntry(HWND hWnd, CStr KeyWord)
 {
     VarProcFound = 0;
     VarProcToSearch = KeyWord.Lower_Case();
@@ -3193,16 +3178,13 @@ long SearchVarNextUse(HWND hWnd, CStr KeyWord, long FirstLine)
     if(KeyWord.Len() == 0) return(VarProcFound);
     if(strcmp(KeyWord.Get_String(), ".") == 0) return(VarProcFound);
     if(strcmp(KeyWord.Get_String(), ",") == 0) return(VarProcFound);
-    ChildStruct = LoadStructure(CurrentForm);
-    VarProcText = VarProcText.String(CM_GetTextLengthAll(ChildStruct->hChildCodeMax, 1), 1);
-    CM_GetTextAll(ChildStruct->hChildCodeMax, VarProcText.Get_String());
-    VarProcFoundPos = GetFileLineOffset(VarProcText.Get_String(), VarProcText.Len(), FirstLine + 1);
-    VarProcText = "";
-    if(NbForms != 0) EnumChildWindows(hWnd, &EnumSearchVarNextUse, 0);
+    if(NbForms != 0) EnumChildWindows(hWnd, &EnumSearchVarEntry, 0);
     return(VarProcFound);
 }
 
-int CALLBACK EnumSearchVarNextUse(HWND hWnd, long lParam)
+// -----------------------------------------------------------------------
+// Search for a variable next use
+BOOL CALLBACK EnumSearchVarNextUse(HWND hWnd, LPARAM lParam)
 {
     if(NbForms == 0)
     {
@@ -3232,7 +3214,7 @@ int CALLBACK EnumSearchVarNextUse(HWND hWnd, long lParam)
 SearchVarUseLoop:   VarProcFoundPos = Str_InString(VarProcFoundPos, VarProcText.Get_String(), VarProcToSearch.Get_String());
                     if(VarProcFoundPos != 0)
                     {
-                        VarProcFoundLine = (long) GetCurrentLine(VarProcText.Get_String(), VarProcText.Len(), VarProcFoundPos);
+                        VarProcFoundLine = (int) GetCurrentLine(VarProcText.Get_String(), VarProcText.Len(), VarProcFoundPos);
                         VarProcFoundLineTxt = SearchGetTextLineStr(VarProcText, VarProcText.Len(), VarProcFoundLine - 1);
                         // Check if variable is the first word of the line (it's a declaration then)
                         VarProcFoundLineTxt = StringReplace(VarProcFoundLineTxt, VarProcFoundLineTxt.Chr(2), "", 1, -1, Binary_Compare);
@@ -3263,9 +3245,7 @@ FoundVarUse:            // Mark as found and exit
     return(0);
 }
 
-// -----------------------------------------------------------------------
-// Search for a procedure prototype
-long SearchProcProto(HWND hWnd, CStr KeyWord)
+int SearchVarNextUse(HWND hWnd, CStr KeyWord, int FirstLine)
 {
     VarProcFound = 0;
     VarProcToSearch = KeyWord.Lower_Case();
@@ -3274,11 +3254,18 @@ long SearchProcProto(HWND hWnd, CStr KeyWord)
     if(KeyWord.Len() == 0) return(VarProcFound);
     if(strcmp(KeyWord.Get_String(), ".") == 0) return(VarProcFound);
     if(strcmp(KeyWord.Get_String(), ",") == 0) return(VarProcFound);
-    if(NbForms != 0) EnumChildWindows(hWnd, &EnumSearchProcProto, 0);
+    ChildStruct = LoadStructure(CurrentForm);
+    VarProcText = VarProcText.String(CM_GetTextLengthAll(ChildStruct->hChildCodeMax, 1), 1);
+    CM_GetTextAll(ChildStruct->hChildCodeMax, VarProcText.Get_String());
+    VarProcFoundPos = GetFileLineOffset(VarProcText.Get_String(), VarProcText.Len(), FirstLine + 1);
+    VarProcText = "";
+    if(NbForms != 0) EnumChildWindows(hWnd, &EnumSearchVarNextUse, 0);
     return(VarProcFound);
 }
 
-int CALLBACK EnumSearchProcProto(HWND hWnd, long lParam)
+// -----------------------------------------------------------------------
+// Search for a procedure prototype
+BOOL CALLBACK EnumSearchProcProto(HWND hWnd, LPARAM lParam)
 {
     if(NbForms == 0)
     {
@@ -3310,7 +3297,7 @@ SearchProcProtoLoop:
                     VarProcFoundPos = Str_InString(VarProcFoundPos, VarProcText.Get_String(), VarProcToSearch.Get_String());
                     if(VarProcFoundPos != 0)
                     {
-                        VarProcFoundLine = (long) GetCurrentLine(VarProcText.Get_String(), VarProcText.Len(), VarProcFoundPos);
+                        VarProcFoundLine = (int) GetCurrentLine(VarProcText.Get_String(), VarProcText.Len(), VarProcFoundPos);
                         VarProcFoundLineTxt = SearchGetTextLineStr(VarProcText, VarProcText.Len(), VarProcFoundLine - 1);
                         VarProcFoundLineTxt = StringReplace(VarProcFoundLineTxt, VarProcFoundLineTxt.Chr(2), "", 1, -1, Binary_Compare);
                         if(VarProcFoundLineTxt.In_Str(1, "EXTRN" + (CStr) VarProcToSearch, Text_Compare) != 0) goto FoundProcProto;
@@ -3330,9 +3317,7 @@ FoundProcProto:         // Mark as found and exit
     return(0);
 }
 
-// -----------------------------------------------------------------------
-// Search for a procedure declaration
-long SearchProcDeclare(HWND hWnd, CStr KeyWord)
+int SearchProcProto(HWND hWnd, CStr KeyWord)
 {
     VarProcFound = 0;
     VarProcToSearch = KeyWord.Lower_Case();
@@ -3341,11 +3326,13 @@ long SearchProcDeclare(HWND hWnd, CStr KeyWord)
     if(KeyWord.Len() == 0) return(VarProcFound);
     if(strcmp(KeyWord.Get_String(), ".") == 0) return(VarProcFound);
     if(strcmp(KeyWord.Get_String(), ",") == 0) return(VarProcFound);
-    if(NbForms != 0) EnumChildWindows(hWnd, &EnumSearchProcDeclare, 0);
+    if(NbForms != 0) EnumChildWindows(hWnd, &EnumSearchProcProto, 0);
     return(VarProcFound);
 }
 
-int CALLBACK EnumSearchProcDeclare(HWND hWnd, long lParam)
+// -----------------------------------------------------------------------
+// Search for a procedure declaration
+BOOL CALLBACK EnumSearchProcDeclare(HWND hWnd, LPARAM lParam)
 {
     if(NbForms == 0)
     {
@@ -3377,7 +3364,7 @@ SearchProcDeclareLoop:
                     VarProcFoundPos = Str_InString(VarProcFoundPos, VarProcText.Get_String(), VarProcToSearch.Get_String());
                     if(VarProcFoundPos != 0)
                     {
-                        VarProcFoundLine = (long) GetCurrentLine(VarProcText.Get_String(), VarProcText.Len(), VarProcFoundPos);
+                        VarProcFoundLine = (int) GetCurrentLine(VarProcText.Get_String(), VarProcText.Len(), VarProcFoundPos);
                         VarProcFoundLineTxt = SearchGetTextLineStr(VarProcText, VarProcText.Len(), VarProcFoundLine - 1);
                         VarProcFoundLineTxt = StringReplace(VarProcFoundLineTxt, VarProcFoundLineTxt.Chr(2), "", 1, -1, Binary_Compare);
                         if(VarProcFoundLineTxt.In_Str(1, "PROC" + (CStr) VarProcToSearch, Text_Compare) != 0) goto FoundProcDeclare;
@@ -3397,9 +3384,7 @@ FoundProcDeclare:       // Mark as found and exit
     return(0);
 }
 
-// -----------------------------------------------------------------------
-// Search for a procedure next use
-long SearchProcNextUse(HWND hWnd, CStr KeyWord, long FirstLine)
+int SearchProcDeclare(HWND hWnd, CStr KeyWord)
 {
     VarProcFound = 0;
     VarProcToSearch = KeyWord.Lower_Case();
@@ -3408,16 +3393,13 @@ long SearchProcNextUse(HWND hWnd, CStr KeyWord, long FirstLine)
     if(KeyWord.Len() == 0) return(VarProcFound);
     if(strcmp(KeyWord.Get_String(), ".") == 0) return(VarProcFound);
     if(strcmp(KeyWord.Get_String(), ",") == 0) return(VarProcFound);
-    ChildStruct = LoadStructure(CurrentForm);
-    VarProcText = VarProcText.String(CM_GetTextLengthAll(ChildStruct->hChildCodeMax, 1), 1);
-    CM_GetTextAll(ChildStruct->hChildCodeMax, VarProcText.Get_String());
-    VarProcFoundPos = GetFileLineOffset(VarProcText.Get_String(), VarProcText.Len(), FirstLine + 1);
-    VarProcText = "";
-    if(NbForms != 0) EnumChildWindows(hWnd, &EnumSearchProcNextUse, 0);
+    if(NbForms != 0) EnumChildWindows(hWnd, &EnumSearchProcDeclare, 0);
     return(VarProcFound);
 }
 
-int CALLBACK EnumSearchProcNextUse(HWND hWnd, long lParam)
+// -----------------------------------------------------------------------
+// Search for a procedure next use
+BOOL CALLBACK EnumSearchProcNextUse(HWND hWnd, LPARAM lParam)
 {
     CStr BufString;
 
@@ -3449,7 +3431,7 @@ int CALLBACK EnumSearchProcNextUse(HWND hWnd, long lParam)
 SearchVarUseLoop:   VarProcFoundPos = Str_InString(VarProcFoundPos, VarProcText.Get_String(), VarProcToSearch.Get_String());
                     if(VarProcFoundPos != 0)
                     {
-                        VarProcFoundLine = (long) GetCurrentLine(VarProcText.Get_String(), VarProcText.Len(), VarProcFoundPos);
+                        VarProcFoundLine = (int) GetCurrentLine(VarProcText.Get_String(), VarProcText.Len(), VarProcFoundPos);
                         VarProcFoundLineTxt = SearchGetTextLineStr(VarProcText, VarProcText.Len(), VarProcFoundLine - 1);
                         // Check if variable is the first word of the line (it's declaration then)
                         BufString = StringReplace(VarProcFoundLineTxt, VarProcFoundLineTxt.Chr(2), "", 1, -1, Binary_Compare);
@@ -3477,14 +3459,32 @@ FoundVarUse:            // Mark as found and exit
     return(0);
 }
 
+int SearchProcNextUse(HWND hWnd, CStr KeyWord, int FirstLine)
+{
+    VarProcFound = 0;
+    VarProcToSearch = KeyWord.Lower_Case();
+    VarProcToSearchReal = KeyWord;
+    VarProcFoundhwnd = 0;
+    if(KeyWord.Len() == 0) return(VarProcFound);
+    if(strcmp(KeyWord.Get_String(), ".") == 0) return(VarProcFound);
+    if(strcmp(KeyWord.Get_String(), ",") == 0) return(VarProcFound);
+    ChildStruct = LoadStructure(CurrentForm);
+    VarProcText = VarProcText.String(CM_GetTextLengthAll(ChildStruct->hChildCodeMax, 1), 1);
+    CM_GetTextAll(ChildStruct->hChildCodeMax, VarProcText.Get_String());
+    VarProcFoundPos = GetFileLineOffset(VarProcText.Get_String(), VarProcText.Len(), FirstLine + 1);
+    VarProcText = "";
+    if(NbForms != 0) EnumChildWindows(hWnd, &EnumSearchProcNextUse, 0);
+    return(VarProcFound);
+}
+
 // -----------------------------------------------------------------------
 // Remove leading/trailing chr(2)
 CStr RemoveChr2(CStr Txt)
 {
     CStr ReturnValue;
     int i = 0;
-    long LeadPos = 0;
-    long TrailPos = 0;
+    int LeadPos = 0;
+    int TrailPos = 0;
 
     LeadPos = 1;
     TrailPos = Txt.Len() - 1;
@@ -3504,10 +3504,10 @@ CStr RemoveChr2(CStr Txt)
 
 // -----------------------------------------------------------------------
 // Search for a procedure/variable keyword in a line
-long ProcSearch(CStr Ln, CStr KeyWord, CStr BoundedKeyWord, long Position)
+int ProcSearch(CStr Ln, CStr KeyWord, CStr BoundedKeyWord, int Position)
 {
-    long ReturnValue = 0;
-    long PosKeyWord = 0;
+    int ReturnValue = 0;
+    int PosKeyWord = 0;
 
     switch(Position)
     {
@@ -3525,7 +3525,7 @@ long ProcSearch(CStr Ln, CStr KeyWord, CStr BoundedKeyWord, long Position)
 // -----------------------------------------------------------------------
 // Check for a file type and open it (if possible)
 // (This function is recursive if the passed argument is a directory)
-long OpenUnknownFile(CStr FileName, int AddInRecent)
+int OpenUnknownFile(CStr FileName, int AddInRecent)
 {
     CStr SelUnknownFiles;
     CStr NameToOpen;
@@ -3577,7 +3577,7 @@ long OpenUnknownFile(CStr FileName, int AddInRecent)
     return(FALSE);
 }
 
-long CALLBACK EnumUnknownFiles(char *FileToAdd, long UserValue)
+int CALLBACK EnumUnknownFiles(char *FileToAdd, int UserValue)
 {
     OpenUnknownFile(FileToAdd, UserValue);
     return(TRUE);
@@ -3693,7 +3693,7 @@ CStr Check_Number_Sanity(CStr Number, CStr Format,
 CStr HexToDec(HWND hWnd, CStr Number)
 {
     int i = 0;
-    long DestNumber = 0;
+    int DestNumber = 0;
     CStr Char;
     CStr NumberToConvert;
 
@@ -3718,7 +3718,7 @@ CStr HexToDec(HWND hWnd, CStr Number)
 CStr DecToHex(HWND hWnd, CStr Number)
 {
     int i = 0;
-    long DestNumber = 0;
+    int DestNumber = 0;
     CStr NumberToConvert;
 
     NumberToConvert = Check_Number_Sanity(Number.Trim(),
@@ -3738,7 +3738,7 @@ CStr DecToBin(HWND hWnd, CStr Number)
 {
     int i = 0;
     int mask;
-    long DestNumber = 0;
+    int DestNumber = 0;
     CStr Char;
     CStr NumberToConvert;
 
@@ -3802,7 +3802,7 @@ CStr BinToDec(HWND hWnd, CStr Number)
     {
         Char = NumberToConvert.Mid(i, 1).Upper_Case();
         OutputDebugString(Char.Get_String());
-        DestNumber = (DestNumber << 1) | Char.Get_Long();
+        DestNumber = (DestNumber << 1) | Char.Get_Int();
     }
     return(DestNumber);
 }
@@ -3826,7 +3826,7 @@ CStr BinToHex(HWND hWnd, CStr Number)
     for(i = 1; i <= NumberToConvert.Len(); i++)
     {
         Char = NumberToConvert.Mid(i, 1).Upper_Case();
-        DestNumber = (DestNumber << 1) | Char.Get_Long();
+        DestNumber = (DestNumber << 1) | Char.Get_Int();
     }
     return(DecToHex(hWnd, DestNumber));
 }
@@ -3839,7 +3839,7 @@ CStr HexToFlt(HWND hWnd, CStr Number)
 {
 
     int i = 0;
-    long DestNumber = 0;
+    int DestNumber = 0;
     CStr Char;
     CStr NumberToConvert;
     float DestFlt;
@@ -3918,12 +3918,12 @@ CStr GetModulesProc(void)
 
 // -----------------------------------------------------------------------
 // Return the position of a procedure entry point/end point in a text
-CStr FindProcedure(CStr FileName, long hFile, CStr hFileCase,
-                   long FileLen, long StartPos,
+CStr FindProcedure(CStr FileName, int hFile, CStr hFileCase,
+                   int FileLen, int StartPos,
                    LPPOINT ProcPos, CStr CurLangProc, CStr CurLangEndProc)
 {
-    long *CurLangProcArray = 0;
-    long *CurLangProcEndpArray = 0;
+    int *CurLangProcArray = 0;
+    int *CurLangProcEndpArray = 0;
     BYTE *hFilePtr = 0;
     int i = 0;
     int j = 0;
@@ -3934,9 +3934,9 @@ CStr FindProcedure(CStr FileName, long hFile, CStr hFileCase,
     CStr LastLangProc;
     int k = 0;
     CStr FoundProcName;
-    long InProcFound = 0;
-    long ProcBalance = 0;
-    long Locali = 0;
+    int InProcFound = 0;
+    int ProcBalance = 0;
+    int Locali = 0;
     CStr ReturnValue;
 
     ProcPos->x = -1;
@@ -4063,7 +4063,7 @@ SearchRealEndPoint:
         else i++;
         goto NoNextProc;
 FoundNextProc:  // Valid ?
-        //GetTxtLineFromFile(hPFileCase, PFileLen, (long) GetCurrentLine((char *) hPFile, PFileLen, i) - 1)
+        //GetTxtLineFromFile(hPFileCase, PFileLen, (int) GetCurrentLine((char *) hPFile, PFileLen, i) - 1)
         FoundProcName = GetProcedureName(hFileCase, i, LastLangProc, ProcPos);
         if(FoundProcName.Len() != 0)
         {
@@ -4081,7 +4081,7 @@ NoNextProc:;
 
 // -----------------------------------------------------------------------
 // Check the validity
-long CheckProcKeywordValidity(char *FileToCheck, long PosInFile, CStr KeyWord)
+int CheckProcKeywordValidity(char *FileToCheck, int PosInFile, CStr KeyWord)
 {
     if(PosInFile == 1)
     {
@@ -4106,12 +4106,12 @@ ForceProcFound:
 
 // -----------------------------------------------------------------------
 // Retrieve the procedure name of a proc/endp first line
-CStr GetProcedureName(CStr ProcBlock, long Pos, CStr ProcKeyWord, LPPOINT PointPos)
+CStr GetProcedureName(CStr ProcBlock, int Pos, CStr ProcKeyWord, LPPOINT PointPos)
 {
     CStr ProcChar;
-    long ProcPos = 0;
+    int ProcPos = 0;
     CStr ExprCharToTest;
-    long BracketBalance = 0;
+    int BracketBalance = 0;
     CStr TempProcName;
     int i = 0;
     int BracketToCheck = 0;
@@ -4219,16 +4219,16 @@ CStr GetProcedureList(CStr FileName)
     CStr FoundProcName;
     CStr FlexFile;
     POINT PosInFile;
-    long hPFile;
+    int hPFile;
     char *hPFileCase;
-    long BytesRead = 0;
-    long PFileLen = 0;
+    int BytesRead = 0;
+    int PFileLen = 0;
 
     // Entry/End keywords
     CurLangProc = GetCMLangProcByFile(FileName);
     CurLangEndProc = GetCMLangProcCloseByFile(FileName);
     // Load the file to be checked
-    hPFile = (long) MLoadFile(FileName.Get_String(), &BytesRead);
+    hPFile = (int) MLoadFile(FileName.Get_String(), &BytesRead);
     if(hPFile != 0)
     {
         // Take the length of the file
@@ -4251,7 +4251,7 @@ CStr GetProcedureList(CStr FileName)
             if(FoundProcName.Len() == 0) break;
             BufString = BufString + FoundProcName + (CStr) BufString.Chr(2).Get_String();
         }
-        FreeMem((long) hPFileCase);
+        FreeMem((int) hPFileCase);
         FreeMem(hPFile);
     }
     ReturnValue = BufString;
@@ -4260,9 +4260,9 @@ CStr GetProcedureList(CStr FileName)
 
 // -----------------------------------------------------------------------
 // Open an help file
-long OpenContextHelpFile(CStr HelpFileName, CStr HelpKeyWord)
+int OpenContextHelpFile(CStr HelpFileName, CStr HelpKeyWord)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     CStr TmpHelpFile;
     CStr BufString;
 
@@ -4279,7 +4279,7 @@ long OpenContextHelpFile(CStr HelpFileName, CStr HelpKeyWord)
         }
         else
         {
-            ReturnValue = WinHelp(hMDIform.hWnd, TmpHelpFile.Get_String(), HELP_PARTIALKEY, (long) HelpKeyWord.Get_String());
+            ReturnValue = WinHelp(hMDIform.hWnd, TmpHelpFile.Get_String(), HELP_PARTIALKEY, (int) HelpKeyWord.Get_String());
         }
     }
     return(ReturnValue);
@@ -4287,12 +4287,12 @@ long OpenContextHelpFile(CStr HelpFileName, CStr HelpKeyWord)
 
 // -----------------------------------------------------------------------
 // Retrieve a text line from a file 
-CStr GetTxtLineFromFile(long hFile, long FileLength, long LineNumber)
+CStr GetTxtLineFromFile(int hFile, int FileLength, int LineNumber)
 {
     CStr ReturnValue;
     char *TxtLineAddr = 0;
-    long TxtLineAddrLen = 0;
-    long TxtLineLenAll = 0;
+    int TxtLineAddrLen = 0;
+    int TxtLineLenAll = 0;
     CStr BufString;
 
     TxtLineAddr = GetFileLineAddress((char *) hFile, FileLength, LineNumber);
@@ -4403,15 +4403,10 @@ AvoidTreeFolders:
 
 // -----------------------------------------------------------------------
 // Modify fileslist array according to opened files
-void SearchAllFiles(HWND hWnd)
-{
-    if(NbForms != 0) EnumChildWindows(hWnd, &EnumFillFilesProc, 0);
-}
-                    
-int CALLBACK EnumFillFilesProc(HWND hWnd, long lParam)
+BOOL CALLBACK EnumFillFilesProc(HWND hWnd, LPARAM lParam)
 {
     int j = 0;
-    long FoundF = 0;
+    int FoundF = 0;
     CStr ChildFile;
 
     if(NbForms == 0)
@@ -4449,20 +4444,25 @@ NoSearchFileProc:
     }
 }
 
+void SearchAllFiles(HWND hWnd)
+{
+    if(NbForms != 0) EnumChildWindows(hWnd, &EnumFillFilesProc, 0);
+}
+                    
 // -----------------------------------------------------------------------
 // Search for first available index in a treeview childs
-long SearchNextTreeViewEntry(HWND hTree, HTREEITEM hChild, CStr Prefix)
+int SearchNextTreeViewEntry(HWND hTree, HTREEITEM hChild, CStr Prefix)
 {
     int i = 0;
-    long CurToAdd = 0;
-    long EntryCount = 0;
+    int CurToAdd = 0;
+    int EntryCount = 0;
     CStr BufString;
     
     EntryCount = TreeViewGetChildItemsCount(hTree, hChild);
     if(EntryCount != 0)
     {
         CurToAdd = -1;
-        for(i = 0; i <= (long) EntryCount; i++)
+        for(i = 0; i <= (int) EntryCount; i++)
         {
             CurToAdd++;
             BufString = (CStr) Prefix.Get_String() + (CStr) CurToAdd;
@@ -4475,10 +4475,10 @@ long SearchNextTreeViewEntry(HWND hTree, HTREEITEM hChild, CStr Prefix)
 
 // -----------------------------------------------------------------------
 // Retrieve "Use file Dir" state
-long GetUseFileDir(void)
+int GetUseFileDir(void)
 {
     CStr KeyValue;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     if(NbForms != 0)
     {
@@ -4552,7 +4552,7 @@ void RestoreState(CStr WorkSpaceName)
 
 // -----------------------------------------------------------------------
 // Add an icon into systray
-void ControlSetSysToTray(HINSTANCE hInstance, HWND hWnd, long IDTray, long IconID, CStr ToolTipText)
+void ControlSetSysToTray(HINSTANCE hInstance, HWND hWnd, int IDTray, int IconID, CStr ToolTipText)
 {
     MEMORYSTATUS MemStat;
     CStr BalloonText;
@@ -4598,7 +4598,7 @@ void ControlSetSysToTray(HINSTANCE hInstance, HWND hWnd, long IDTray, long IconI
 
 // -----------------------------------------------------------------------
 // Remove a block of comments
-void RemoveCommentBlocksFromFileByFile(long hFile, long FileLen, CStr FileName)
+void RemoveCommentBlocksFromFileByFile(int hFile, int FileLen, CStr FileName)
 {
     if(_strcmpi(GetCMLangLangNameByFile(FileName).Get_String(), "x86 assembler") == 0)
     {
@@ -4615,7 +4615,7 @@ void RemoveCommentBlocksFromFileByFile(long hFile, long FileLen, CStr FileName)
 
 // -----------------------------------------------------------------------
 // Remove a block of comments
-void RemoveCommentBlocksFromFile(long hFile, long FileLen, HWND hWnd)
+void RemoveCommentBlocksFromFile(int hFile, int FileLen, HWND hWnd)
 {
     ChildStruct = LoadStructure(hWnd);
     if(_strcmpi(GetCMLangNameByChild(ChildStruct->hChildCodeMax).Get_String(), "x86 assembler") == 0)
@@ -4633,7 +4633,7 @@ void RemoveCommentBlocksFromFile(long hFile, long FileLen, HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Remove a block of comments (by child)
-void RemoveCommentBlocksFromFileByChild(long hFile, long FileLen, HWND hWnd)
+void RemoveCommentBlocksFromFileByChild(int hFile, int FileLen, HWND hWnd)
 {
     if(_strcmpi(GetCMLangNameByChild(hWnd).Get_String(), "x86 assembler") == 0)
     {
@@ -4650,7 +4650,7 @@ void RemoveCommentBlocksFromFileByChild(long hFile, long FileLen, HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Remove a block of comments (by child)
-void RemoveCommentBlocksFromFileByChildStr(CStr FileString, long FileLen, HWND hWnd)
+void RemoveCommentBlocksFromFileByChildStr(CStr FileString, int FileLen, HWND hWnd)
 {
     if(_strcmpi(GetCMLangNameByChild(hWnd).Get_String(), "x86 assembler") == 0)
     {
@@ -4711,9 +4711,9 @@ CStr CorrectFileName(CStr FileName)
 
 // -----------------------------------------------------------------------
 // Jump to an arbitrary address (to be removed)
-long JumpToAddr(FARPROC Address)
+int JumpToAddr(FARPROC Address)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     _asm
     {
         mov     eax,Address
@@ -4728,9 +4728,9 @@ NoJumpToAddr:
 
 // -----------------------------------------------------------------------
 // Jump to an arbitrary address (to be removed)
-long JumpToAddrArg(FARPROC Address, long Arg)
+int JumpToAddrArg(FARPROC Address, int Arg)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     _asm
     {
         mov     eax,Address
@@ -5017,7 +5017,7 @@ HWND CALLBACK DisplayChm(char *FileName, char *KeyWord)
 // -----------------------------------------------------------------------
 // Open a file and load it into memory
 // (Return memory block or 0)
-BYTE * CALLBACK MLoadFile(char *FileName, long *Bytes)
+BYTE * CALLBACK MLoadFile(char *FileName, int *Bytes)
 {
     int Size;
 	FILE *FHandle;
@@ -5043,7 +5043,7 @@ BYTE * CALLBACK MLoadFile(char *FileName, long *Bytes)
 // -----------------------------------------------------------------------
 // Open a file and load it into memory
 // (Return memory block or 0)
-BYTE *MLoadFile(char *FileName, long *Bytes)
+BYTE *MLoadFile(char *FileName, int *Bytes)
 {
     int Size;
     BYTE *MemBlock = NULL;

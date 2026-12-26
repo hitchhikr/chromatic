@@ -50,15 +50,15 @@ HWND FRMAddInsCmdCancel;
 HWND FRMAddInsListView;
 HMENU hAddInsMenu;
 CList <char *> LocalAddInsFiles;
-long CurrentPopupItem;
+int CurrentPopupItem;
 
 // -----------------------------------------------------------------------
 // Initialize Form
 int CALLBACK FRMAddInsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     PAINTSTRUCT CreatePs;
-    long CurrentLvItem = 0;
-    long AddInIcon = 0;
+    int CurrentLvItem = 0;
+    int AddInIcon = 0;
     CStr RunningInIniFile;
     POINT PopMenuCoords;
     CStr OpFilters;
@@ -66,7 +66,7 @@ int CALLBACK FRMAddInsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
     FARPROC AddInAuthUpDate = 0;
     FARPROC AddInVersUpDate = 0;
     FARPROC AddInDescUpDate = 0;
-    long OldRunningState = 0;
+    int OldRunningState = 0;
     CStr BufString;
 
     switch(uMsg)
@@ -242,9 +242,9 @@ void FillAddinsList(void)
     CStr Description;
     CStr Auth;
     CStr Vers;
-    long PosInIniFile = 0;
+    int PosInIniFile = 0;
     CStr LoadedInIniFile;
-    long AddInIcon = 0;
+    int AddInIcon = 0;
     CStr RunningInIniFile;
     CStr BufString;
 
@@ -320,13 +320,13 @@ void FillAddinsList(void)
 void SaveAddInList(void)
 {
     int i = 0;
-    long NewAddInPos = 0;
-    long AddInIcon = 0;
+    int NewAddInPos = 0;
+    int AddInIcon = 0;
 
     // Delete every entries
     IniDeleteKey("AddIns", "", MainIniFile);
     // First refresh ini file with found addins
-    for(i = 0; i <= (long) ListViewItemCount(FRMAddInsListView) - 1; i++)
+    for(i = 0; i <= (int) ListViewItemCount(FRMAddInsListView) - 1; i++)
     {
         // Obtain an empty slot
         NewAddInPos = GetAddInSlot();
@@ -359,8 +359,8 @@ void SaveAddInList(void)
 // Refresh the running states of the addins after manager modifications
 void RefreshRunningStates(void)
 {
-    long OldAddInIndex = 0;
-    long AddInIndex = 0;
+    int OldAddInIndex = 0;
+    int AddInIndex = 0;
     CStr AddInFileName;
     CStr AddInRunning;
     int i = 0;
@@ -383,7 +383,7 @@ void RefreshRunningStates(void)
                     AddInIndex = SearchAddInName(AddInFileName);
                     if(AddInsLoad.Get(AddInIndex)->Content != 0)
                     {
-                        switch(JumpToAddrArg(AddInsLoad.Get(AddInIndex)->Content, (long) &AddInLib))
+                        switch(JumpToAddrArg(AddInsLoad.Get(AddInIndex)->Content, (int) &AddInLib))
                         {
                             case ADDIN_FINISHED:
                                 RunningAddIns.Set(AddInIndex, 0);
@@ -425,7 +425,7 @@ void RefreshRunningStates(void)
                 AddInIndex = SearchAddInName(AddInFileName);
                 if(AddInsLoad.Get(AddInIndex)->Content != 0)
                 {
-                    switch(JumpToAddrArg(AddInsLoad.Get(AddInIndex)->Content, (long) &AddInLib))
+                    switch(JumpToAddrArg(AddInsLoad.Get(AddInIndex)->Content, (int) &AddInLib))
                     {
                         case ADDIN_FINISHED:
                             RunningAddIns.Set(AddInIndex, 0);
@@ -450,10 +450,10 @@ void RefreshRunningStates(void)
 
 // -----------------------------------------------------------------------
 // Search an addin in the list
-long CheckAddInIniList(CStr FileName)
+int CheckAddInIniList(CStr FileName)
 {
     int i = 0;
-    long ReturnValue = -1;
+    int ReturnValue = -1;
     CStr AddInName;
 
     for(i = 0; i <= 999; i++)
@@ -471,10 +471,10 @@ long CheckAddInIniList(CStr FileName)
 
 // -----------------------------------------------------------------------
 // Retrieve the last slot available for an addin in the ini file
-long GetAddInSlot(void)
+int GetAddInSlot(void)
 {
     int i = 0;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     CStr AddInName;
 
     for(i = 0; i <= 999; i++)

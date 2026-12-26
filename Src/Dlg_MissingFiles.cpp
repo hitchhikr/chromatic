@@ -59,7 +59,7 @@ void ReplaceMissingFile(HWND hWnd);
 // Initialize Form
 int CALLBACK FRMMissingFiles(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-    long LngCol = 0;
+    int LngCol = 0;
     HDC FRMMissingFileshDC = 0;
 
     switch(uMsg)
@@ -118,10 +118,10 @@ int CALLBACK FRMMissingFiles(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
 
 // -----------------------------------------------------------------------
 // Fill the listview with filenames
-long FillMissingFilesList(HDC hDC)
+int FillMissingFilesList(HDC hDC)
 {
     int i = 0;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     CStr FileName;
     SIZE FileNameSize;
     HGDIOBJ OldFontObj = 0;
@@ -134,7 +134,7 @@ long FillMissingFilesList(HDC hDC)
         OldFontObj = SelectObject(hDC, WASerifFont);
         GetTextExtentPoint32(hDC, FileName.Get_String(), FileName.Len(), &FileNameSize);
         SelectObject(hDC, OldFontObj);
-        if((long) ReturnValue < (long) (FileNameSize.cx + 30)) ReturnValue = (FileNameSize.cx + 30);
+        if((int) ReturnValue < (int) (FileNameSize.cx + 30)) ReturnValue = (FileNameSize.cx + 30);
     }
     return(ReturnValue);
 }
@@ -160,7 +160,7 @@ void NewMissingFilesSave(void)
             FileName = PossibleMissingFiles.Get(i)->Content;
             TextToAdd = TextToAdd + FileName + (CStr) "\r\n";
         }
-        if(MSaveFile(FName.Get_String(), (long) TextToAdd.Get_String(), TextToAdd.Len()) == 0)
+        if(MSaveFile(FName.Get_String(), (int) TextToAdd.Get_String(), TextToAdd.Len()) == 0)
         {
             MiscMsgBox(FRMMissingFileshwnd, "Error in saving file: '" + (CStr) FName + (CStr) "'.", MB_ERROR, Requesters);
         }

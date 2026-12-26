@@ -42,7 +42,7 @@ CStr CryptPassword(CStr PasswordToCrypt)
 {
     CList <int> CryptArray;
     CStr ReturnValue;
-    long SwapVal = 0;
+    int SwapVal = 0;
     int i = 0;
     int k = 0;
     CStr InKey;
@@ -97,7 +97,7 @@ CStr DecryptPassword(CStr PasswordToDeCrypt)
     int i = 0;
     int j = 0;
     int k = 0;
-    long SwapVal = 0;
+    int SwapVal = 0;
     CStr OutKey;
     CStr OutKey2;
     CStr BufString;
@@ -115,7 +115,7 @@ CStr DecryptPassword(CStr PasswordToDeCrypt)
     }
     for(i = PasswordToDeCrypt.Len() - 1; i >= 0; i = i - 4)
     {
-        CryptArray.Set(j, PasswordToDeCrypt.Mid(i + 1 - 3, 4).Get_Long());
+        CryptArray.Set(j, PasswordToDeCrypt.Mid(i + 1 - 3, 4).Get_Int());
         j++;
     }
     for(i = 0; i < CryptArray.Amount(); i = i + 2)

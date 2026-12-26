@@ -55,7 +55,7 @@ HWND FRMPermsChkGroupE;
 HWND FRMPermsChkOtherR;
 HWND FRMPermsChkOtherW;
 HWND FRMPermsChkOtherE;
-long PermChkUndef;
+int PermChkUndef;
 
 // -----------------------------------------------------------------------
 // Initialize Form

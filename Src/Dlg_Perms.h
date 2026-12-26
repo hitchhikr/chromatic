@@ -51,7 +51,7 @@ extern HWND FRMPermsChkGroupE;
 extern HWND FRMPermsChkOtherR;
 extern HWND FRMPermsChkOtherW;
 extern HWND FRMPermsChkOtherE;
-extern long PermChkUndef;
+extern int PermChkUndef;
 
 // -----------------------------------------------------------------------
 // Functions declarations

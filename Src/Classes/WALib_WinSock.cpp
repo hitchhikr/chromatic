@@ -37,14 +37,14 @@
 
 // -----------------------------------------------------------------------
 // Init winsock
-long CALLBACK WinsockInit(LPWSADATA WSADats, long Version)
+int CALLBACK WinsockInit(LPWSADATA WSADats, int Version)
 {
     return(WSAStartup((WORD) Version, WSADats));
 }
 
 // -----------------------------------------------------------------------
 // Release winsock
-long CALLBACK WinsockUnInit(void)
+int CALLBACK WinsockUnInit(void)
 {
     return(WSACleanup());
 }
@@ -58,7 +58,7 @@ SOCKET CALLBACK SocketCreate(void)
 
 // -----------------------------------------------------------------------
 // Destroy a socket
-long CALLBACK SocketDestroy(SOCKET hSock, HWND hWnd)
+int CALLBACK SocketDestroy(SOCKET hSock, HWND hWnd)
 {
     if(hWnd != 0) WSAAsyncSelect(hSock, hWnd, 0, 0);
     return(closesocket(hSock));
@@ -66,10 +66,10 @@ long CALLBACK SocketDestroy(SOCKET hSock, HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Connect to server
-long CALLBACK SocketConnect(SOCKET hSock, LPSOCKADDR_IN SockStruct, long Message, HWND hWnd, CStr IP, long Port, long TimeOut)
+int CALLBACK SocketConnect(SOCKET hSock, LPSOCKADDR_IN SockStruct, int Message, HWND hWnd, CStr IP, int Port, int TimeOut)
 {
-    long ReturnValue;
-    long IPtostore;
+    int ReturnValue;
+    int IPtostore;
     LPFD_SET SockSet;
     hostent *HostentStruct;
     TIMEVAL SockTimeOut;
@@ -89,7 +89,7 @@ long CALLBACK SocketConnect(SOCKET hSock, LPSOCKADDR_IN SockStruct, long Message
             AddrList = HostentStruct->h_addr_list[0];
             for(i = 0; i < HostentStruct->h_length; i++)
             {
-                IPResolvedStr += &IPResolvedStr.Dec_To_String((long) AddrList[i]);
+                IPResolvedStr += &IPResolvedStr.Dec_To_String((int) AddrList[i]);
                 if(i != (HostentStruct->h_length -1)) IPResolvedStr += ".";
             }
             IPtostore = inet_addr(IPResolvedStr.Get_String());
@@ -132,14 +132,14 @@ long CALLBACK SocketConnect(SOCKET hSock, LPSOCKADDR_IN SockStruct, long Message
                 ReturnValue = 0;
                 break;
         }
-        FreeMem((long) SockSet);
+        FreeMem((int) SockSet);
     }
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve socket assigned port
-long CALLBACK SocketGetPort(SOCKET hSock, LPSOCKADDR_IN SockStruct)
+int CALLBACK SocketGetPort(SOCKET hSock, LPSOCKADDR_IN SockStruct)
 {
     int WAmysocklocalinfoslen;
 
@@ -150,9 +150,9 @@ long CALLBACK SocketGetPort(SOCKET hSock, LPSOCKADDR_IN SockStruct)
 
 // -----------------------------------------------------------------------
 /// Set a socket into listen state
-long CALLBACK SocketListen(SOCKET hSock, HWND hWnd, long Message, long MaxConnections)
+int CALLBACK SocketListen(SOCKET hSock, HWND hWnd, int Message, int MaxConnections)
 {
-    long ReturnValue;
+    int ReturnValue;
     sockaddr WASockAddr;
 
     memset(&WASockAddr, 0, sizeof(WASockAddr));
@@ -175,7 +175,7 @@ SOCKET CALLBACK SocketAcceptConnection(SOCKET hSock, LPSOCKADDR_IN SockStruct)
 
 // -----------------------------------------------------------------------
 // Send ascii datas to server
-long CALLBACK SocketSendASCIIDatasCR(SOCKET hSock, CStr Buffer)
+int CALLBACK SocketSendASCIIDatasCR(SOCKET hSock, CStr Buffer)
 {
     CStr BufToSend;
 
@@ -186,7 +186,7 @@ long CALLBACK SocketSendASCIIDatasCR(SOCKET hSock, CStr Buffer)
 
 // -----------------------------------------------------------------------
 // Send raw datas to server
-long CALLBACK SocketSendUnknownDatas(SOCKET hSock, long Buffer, long BufLen)
+int CALLBACK SocketSendUnknownDatas(SOCKET hSock, int Buffer, int BufLen)
 {
     if(Buffer == 0) return(-1);
     if(BufLen == 0) return(-1);
@@ -195,7 +195,7 @@ long CALLBACK SocketSendUnknownDatas(SOCKET hSock, long Buffer, long BufLen)
 
 // -----------------------------------------------------------------------
 // Determine the amount of datas received
-long CALLBACK SocketGetRevcLen(SOCKET hSock)
+int CALLBACK SocketGetRevcLen(SOCKET hSock)
 {
     u_long ToReceive = 0;
 
@@ -208,7 +208,7 @@ long CALLBACK SocketGetRevcLen(SOCKET hSock)
 CStr  CALLBACK SocketReceiveASCIIDatas(SOCKET hSock)
 {
     CStr ReturnValue;
-    long LenBuffer;
+    int LenBuffer;
 
     LenBuffer = SocketGetRevcLen(hSock);
     if(LenBuffer == 0) return(ReturnValue);
@@ -219,7 +219,7 @@ CStr  CALLBACK SocketReceiveASCIIDatas(SOCKET hSock)
 
 // -----------------------------------------------------------------------
 // Receive binary datas from server
-long CALLBACK SocketReceiveUnknownDatas(SOCKET hSock, long *RecvBuffer, long LenBuffer)
+int CALLBACK SocketReceiveUnknownDatas(SOCKET hSock, int *RecvBuffer, int LenBuffer)
 {
     if(RecvBuffer == 0) return(-1);
     if(LenBuffer == 0) return(-1);
@@ -232,7 +232,7 @@ long CALLBACK SocketReceiveUnknownDatas(SOCKET hSock, long *RecvBuffer, long Len
 
 // -----------------------------------------------------------------------
 // Create a new FTP port
-SOCKET CALLBACK FTPInitiatePort(SOCKET hSock, LPSOCKADDR_IN SockStruct, HWND hWnd, long Message)
+SOCKET CALLBACK FTPInitiatePort(SOCKET hSock, LPSOCKADDR_IN SockStruct, HWND hWnd, int Message)
 {
     SOCKET ReturnValue;
     sockaddr_in WASockDir;
@@ -241,9 +241,9 @@ SOCKET CALLBACK FTPInitiatePort(SOCKET hSock, LPSOCKADDR_IN SockStruct, HWND hWn
     CStr LocIP;
     CStr IPResolvedStr;
     sockaddr_in TmpSockStruct;
-    long IPtostore;
+    int IPtostore;
     CStr LocHost;
-    long lngRetVal;
+    int lngRetVal;
     int i;
     char *AddrList;
 
@@ -273,7 +273,7 @@ SOCKET CALLBACK FTPInitiatePort(SOCKET hSock, LPSOCKADDR_IN SockStruct, HWND hWn
             AddrList = HostentStruct->h_addr_list[0];
             for(i = 0; i < HostentStruct->h_length; i++)
             {
-                IPResolvedStr += &IPResolvedStr.Dec_To_String((long) AddrList[i]);
+                IPResolvedStr += &IPResolvedStr.Dec_To_String((int) AddrList[i]);
                 if(i != (HostentStruct->h_length -1)) IPResolvedStr += ".";
             }
             IPtostore = inet_addr(IPResolvedStr.Get_String());
@@ -325,7 +325,7 @@ CStr  CALLBACK FTPGetEntryDate(CStr DirEntry)
     StrLine = &StrLine.Trim();
     BufString = &StrLine.Mid(5, 2);
     BufString = &BufString.Trim();
-    BufString = &StringNumberComplement(BufString.Get_Long(), 2);
+    BufString = &StringNumberComplement(BufString.Get_Int(), 2);
     BufString += "/";
     BufString2 = &StrLine.Left(3);
     BufString2 = &BufString2.Upper_Case();
@@ -407,7 +407,7 @@ CStr  CALLBACK FTPGetEntryDate(CStr DirEntry)
         SystemTimeToFileTime(&SysFutDateB, &FileFutDateB);
         if(CompareFileTime(&FileFutDateA, &FileFutDateB) > 0)
         {
-            BufString2 = (DateGetYear().Get_Long() - 1);
+            BufString2 = (DateGetYear().Get_Int() - 1);
             BufString += BufString2;
             BufString += " ";
             BufString += &StrLine.Mid(8, 5);
@@ -452,7 +452,7 @@ CStr  CALLBACK FTPGetEntryFileAttributes(CStr DirEntry)
 CStr  CALLBACK FTPGetEntryFileSize(CStr DirEntry)
 {
     CStr ReturnValue;
-    long i;
+    int i;
     CStr StrLine;
 
     StrLine = &FTPCutEntry(DirEntry);
@@ -471,9 +471,9 @@ CStr  CALLBACK FTPGetEntryFileSize(CStr DirEntry)
 
 // -----------------------------------------------------------------------
 // Check if a FTP entry is a directory
-long CALLBACK FTPIsEntryDir(CStr DirEntry)
+int CALLBACK FTPIsEntryDir(CStr DirEntry)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     if(_strcmpi(DirEntry.Left(1).Get_String(), "D") == 0) ReturnValue = 1;
     return(ReturnValue);
@@ -485,7 +485,7 @@ CStr  CALLBACK FTPCutEntry(CStr FTPEntry)
 {
     CStr ReturnValue;
     CStr BufString;
-    long StrLineLen;
+    int StrLineLen;
 
     BufString = "\r\n";
     StrLineLen = FTPEntry.In_Str(1, BufString);

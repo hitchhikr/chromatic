@@ -90,7 +90,7 @@ int CALLBACK FRMRegsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
         case WM_COMMAND:
             if((HWND) lParam == FRMRegsCmdSelAll)
             {
-                for(i = 0; i <= (long) ListViewItemCount(FRMRegsListview) - 1; i++)
+                for(i = 0; i <= (int) ListViewItemCount(FRMRegsListview) - 1; i++)
                 {
                     ListViewSetItemCheckbox(FRMRegsListview, i, 1);
                 }
@@ -98,7 +98,7 @@ int CALLBACK FRMRegsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             }
             else if((HWND) lParam == FRMRegsCmdUnSelAll)
             {
-                for(i = 0; i <= (long) ListViewItemCount(FRMRegsListview) - 1; i++)
+                for(i = 0; i <= (int) ListViewItemCount(FRMRegsListview) - 1; i++)
                 {
                     ListViewSetItemCheckbox(FRMRegsListview, i, 0);
                 }
@@ -135,7 +135,7 @@ int CALLBACK FRMRegsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 // Fill the languages extensions
 void FillExtLanguage(void)
 {
-    long *ExtArray = 0;
+    int *ExtArray = 0;
     CStr LangToCheck;
     CStr RegEntry;
     CStr BufString;
@@ -212,7 +212,7 @@ void RegisterExtensions(void)
     int i = 0;
     CStr BufString;
 
-    for(i = 0; i <= (long) ListViewItemCount(FRMRegsListview) - 1; i++)
+    for(i = 0; i <= (int) ListViewItemCount(FRMRegsListview) - 1; i++)
     {
         if(ListViewGetItemCheckbox(FRMRegsListview, i) == 1)
         {
@@ -239,7 +239,7 @@ void UnRegisterExtensions(void)
 {
     int i = 0;
 
-    for(i = 0; i <= (long) ListViewItemCount(FRMRegsListview) - 1; i++)
+    for(i = 0; i <= (int) ListViewItemCount(FRMRegsListview) - 1; i++)
     {
         if(ListViewGetItemCheckbox(FRMRegsListview, i) == 1)
         {

@@ -39,22 +39,22 @@
 extern "C"
 {
 char * CALLBACK GetApiDescription(char *DbFileName, char *FunctionName);
-long CALLBACK MSaveFile(char *FileToSave, long MemorytoSave, long BytestoSave);
-long CALLBACK MGetStrLenCR(char *StrToCheck, long SizeOfString);
-long CALLBACK Str_InString(long StartPos, char *StrToSearch, char *SuCStr);
-char * CALLBACK GetCurrentLine(char *StrToGo, long SizeOfString, long PosIn_String);
-void CALLBACK RemoveCommentBlocks(char *StrToStrip, long SizeOfString);
-void CALLBACK RemoveQuotes(char *Txt, long TxtLen);
-void CALLBACK RemoveSingleLineComment(char *Txt, long TxtLen, char *CommentChar);
-void CALLBACK RemoveCommChar(char *Txt, char *DestText, long TxtLen);
-void CALLBACK MarkSpaces(char *Txt, char *DestText, long TxtLen);
-void CALLBACK FillHexBytes(long Source, char *Dest, long Length, long Offset, long LineOffset, long NbrLines, long ElementsOffset);
-void CALLBACK FillHexWords(long Source, char *Dest, long Length, long Offset, long LineOffset, long NbrLines, long ElementsOffset);
-void CALLBACK FillHexDWords(long Source, char *Dest, long Length, long Offset, long LineOffset, long NbrLines, long ElementsOffset);
-void CALLBACK RemoveCommentBlocksEx(char *StrToStrip, long SizeOfString, char *OpeningComment, char *ClosingComment);
-long CALLBACK GetLinesOffsets(char *TextToGet);
-long CALLBACK FillAPIListBox(HWND hListBox, long DbFile);
-char * CALLBACK GetAPIKeywordToCorrect(long DbFile, char *Keyword);
+int CALLBACK MSaveFile(char *FileToSave, int MemorytoSave, int BytestoSave);
+int CALLBACK MGetStrLenCR(char *StrToCheck, int SizeOfString);
+int CALLBACK Str_InString(int StartPos, char *StrToSearch, char *SuCStr);
+char * CALLBACK GetCurrentLine(char *StrToGo, int SizeOfString, int PosIn_String);
+void CALLBACK RemoveCommentBlocks(char *StrToStrip, int SizeOfString);
+void CALLBACK RemoveQuotes(char *Txt, int TxtLen);
+void CALLBACK RemoveSingleLineComment(char *Txt, int TxtLen, char *CommentChar);
+void CALLBACK RemoveCommChar(char *Txt, char *DestText, int TxtLen);
+void CALLBACK MarkSpaces(char *Txt, char *DestText, int TxtLen);
+void CALLBACK FillHexBytes(int Source, char *Dest, int Length, int Offset, int LineOffset, int NbrLines, int ElementsOffset);
+void CALLBACK FillHexWords(int Source, char *Dest, int Length, int Offset, int LineOffset, int NbrLines, int ElementsOffset);
+void CALLBACK FillHexDWords(int Source, char *Dest, int Length, int Offset, int LineOffset, int NbrLines, int ElementsOffset);
+void CALLBACK RemoveCommentBlocksEx(char *StrToStrip, int SizeOfString, char *OpeningComment, char *ClosingComment);
+int CALLBACK GetLinesOffsets(char *TextToGet);
+int CALLBACK FillAPIListBox(HWND hListBox, int DbFile);
+char * CALLBACK GetAPIKeywordToCorrect(int DbFile, char *Keyword);
 }
 
 #endif

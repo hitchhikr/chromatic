@@ -49,7 +49,7 @@ HWND hFRMArgsCombo;
 HWND FRMArgshWnd;
 HWND FRMArgshTB;
 CStr FRMArgsRetVal;
-long FRMArgsEntered;
+int FRMArgsEntered;
 
 // -----------------------------------------------------------------------
 // Initialize Form

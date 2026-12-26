@@ -65,8 +65,8 @@ CStr ProjectTypeExtInternalImg;
 CStr ProjectWizard;
 int ProjectCreate;
 int ProjectGather;
-long ProjectOn;
-long ProjectModified;
+int ProjectOn;
+int ProjectModified;
 CStr ProjectFName;
 FILETIME ProjectFDate;
 CStr ProjectDir;
@@ -76,14 +76,14 @@ CStr PrjDebugLink;
 CList <char *> ConstNames;
 CList <char *> ConstValues;
 
-long Prj_Major;
-long Prj_Minor;
-long Prj_Revision;
-long Prj_Release;
-long Prj_IncludeVersion;
-long Prj_IncludeManifest;
-long Prj_FileType;
-long Prj_OS;
+int Prj_Major;
+int Prj_Minor;
+int Prj_Revision;
+int Prj_Release;
+int Prj_IncludeVersion;
+int Prj_IncludeManifest;
+int Prj_FileType;
+int Prj_OS;
 CStr Prj_Comments;
 CStr Prj_FileDescription;
 CStr Prj_CompanyName;
@@ -126,14 +126,14 @@ CList <char *> CompDOSCom;
 CStr DefinedEntryPoint;
 
 // --- Resources properties arrays
-CList <long *> PrjIconsArray;
-CList <long *> PrjCursorsArray;
-CList <long *> PrjBitmapsArray;
-CList <long *> PrjStringsArray;
-CList <long *> PrjAcceleratorsArray;
-CList <long *> PrjMenusArray;
-CList <long *> PrjDialogsArray;
-CList <long *> PrjRawDatasArray;
+CList <int *> PrjIconsArray;
+CList <int *> PrjCursorsArray;
+CList <int *> PrjBitmapsArray;
+CList <int *> PrjStringsArray;
+CList <int *> PrjAcceleratorsArray;
+CList <int *> PrjMenusArray;
+CList <int *> PrjDialogsArray;
+CList <int *> PrjRawDatasArray;
 CList <char *> PossibleMissingFiles;
 CList <HTREEITEM> PossibleMissingFilesTree;
 CList <char *> PossibleMissingFilesResName;
@@ -148,12 +148,12 @@ int ProjectFileNumber;
 void Create_Project_IncludeLib(int GatherFiles, CStr IniSection, CStr IniKey, CStr Directory);
 void Project_Write_Version_Res(HANDLE ResourcesFile);
 CStr Project_Write_XPManifest_Res(void);
-HTREEITEM Add_Project_Constant(HANDLE HeaderFile, HTREEITEM TreeViewChildEntry, CStr ConstantType, long ObjIndex);
+HTREEITEM Add_Project_Constant(HANDLE HeaderFile, HTREEITEM TreeViewChildEntry, CStr ConstantType, int ObjIndex);
 void Write_Custom_Constants(void);
 void SaveAllChildsInProject(HWND hWnd);
-int CALLBACK EnumSaveAllChildsInProject(HWND hWnd, long lParam);
+int CALLBACK EnumSaveAllChildsInProject(HWND hWnd, int lParam);
 int CheckMissingFile(CStr FileName, int ReportMissing, HTREEITEM hOrigTreeItem, CStr ResourceName, int ResourceProp, int ResourceLang);
-void ReadResourceFromProject(CStr PrjName, CStr EntryToAdd, CStr ResourceName, int i, CStr ResourceDefaultLabel, HTREEITEM hTreeItem, void (*AddInArray)(long Data, long Langu));
+void ReadResourceFromProject(CStr PrjName, CStr EntryToAdd, CStr ResourceName, int i, CStr ResourceDefaultLabel, HTREEITEM hTreeItem, void (*AddInArray)(int Data, int Langu));
 
 // -----------------------------------------------------------------------
 // Create a new project
@@ -587,7 +587,7 @@ void Create_Project_IncludeLib(int GatherFiles, CStr IniSection, CStr IniKey, CS
 // Open a project file
 void OpenProjectAuto(CStr PrjName)
 {
-    long RetPrjLoad = 0;
+    int RetPrjLoad = 0;
     CStr BufString;
     
     if(PrjName.Len() == 0) return;
@@ -929,14 +929,8 @@ SaveNoValidResources:
 }
 
 // -----------------------------------------------------------------------
-// Record opened source windows that belong to a project
-void SaveAllChildsInProject(HWND hWnd)
-{
-    ProjectFileNumber = 0;
-    if(NbForms != 0) EnumChildWindows(hWnd, &EnumSaveAllChildsInProject, 0);
-}
-                    
-int CALLBACK EnumSaveAllChildsInProject(HWND hWnd, long lParam)
+// Record opened source windows that beint to a project
+BOOL CALLBACK EnumSaveAllChildsInProject(HWND hWnd, LPARAM lParam)
 {
     CStr FileName;
     if(NbForms == 0)
@@ -975,15 +969,21 @@ int CALLBACK EnumSaveAllChildsInProject(HWND hWnd, long lParam)
     }
 }
 
+void SaveAllChildsInProject(HWND hWnd)
+{
+    ProjectFileNumber = 0;
+    if(NbForms != 0) EnumChildWindows(hWnd, &EnumSaveAllChildsInProject, 0);
+}
+                    
 // -----------------------------------------------------------------------
 // Check for project file validity
 // Returns 0 if file is not a valid project file.
 // Returns 1 if file is not an old MAsmEd project file.
 // Returns 2 if file is not a valid project file.
-long CheckProjectFile(CStr FileName)
+int CheckProjectFile(CStr FileName)
 {
     HANDLE PrjFileHandle = 0;
-    unsigned long PrjFileRead = 0;
+    unsigned int PrjFileRead = 0;
     CStr PrjHeader;
     CStr BufString;
     
@@ -995,7 +995,7 @@ long CheckProjectFile(CStr FileName)
             PrjFileHandle = FileOpenR(FileName);
             if(PrjFileHandle != INVALID_HANDLE_VALUE)
             {
-                ReadFile(PrjFileHandle, PrjHeader.Get_String(), 15, &PrjFileRead, 0);
+                ReadFile(PrjFileHandle, PrjHeader.Get_String(), 15, (LPDWORD) &PrjFileRead, 0);
                 FileClose(PrjFileHandle);
             }
             // Is it an old project ?
@@ -1006,7 +1006,7 @@ long CheckProjectFile(CStr FileName)
             PrjFileHandle = FileOpenR(FileName);
             if(PrjFileHandle != INVALID_HANDLE_VALUE)
             {
-                ReadFile(PrjFileHandle, PrjHeader.Get_String(), 9, &PrjFileRead, 0);
+                ReadFile(PrjFileHandle, PrjHeader.Get_String(), 9, (LPDWORD) &PrjFileRead, 0);
                 FileClose(PrjFileHandle);
             }
             // New style project ?
@@ -1019,7 +1019,7 @@ long CheckProjectFile(CStr FileName)
 
 // -----------------------------------------------------------------------
 // Open a project file
-long RealOpenPrj(CStr PrjName)
+int RealOpenPrj(CStr PrjName)
 {
     int i = 0;
     CStr EntryToAdd;
@@ -1091,21 +1091,21 @@ long RealOpenPrj(CStr PrjName)
     Prj_ProductName = "";
     ProjectTypeScheduledImg = "";
     ProjectRetVal = IniReadKey(PrjHeaderKey, "Major", PrjName);
-    if(ProjectRetVal.Len() != 0) Prj_Major = ProjectRetVal.Get_Long();
+    if(ProjectRetVal.Len() != 0) Prj_Major = ProjectRetVal.Get_Int();
     ProjectRetVal = IniReadKey(PrjHeaderKey, "Minor", PrjName);
-    if(ProjectRetVal.Len() != 0) Prj_Minor = ProjectRetVal.Get_Long();
+    if(ProjectRetVal.Len() != 0) Prj_Minor = ProjectRetVal.Get_Int();
     ProjectRetVal = IniReadKey(PrjHeaderKey, "Revision", PrjName);
-    if(ProjectRetVal.Len() != 0) Prj_Revision = ProjectRetVal.Get_Long();
+    if(ProjectRetVal.Len() != 0) Prj_Revision = ProjectRetVal.Get_Int();
     ProjectRetVal = IniReadKey(PrjHeaderKey, "Release", PrjName);
-    if(ProjectRetVal.Len() != 0) Prj_Release = ProjectRetVal.Get_Long();
+    if(ProjectRetVal.Len() != 0) Prj_Release = ProjectRetVal.Get_Int();
     ProjectRetVal = IniReadKey(PrjHeaderKey, "IncludeVersion", PrjName);
-    if(ProjectRetVal.Len() != 0) Prj_IncludeVersion = ProjectRetVal.Get_Long();
+    if(ProjectRetVal.Len() != 0) Prj_IncludeVersion = ProjectRetVal.Get_Int();
     ProjectRetVal = IniReadKey(PrjHeaderKey, "IncludeManifest", PrjName);
-    if(ProjectRetVal.Len() != 0) Prj_IncludeManifest = ProjectRetVal.Get_Long();
+    if(ProjectRetVal.Len() != 0) Prj_IncludeManifest = ProjectRetVal.Get_Int();
     ProjectRetVal = IniReadKey(PrjHeaderKey, "OS", PrjName);
-    if(ProjectRetVal.Len() != 0) Prj_OS = ProjectRetVal.Get_Long();
+    if(ProjectRetVal.Len() != 0) Prj_OS = ProjectRetVal.Get_Int();
     ProjectRetVal = IniReadKey(PrjHeaderKey, "FileType", PrjName);
-    if(ProjectRetVal.Len() != 0) Prj_FileType = ProjectRetVal.Get_Long();
+    if(ProjectRetVal.Len() != 0) Prj_FileType = ProjectRetVal.Get_Int();
     ProjectRetVal = IniReadKey(PrjHeaderKey, "Title", PrjName);
     if(ProjectRetVal.Len() != 0) ProjectTitle = ProjectRetVal;
     
@@ -1393,7 +1393,7 @@ long RealOpenPrj(CStr PrjName)
         if(ProjectRetVal.Len() != 0)
         {
             ProjectRetVal = ChangeRelativePaths(ProjectRetVal);
-            GoToLine(ProjectRetVal, IniReadKey("Windows", "FocusLine", PrjName).Get_Long(), TRUE);
+            GoToLine(ProjectRetVal, IniReadKey("Windows", "FocusLine", PrjName).Get_Int(), TRUE);
         }
     } 
 
@@ -1429,21 +1429,21 @@ void SwitchProjectOn(void)
 // -----------------------------------------------------------------------
 // Read a resource from a project file
 void ReadResourceFromProject(CStr PrjName, CStr EntryToAdd, CStr ResourceName, int i, CStr ResourceDefaultLabel,
-                             HTREEITEM hTreeItem, void (*AddInArray)(long Data, long Langu))
+                             HTREEITEM hTreeItem, void (*AddInArray)(int Data, int Langu))
 {
     CStr EntryToAddResName;
-    long EntryProp = 0;
-    long EntryLang = 0;
+    int EntryProp = 0;
+    int EntryLang = 0;
 
     ProjectRetVal = IniReadKey(ResourceName, "NAME" + (CStr) StringNumberComplement(i, 3).Get_String(), PrjName);
     if(ProjectRetVal.Len() == 0) EntryToAddResName = ResourceDefaultLabel + (CStr) i;
     else EntryToAddResName = ProjectRetVal;
     ProjectRetVal = IniReadKey(ResourceName, "PROP" + (CStr) StringNumberComplement(i, 3).Get_String(), PrjName);
     if(ProjectRetVal.Len() == 0) ProjectRetVal = "15";
-    EntryProp = ProjectRetVal.Get_Long();
+    EntryProp = ProjectRetVal.Get_Int();
     ProjectRetVal = IniReadKey(ResourceName, "LANG" + (CStr) StringNumberComplement(i, 3).Get_String(), PrjName);
     if(ProjectRetVal.Len() == 0) ProjectRetVal = "0";
-    EntryLang = ProjectRetVal.Get_Long();
+    EntryLang = ProjectRetVal.Get_Int();
     if(CheckMissingFile(EntryToAdd, TRUE, hTreeItem, EntryToAddResName, EntryProp, EntryLang))
     {
         AddInArray(EntryProp, EntryLang);
@@ -1454,9 +1454,9 @@ void ReadResourceFromProject(CStr PrjName, CStr EntryToAdd, CStr ResourceName, i
 // -----------------------------------------------------------------------
 // Check if a file is in a project
 // Return -1 if not found or file index if found
-long IsInProject(CStr FileToSearch, long IncludeTexts)
+int IsInProject(CStr FileToSearch, int IncludeTexts)
 {
-    long ReturnValue = -1;
+    int ReturnValue = -1;
     CStr RealTVToSearch;
  
     RealTVToSearch = FileGetFileName(FileToSearch);
@@ -1471,9 +1471,9 @@ long IsInProject(CStr FileToSearch, long IncludeTexts)
 
 // -----------------------------------------------------------------------
 // Retrieve the number of modules included in a project
-long GetModulesNumber(void)
+int GetModulesNumber(void)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     HTREEITEM TreeViewChildEntry;
  
     // Enumerate treeview childs
@@ -1488,7 +1488,7 @@ long GetModulesNumber(void)
 
 // -----------------------------------------------------------------------
 // Build a project (use skins engine)
-void BuildProject(long BuildType)
+void BuildProject(int BuildType)
 {
     CStr ProjectDir;
     CStr ResFileToInclude;
@@ -1496,29 +1496,29 @@ void BuildProject(long BuildType)
     CStr SkinVal;
     CStr SkinValB;
     CStr SkinValTextBox;
-    long SkinOption = 0;
+    int SkinOption = 0;
     CStr SkinOptionDat;
     HANDLE DllDefFile = 0;
     CStr DefVal;
     HTREEITEM TreeViewChildEntry = 0;
     CStr TVEntryToSave;
-    long *TempArguments = 0;
+    int *TempArguments = 0;
     CStr TempskinVal;
     CStr LibLinkFound;
-    long PosLibName = 0;
+    int PosLibName = 0;
     CStr TempInclude;
     CStr UseVInf;
     CStr AddLibToLink;
     CStr ConstantType;
-    long ObjIndex = 0;
+    int ObjIndex = 0;
     CStr ResourceHead;
     CStr StringStr;
     CStr AcceleratorKeys;
     CStr AcceleratorCmd;
-    long PosInAccelKey = 0;
-    long AccelCtrlState = 0;
-    long AccelAltState = 0;
-    long AccelShiftState = 0;
+    int PosInAccelKey = 0;
+    int AccelCtrlState = 0;
+    int AccelAltState = 0;
+    int AccelShiftState = 0;
     CStr AccelKey;
     CStr CtrlAltShiftStr;
     CStr StrToAddToAccel;
@@ -1535,7 +1535,7 @@ void BuildProject(long BuildType)
     CStr LibBackChar;
     CStr LibRetrieveChar;
     CStr AddResLanguage;
-    long AddResLanguageLng = 0;
+    int AddResLanguageLng = 0;
     CStr HeadLib;
     CStr PrefixLib;
     CStr PreInc;
@@ -1545,16 +1545,16 @@ void BuildProject(long BuildType)
     CStr PascalName;
     CStr StopOnError;
     CStr CurrDOSCom;
-    long NoIncludePascal = 0;
-    long NoLinkCom = 0;
+    int NoIncludePascal = 0;
+    int NoLinkCom = 0;
     CStr UseRawComma;
-    long BolUseRawComma = 0;
+    int BolUseRawComma = 0;
     CStr DirectObjects;
     CStr DllEntryPoint;
     //CStr ResRealExt;
     CStr PostRealName;
-    long PosAsm = 0;
-    long LineAsm = 0;
+    int PosAsm = 0;
+    int LineAsm = 0;
     CStr TrapStdErr;
     CStr ObjLstPrefix;
     CStr BufString;
@@ -1563,7 +1563,7 @@ void BuildProject(long BuildType)
     HANDLE ManifestFile;
     CStr ManifestName;
     CStr ManifestDatas;
-    long ReadCodeBytes;
+    int ReadCodeBytes;
     int ExtraCodeBytes;
     CStr EndProjectFileName;
 
@@ -1629,18 +1629,18 @@ void BuildProject(long BuildType)
     
     AddResLanguage = IniReadKey("RES", "AddResLanguage", PrjBuildIniFile);
     if(AddResLanguage.Len() == 0) AddResLanguage = "0";
-    AddResLanguageLng = AddResLanguage.Get_Long();
+    AddResLanguageLng = AddResLanguage.Get_Int();
     
     PutExtendedRes = IniReadKey("RES", "ExtendedRes", PrjBuildIniFile);
     if(PutExtendedRes.Len() == 0) PutExtendedRes = "0";
-    if(PutExtendedRes.Get_Long() == 0) WriteToStatus(PutStatusDatePrefix().Get_String() + (CStr) "*** Warning: extended menus resources are not available.");
+    if(PutExtendedRes.Get_Int() == 0) WriteToStatus(PutStatusDatePrefix().Get_String() + (CStr) "*** Warning: extended menus resources are not available.");
     
     // Include version info
     UseVInf = IniReadKey("RES", "AddVInfo", PrjBuildIniFile);
     if(UseVInf.Len() == 0) UseVInf = "0";
     if(Prj_IncludeVersion != 0)
     {
-        if(UseVInf.Get_Long() == 1) Project_Write_Version_Res(ResourcesFile);
+        if(UseVInf.Get_Int() == 1) Project_Write_Version_Res(ResourcesFile);
     }
             
     // Primary object number
@@ -1985,7 +1985,7 @@ NoResStep:
             {
                 SkinValB = IniReadKey("CURRENT", SkinVal + (CStr) StringNumberComplement(L, 3).Get_String(), PrjBuildIniFile);
                 if(SkinValB.Len() == 0) break;
-                SkinOption = SkinValB.Get_Long();
+                SkinOption = SkinValB.Get_Int();
                 // Checked ?
                 if(SkinOption != 0)
                 {
@@ -2042,14 +2042,14 @@ NoResStep:
                 }
                 else
                 {
-                    SkinOption = SkinValB.Get_Long();
+                    SkinOption = SkinValB.Get_Int();
                 }
             }
             SkinValB = IniReadKey(SkinVal, "Dat" + (CStr) StringNumberComplement(SkinOption, 3).Get_String(), PrjBuildIniFile);
             SkinValB = ChangeRelativePaths(SkinValB);
             SkinValB = SkinCommand(SkinValB);
             TempArguments = StringSplit(SkinValB, "|");
-            for(j = 0; j <= (long) StringGetSplitUBound(TempArguments); j++)
+            for(j = 0; j <= (int) StringGetSplitUBound(TempArguments); j++)
             {
                 TempskinVal = StringGetSplitElement(SkinValB, TempArguments, j).Trim();
                 BufString = TempskinVal.Left(1);
@@ -2791,7 +2791,7 @@ CStr Project_Write_XPManifest_Res(void)
 
 // -----------------------------------------------------------------------
 // Create a constant into header file
-HTREEITEM Add_Project_Constant(HANDLE HeaderFile, HTREEITEM TreeViewChildEntry, CStr ConstantType, long ObjIndex)
+HTREEITEM Add_Project_Constant(HANDLE HeaderFile, HTREEITEM TreeViewChildEntry, CStr ConstantType, int ObjIndex)
 {
     CStr TempInclude;
     CStr TVEntryToSave;
@@ -2851,9 +2851,9 @@ void FillCompDOSCommand(void)
 CStr GetCompDOSCommand(CStr DOSCom)
 {
     CStr ReturnValue;
-    long ComNumber = 0;
+    int ComNumber = 0;
 
-    ComNumber = DOSCom.Mid(8, 3).Get_Long();
+    ComNumber = DOSCom.Mid(8, 3).Get_Int();
     ReturnValue = CompDOSCom.Get(ComNumber)->Content;
     return(ReturnValue);
 }
@@ -2879,9 +2879,9 @@ void FillLinkDOSCommand(void)
 CStr GetLinkDOSCommand(CStr DOSCom)
 {
     CStr ReturnValue;
-    long ComNumber = 0;
+    int ComNumber = 0;
 
-    ComNumber = DOSCom.Mid(8, 3).Get_Long();
+    ComNumber = DOSCom.Mid(8, 3).Get_Int();
     ReturnValue = LinkDOSCom.Get(ComNumber)->Content;
     return(ReturnValue);
 }
@@ -2901,14 +2901,14 @@ void RunProject(void)
     {
         if(ProjectPostRename.Len() != 0) RunError = ShellExecute(hMDIform.hWnd, "open", FileReplaceExtension(ProjectFName, ProjectPostRename).Get_String(), IniReadKey("Layout", "PrjArg", MainIniFile).Get_String(), FileGetDirectory(ProjectFName).Get_String(), SW_SHOW);
         else RunError = ShellExecute(hMDIform.hWnd, "open", FileReplaceExtension(ProjectFName, "exe").Get_String(), IniReadKey("Layout", "PrjArg", MainIniFile).Get_String(), FileGetDirectory(ProjectFName).Get_String(), SW_SHOW);
-        if((long) RunError <= 32)
+        if((int) RunError <= 32)
         {
-            WriteToStatus(PutStatusDatePrefix().Get_String() + (CStr) "Can't run file (Error " + (CStr) (long) RunError + (CStr) ").");
+            WriteToStatus(PutStatusDatePrefix().Get_String() + (CStr) "Can't run file (Error " + (CStr) (int) RunError + (CStr) ").");
         }
         else
         {
             WriteToStatus(PutStatusDatePrefix().Get_String() + (CStr) "Running file.");
-            WriteToStatus(PutStatusDatePrefix().Get_String() + (CStr) "hInstance: 0" + (CStr) StringHex32((long) RunError).Get_String() + (CStr) "h (" + (CStr) (long) RunError + (CStr) ")");
+            WriteToStatus(PutStatusDatePrefix().Get_String() + (CStr) "hInstance: 0" + (CStr) StringHex32((int) RunError).Get_String() + (CStr) "h (" + (CStr) (int) RunError + (CStr) ")");
         }
     }
 }
@@ -3146,35 +3146,35 @@ void EraseResArrays(void)
 
     for(i = 0; i < PrjIconsArray.Amount(); i++)
     {
-        FreeMem((long) PrjIconsArray.Get(i)->Content);
+        FreeMem((int) PrjIconsArray.Get(i)->Content);
     }
     for(i = 0; i < PrjCursorsArray.Amount(); i++)
     {
-        FreeMem((long) PrjCursorsArray.Get(i)->Content);
+        FreeMem((int) PrjCursorsArray.Get(i)->Content);
     }
     for(i = 0; i < PrjBitmapsArray.Amount(); i++)
     {
-        FreeMem((long) PrjBitmapsArray.Get(i)->Content);
+        FreeMem((int) PrjBitmapsArray.Get(i)->Content);
     }
     for(i = 0; i < PrjStringsArray.Amount(); i++)
     {
-        FreeMem((long) PrjStringsArray.Get(i)->Content);
+        FreeMem((int) PrjStringsArray.Get(i)->Content);
     }
     for(i = 0; i < PrjAcceleratorsArray.Amount(); i++)
     {
-        FreeMem((long) PrjAcceleratorsArray.Get(i)->Content);
+        FreeMem((int) PrjAcceleratorsArray.Get(i)->Content);
     }
     for(i = 0; i < PrjMenusArray.Amount(); i++)
     {
-        FreeMem((long) PrjMenusArray.Get(i)->Content);
+        FreeMem((int) PrjMenusArray.Get(i)->Content);
     }
     for(i = 0; i < PrjDialogsArray.Amount(); i++)
     {
-        FreeMem((long) PrjDialogsArray.Get(i)->Content);
+        FreeMem((int) PrjDialogsArray.Get(i)->Content);
     }
     for(i = 0; i < PrjRawDatasArray.Amount(); i++)
     {
-        FreeMem((long) PrjRawDatasArray.Get(i)->Content);
+        FreeMem((int) PrjRawDatasArray.Get(i)->Content);
     }
     PrjIconsArray.Erase();
     PrjCursorsArray.Erase();
@@ -3188,11 +3188,11 @@ void EraseResArrays(void)
 
 // -----------------------------------------------------------------------
 // Add icon properties in icons array
-void AddIconInArray(long Data, long Langu)
+void AddIconInArray(int Data, int Langu)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
-    NewMem = (long *) AllocMem(8);
+    NewMem = (int *) AllocMem(8);
     NewMem[0] = Data;
     NewMem[1] = Langu;
     PrjIconsArray.Add(NewMem);
@@ -3200,11 +3200,11 @@ void AddIconInArray(long Data, long Langu)
 
 // -----------------------------------------------------------------------
 // Add cursor properties in cursors array
-void AddCursorInArray(long Data, long Langu)
+void AddCursorInArray(int Data, int Langu)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
-    NewMem = (long *) AllocMem(8);
+    NewMem = (int *) AllocMem(8);
     NewMem[0] = Data;
     NewMem[1] = Langu;
     PrjCursorsArray.Add(NewMem);
@@ -3212,11 +3212,11 @@ void AddCursorInArray(long Data, long Langu)
 
 // -----------------------------------------------------------------------
 // Add bitmap properties in bitmaps array
-void AddBitmapInArray(long Data, long Langu)
+void AddBitmapInArray(int Data, int Langu)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
-    NewMem = (long *) AllocMem(8);
+    NewMem = (int *) AllocMem(8);
     NewMem[0] = Data;
     NewMem[1] = Langu;
     PrjBitmapsArray.Add(NewMem);
@@ -3224,11 +3224,11 @@ void AddBitmapInArray(long Data, long Langu)
 
 // -----------------------------------------------------------------------
 // Add string properties in strings array
-void AddStringInArray(long Data, long Langu)
+void AddStringInArray(int Data, int Langu)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
-    NewMem = (long *) AllocMem(8);
+    NewMem = (int *) AllocMem(8);
     NewMem[0] = Data;
     NewMem[1] = Langu;
     PrjStringsArray.Add(NewMem);
@@ -3236,11 +3236,11 @@ void AddStringInArray(long Data, long Langu)
 
 // -----------------------------------------------------------------------
 // Add acccelerator properties in accelerators array
-void AddAcceleratorInArray(long Data, long Langu)
+void AddAcceleratorInArray(int Data, int Langu)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
-    NewMem = (long *) AllocMem(8);
+    NewMem = (int *) AllocMem(8);
     NewMem[0] = Data;
     NewMem[1] = Langu;
     PrjAcceleratorsArray.Add(NewMem);
@@ -3248,11 +3248,11 @@ void AddAcceleratorInArray(long Data, long Langu)
 
 // -----------------------------------------------------------------------
 // Add menu properties in menus array
-void AddMenuInArray(long Data, long Langu)
+void AddMenuInArray(int Data, int Langu)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
-    NewMem = (long *) AllocMem(8);
+    NewMem = (int *) AllocMem(8);
     NewMem[0] = Data;
     NewMem[1] = Langu;
     PrjMenusArray.Add(NewMem);
@@ -3260,11 +3260,11 @@ void AddMenuInArray(long Data, long Langu)
 
 // -----------------------------------------------------------------------
 // Add dialog properties in dialogs array
-void AddDialogInArray(long Data, long Langu)
+void AddDialogInArray(int Data, int Langu)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
-    NewMem = (long *) AllocMem(8);
+    NewMem = (int *) AllocMem(8);
     NewMem[0] = Data;
     NewMem[1] = Langu;
     PrjDialogsArray.Add(NewMem);
@@ -3272,11 +3272,11 @@ void AddDialogInArray(long Data, long Langu)
 
 // -----------------------------------------------------------------------
 // Add raw data properties in raw datas array
-void AddRawDatasInArray(long Data, long Langu)
+void AddRawDatasInArray(int Data, int Langu)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
-    NewMem = (long *) AllocMem(8);
+    NewMem = (int *) AllocMem(8);
     NewMem[0] = Data;
     NewMem[1] = Langu;
     PrjRawDatasArray.Add(NewMem);
@@ -3284,119 +3284,119 @@ void AddRawDatasInArray(long Data, long Langu)
 
 // -----------------------------------------------------------------------
 // Retrieve icon properties in array
-long GetIconProps(long Index)
+int GetIconProps(int Index)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
-    NewMem = (long *) PrjIconsArray.Get(Index)->Content;
+    NewMem = (int *) PrjIconsArray.Get(Index)->Content;
     if(NewMem == 0) return(0);
     return(NewMem[0]);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve icon language in array
-long GetIconLang(long Index)
+int GetIconLang(int Index)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
-    NewMem = (long *) PrjIconsArray.Get(Index)->Content;
+    NewMem = (int *) PrjIconsArray.Get(Index)->Content;
     if(NewMem == 0) return(0);
     return(NewMem[1]);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve cursor properties in array
-long GetCursorProps(long Index)
+int GetCursorProps(int Index)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
-    NewMem = (long *) PrjCursorsArray.Get(Index)->Content;
+    NewMem = (int *) PrjCursorsArray.Get(Index)->Content;
     if(NewMem == 0) return(0);
     return(NewMem[0]);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve cursor language in array
-long GetCursorLang(long Index)
+int GetCursorLang(int Index)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
-    NewMem = (long *) PrjCursorsArray.Get(Index)->Content;
+    NewMem = (int *) PrjCursorsArray.Get(Index)->Content;
     if(NewMem == 0) return(0);
     return(NewMem[1]);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve bitmap properties in array
-long GetBitmapProps(long Index)
+int GetBitmapProps(int Index)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
-    NewMem = (long *) PrjBitmapsArray.Get(Index)->Content;
+    NewMem = (int *) PrjBitmapsArray.Get(Index)->Content;
     if(NewMem == 0) return(0);
     return(NewMem[0]);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve bitmap language in array
-long GetBitmapLang(long Index)
+int GetBitmapLang(int Index)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
-    NewMem = (long *) PrjBitmapsArray.Get(Index)->Content;
+    NewMem = (int *) PrjBitmapsArray.Get(Index)->Content;
     if(NewMem == 0) return(0);
     return(NewMem[1]);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve string properties in array
-long Get_StringProps(long Index)
+int Get_StringProps(int Index)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
-    NewMem = (long *) PrjStringsArray.Get(Index)->Content;
+    NewMem = (int *) PrjStringsArray.Get(Index)->Content;
     if(NewMem == 0) return(0);
     return(NewMem[0]);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve string language in array
-long Get_StringLang(long Index)
+int Get_StringLang(int Index)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
-    NewMem = (long *) PrjStringsArray.Get(Index)->Content;
+    NewMem = (int *) PrjStringsArray.Get(Index)->Content;
     if(NewMem == 0) return(0);
     return(NewMem[1]);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve accelerator properties in array
-long GetAcceleratorProps(long Index)
+int GetAcceleratorProps(int Index)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
-    NewMem = (long *) PrjAcceleratorsArray.Get(Index)->Content;
+    NewMem = (int *) PrjAcceleratorsArray.Get(Index)->Content;
     if(NewMem == 0) return(0);
     return(NewMem[0]);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve accelerator language in array
-long GetAcceleratorLang(long Index)
+int GetAcceleratorLang(int Index)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
-    NewMem = (long *) PrjAcceleratorsArray.Get(Index)->Content;
+    NewMem = (int *) PrjAcceleratorsArray.Get(Index)->Content;
     if(NewMem == 0) return(0);
     return(NewMem[1]);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve menu properties in array
-long GetMenuProps(long Index)
+int GetMenuProps(int Index)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
     NewMem = PrjMenusArray.Get(Index)->Content;
     if(NewMem == 0) return(0);
@@ -3405,9 +3405,9 @@ long GetMenuProps(long Index)
 
 // -----------------------------------------------------------------------
 // Retrieve menu language in array
-long GetMenuLang(long Index)
+int GetMenuLang(int Index)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
     NewMem = PrjMenusArray.Get(Index)->Content;
     if(NewMem == 0) return(0);
@@ -3416,9 +3416,9 @@ long GetMenuLang(long Index)
 
 // -----------------------------------------------------------------------
 // Retrieve dialog properties in array
-long GetDialogProps(long Index)
+int GetDialogProps(int Index)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
     NewMem = PrjDialogsArray.Get(Index)->Content;
     if(NewMem == 0) return(0);
@@ -3427,9 +3427,9 @@ long GetDialogProps(long Index)
 
 // -----------------------------------------------------------------------
 // Retrieve dialog language in array
-long GetDialogLang(long Index)
+int GetDialogLang(int Index)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
     NewMem = PrjDialogsArray.Get(Index)->Content;
     if(NewMem == 0) return(0);
@@ -3438,9 +3438,9 @@ long GetDialogLang(long Index)
 
 // -----------------------------------------------------------------------
 // Retrieve raw data properties in array
-long GetRawdataProps(long Index)
+int GetRawdataProps(int Index)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
     NewMem = PrjRawDatasArray.Get(Index)->Content;
     if(NewMem == 0) return(0);
@@ -3449,9 +3449,9 @@ long GetRawdataProps(long Index)
 
 // -----------------------------------------------------------------------
 // Retrieve raw data language in array
-long GetRawdataLang(long Index)
+int GetRawdataLang(int Index)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
     NewMem = PrjRawDatasArray.Get(Index)->Content;
     if(NewMem == 0) return(0);
@@ -3460,20 +3460,20 @@ long GetRawdataLang(long Index)
 
 // -----------------------------------------------------------------------
 // Set icon properties in array
-void SetIconProps(long Index, long Dat)
+void SetIconProps(int Index, int Dat)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
-    NewMem = (long *) PrjIconsArray.Get(Index)->Content;
+    NewMem = (int *) PrjIconsArray.Get(Index)->Content;
     if(NewMem == 0) return;
     NewMem[0] = Dat;
 }
 
 // -----------------------------------------------------------------------
 // Set icon language in array
-void SetIconLang(long Index, long Dat)
+void SetIconLang(int Index, int Dat)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
     NewMem = PrjIconsArray.Get(Index)->Content;
     if(NewMem == 0) return;
@@ -3482,9 +3482,9 @@ void SetIconLang(long Index, long Dat)
 
 // -----------------------------------------------------------------------
 // Set cursor properties in array
-void SetCursorProps(long Index, long Dat)
+void SetCursorProps(int Index, int Dat)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
     NewMem = PrjCursorsArray.Get(Index)->Content;
     if(NewMem == 0) return;
@@ -3493,9 +3493,9 @@ void SetCursorProps(long Index, long Dat)
 
 // -----------------------------------------------------------------------
 // Set cursor language in array
-void SetCursorLang(long Index, long Dat)
+void SetCursorLang(int Index, int Dat)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
     NewMem = PrjCursorsArray.Get(Index)->Content;
     if(NewMem == 0) return;
@@ -3504,9 +3504,9 @@ void SetCursorLang(long Index, long Dat)
 
 // -----------------------------------------------------------------------
 // Set bitmap properties in array
-void SetBitmapProps(long Index, long Dat)
+void SetBitmapProps(int Index, int Dat)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
     NewMem = PrjBitmapsArray.Get(Index)->Content;
     if(NewMem == 0) return;
@@ -3515,9 +3515,9 @@ void SetBitmapProps(long Index, long Dat)
 
 // -----------------------------------------------------------------------
 // Set bitmap language in array
-void SetBitmapLang(long Index, long Dat)
+void SetBitmapLang(int Index, int Dat)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
     NewMem = PrjBitmapsArray.Get(Index)->Content;
     if(NewMem == 0) return;
@@ -3526,9 +3526,9 @@ void SetBitmapLang(long Index, long Dat)
 
 // -----------------------------------------------------------------------
 // Set string properties in array
-void Set_StringProps(long Index, long Dat)
+void Set_StringProps(int Index, int Dat)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
     NewMem = PrjStringsArray.Get(Index)->Content;
     if(NewMem == 0) return;
@@ -3537,9 +3537,9 @@ void Set_StringProps(long Index, long Dat)
 
 // -----------------------------------------------------------------------
 // Set string language in array
-void Set_StringLang(long Index, long Dat)
+void Set_StringLang(int Index, int Dat)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
     NewMem = PrjStringsArray.Get(Index)->Content;
     if(NewMem == 0) return;
@@ -3548,9 +3548,9 @@ void Set_StringLang(long Index, long Dat)
 
 // -----------------------------------------------------------------------
 // Set accelerator properties in array
-void SetAcceleratorProps(long Index, long Dat)
+void SetAcceleratorProps(int Index, int Dat)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
     NewMem = PrjAcceleratorsArray.Get(Index)->Content;
     if(NewMem == 0) return;
@@ -3559,9 +3559,9 @@ void SetAcceleratorProps(long Index, long Dat)
 
 // -----------------------------------------------------------------------
 // Set accelerator language in array
-void SetAcceleratorLang(long Index, long Dat)
+void SetAcceleratorLang(int Index, int Dat)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
     NewMem = PrjAcceleratorsArray.Get(Index)->Content;
     if(NewMem == 0) return;
@@ -3570,9 +3570,9 @@ void SetAcceleratorLang(long Index, long Dat)
 
 // -----------------------------------------------------------------------
 // Set menu properties in array
-void SetMenuProps(long Index, long Dat)
+void SetMenuProps(int Index, int Dat)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
     NewMem = PrjMenusArray.Get(Index)->Content;
     if(NewMem == 0) return;
@@ -3581,9 +3581,9 @@ void SetMenuProps(long Index, long Dat)
 
 // -----------------------------------------------------------------------
 // Set menu language in array
-void SetMenuLang(long Index, long Dat)
+void SetMenuLang(int Index, int Dat)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
     NewMem = PrjMenusArray.Get(Index)->Content;
     if(NewMem == 0) return;
@@ -3592,9 +3592,9 @@ void SetMenuLang(long Index, long Dat)
 
 // -----------------------------------------------------------------------
 // Set dialog properties in array
-void SetDialogProps(long Index, long Dat)
+void SetDialogProps(int Index, int Dat)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
     NewMem = PrjDialogsArray.Get(Index)->Content;
     if(NewMem == 0) return;
@@ -3603,9 +3603,9 @@ void SetDialogProps(long Index, long Dat)
 
 // -----------------------------------------------------------------------
 // Set dialog language in array
-void SetDialogLang(long Index, long Dat)
+void SetDialogLang(int Index, int Dat)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
     NewMem = PrjDialogsArray.Get(Index)->Content;
     if(NewMem == 0) return;
@@ -3614,9 +3614,9 @@ void SetDialogLang(long Index, long Dat)
 
 // -----------------------------------------------------------------------
 // Set raw data properties in array
-void SetRawDataProps(long Index, long Dat)
+void SetRawDataProps(int Index, int Dat)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
     NewMem = PrjRawDatasArray.Get(Index)->Content;
     if(NewMem == 0) return;
@@ -3625,9 +3625,9 @@ void SetRawDataProps(long Index, long Dat)
 
 // -----------------------------------------------------------------------
 // Set raw data language in array
-void SetRawDataLang(long Index, long Dat)
+void SetRawDataLang(int Index, int Dat)
 {
-    long *NewMem = 0;
+    int *NewMem = 0;
 
     NewMem = PrjRawDatasArray.Get(Index)->Content;
     if(NewMem == 0) return;
@@ -3636,65 +3636,65 @@ void SetRawDataLang(long Index, long Dat)
 
 // -----------------------------------------------------------------------
 // Remove icon from icons array
-void RemIconFromArray(long Idx)
+void RemIconFromArray(int Idx)
 {
-    FreeMem((long) PrjIconsArray.Get(Idx)->Content);
+    FreeMem((int) PrjIconsArray.Get(Idx)->Content);
     PrjIconsArray.Del(Idx);
 }
 
 // -----------------------------------------------------------------------
 // Remove cursor from cursors array
-void RemCursorFromArray(long Idx)
+void RemCursorFromArray(int Idx)
 {
-    FreeMem((long) PrjCursorsArray.Get(Idx)->Content);
+    FreeMem((int) PrjCursorsArray.Get(Idx)->Content);
     PrjCursorsArray.Del(Idx);
 }
 
 // -----------------------------------------------------------------------
 // Remove bitmap from bitmaps array
-void RemBitmapFromArray(long Idx)
+void RemBitmapFromArray(int Idx)
 {
-    FreeMem((long) PrjBitmapsArray.Get(Idx)->Content);
+    FreeMem((int) PrjBitmapsArray.Get(Idx)->Content);
     PrjBitmapsArray.Del(Idx);
 }
 
 // -----------------------------------------------------------------------
 // Remove string from strings array
-void RemStringFromArray(long Idx)
+void RemStringFromArray(int Idx)
 {
-    FreeMem((long) PrjStringsArray.Get(Idx)->Content);
+    FreeMem((int) PrjStringsArray.Get(Idx)->Content);
     PrjStringsArray.Del(Idx);
 }
 
 // -----------------------------------------------------------------------
 // Remove acccelerator from accelerators array
-void RemAcceleratorFromArray(long Idx)
+void RemAcceleratorFromArray(int Idx)
 {
-    FreeMem((long) PrjAcceleratorsArray.Get(Idx)->Content);
+    FreeMem((int) PrjAcceleratorsArray.Get(Idx)->Content);
     PrjAcceleratorsArray.Del(Idx);
 }
 
 // -----------------------------------------------------------------------
 // Remove menu from menus array
-void RemMenuFromArray(long Idx)
+void RemMenuFromArray(int Idx)
 {
-    FreeMem((long) PrjMenusArray.Get(Idx)->Content);
+    FreeMem((int) PrjMenusArray.Get(Idx)->Content);
     PrjMenusArray.Del(Idx);
 }
 
 // -----------------------------------------------------------------------
 // Remove menu from menus array
-void RemDialogFromArray(long Idx)
+void RemDialogFromArray(int Idx)
 {
-    FreeMem((long) PrjDialogsArray.Get(Idx)->Content);
+    FreeMem((int) PrjDialogsArray.Get(Idx)->Content);
     PrjDialogsArray.Del(Idx);
 }
 
 // -----------------------------------------------------------------------
 // Remove raw data from raw datas array
-void RemRawDataFromArray(long Idx)
+void RemRawDataFromArray(int Idx)
 {
-    FreeMem((long) PrjRawDatasArray.Get(Idx)->Content);
+    FreeMem((int) PrjRawDatasArray.Get(Idx)->Content);
     PrjRawDatasArray.Del(Idx);
 }
 
@@ -3720,7 +3720,7 @@ int CheckMissingFile(CStr FileName, int ReportMissing, HTREEITEM hOrigTreeItem,
 
 // -----------------------------------------------------------------------
 // Return a string filled correct resource element directives
-CStr CalcResourceHeader(long ResourceID)
+CStr CalcResourceHeader(int ResourceID)
 {
     CStr ReturnValue;
     CStr BufString;
@@ -3738,7 +3738,7 @@ CStr CalcResourceHeader(long ResourceID)
 
 // -----------------------------------------------------------------------
 // Return a string filled correct resource element language
-CStr  CalcResourceLanguage(long ResourceID)
+CStr  CalcResourceLanguage(int ResourceID)
 {
     CStr ReturnValue;
     CStr BufString;
@@ -3754,7 +3754,7 @@ CStr  CalcResourceLanguage(long ResourceID)
 
 // -----------------------------------------------------------------------
 // Write language numeric definition
-CStr  WriteLanguageEquate(long ResourceID)
+CStr  WriteLanguageEquate(int ResourceID)
 {
     CStr ReturnValue;
     CStr BufString;
@@ -3859,9 +3859,9 @@ void WriteAcceleratorEquates(HANDLE ResFile)
 
 // -----------------------------------------------------------------------
 // Convert a file into menus resources
-long Convert_Menus(CStr FileName, CStr IndexID, long ResIndex)
+int Convert_Menus(CStr FileName, CStr IndexID, int ResIndex)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     HWND IconhWnd = 0;
 
     // Force it
@@ -3879,23 +3879,23 @@ long Convert_Menus(CStr FileName, CStr IndexID, long ResIndex)
 
 // -----------------------------------------------------------------------
 // Convert a file into menus resources string
-CStr ConvertMenusRes(CStr FileName, CStr IndexID, long ResIndex)
+CStr ConvertMenusRes(CStr FileName, CStr IndexID, int ResIndex)
 {
     CStr ReturnValue;
     CStr MenuEntryName;
     CStr MenuEntryCmd;
     CStr MenuEntryType;
-    long MenuEntryTypeLng = 0;
+    int MenuEntryTypeLng = 0;
     int i = 0;
     int j = 0;
     CStr MenuEntryProps;
     CStr MenuEntryLevel;
-    long MenuEntryLevelLng = 0;
-    long MenuEntryOldLevel = 0;
-    long CurrentNest = 0;
-    long AddFoot = 0;
-    long LastItem = 0;
-    long PutExtResLng = 0;
+    int MenuEntryLevelLng = 0;
+    int MenuEntryOldLevel = 0;
+    int CurrentNest = 0;
+    int AddFoot = 0;
+    int LastItem = 0;
+    int PutExtResLng = 0;
     CStr BufString;
 
     BufString = "#define MFT_STRING 0x00000000\r\n";
@@ -3908,7 +3908,7 @@ CStr ConvertMenusRes(CStr FileName, CStr IndexID, long ResIndex)
     BufString = BufString + (CStr) "#define MFS_GRAYED 0x00000003\r\n";
     BufString = BufString + (CStr) "#define MFS_CHECKED 0x00000008\r\n";
     BufString = BufString + (CStr) "#define MFS_DEFAULT 0x00001000\r\n";
-    PutExtResLng = PutExtendedRes.Get_Long();
+    PutExtResLng = PutExtendedRes.Get_Int();
     if(PutExtResLng == 1) BufString = BufString + IndexID + (CStr) " MENUEX " + (CStr) CalcResourceHeader(GetMenuProps(ResIndex)).Get_String() + (CStr) "\r\n";
     else BufString = BufString + IndexID + (CStr) " MENU " + (CStr) CalcResourceHeader(GetMenuProps(ResIndex)).Get_String() + (CStr) "\r\n";
     BufString = BufString + (CStr) "BEGIN\r\n";
@@ -3926,8 +3926,8 @@ CStr ConvertMenusRes(CStr FileName, CStr IndexID, long ResIndex)
         if(MenuEntryProps.Len() == 0) break;
         MenuEntryLevel = IniReadKey("MNUDAT", "MNULEVEL" + (CStr) StringNumberComplement(i, 3).Get_String(), FileName);
         if(MenuEntryLevel.Len() == 0) break;
-        MenuEntryTypeLng = MenuEntryType.Get_Long();
-        MenuEntryLevelLng = MenuEntryLevel.Get_Long();
+        MenuEntryTypeLng = MenuEntryType.Get_Int();
+        MenuEntryLevelLng = MenuEntryLevel.Get_Int();
         AddFoot = 1;
         switch(MenuEntryTypeLng)
         {
@@ -3939,12 +3939,12 @@ CStr ConvertMenusRes(CStr FileName, CStr IndexID, long ResIndex)
                     if((MenuEntryOldLevel - MenuEntryLevelLng) > 0)
                     {
                         // Dig backward
-                        if(((long) LastItem == MENUTYPE_POPUP) || ((long) LastItem == MENUTYPE_BAR))
+                        if(((int) LastItem == MENUTYPE_POPUP) || ((int) LastItem == MENUTYPE_BAR))
                         {
                             BufString = BufString + (CStr) AddResNest(MenuEntryOldLevel + 2).Get_String() + (CStr) "MENUITEM \"<Empty entry>\"";
                             BufString = BufString + (CStr) ",0\r\n";
                             CurrentNest = MenuEntryOldLevel + 1;
-                            for(j = MenuEntryOldLevel; j >= (long) MenuEntryLevelLng; j--)
+                            for(j = MenuEntryOldLevel; j >= (int) MenuEntryLevelLng; j--)
                             {
                                 BufString = BufString + (CStr) AddResNest(CurrentNest).Get_String() + (CStr) "END\r\n";
                                 CurrentNest--;
@@ -3953,7 +3953,7 @@ CStr ConvertMenusRes(CStr FileName, CStr IndexID, long ResIndex)
                         else
                         {
                             CurrentNest = MenuEntryOldLevel;
-                            for(j = MenuEntryOldLevel; j >= (long) MenuEntryLevelLng + 1; j--)
+                            for(j = MenuEntryOldLevel; j >= (int) MenuEntryLevelLng + 1; j--)
                             {
                                 BufString = BufString + (CStr) AddResNest(CurrentNest).Get_String() + (CStr) "END\r\n";
                                 CurrentNest--;
@@ -3974,10 +3974,10 @@ CStr ConvertMenusRes(CStr FileName, CStr IndexID, long ResIndex)
                 if(PutExtResLng == 1)
                 {
                     BufString = BufString + (CStr) ",,MFT_STRING";
-                    if(((MenuEntryProps.Get_Long() & MENUPROP_BREAKMASK) / 0x10000) == MENUPROP_RIGHTJUSTIFY) BufString = BufString + (CStr) "|MFT_RIGHTJUSTIFY";
-                    if(((MenuEntryProps.Get_Long() & MENUPROP_BREAKMASK) / 0x10000) == MENUPROP_BARBREAK) BufString = BufString + (CStr) "|MFT_MENUBARBREAK";
-                    if(((MenuEntryProps.Get_Long() & MENUPROP_BREAKMASK) / 0x10000) == MENUPROP_BREAK) BufString = BufString + (CStr) "|MFT_MENUBREAK";
-                    if((MenuEntryProps.Get_Long() & MENUPROP_GRAYED) != 0) BufString = BufString + (CStr) ",MFS_GRAYED";
+                    if(((MenuEntryProps.Get_Int() & MENUPROP_BREAKMASK) / 0x10000) == MENUPROP_RIGHTJUSTIFY) BufString = BufString + (CStr) "|MFT_RIGHTJUSTIFY";
+                    if(((MenuEntryProps.Get_Int() & MENUPROP_BREAKMASK) / 0x10000) == MENUPROP_BARBREAK) BufString = BufString + (CStr) "|MFT_MENUBARBREAK";
+                    if(((MenuEntryProps.Get_Int() & MENUPROP_BREAKMASK) / 0x10000) == MENUPROP_BREAK) BufString = BufString + (CStr) "|MFT_MENUBREAK";
+                    if((MenuEntryProps.Get_Int() & MENUPROP_GRAYED) != 0) BufString = BufString + (CStr) ",MFS_GRAYED";
                     else BufString = BufString + (CStr) ",MFS_ENABLED";
                     // No help ID
                     BufString = BufString + (CStr) ",0\r\n";
@@ -3999,12 +3999,12 @@ CStr ConvertMenusRes(CStr FileName, CStr IndexID, long ResIndex)
                     if((MenuEntryOldLevel - MenuEntryLevelLng) > 0)
                     {
                         // Dig backward
-                        if(((long) LastItem == MENUTYPE_POPUP) || ((long) LastItem == MENUTYPE_BAR))
+                        if(((int) LastItem == MENUTYPE_POPUP) || ((int) LastItem == MENUTYPE_BAR))
                         {
                             BufString = BufString + (CStr) AddResNest(MenuEntryOldLevel + 2).Get_String() + (CStr) "MENUITEM \"<Empty entry>\"";
                             BufString = BufString + (CStr) ",0\r\n";
                             CurrentNest = MenuEntryOldLevel + 1;
-                            for(j = MenuEntryOldLevel; j >= (long) MenuEntryLevelLng; j--)
+                            for(j = MenuEntryOldLevel; j >= (int) MenuEntryLevelLng; j--)
                             {
                                 BufString = BufString + (CStr) AddResNest(CurrentNest).Get_String() + (CStr) "END\r\n";
                                 CurrentNest--;
@@ -4013,7 +4013,7 @@ CStr ConvertMenusRes(CStr FileName, CStr IndexID, long ResIndex)
                         else
                         {
                             CurrentNest = MenuEntryOldLevel;
-                            for(j = MenuEntryOldLevel; j >= (long) MenuEntryLevelLng + 1; j--)
+                            for(j = MenuEntryOldLevel; j >= (int) MenuEntryLevelLng + 1; j--)
                             {
                                 BufString = BufString + (CStr) AddResNest(CurrentNest).Get_String() + (CStr) "END\r\n";
                                 CurrentNest--;
@@ -4023,7 +4023,7 @@ CStr ConvertMenusRes(CStr FileName, CStr IndexID, long ResIndex)
                 }
                 else
                 {
-                    if(((long) LastItem == MENUTYPE_POPUP) || ((long) LastItem == MENUTYPE_BAR))
+                    if(((int) LastItem == MENUTYPE_POPUP) || ((int) LastItem == MENUTYPE_BAR))
                     {
                         BufString = BufString + (CStr) AddResNest(MenuEntryOldLevel + 2).Get_String() + (CStr) "MENUITEM \"<Empty entry>\"";
                         BufString = BufString + (CStr) ",0\r\n";
@@ -4048,12 +4048,12 @@ CStr ConvertMenusRes(CStr FileName, CStr IndexID, long ResIndex)
                     if((MenuEntryOldLevel - MenuEntryLevelLng) > 0)
                     {
                         // Dig backward
-                        if(((long) LastItem == MENUTYPE_POPUP) || ((long) LastItem == MENUTYPE_BAR))
+                        if(((int) LastItem == MENUTYPE_POPUP) || ((int) LastItem == MENUTYPE_BAR))
                         {
                             BufString = BufString + (CStr) AddResNest(MenuEntryOldLevel + 2).Get_String() + (CStr) "MENUITEM \"<Empty entry>\"";
                             BufString = BufString + (CStr) ",0\r\n";
                             CurrentNest = MenuEntryOldLevel + 1;
-                            for(j = MenuEntryOldLevel; j >= (long) MenuEntryLevelLng; j--)
+                            for(j = MenuEntryOldLevel; j >= (int) MenuEntryLevelLng; j--)
                             {
                                 BufString = BufString + (CStr) AddResNest(CurrentNest).Get_String() + (CStr) "END\r\n";
                                 CurrentNest--;
@@ -4062,7 +4062,7 @@ CStr ConvertMenusRes(CStr FileName, CStr IndexID, long ResIndex)
                         else
                         {
                             CurrentNest = MenuEntryOldLevel;
-                            for(j = MenuEntryOldLevel; j >= (long) MenuEntryLevelLng + 1; j--)
+                            for(j = MenuEntryOldLevel; j >= (int) MenuEntryLevelLng + 1; j--)
                             {
                                 BufString = BufString + (CStr) AddResNest(CurrentNest).Get_String() + (CStr) "END\r\n";
                                 CurrentNest--;
@@ -4072,7 +4072,7 @@ CStr ConvertMenusRes(CStr FileName, CStr IndexID, long ResIndex)
                 }
                 else
                 {
-                    if(((long) LastItem == MENUTYPE_POPUP) || ((long) LastItem == MENUTYPE_BAR))
+                    if(((int) LastItem == MENUTYPE_POPUP) || ((int) LastItem == MENUTYPE_BAR))
                     {
                         BufString = BufString + (CStr) AddResNest(MenuEntryOldLevel + 2).Get_String() + (CStr) "MENUITEM \"<Empty entry>\"";
                         BufString = BufString + (CStr) ",0\r\n";
@@ -4086,11 +4086,11 @@ CStr ConvertMenusRes(CStr FileName, CStr IndexID, long ResIndex)
                 if(PutExtResLng == 1)
                 {
                     BufString = BufString + (CStr) ",MFT_STRING";
-                    if((MenuEntryProps.Get_Long() & MENUPROP_RADIO) != 0) BufString = BufString + (CStr) "|MFT_RADIOCHECK";
-                    if((MenuEntryProps.Get_Long() & MENUPROP_GRAYED) != 0) BufString = BufString + (CStr) ",MFS_GRAYED";
+                    if((MenuEntryProps.Get_Int() & MENUPROP_RADIO) != 0) BufString = BufString + (CStr) "|MFT_RADIOCHECK";
+                    if((MenuEntryProps.Get_Int() & MENUPROP_GRAYED) != 0) BufString = BufString + (CStr) ",MFS_GRAYED";
                     else BufString = BufString + (CStr) ",MFS_ENABLED";
-                    if((MenuEntryProps.Get_Long() & MENUPROP_BOLD) != 0) BufString = BufString + (CStr) "|MFS_DEFAULT";
-                    if((MenuEntryProps.Get_Long() & MENUPROP_CHECKED) != 0) BufString = BufString + (CStr) "|MFS_CHECKED";
+                    if((MenuEntryProps.Get_Int() & MENUPROP_BOLD) != 0) BufString = BufString + (CStr) "|MFS_DEFAULT";
+                    if((MenuEntryProps.Get_Int() & MENUPROP_CHECKED) != 0) BufString = BufString + (CStr) "|MFS_CHECKED";
                 }
                 BufString = BufString + (CStr) "\r\n";
                 MenuEntryOldLevel = MenuEntryLevelLng;
@@ -4104,12 +4104,12 @@ CStr ConvertMenusRes(CStr FileName, CStr IndexID, long ResIndex)
                     if((MenuEntryOldLevel - MenuEntryLevelLng) > 0)
                     {
                         // Dig backward
-                        if(((long) LastItem == MENUTYPE_POPUP) || ((long) LastItem == MENUTYPE_BAR))
+                        if(((int) LastItem == MENUTYPE_POPUP) || ((int) LastItem == MENUTYPE_BAR))
                         {
                             BufString = BufString + (CStr) AddResNest(MenuEntryOldLevel + 2).Get_String() + (CStr) "MENUITEM \"<Empty entry>\"";
                             BufString = BufString + (CStr) ",0\r\n";
                             CurrentNest = MenuEntryOldLevel + 1;
-                            for(j = MenuEntryOldLevel; j >= (long) MenuEntryLevelLng; j--)
+                            for(j = MenuEntryOldLevel; j >= (int) MenuEntryLevelLng; j--)
                             {
                                 BufString = BufString + (CStr) AddResNest(CurrentNest).Get_String() + (CStr) "END\r\n";
                                 CurrentNest--;
@@ -4118,7 +4118,7 @@ CStr ConvertMenusRes(CStr FileName, CStr IndexID, long ResIndex)
                         else
                         {
                             CurrentNest = MenuEntryOldLevel;
-                            for(j = MenuEntryOldLevel; j >= (long) MenuEntryLevelLng + 1; j--)
+                            for(j = MenuEntryOldLevel; j >= (int) MenuEntryLevelLng + 1; j--)
                             {
                                 BufString = BufString + (CStr) AddResNest(CurrentNest).Get_String() + (CStr) "END\r\n";
                                 CurrentNest--;
@@ -4128,7 +4128,7 @@ CStr ConvertMenusRes(CStr FileName, CStr IndexID, long ResIndex)
                 }
                 else
                 {
-                    if(((long) LastItem == MENUTYPE_POPUP) || ((long) LastItem == MENUTYPE_BAR))
+                    if(((int) LastItem == MENUTYPE_POPUP) || ((int) LastItem == MENUTYPE_BAR))
                     {
                         BufString = BufString + (CStr) AddResNest(MenuEntryOldLevel + 2).Get_String() + (CStr) "MENUITEM \"<Empty entry>\"";
                         BufString = BufString + (CStr) ",0\r\n";
@@ -4147,7 +4147,7 @@ CStr ConvertMenusRes(CStr FileName, CStr IndexID, long ResIndex)
     // Write primary foot
     if(AddFoot == 1)
     {
-        if(((long) LastItem == MENUTYPE_POPUP) || ((long) LastItem == MENUTYPE_BAR))
+        if(((int) LastItem == MENUTYPE_POPUP) || ((int) LastItem == MENUTYPE_BAR))
         {
             BufString = BufString + (CStr) AddResNest(MenuEntryOldLevel + 2).Get_String() + (CStr) "MENUITEM \"<Empty entry>\"";
             BufString = BufString + (CStr) ",0\r\n";
@@ -4171,7 +4171,7 @@ CStr ConvertMenusRes(CStr FileName, CStr IndexID, long ResIndex)
 
 // -----------------------------------------------------------------------
 // Convert current nest level into spaces
-CStr AddResNest(long NestLevel)
+CStr AddResNest(int NestLevel)
 {
     CStr ReturnValue;
     CStr BufString;
@@ -4183,14 +4183,14 @@ CStr AddResNest(long NestLevel)
 
 // -----------------------------------------------------------------------
 // Convert a file into raw datas
-long Convert_Raw(CStr FileName, long IndexID, long ResIndex, long UseComma, CStr StrRawDat, long ByFile, int IncludeLang)
+int Convert_Raw(CStr FileName, int IndexID, int ResIndex, int UseComma, CStr StrRawDat, int ByFile, int IncludeLang)
 {
-    long FLen = 0;
-    long ReadedDB = 0;
-    long DBFileMem = 0;
+    int FLen = 0;
+    int ReadedDB = 0;
+    int DBFileMem = 0;
     char *CurrentEntry = "";
     CStr BufString;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     
     if(ByFile == 1) FLen = FileGetSize(FileName);
     else FLen = FileName.Len();
@@ -4199,7 +4199,7 @@ long Convert_Raw(CStr FileName, long IndexID, long ResIndex, long UseComma, CStr
         if(ByFile == 1)
         {
             // Load the file into memory
-            DBFileMem = (long) MLoadFile(FileName.Get_String(), &ReadedDB);
+            DBFileMem = (int) MLoadFile(FileName.Get_String(), &ReadedDB);
         }
         else
         {
@@ -4286,7 +4286,7 @@ long Convert_Raw(CStr FileName, long IndexID, long ResIndex, long UseComma, CStr
 
 // -----------------------------------------------------------------------
 // Convert a file into icon datas
-void Convert_Icon(CStr FileName, CStr IndexID, long ResIndex)
+void Convert_Icon(CStr FileName, CStr IndexID, int ResIndex)
 {
     HWND IconhWnd = 0;
     CStr BufString;
@@ -4303,7 +4303,7 @@ void Convert_Icon(CStr FileName, CStr IndexID, long ResIndex)
 
 // -----------------------------------------------------------------------
 // Convert a file into cursor datas
-void Convert_Cursor(CStr FileName, CStr IndexID, long ResIndex)
+void Convert_Cursor(CStr FileName, CStr IndexID, int ResIndex)
 {
     HWND IconhWnd = 0;
     CStr BufString;
@@ -4320,7 +4320,7 @@ void Convert_Cursor(CStr FileName, CStr IndexID, long ResIndex)
 
 // -----------------------------------------------------------------------
 // Convert a file into bitmap datas
-void Convert_Bitmap(CStr FileName, CStr IndexID, long ResIndex)
+void Convert_Bitmap(CStr FileName, CStr IndexID, int ResIndex)
 {
     HWND IconhWnd = 0;
     CStr BufString;
@@ -4337,7 +4337,7 @@ void Convert_Bitmap(CStr FileName, CStr IndexID, long ResIndex)
 
 // -----------------------------------------------------------------------
 // Convert a file into strings datas
-void Convert_Strings(CStr FileName, CStr IndexID, long ResIndex)
+void Convert_Strings(CStr FileName, CStr IndexID, int ResIndex)
 {
     int i = 0;
     int j = 0;
@@ -4369,14 +4369,14 @@ void Convert_Strings(CStr FileName, CStr IndexID, long ResIndex)
 
 // -----------------------------------------------------------------------
 // Convert a file into accelerators datas
-void Convert_Accelerators(CStr FileName, CStr IndexID, long ResIndex)
+void Convert_Accelerators(CStr FileName, CStr IndexID, int ResIndex)
 {
     int i = 0;
     int j = 0;
-    long PosInAccelKey = 0;
-    long AccelCtrlState = 0;
-    long AccelAltState = 0;
-    long AccelShiftState = 0;
+    int PosInAccelKey = 0;
+    int AccelCtrlState = 0;
+    int AccelAltState = 0;
+    int AccelShiftState = 0;
     CStr AccelKey;
     CStr CtrlAltShiftStr;
     CStr StrToAddToAccel;
@@ -4476,8 +4476,8 @@ HWND CreateNewResourceFileWin(CStr ResFile)
 void CaptureDOSError(CStr DOSCmdName, CStr DOSCmdArgs, CStr DOSCmdDir)
 {
     CStr StrCapture;
-    unsigned long OutSizeRead = 0;
-    long *ArrayCapture = 0;
+    unsigned int OutSizeRead = 0;
+    int *ArrayCapture = 0;
     SECURITY_ATTRIBUTES SecAt;
     CStr StringtoWrite;
     CStr StringtoWriteReport;
@@ -4521,11 +4521,11 @@ void CaptureDOSError(CStr DOSCmdName, CStr DOSCmdArgs, CStr DOSCmdDir)
         WaitForSingleObject(MyProcInfos.hProcess, -1);
         CloseHandle(PipeOut);
         StrCapture = StrCapture.String(65535, 1);
-        if(ReadFile(PipeIn, StrCapture.Get_String(), 65535, &OutSizeRead, NULL) != 0)
+        if(ReadFile(PipeIn, StrCapture.Get_String(), 65535, (LPDWORD) &OutSizeRead, NULL) != 0)
         {
             if(AutoClearOut == 1) ClearStatus();
             ArrayCapture = StringSplit(StrCapture, "\n");
-            for(i = 0; i <= (long) StringGetSplitUBound(ArrayCapture); i++)
+            for(i = 0; i <= (int) StringGetSplitUBound(ArrayCapture); i++)
             {
                 StringtoWrite = StringReplace(StringReplace(StringGetSplitElement(StrCapture, ArrayCapture, i), "\r" , "", 1, -1, Binary_Compare), BufString.Chr(0xFF), " ", 1, -1, Binary_Compare);
                 StringtoWrite = StringReplace(StringtoWrite, "\r", "", 1, -1, Binary_Compare);
@@ -4555,10 +4555,10 @@ void CaptureDOSError(CStr DOSCmdName, CStr DOSCmdArgs, CStr DOSCmdDir)
 // Check if a text line contains an error
 CStr IsErrorReported(CStr LineToCheck)
 {
-    long PosLibName = 0;
+    int PosLibName = 0;
     CStr LibToFind;
-    long LineAsm = 0;
-    long PosAsm = 0;
+    int LineAsm = 0;
+    int PosAsm = 0;
     CStr LibLinkFound;
     CStr BufString;
     

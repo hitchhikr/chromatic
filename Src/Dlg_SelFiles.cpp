@@ -44,10 +44,10 @@
 // -----------------------------------------------------------------------
 // Variables
 CStr FRMFilesTitle;
-long FRMFilesScheme;
-long FRMFilesChoice;
+int FRMFilesScheme;
+int FRMFilesChoice;
 HDC FRMFileshDC;
-long InSelFile;
+int InSelFile;
 
 HWND FRMFilesListview;
 HWND FRMFilesCmdYes;
@@ -62,7 +62,7 @@ CList <int> FRMFilesSelArray;
 int CALLBACK FRMFilesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     int i = 0;
-    long LngCol = 0;
+    int LngCol = 0;
 
     switch(uMsg)
     {
@@ -120,7 +120,7 @@ int CALLBACK FRMFilesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
         case WM_COMMAND:
             if((HWND) lParam == FRMFilesCmdSelAll)
             {
-                for(i = 0; i <= (long) ListViewItemCount(FRMFilesListview) - 1; i++)
+                for(i = 0; i <= (int) ListViewItemCount(FRMFilesListview) - 1; i++)
                 {
                     ListViewSetItemCheckbox(FRMFilesListview, i, 1);
                 }
@@ -128,7 +128,7 @@ int CALLBACK FRMFilesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             }
             else if((HWND) lParam == FRMFilesCmdUnSelAll)
             {
-                for(i = 0; i <= (long) ListViewItemCount(FRMFilesListview) - 1; i++)
+                for(i = 0; i <= (int) ListViewItemCount(FRMFilesListview) - 1; i++)
                 {
                     ListViewSetItemCheckbox(FRMFilesListview, i, 0);
                 }
@@ -164,10 +164,10 @@ int CALLBACK FRMFilesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 // -----------------------------------------------------------------------
 // Fill the listview with filenames
-long FillFilesList(HDC hDC)
+int FillFilesList(HDC hDC)
 {
     int i = 0;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     CStr FileName;
     SIZE FileNameSize;
     HGDIOBJ OldFontObj = 0;
@@ -191,7 +191,7 @@ long FillFilesList(HDC hDC)
         OldFontObj = SelectObject(hDC, WASerifFont);
         GetTextExtentPoint32(hDC, FileName.Get_String(), FileName.Len(), &FileNameSize);
         SelectObject(hDC, OldFontObj);
-        if((long) ReturnValue < (long) (FileNameSize.cx + 30)) ReturnValue = (FileNameSize.cx + 30);
+        if((int) ReturnValue < (int) (FileNameSize.cx + 30)) ReturnValue = (FileNameSize.cx + 30);
     }
     return(ReturnValue);
 }

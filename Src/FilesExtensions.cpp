@@ -51,10 +51,10 @@
 
 // -----------------------------------------------------------------------
 // Register a file extension
-void RegisterExt(CStr Extension, long IconNumber)
+void RegisterExt(CStr Extension, int IconNumber)
 {
     CStr RegFileName;
-    long RegFileNameLen = 0;
+    int RegFileNameLen = 0;
 
     if(Extension.Len() == 0) return;
     RegFileName = RegFileName.String(MAX_PATH, 1);
@@ -81,7 +81,7 @@ void RegisterExt(CStr Extension, long IconNumber)
 void UnRegisterExt(CStr Extension)
 {
     CStr RegFileName;
-    long RegFileNameLen = 0;
+    int RegFileNameLen = 0;
 
     if(Extension.Len() == 0) return;
     RegFileName = RegFileName.String(MAX_PATH, 1);

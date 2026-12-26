@@ -68,17 +68,17 @@ int Stack_Pos;
 
 // -----------------------------------------------------------------------
 // Private functions
-//void InsertPILLWALib(long CodeContext);
-long CALLBACK Script_CreateStockModalDialog(long TemplateNumber, long DLeft, long DTop, long DWidth, long DHeight, HWND hParent, char *DTitle, DLGPROC WinProc, long Centered);
-HWND CALLBACK Script_CreateNonModalDialog(long WADLeft, long WADTop, long WADWidth, long WADHeight, HWND WAHParent, HMENU WAhMenu, HICON WAhIcon, char *WADTitle, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, long WAWExStyle, long WAWStyle, long WAShowType);
-HWND CALLBACK Script_CreateMDIChildDialog(HWND WAHParent, char *WACTitle, HICON WAhIcon, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, long WAExtraStyle, long WAZeroPos, char *WACustomClass);
-HWND CALLBACK Script_CreateMDIDialog(long WAMDILeft, long WAMDITop, long WAMDIWidth, long WAMDIHeight, HWND WAHParent, HMENU WAhMenu, HICON WAhIcon, char *WAMDITitle, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, long WAExtraStyle, long WAShowType);
-HWND CALLBACK Script_CreateSplashDialog(long WADLeft, long WADTop, long WADWidth, long WADHeight, char *WADTitle, HWND WAHParent, HMENU WAhMenu, HICON WAhIcon, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, long WAWExStyle, long WAWStyle, long WAShowType);
+//void InsertPILLWALib(int CodeContext);
+int CALLBACK Script_CreateStockModalDialog(int TemplateNumber, int DLeft, int DTop, int DWidth, int DHeight, HWND hParent, char *DTitle, DLGPROC WinProc, int Centered);
+HWND CALLBACK Script_CreateNonModalDialog(int WADLeft, int WADTop, int WADWidth, int WADHeight, HWND WAHParent, HMENU WAhMenu, HICON WAhIcon, char *WADTitle, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, int WAWExStyle, int WAWStyle, int WAShowType);
+HWND CALLBACK Script_CreateMDIChildDialog(HWND WAHParent, char *WACTitle, HICON WAhIcon, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, int WAExtraStyle, int WAZeroPos, char *WACustomClass);
+HWND CALLBACK Script_CreateMDIDialog(int WAMDILeft, int WAMDITop, int WAMDIWidth, int WAMDIHeight, HWND WAHParent, HMENU WAhMenu, HICON WAhIcon, char *WAMDITitle, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, int WAExtraStyle, int WAShowType);
+HWND CALLBACK Script_CreateSplashDialog(int WADLeft, int WADTop, int WADWidth, int WADHeight, char *WADTitle, HWND WAHParent, HMENU WAhMenu, HICON WAhIcon, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, int WAWExStyle, int WAWStyle, int WAShowType);
 void Script_FreeResources(lua_State *L);
 void CALLBACK WAMMEnumKillWindows(void);
-int CALLBACK EnumKill(HWND hWnd, long lParam);
-HGLOBAL CALLBACK PILL_MiscAllocMem(long Amount);
-long CALLBACK PILL_MiscFreeMem(void *MemHandle);
+int CALLBACK EnumKill(HWND hWnd, int lParam);
+HGLOBAL CALLBACK PILL_MiscAllocMem(int Amount);
+int CALLBACK PILL_MiscFreeMem(void *MemHandle);
 
 // -----------------------------------------------------------------------
 // Scripts debugging function
@@ -104,7 +104,7 @@ void ReleaseScriptEngine(void)
 
 // -----------------------------------------------------------------------
 // Run a script as string
-long InsertScriptCode(char *ScriptName, char *SnippetVal)
+int InsertScriptCode(char *ScriptName, char *SnippetVal)
 {
     int i;
     lua_State *L;
@@ -168,9 +168,9 @@ long InsertScriptCode(char *ScriptName, char *SnippetVal)
 
 // -----------------------------------------------------------------------
 // Run a script file
-long RunScriptFile(CStr FileName, CStr Arguments)
+int RunScriptFile(CStr FileName, CStr Arguments)
 {
-//  long ReturnCode;
+//  int ReturnCode;
 //  PILL_Error CodeError;
     /*int i = 0;
     int Args_Str_Len = Arguments.Len();
@@ -196,23 +196,23 @@ long RunScriptFile(CStr FileName, CStr Arguments)
                     i++;
                 }
                 i = 0;
-                PILL_Add_Variable(CodeContext, "ARGV", PILL_VAR_STRING, (long) "", Nbr_Args },
+                PILL_Add_Variable(CodeContext, "ARGV", PILL_VAR_STRING, (int) "", Nbr_Args },
                 while(Args[i]) {
                     if(Args[i] == 2) {
                         Args[i] = 0;
-                        PILL_Set_Variable_Value(CodeContext, "ARGV", PILL_VAR_STRING, (long) Start_Arg, Cur_Arg);
+                        PILL_Set_Variable_Value(CodeContext, "ARGV", PILL_VAR_STRING, (int) Start_Arg, Cur_Arg);
                         Start_Arg = &Args[i] + 1;
                         Cur_Arg++;
                     }
                     i++;
                 }
-                PILL_Set_Variable_Value(CodeContext, "ARGV", PILL_VAR_STRING, (long) Start_Arg, Cur_Arg);
+                PILL_Set_Variable_Value(CodeContext, "ARGV", PILL_VAR_STRING, (int) Start_Arg, Cur_Arg);
             } else {
-                PILL_Add_Variable(CodeContext, "ARGV", PILL_VAR_STRING, (long) Start_Arg, Nbr_Args },
+                PILL_Add_Variable(CodeContext, "ARGV", PILL_VAR_STRING, (int) Start_Arg, Nbr_Args },
             }
         } else {
             Arg_Nbr_Str = "ARGV" + (CStr) (Nbr_Args - 1);
-            PILL_Add_Constant(CodeContext, Arg_Nbr_Str.Get_String(), PILL_VAR_STRING, (long) Arguments.Get_String() },
+            PILL_Add_Constant(CodeContext, Arg_Nbr_Str.Get_String(), PILL_VAR_STRING, (int) Arguments.Get_String() },
             WriteToStatus("Couldn't allocate room for additional arguments");
         }
         PILL_Add_Constant(CodeContext, "ARGC", Nbr_Args },
@@ -305,12 +305,7 @@ void Script_FreeResources(lua_State *L)
 // -----------------------------------------------------------------------
 // Kill the remaining dialog
 // (i can't remember what was the purpose of that one)
-void CALLBACK WAMMEnumKillWindows(void)
-{
-    EnumChildWindows(hMDIform.hWnd, &EnumKill, 0);
-}
-                    
-int CALLBACK EnumKill(HWND hWnd, long lParam)
+BOOL CALLBACK EnumKill(HWND hWnd, LPARAM lParam)
 {
     if(ControlIsEnabled(hWnd))
     {
@@ -320,6 +315,11 @@ int CALLBACK EnumKill(HWND hWnd, long lParam)
     return(1);
 }
 
+void CALLBACK WAMMEnumKillWindows(void)
+{
+    EnumChildWindows(hMDIform.hWnd, &EnumKill, 0);
+}
+                    
 // -----------------------------------------------------------------------
 // Functions available for the scripts
 // -----------------------------------------------------------------------
@@ -340,7 +340,7 @@ int Script_CreateStockModalDialog(lua_State *L)
     DLGPROC WinProc = (DLGPROC) luaL_checkint(L, 8);
     int Centered = luaL_checkint(L, 9);
 
-    long ReturnValue;
+    int ReturnValue;
 
     // We need to freeze our internal timer
     FreezeTimer = 1;
@@ -349,7 +349,7 @@ int Script_CreateStockModalDialog(lua_State *L)
     switch(TemplateNumber)
     {
         case MODALDLG_STOCK_WIZARD:
-            ReturnValue = CreateStockModalDialog(TemplateNumber, DLeft, DTop, DWidth, DHeight, hParent, DTitle, WinProc, Centered, (long) MAKEINTRESOURCE(MBMP_BASE + MBMP_WIZARD));
+            ReturnValue = CreateStockModalDialog(TemplateNumber, DLeft, DTop, DWidth, DHeight, hParent, DTitle, WinProc, Centered, (int) MAKEINTRESOURCE(MBMP_BASE + MBMP_WIZARD));
             break;
         default:
             ReturnValue = CreateStockModalDialog(TemplateNumber, DLeft, DTop, DWidth, DHeight, hParent, DTitle, WinProc, Centered, 0);
@@ -512,8 +512,8 @@ int Script_FrameRefreshToolbar(lua_State *L)
 // -----------------------------------------------------------------------
 int Script_WinsockInit(lua_State *L)
 {
-    lua_pushinteger(L, (long) WinsockInit((LPWSADATA) luaL_checkint(L, 1),
-                                          (long) luaL_checkint(L, 2)
+    lua_pushinteger(L, (int) WinsockInit((LPWSADATA) luaL_checkint(L, 1),
+                                          (int) luaL_checkint(L, 2)
                                          ));
     return(1);
 }
@@ -529,8 +529,8 @@ int Script_WinsockUnInit(lua_State *L)
 int Script_ProgressBarSetRange(lua_State *L)
 {
     lua_pushinteger(L, ProgressBarSetRange((HWND) luaL_checkint(L, 1),
-                                           (long) luaL_checkint(L, 2),
-                                           (long) luaL_checkint(L, 3)
+                                           (int) luaL_checkint(L, 2),
+                                           (int) luaL_checkint(L, 3)
                                            ));
     return(1);
 }
@@ -539,7 +539,7 @@ int Script_ProgressBarSetRange(lua_State *L)
 int Script_ProgressBarSetRelPos(lua_State *L)
 {
     lua_pushinteger(L, ProgressBarSetRelPos((HWND) luaL_checkint(L, 1),
-                                            (long) luaL_checkint(L, 2)
+                                            (int) luaL_checkint(L, 2)
                                             ));
     return(1);
 }
@@ -555,7 +555,7 @@ int Script_CheckBoxGetState(lua_State *L)
 int Script_CheckBoxSetState(lua_State *L)
 {
     lua_pushinteger(L, CheckBoxSetState((HWND) luaL_checkint(L, 1),
-                                        (long) luaL_checkint(L, 2)
+                                        (int) luaL_checkint(L, 2)
                                         ));
     return(1);
 }
@@ -572,7 +572,7 @@ int Script_ColorBoxGetColor(lua_State *L)
 int Script_ColorBoxSetColor(lua_State *L)
 {
     lua_pushinteger(L, ColorBoxSetColor((HWND) luaL_checkint(L, 1),
-                                        (long) luaL_checkint(L, 2)
+                                        (int) luaL_checkint(L, 2)
                                         ));
     return(1);
 }
@@ -580,7 +580,7 @@ int Script_ColorBoxSetColor(lua_State *L)
 // -----------------------------------------------------------------------
 int Script_StatusBarSetParts(lua_State *L)
 {
-    long Array[512];
+    int Array[512];
     int i;
     int Top;
     HWND Handle = (HWND) luaL_checkint(L, 1);
@@ -604,10 +604,10 @@ int Script_StatusBarSetParts(lua_State *L)
 int Script_StatusBarSetText(lua_State *L)
 {
     lua_pushinteger(L, Wrapper_StatusBarSetText((HWND) luaL_checkint(L, 1),
-                                                (long) luaL_checkint(L, 2),
-                                                (long) luaL_checkint(L, 3),
+                                                (int) luaL_checkint(L, 2),
+                                                (int) luaL_checkint(L, 3),
                                                 (char *) luaL_checkstring(L, 4),
-                                                (long) luaL_checkint(L, 5)
+                                                (int) luaL_checkint(L, 5)
                                                 ));
     return(1);
 }
@@ -624,7 +624,7 @@ int Script_StatusBarGetYSize(lua_State *L)
 int Script_LabelGetImage(lua_State *L)
 {
     lua_pushinteger(L, (int) LabelGetImage((HWND) luaL_checkint(L, 1),
-                                           (long) luaL_checkint(L, 2)
+                                           (int) luaL_checkint(L, 2)
                                           ));
     return(1);
 }
@@ -659,14 +659,14 @@ int Script_RadioButtonGetState(lua_State *L)
 int Script_RadioButtonSetState(lua_State *L)
 {
     lua_pushinteger(L, RadioButtonSetState((HWND) luaL_checkint(L, 1),
-                                           (long) luaL_checkint(L, 2)
+                                           (int) luaL_checkint(L, 2)
                                           ));
     return(1);
 }
 
 // -----------------------------------------------------------------------
 
-/*HWND CALLBACK PILL_CreateNonModalDialog(long WADLeft, long WADTop, long WADWidth, long WADHeight, HWND WAHParent, HMENU WAhMenu, HICON WAhIcon, char *WADTitle, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, long WAWExStyle, long WAWStyle, long WAShowType) {
+/*HWND CALLBACK PILL_CreateNonModalDialog(int WADLeft, int WADTop, int WADWidth, int WADHeight, HWND WAHParent, HMENU WAhMenu, HICON WAhIcon, char *WADTitle, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, int WAWExStyle, int WAWStyle, int WAShowType) {
     HWND NewhWnd;
     
     NewhWnd = CreateNonModalDialog(WADLeft, WADTop, WADWidth, WADHeight, WAHParent, WAhMenu, WAhIcon, StringConvertToCStr(WADTitle), InitProc, WAWinProc, WAWExStyle, WAWStyle, WAShowType);
@@ -674,7 +674,7 @@ int Script_RadioButtonSetState(lua_State *L)
     return(NewhWnd);
 }
 
-HWND CALLBACK PILL_CreateMDIChildDialog(HWND WAHParent, char *WACTitle, HICON WAhIcon, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, long WAExtraStyle, long WAZeroPos, char *WACustomClass) {
+HWND CALLBACK PILL_CreateMDIChildDialog(HWND WAHParent, char *WACTitle, HICON WAhIcon, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, int WAExtraStyle, int WAZeroPos, char *WACustomClass) {
     HWND NewhWnd;
 
     NewhWnd = CreateMDIChildDialog(WAHParent, StringConvertToCStr(WACTitle), WAhIcon, InitProc, WAWinProc, WAExtraStyle, WAZeroPos, StringConvertToCStr(WACustomClass));
@@ -682,7 +682,7 @@ HWND CALLBACK PILL_CreateMDIChildDialog(HWND WAHParent, char *WACTitle, HICON WA
     return(NewhWnd);
 }
 
-HWND CALLBACK PILL_CreateMDIDialog(long WAMDILeft, long WAMDITop, long WAMDIWidth, long WAMDIHeight, HWND WAHParent, HMENU WAhMenu, HICON WAhIcon, char *WAMDITitle, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, long WAExtraStyle, long WAShowType) {
+HWND CALLBACK PILL_CreateMDIDialog(int WAMDILeft, int WAMDITop, int WAMDIWidth, int WAMDIHeight, HWND WAHParent, HMENU WAhMenu, HICON WAhIcon, char *WAMDITitle, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, int WAExtraStyle, int WAShowType) {
     HWND NewhWnd;
 
     NewhWnd = CreateMDIDialog(WAMDILeft, WAMDITop, WAMDIWidth, WAMDIHeight, WAHParent, WAhMenu, WAhIcon, StringConvertToCStr(WAMDITitle), InitProc, WAWinProc, WAExtraStyle, WAShowType);
@@ -690,7 +690,7 @@ HWND CALLBACK PILL_CreateMDIDialog(long WAMDILeft, long WAMDITop, long WAMDIWidt
     return(NewhWnd);
 }
 
-HWND CALLBACK PILL_CreateSplashDialog(long WADLeft, long WADTop, long WADWidth, long WADHeight, char *WADTitle, HWND WAHParent, HMENU WAhMenu, HICON WAhIcon, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, long WAWExStyle, long WAWStyle, long WAShowType) {
+HWND CALLBACK PILL_CreateSplashDialog(int WADLeft, int WADTop, int WADWidth, int WADHeight, char *WADTitle, HWND WAHParent, HMENU WAhMenu, HICON WAhIcon, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, int WAWExStyle, int WAWStyle, int WAShowType) {
     HWND NewhWnd;
 
     NewhWnd = CreateSplashDialog(WADLeft, WADTop, WADWidth, WADHeight, StringConvertToCStr(WADTitle), WAHParent, WAhMenu, WAhIcon, InitProc, WAWinProc, WAWExStyle, WAWStyle, WAShowType);
@@ -782,11 +782,11 @@ luaL_reg Chromatic_Methods[] =
 
 // -----------------------------------------------------------------------
 // Register the WALib into PILL
-/*void InsertPILLWALib(long CodeContext) {
+/*void InsertPILLWALib(int CodeContext) {
     // Necessary
-    PILL_Add_Variable(CodeContext, "EndDialog", (long) &EndDialog, 0 },
-    PILL_Add_Variable(CodeContext, "GetDlgItem", (long) &GetDlgItem, 0 },
-    PILL_Add_Variable(CodeContext, "GetProcAddress", (long) &GetProcAddress, 0 },
+    PILL_Add_Variable(CodeContext, "EndDialog", (int) &EndDialog, 0 },
+    PILL_Add_Variable(CodeContext, "GetDlgItem", (int) &GetDlgItem, 0 },
+    PILL_Add_Variable(CodeContext, "GetProcAddress", (int) &GetProcAddress, 0 },
 
     FillPILLConstant(CodeContext, "MiscClipBoardCopyText", i, PILL_STORE_ENFORCE, 1);
     FillPILLConstant(CodeContext, "MiscClipBoardPasteText", i, PILL_STORE_ENFORCE, 1);

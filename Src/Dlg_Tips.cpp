@@ -47,20 +47,20 @@ HWND hFRMTipShow;
 HWND hFRMTipTip;
 HWND hFRMTipDetails;
 HFONT hFRMTipBigFont;
-long TipFile;
-long TipFileLen;
-long TipFileLines;
-long TipNumberToDisplay;
+int TipFile;
+int TipFileLen;
+int TipFileLines;
+int TipNumberToDisplay;
 CStr TipLine;
 
 // -----------------------------------------------------------------------
 // Private functions declarations
 int CALLBACK FRMTipProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK FrmTipLabelHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
-CStr ParseTipLine(long LineNumber);
-long GetRandomTipLine(void);
-long LoadTipFile(void);
-long IncreaseTipLine(long CurrentLineNumber);
+CStr ParseTipLine(int LineNumber);
+int GetRandomTipLine(void);
+int LoadTipFile(void);
+int IncreaseTipLine(int CurrentLineNumber);
 
 // -----------------------------------------------------------------------
 // Display form
@@ -91,7 +91,7 @@ int CALLBACK FRMTipProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             hFRMTipClose = CreateButton(274, 224, 77, 23, hwndDlg, "Close", 2, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
             hFRMTipShow = CreateCheckBox(8, 226, 117, 19, hwndDlg, "Show tips on startup", 3, 0, WS_TABSTOP, 0);
             TipsIniKey = IniReadKey("Layout", "ShowTips", MainIniFile);
-            if(TipsIniKey.Len() != 0) CheckBoxSetState(hFRMTipShow, TipsIniKey.Get_Long());
+            if(TipsIniKey.Len() != 0) CheckBoxSetState(hFRMTipShow, TipsIniKey.Get_Int());
             else CheckBoxSetState(hFRMTipShow, 1);
             hFRMTipBigFont = GDIObtainFont("MS Sans Serif", 9, 0, 1, 0);
             FreezeTimer = 1;
@@ -153,7 +153,7 @@ LRESULT CALLBACK FrmTipLabelHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 
 // -----------------------------------------------------------------------
 // Parse a line from the tips file
-CStr ParseTipLine(long LineNumber)
+CStr ParseTipLine(int LineNumber)
 {
     CStr ReturnValue;
     CStr BufString;
@@ -190,9 +190,9 @@ CStr ParseTipLine(long LineNumber)
 // -----------------------------------------------------------------------
 // Return a random line number
 // and ensure that it doesn't point to an empty line.
-long GetRandomTipLine(void)
+int GetRandomTipLine(void)
 {
-    long RndLine;
+    int RndLine;
     char *TempLineAddress;
 
 WrongLineNumber:
@@ -205,9 +205,9 @@ WrongLineNumber:
 
 // -----------------------------------------------------------------------
 // Load the Tips file
-long LoadTipFile(void)
+int LoadTipFile(void)
 {
-    TipFile = (long) MLoadFile(TipFileName.Get_String(), &TipFileLen);
+    TipFile = (int) MLoadFile(TipFileName.Get_String(), &TipFileLen);
     // Abort process
     if(TipFile == 0 || TipFileLen == 0)
     {
@@ -221,7 +221,7 @@ long LoadTipFile(void)
 // -----------------------------------------------------------------------
 // Increase the current line number
 // and ensure that the it doesn't point to an empty line.
-long IncreaseTipLine(long CurrentLineNumber)
+int IncreaseTipLine(int CurrentLineNumber)
 {
     char *TempLineAddress;
 

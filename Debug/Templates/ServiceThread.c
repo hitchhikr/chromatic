@@ -7,7 +7,7 @@ Out: 0 = Stop install process
 ---------------
 ServicesDatabase variable is initialized
 --------------- */
-long ServiceStart(void)
+int ServiceStart(void)
 {
     return(1);
 }
@@ -19,7 +19,7 @@ Out: 0 = Stop removal process
 ServicesDatabase variable is initialized
 ServiceHandle variable is initialized
 --------------- */
-long ServiceRemove(void)
+int ServiceRemove(void)
 {
     return(1);
 }

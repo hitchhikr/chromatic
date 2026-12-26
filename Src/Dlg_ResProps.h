@@ -52,8 +52,8 @@
 // -----------------------------------------------------------------------
 // Variables
 extern HWND FRMResPropshWnd;
-extern long ResIndex;
-extern long ResType;
+extern int ResIndex;
+extern int ResType;
 extern HWND FRMResPropsOk;
 extern HWND FRMResPropsCancel;
 extern HWND FRMResPropsMem;
@@ -68,7 +68,7 @@ extern HTREEITEM ResTree;
 
 // -----------------------------------------------------------------------
 // Functions declarations
-void DisplayResProp(long Idx, long ResTp, CStr ResN, HTREEITEM hResTree);
+void DisplayResProp(int Idx, int ResTp, CStr ResN, HTREEITEM hResTree);
 int CALLBACK FRMResProps(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 #endif

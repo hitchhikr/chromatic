@@ -41,9 +41,9 @@ extern HWND hFRMStringsOk;
 extern HWND hFRMStringsCancel;
 extern CStr StringsTitle;
 extern HWND FRMStringsListview;
-extern long StringBase;
-extern long EditStrings;
-extern long LVStringsInEdit;
+extern int StringBase;
+extern int EditStrings;
+extern int LVStringsInEdit;
 extern HANDLE StringsFileHandle;
 extern CStr StringsFileToEdit;
 extern CStr StringBaseToEdit;
@@ -51,7 +51,7 @@ extern CStr StringBaseToEdit;
 // -----------------------------------------------------------------------
 // Functions declarations
 void CreateStrings(void);
-void EditStringsTable(CStr StringEditBase, CStr StringsFile, long Base);
+void EditStringsTable(CStr StringEditBase, CStr StringsFile, int Base);
 int CALLBACK FRMStringsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void CreateNewStringsFile(void);
 void SaveStringsFile(void);

@@ -47,8 +47,8 @@ HGDIOBJ APIOldObject;
 SIZE APISize;
 HBRUSH APIhBrush;
 HPEN APIPen;
-long APIXDim;
-long APIYDim;
+int APIXDim;
+int APIYDim;
 
 // -----------------------------------------------------------------------
 // Initialize API window
@@ -65,7 +65,7 @@ LRESULT CALLBACK FRMAPIWinHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPara
     switch(uMsg)
     {
         case MSG_SPLASH_PAINT:
-            return((long) GetSysColorBrush(COLOR_INFOBK));
+            return((int) GetSysColorBrush(COLOR_INFOBK));
         case WM_DESTROY:
             APIMode = 0;
             if(APIhFont != 0) DeleteObject(APIhFont);
@@ -89,24 +89,24 @@ LRESULT CALLBACK FRMAPIHookProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
 {
     PAINTSTRUCT APIPaint;
     CStr VirgToParse;
-    long YComput = 0;
-    long MaxStrX = 0;
-    long MaxStrY = 0;
-    long TxtPosX = 0;
-    long TxtPosY = 0;
+    int YComput = 0;
+    int MaxStrX = 0;
+    int MaxStrY = 0;
+    int TxtPosX = 0;
+    int TxtPosY = 0;
     RECT BackRect;
     POINT ToolPOINT;
-    long *ParsedVirg = 0;
+    int *ParsedVirg = 0;
     CStr Virg;
-    long Bot = 0;
-    long Rig = 0;
+    int Bot = 0;
+    int Rig = 0;
     int i = 0;
     int j = 0;
-    long CurAffiche = 0;
-    long ParentTop = 0;
-    long ParentLeft = 0;
-    long ParentWidth = 0;
-    long ParentHeight = 0;
+    int CurAffiche = 0;
+    int ParentTop = 0;
+    int ParentLeft = 0;
+    int ParentWidth = 0;
+    int ParentHeight = 0;
 
     switch(uMsg)
     {
@@ -278,8 +278,8 @@ EndArgs:        if(StringGetSplitElement(APIString, APIArrParse, j).Len() == 0)
                 ParentLeft = ControlLeft(FRMAPIhwnd);
                 ParentWidth = ControlWidth(FRMAPIhwnd);
                 ParentHeight = ControlHeight(FRMAPIhwnd);
-                if((long) (ParentTop + (Bot)) > (long) GetSystemMetrics(SM_CYFULLSCREEN)) ParentTop = ParentTop - (Bot) - (APIOldRealPosition);
-                if((long) (ParentLeft + (Rig)) > (long) GetSystemMetrics(SM_CXFULLSCREEN)) ParentLeft = ParentLeft - (Rig);
+                if((int) (ParentTop + (Bot)) > (int) GetSystemMetrics(SM_CYFULLSCREEN)) ParentTop = ParentTop - (Bot) - (APIOldRealPosition);
+                if((int) (ParentLeft + (Rig)) > (int) GetSystemMetrics(SM_CXFULLSCREEN)) ParentLeft = ParentLeft - (Rig);
                 if(ParentTop < 0) ParentTop = 0;
                 if(ParentLeft < 0) ParentLeft = 0;
                 // Set width/height

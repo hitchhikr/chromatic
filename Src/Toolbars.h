@@ -45,12 +45,12 @@ extern CStr ToolBarKey;
 extern CStr ToolBarType;
 extern CStr ToolBarShow;
 extern CStr BtnIcon;
-extern long BtnID;
+extern int BtnID;
 extern CStr BtnMenu;
 extern CStr BtnToolTip;
 extern CStr BtnComment;
 extern CStr BtnCommand;
-extern long CurrenthToolbar;
+extern int CurrenthToolbar;
 extern CList <HWND> ToolBarArray;
 extern CList <int> ToolBarMenus;
 extern CList <char *> ToolBarToolTips;
@@ -61,15 +61,15 @@ extern CList <int> PagersSize;
 extern CList <HWND> ToolbarsHwnd;
 extern CList <int> ToolBarsShow;
 extern CList <char *> ToolBarsName;
-extern long MaxToolbarBtn;
+extern int MaxToolbarBtn;
 extern SIZE TtSize;
-extern long OldTBSize;
+extern int OldTBSize;
 
-extern long ToolbarFileIcons[MENU_FILE_LAST_ID + 1];
-extern long ToolbarEditIcons[MENU_EDIT_LAST_ID + 1];
-extern long ToolbarViewIcons[MENU_VIEW_LAST_ID + 1];
-extern long ToolbarProjectIcons[MENU_PROJECT_LAST_ID + 1];
-extern long ToolbarWindowIcons[MENU_WINDOW_LAST_ID + 1];
+extern int ToolbarFileIcons[MENU_FILE_LAST_ID + 1];
+extern int ToolbarEditIcons[MENU_EDIT_LAST_ID + 1];
+extern int ToolbarViewIcons[MENU_VIEW_LAST_ID + 1];
+extern int ToolbarProjectIcons[MENU_PROJECT_LAST_ID + 1];
+extern int ToolbarWindowIcons[MENU_WINDOW_LAST_ID + 1];
 
 // -----------------------------------------------------------------------
 // Functions declarations

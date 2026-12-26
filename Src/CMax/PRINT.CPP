@@ -396,7 +396,7 @@ void CEdit::PrintOneLine( HDC hDC, DWORD dwFlags, int nLine, int x, int y, FONT_
 			eToken = CBuffer::eStringDelim;
         }
 
-		long cxExtraSpacing, cyDescentShift;
+		int cxExtraSpacing, cyDescentShift;
 		HFONT hFont;
 		
 		// pick a nice font if caller wants rich fonts

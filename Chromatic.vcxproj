@@ -73,7 +73,7 @@
       <OmitFramePointers>true</OmitFramePointers>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>wsock32.lib;Debug\Projects\ChromaticSup\ChromaticSup.lib;comdlg32.lib;comctl32.lib;libs\dbghelp.lib;libs\lua514d.lib;libs\libdisasmd.lib;libs\htmlhelp.lib</AdditionalDependencies>
+      <AdditionalDependencies>wsock32.lib;uxtheme.lib;dwmapi.lib;Debug\Projects\ChromaticSup\ChromaticSup.lib;comdlg32.lib;comctl32.lib;libs\dbghelp.lib;libs\lua514d.lib;libs\libdisasmd.lib;libs\htmlhelp.lib</AdditionalDependencies>
       <OutputFile>.\Debug/Chromatic.exe</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -119,7 +119,7 @@
       <EnableFiberSafeOptimizations>true</EnableFiberSafeOptimizations>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>wsock32.lib;Debug\Projects\ChromaticSup\ChromaticSup.lib;comdlg32.lib;comctl32.lib;libs\dbghelp.lib;libs\lua514.lib;libs\libdisasm.lib;libs\htmlhelp.lib</AdditionalDependencies>
+      <AdditionalDependencies>wsock32.lib;dwmapi.lib;Debug\Projects\ChromaticSup\ChromaticSup.lib;comdlg32.lib;comctl32.lib;libs\dbghelp.lib;libs\lua514.lib;libs\libdisasm.lib;libs\htmlhelp.lib</AdditionalDependencies>
       <OutputFile>.\Release/Chromatic.exe</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <SubSystem>Windows</SubSystem>

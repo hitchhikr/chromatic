@@ -44,10 +44,10 @@ extern HWND FRMCreateProjectCmdOk;
 extern HWND FRMCreateProjectCmdCancel;
 extern HWND FRMCreateProjectStartup;
 extern HWND FRMCreateProjectRecent;
-extern long *PrjDats;
+extern int *PrjDats;
 extern CStr FRMCreateProjectRetVal;
 extern CStr FRMCreateProjectSelRecent;
-extern long FRMCreateProjectRecentTabNbr;
+extern int FRMCreateProjectRecentTabNbr;
 extern CList <char *> FRMCreateProjectTabs;
 extern CList <int> FRMCreateProjectTabsNbr;
 
@@ -56,11 +56,11 @@ extern CList <int> FRMCreateProjectTabsNbr;
 int CALLBACK FRMCreateProjectProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK FRMCreateProjectSysTabProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void FRMCreateProjectChangeCurrentTab(HWND hwndDlg);
-void FRMCreateProjectFilCListView(long CurrentTab);
-void FRMCreateProjectFillProjectsTabs(long CurrentTab);
-long GetTabNumber(CStr TabNameToSearch);
-long RetrieveProjectDatas(void);
-long FillProjectsRecents(void);
+void FRMCreateProjectFilCListView(int CurrentTab);
+void FRMCreateProjectFillProjectsTabs(int CurrentTab);
+int GetTabNumber(CStr TabNameToSearch);
+int RetrieveProjectDatas(void);
+int FillProjectsRecents(void);
 CStr RetrieveSelRecentPrj(void);
 
 #endif

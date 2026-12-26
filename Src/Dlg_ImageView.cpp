@@ -42,17 +42,17 @@
 
 // -----------------------------------------------------------------------
 // Variables
-long DisplayType;
+int DisplayType;
 CStr FileToDisplay;
 IMGVIEW ViewStruct;
 HANDLE ImgHandle;
-long NewViewMem;
+int NewViewMem;
 HIMAGELIST hImgList;
-long Patched;
+int Patched;
 
 // -----------------------------------------------------------------------
 // Display an image, an icon or a cursor
-void DisplayImageView(long ImageType, CStr ImageFileName)
+void DisplayImageView(int ImageType, CStr ImageFileName)
 {
     HDC hwDC = 0;
     HWND hFRMImageView = 0;
@@ -98,7 +98,7 @@ void DisplayImageView(long ImageType, CStr ImageFileName)
     }
     ReleaseDC(hFRMImageView, hwDC);
     SetWindowLong(hFRMImageView, GWL_USERDATA, NewViewMem);
-    SetWindowLong(hFRMImageView, GWL_WNDPROC, (long) &FrmImageViewWinHook);
+    SetWindowLong(hFRMImageView, GWL_WNDPROC, (int) &FrmImageViewWinHook);
     ResizeImgView(hFRMImageView);
 }
 
@@ -138,10 +138,10 @@ LRESULT CALLBACK FrmImageViewWinHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM
 {
     BITMAP BitmapInfos;
     PAINTSTRUCT ViewPs;
-    long hStruct = 0;
+    int hStruct = 0;
     int ObjSizeX = 0;
     int ObjSizeY = 0;
-    long PagetoScroll = 0;
+    int PagetoScroll = 0;
 
     switch(uMsg)
     {
@@ -172,7 +172,7 @@ LRESULT CALLBACK FrmImageViewWinHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM
                     if(GetScrollPos(hWnd, SB_HORZ) > 0) ScrollPicHorz(hWnd, 1, 1);
                     break;
                 case SB_LINERIGHT:
-                    if(GetScrollPos(hWnd, SB_HORZ) < (long) (ObjSizeX - ControlClientWidth(hWnd))) ScrollPicHorz(hWnd, -1, 1);
+                    if(GetScrollPos(hWnd, SB_HORZ) < (int) (ObjSizeX - ControlClientWidth(hWnd))) ScrollPicHorz(hWnd, -1, 1);
                     break;
                 case SB_PAGELEFT:
                     PagetoScroll = ControlClientWidth(hWnd);
@@ -182,7 +182,7 @@ LRESULT CALLBACK FrmImageViewWinHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM
                 case SB_PAGERIGHT:
                     PagetoScroll = ControlClientWidth(hWnd);
                     if(GetScrollPos(hWnd, SB_HORZ) + PagetoScroll > ScrollBarGetMaxRange(hWnd, SB_HORZ)) PagetoScroll = (ObjSizeX - ControlClientWidth(hWnd)) - GetScrollPos(hWnd, SB_HORZ);
-                    ScrollPicHorz(hWnd, -(long) PagetoScroll, 1);
+                    ScrollPicHorz(hWnd, -(int) PagetoScroll, 1);
                     break;
                 case SB_THUMBTRACK:
                     ScrollPicHorz(hWnd, (short) ((wParam & 0xFFFF0000) / 0x10000), 0);
@@ -213,7 +213,7 @@ LRESULT CALLBACK FrmImageViewWinHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM
                     if(GetScrollPos(hWnd, SB_VERT) > 0) ScrollPicVert(hWnd, 1, 1);
                     break;
                 case SB_LINEDOWN:
-                    if(GetScrollPos(hWnd, SB_VERT) < (long) (ObjSizeY - ControlClientHeight(hWnd))) ScrollPicVert(hWnd, -1, 1);
+                    if(GetScrollPos(hWnd, SB_VERT) < (int) (ObjSizeY - ControlClientHeight(hWnd))) ScrollPicVert(hWnd, -1, 1);
                     break;
                 case SB_PAGEUP:
                     PagetoScroll = ControlClientHeight(hWnd);
@@ -223,7 +223,7 @@ LRESULT CALLBACK FrmImageViewWinHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM
                 case SB_PAGEDOWN:
                     PagetoScroll = ControlClientHeight(hWnd);
                     if(GetScrollPos(hWnd, SB_VERT) + PagetoScroll > ScrollBarGetMaxRange(hWnd, SB_VERT)) PagetoScroll = (ObjSizeY - ControlClientHeight(hWnd)) - GetScrollPos(hWnd, SB_VERT);
-                    ScrollPicVert(hWnd, -(long) PagetoScroll, 1);
+                    ScrollPicVert(hWnd, -(int) PagetoScroll, 1);
                     break;
                 case SB_THUMBTRACK:
                     ScrollPicVert(hWnd, (short) ((wParam & 0xFFFF0000) / 0x10000), 0);
@@ -274,7 +274,7 @@ void StoreViewStruct(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Scroll the pic horizontally
-void ScrollPicHorz(HWND hWnd, long Amount, long Absolute)
+void ScrollPicHorz(HWND hWnd, int Amount, int Absolute)
 {
     RECT ScrollRect;
     
@@ -299,7 +299,7 @@ void ScrollPicHorz(HWND hWnd, long Amount, long Absolute)
 
 // -----------------------------------------------------------------------
 // Scroll the pic vertically
-void ScrollPicVert(HWND hWnd, long Amount, long Absolute)
+void ScrollPicVert(HWND hWnd, int Amount, int Absolute)
 {
     RECT ScrollRect;
 

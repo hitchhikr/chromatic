@@ -44,8 +44,8 @@
 // -----------------------------------------------------------------------
 // Variables
 HWND FRMResPropshWnd;
-long ResIndex;
-long ResType;
+int ResIndex;
+int ResType;
 HWND FRMResPropsOk;
 HWND FRMResPropsCancel;
 HWND FRMResPropsMem;
@@ -60,7 +60,7 @@ HTREEITEM ResTree;
 
 // -----------------------------------------------------------------------
 // Display resource properties
-void DisplayResProp(long Idx, long ResTp, CStr ResN, HTREEITEM hResTree)
+void DisplayResProp(int Idx, int ResTp, CStr ResN, HTREEITEM hResTree)
 {
     ResTree = hResTree;
     ResName = ResN;
@@ -76,9 +76,9 @@ int CALLBACK FRMResProps(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
     int i = 0;
     int j = 0;
     CStr NewResName;
-    long TmpProp = 0;
-    long TmpLang = 0;
-    long TmpLang2 = 0;
+    int TmpProp = 0;
+    int TmpLang = 0;
+    int TmpLang2 = 0;
     PAINTSTRUCT EnterValuePerms;
     CStr LangName;
 
@@ -122,7 +122,7 @@ int CALLBACK FRMResProps(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             j = 0;
             for(i = 0; i <= 87; i++)
             {
-                if((long) TmpLang == i) TmpLang2 = j;
+                if((int) TmpLang == i) TmpLang2 = j;
                 if(strlen(TabLangRc[i].Get_String()) != 0)
                 {
                     ComboBoxAddItem(FRMResPropsLanguage, TabLangRc[i], -1);
@@ -165,7 +165,7 @@ int CALLBACK FRMResProps(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             if((TmpProp & RESPROPDAT_DISCARD) != 0) CheckBoxSetState(FRMResPropsDiscardable, 1);
             if((TmpProp & RESPROPDAT_PURE) != 0) CheckBoxSetState(FRMResPropsPure, 1);
             FreezeTimer = 1;
-            ControlSendMessage(hwndDlg, (EN_CHANGE << 16), (long) FRMResPropsName);
+            ControlSendMessage(hwndDlg, (EN_CHANGE << 16), (int) FRMResPropsName);
             SetFocus(FRMResPropsName);
             return(0);
         case WM_PAINT:

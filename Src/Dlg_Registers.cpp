@@ -42,12 +42,12 @@
 
 // -----------------------------------------------------------------------
 // Variables
-long FrmRegsOn;
+int FrmRegsOn;
 HWND FrmRegshWnd;
 CStr FrmRegsFoundFile;
 CStr FrmRegsPrimLinesTxt;
-long *FrmRegsFoundLinesTxt;
-long FrmRegsSelFirstLine;
+int *FrmRegsFoundLinesTxt;
+int FrmRegsSelFirstLine;
 
 CStr FrmRegsCmTextReg;
 
@@ -58,14 +58,14 @@ HWND FrmRegsCmdSave;
 HWND FrmRegsCmdView;
 HWND FrmRegsCmdToDoc;
 
-long FrmRegsWidth;
-long FrmRegsHeight;
+int FrmRegsWidth;
+int FrmRegsHeight;
 
 CList <int> FoundLines;
 CList <int> FoundPos;
 CList <char *> FoundReg;
 CList <char *> TabLines;
-long ResultMem;
+int ResultMem;
 CStr ResultStr;
 
 // -----------------------------------------------------------------------
@@ -74,8 +74,8 @@ void CALLBACK FrmRegsInitProc(HWND hWnd)
 {
     int i = 0;
     int j = 0;
-    long LstIdx = 0;
-    long FoundR = 0;
+    int LstIdx = 0;
+    int FoundR = 0;
     CStr RegRef;
     CStr RepLines;
     CStr BufString;
@@ -203,11 +203,11 @@ LRESULT CALLBACK FrmRegsWinHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
 // Fill the listbox with datas (what else ?)
 void FillRegisterList(void)
 {
-    long *RefStr = 0;
+    int *RefStr = 0;
     CStr StrCurrentLine;
     int i = 0;
-    long Lst2Idx = 0;
-    long CurLine = 0;
+    int Lst2Idx = 0;
+    int CurLine = 0;
     CStr StrLine;
 
     if(ListBoxGetSelItemIndex(FrmRegsListbox1) != -1)
@@ -221,7 +221,7 @@ void FillRegisterList(void)
             StrCurrentLine = StringGetSplitElement(StrLine, RefStr, i);
             if(StrCurrentLine.Len() != 0)
             {
-                CurLine = FoundLines.Get(StrCurrentLine.Get_Long())->Content;
+                CurLine = FoundLines.Get(StrCurrentLine.Get_Int())->Content;
                 ListBoxAddItem(FrmRegsListbox2, "Line: " + (CStr) StringNumberComplement(CurLine + 1, 10).Get_String() + (CStr) " >> " + (CStr) StringReplace(StringGetSplitElement(FrmRegsPrimLinesTxt, FrmRegsFoundLinesTxt, CurLine - FrmRegsSelFirstLine), "\r", "", 1, -1, Binary_Compare), Lst2Idx);
                 ListBoxSetItemData(FrmRegsListbox2, Lst2Idx, CurLine);
                 Lst2Idx++;
@@ -238,18 +238,18 @@ void FrmRegsSaveReport(void)
 {
     CStr FName;
     CStr Filters;
-    long i = 0;
-    long j = 0;
-    long GreatestType = 0;
-    long GreatestFile = 0;
-    long GreatestLn = 0;
+    int i = 0;
+    int j = 0;
+    int GreatestType = 0;
+    int GreatestFile = 0;
+    int GreatestLn = 0;
     CStr ToWRiteVar1;
     CStr ToWRiteVar2;
     CStr ToWRiteVar3;
-    long *RefToSave = 0;
+    int *RefToSave = 0;
     CStr SaveRefToSave;
     CStr SaveCurrentRefToSave;
-    long CompLng = 0;
+    int CompLng = 0;
     CStr CompLngStr;
     CStr ToAdd;
 
@@ -281,15 +281,15 @@ void FrmRegsSaveReport(void)
                 SaveCurrentRefToSave = StringGetSplitElement(SaveRefToSave, RefToSave, j);
                 if(SaveCurrentRefToSave.Len() != 0)
                 {
-                    CompLng = (FoundLines.Get(SaveCurrentRefToSave.Get_Long())->Content + 1);
+                    CompLng = (FoundLines.Get(SaveCurrentRefToSave.Get_Int())->Content + 1);
                     CompLngStr = CompLng;
                     if((10 - CompLngStr.Len()) > 0) CompLngStr = CompLngStr.String(10 - CompLngStr.Len(), ' ') + (CStr) CompLngStr;
-                    ResultStr = ResultStr + (CStr) ResultStr.String(GreatestType + 1, ' ').Get_String() + (CStr) CompLngStr + (CStr) " " + (CStr) StringGetSplitElement(FrmRegsPrimLinesTxt, FrmRegsFoundLinesTxt, FoundLines.Get(SaveCurrentRefToSave.Get_Long())->Content - FrmRegsSelFirstLine).Trim() + (CStr) "\r\n";
+                    ResultStr = ResultStr + (CStr) ResultStr.String(GreatestType + 1, ' ').Get_String() + (CStr) CompLngStr + (CStr) " " + (CStr) StringGetSplitElement(FrmRegsPrimLinesTxt, FrmRegsFoundLinesTxt, FoundLines.Get(SaveCurrentRefToSave.Get_Int())->Content - FrmRegsSelFirstLine).Trim() + (CStr) "\r\n";
                 }
             }
             StringReleaseSplit(RefToSave);
         }
-        if(MSaveFile(FName.Get_String(), (long) ResultStr.Get_String(), ResultStr.Len()) == 0)
+        if(MSaveFile(FName.Get_String(), (int) ResultStr.Get_String(), ResultStr.Len()) == 0)
         {
             MiscMsgBox(hMDIform.hWnd, "Error in saving file: '" + (CStr) FName + (CStr) "'.", MB_ERROR, Requesters);
         }
@@ -309,16 +309,16 @@ void FrmRegsToDoc(void)
     CStr Filters;
     int i = 0;
     int j = 0;
-    long GreatestType = 0;
-    long GreatestFile = 0;
-    long GreatestLn = 0;
+    int GreatestType = 0;
+    int GreatestFile = 0;
+    int GreatestLn = 0;
     CStr ToWRiteVar1;
     CStr ToWRiteVar2;
     CStr ToWRiteVar3;
-    long *RefToSave = 0;
+    int *RefToSave = 0;
     CStr SaveRefToSave;
     CStr SaveCurrentRefToSave;
-    long CompLng = 0;
+    int CompLng = 0;
     CStr CompLngStr;
     CStr ToAdd;
     HWND NewChildHandle = 0;
@@ -352,10 +352,10 @@ void FrmRegsToDoc(void)
                 SaveCurrentRefToSave = StringGetSplitElement(SaveRefToSave, RefToSave, j);
                 if(SaveCurrentRefToSave.Len() != 0)
                 {
-                    CompLng = (FoundLines.Get(SaveCurrentRefToSave.Get_Long())->Content + 1);
+                    CompLng = (FoundLines.Get(SaveCurrentRefToSave.Get_Int())->Content + 1);
                     CompLngStr = CompLng;
                     if((10 - CompLngStr.Len()) > 0) CompLngStr = CompLngStr.String(10 - CompLngStr.Len(), ' ') + (CStr) CompLngStr;
-                    ResultStr = ResultStr + (CStr) ResultStr.String(GreatestType + 1, ' ').Get_String() + (CStr) CompLngStr + (CStr) " " + (CStr) StringGetSplitElement(FrmRegsPrimLinesTxt, FrmRegsFoundLinesTxt, FoundLines.Get(SaveCurrentRefToSave.Get_Long())->Content - FrmRegsSelFirstLine).Trim() + (CStr) "\r\n";
+                    ResultStr = ResultStr + (CStr) ResultStr.String(GreatestType + 1, ' ').Get_String() + (CStr) CompLngStr + (CStr) " " + (CStr) StringGetSplitElement(FrmRegsPrimLinesTxt, FrmRegsFoundLinesTxt, FoundLines.Get(SaveCurrentRefToSave.Get_Int())->Content - FrmRegsSelFirstLine).Trim() + (CStr) "\r\n";
                 }
             }
             StringReleaseSplit(RefToSave);

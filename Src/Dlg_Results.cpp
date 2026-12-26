@@ -48,8 +48,8 @@ HWND FrmResultsCmdSave;
 HWND FrmResultsCmdView;
 HWND FrmResultsCmdOpen;
 HWND FrmResultsListView;
-long FrmResultsWidth;
-long FrmResultsHeight;
+int FrmResultsWidth;
+int FrmResultsHeight;
 CStr FRMResultStr;
 
 // -----------------------------------------------------------------------
@@ -71,7 +71,7 @@ void CALLBACK FrmResultsInitProc(HWND hWnd)
 // Default window hook
 LRESULT CALLBACK FrmResultsWinHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-    long ColsGlobalWidth = 0;
+    int ColsGlobalWidth = 0;
 
     switch(uMsg)
     {
@@ -84,7 +84,7 @@ LRESULT CALLBACK FrmResultsWinHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
                 switch(ControlGetNotifiedMsg(lParam))
                 {
                     case NM_DBLCLK:
-                        GoToLine(ListViewGetSelItemText(FrmResultsListView, 0), ListViewGetSelItemText(FrmResultsListView, 1).Get_Long() - 1, 1);
+                        GoToLine(ListViewGetSelItemText(FrmResultsListView, 0), ListViewGetSelItemText(FrmResultsListView, 1).Get_Int() - 1, 1);
                         return(0);
                     case LVN_COLUMNCLICK:
                         ListViewSort(FrmResultsListView, ListViewGetNotifiedColumnIndex(lParam), &FRMResultsSort);
@@ -124,7 +124,7 @@ LRESULT CALLBACK FrmResultsWinHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
             }
             else if((HWND) lParam == FrmResultsCmdView)
             {
-                GoToLine(ListViewGetSelItemText(FrmResultsListView, 0), ListViewGetSelItemText(FrmResultsListView, 1).Get_Long() - 1, 1);
+                GoToLine(ListViewGetSelItemText(FrmResultsListView, 0), ListViewGetSelItemText(FrmResultsListView, 1).Get_Int() - 1, 1);
                 return(0);
             }
             else if((HWND) lParam == FrmResultsCmdSave)
@@ -152,10 +152,10 @@ void SaveResultFile(void)
     CStr FName;
     CStr Filters;
     int i = 0;
-    long GreatestType = 0;
-    long GreatestFile = 0;
-    long GreatestLn = 0;
-    long GreatestRelCode = 0;
+    int GreatestType = 0;
+    int GreatestFile = 0;
+    int GreatestLn = 0;
+    int GreatestRelCode = 0;
     CStr ToWRiteVar[3 + 1];
     CStr ToAdd;
     CStr HeadLab;
@@ -230,7 +230,7 @@ void SaveResultFile(void)
             TexttoAdd = TexttoAdd + Slots[3];
             FRMResultStr = FRMResultStr + (CStr) TexttoAdd;
         }
-        if(MSaveFile(FName.Get_String(), (long) FRMResultStr.Get_String(), FRMResultStr.Len()) == 0)
+        if(MSaveFile(FName.Get_String(), (int) FRMResultStr.Get_String(), FRMResultStr.Len()) == 0)
         {
             MiscMsgBox(hMDIform.hWnd, "Error in saving file: '" + (CStr) FName + (CStr) "'.", MB_ERROR, Requesters);
         }
@@ -249,10 +249,10 @@ void NewResultFile(void)
     CStr FName;
     CStr Filters;
     int i = 0;
-    long GreatestType = 0;
-    long GreatestFile = 0;
-    long GreatestLn = 0;
-    long GreatestRelCode = 0;
+    int GreatestType = 0;
+    int GreatestFile = 0;
+    int GreatestLn = 0;
+    int GreatestRelCode = 0;
     CStr ToWRiteVar[3 + 1];
     CStr ToAdd;
     CStr HeadLab;
@@ -339,8 +339,8 @@ ErrorOpenResult:
 // Item sorting function
 int CALLBACK FRMResultsSort(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSort) {
     int ReturnValue = 0;
-    long Value1Lng = 0;
-    long Value2Lng = 0;
+    int Value1Lng = 0;
+    int Value2Lng = 0;
     
     switch(lParamSort)
     {
@@ -348,8 +348,8 @@ int CALLBACK FRMResultsSort(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSort) {
             ReturnValue = _strcmpi(ListViewGetItemText(FrmResultsListView, lParam1, lParamSort).Get_String(), ListViewGetItemText(FrmResultsListView, lParam2, lParamSort).Get_String());
             break;
         case 1:
-            Value1Lng = ListViewGetItemText(FrmResultsListView, lParam1, lParamSort).Get_Long();
-            Value2Lng = ListViewGetItemText(FrmResultsListView, lParam2, lParamSort).Get_Long();
+            Value1Lng = ListViewGetItemText(FrmResultsListView, lParam1, lParamSort).Get_Int();
+            Value2Lng = ListViewGetItemText(FrmResultsListView, lParam2, lParamSort).Get_Int();
             if(Value1Lng > Value2Lng)
             {
                 ReturnValue = 1;

@@ -70,10 +70,10 @@ CList <FARPROC> AddInsUnLoad;
 CList <FARPROC> AddInsMenu;
 CHROMATICLIB AddInLib;
 
-CList <long> MDICreateHooks;
+CList <int> MDICreateHooks;
 CList <DLGPROC> MDIHooks;
 CList <DLGPROC> MDIClientHooks;
-CList <long> ChildCreateHooks;
+CList <int> ChildCreateHooks;
 CList <DLGPROC> ChildHooks;
 CList <DLGPROC> CodeMaxHooks;
 CList <int> MDICreateHooksNbr;
@@ -85,7 +85,7 @@ CList <int> CodeMaxHooksNbr;
 
 //CList String_Garbage;
 
-long HookNbr;
+int HookNbr;
 
 void (CALLBACK *CurCustChildInit)(HWND hwnd);
 WNDPROC CurCustChildProc;
@@ -101,7 +101,7 @@ LRESULT CALLBACK CustChildWinProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lP
 void FillAddInsArrays(void)
 {
     int i = 0;
-    long NbrAddin = 0;
+    int NbrAddin = 0;
     CStr AddInFileName;
     CStr AddInLoaded;
     CStr AddInRunning;
@@ -187,8 +187,8 @@ void ReFillAddInsArrays(void)
 {
     int i = 0;
     int k = 0;
-    long Revk = 0;
-    long DllNewHandle = 0;
+    int Revk = 0;
+    int DllNewHandle = 0;
     CStr AddInFileName;
     CStr AddInLoaded;
     CStr AddInRunning;
@@ -201,8 +201,8 @@ void ReFillAddInsArrays(void)
     FARPROC AddInMenu = 0;
     CStr Auth;
     CStr Description;
-    long NbrAddins = 0;
-    long HandlePos = 0;
+    int NbrAddins = 0;
+    int HandlePos = 0;
     CStr BufString;
 
     AddInsFiles.Erase();
@@ -316,7 +316,7 @@ void SetAddInsRunningState(void)
         {
             if(AddInsLoad.Get(i)->Content != 0)
             {
-                if(JumpToAddrArg(AddInsLoad.Get(i)->Content, (long) &AddInLib) == ADDIN_FINISHED)
+                if(JumpToAddrArg(AddInsLoad.Get(i)->Content, (int) &AddInLib) == ADDIN_FINISHED)
                 {
                     RunningAddIns.Set(i, 0);
                     // Unload it now
@@ -358,9 +358,9 @@ void StopAddIns(void)
 
 // -----------------------------------------------------------------------
 // Shutdown an AddIn (Return old running state)
-long ShutDownAddIn(long AddInNumber)
+int ShutDownAddIn(int AddInNumber)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     
     // Store old state
     ReturnValue = RunningAddIns.Get(AddInNumber)->Content;
@@ -385,7 +385,7 @@ long ShutDownAddIn(long AddInNumber)
 
 // -----------------------------------------------------------------------
 // Restart an AddIn (Must use ShutDownAddIn before)
-long RestartAddIn(long AddInNumber)
+int RestartAddIn(int AddInNumber)
 {
     FARPROC AddInDesc = 0;
     FARPROC AddInAuth = 0;
@@ -393,7 +393,7 @@ long RestartAddIn(long AddInNumber)
     FARPROC AddInLoad = 0;
     FARPROC AddInUnload = 0;
     FARPROC AddInMenu = 0;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     CStr BufString;
 
     BufString = Dirs[DIR_ADDINS] + (CStr) "\\" + (CStr) AddInsFiles.Get(AddInNumber)->Content;
@@ -422,7 +422,7 @@ long RestartAddIn(long AddInNumber)
 // Fill the AddIns menu with dll names and attributes
 void FillAddInsMenu(void)
 {
-    long AddInSep = 0;
+    int AddInSep = 0;
     int i = 0;
 
     // Remove them all
@@ -446,9 +446,9 @@ void FillAddInsMenu(void)
 
 // -----------------------------------------------------------------------
 // Retrieve the index of an AddIn name or -1
-long SearchAddInName(CStr AddInName)
+int SearchAddInName(CStr AddInName)
 {
-    long ReturnValue = -1;
+    int ReturnValue = -1;
     int i = 0;
 
     for(i = 0; i < AddInsFiles.Amount(); i++)
@@ -464,9 +464,9 @@ long SearchAddInName(CStr AddInName)
 
 // -----------------------------------------------------------------------
 // Retrieve the index of an old AddIn name or -1
-long SearchOldAddInName(CStr AddInName)
+int SearchOldAddInName(CStr AddInName)
 {
-    long ReturnValue = -1;
+    int ReturnValue = -1;
     int i = 0;
 
     for(i = 0; i < OldAddInsFiles.Amount(); i++)
@@ -484,8 +484,8 @@ long SearchOldAddInName(CStr AddInName)
 // Retrieve description of an DLL (AddIn of Filter)
 CStr GetDLLDescription(CStr AddInName, FARPROC DescriptionRoutine)
 {
-    long DescriptionLng = 0;
-    long DescriptionLen = 0;
+    int DescriptionLng = 0;
+    int DescriptionLen = 0;
     CStr ReturnValue;
     CStr BufString;
 
@@ -513,8 +513,8 @@ CantGuessDescription:
 // Retrieve author name of a DLL (AddIn of Filter)
 CStr GetDLLAuthor(FARPROC AuthorRoutine)
 {
-    long AuthLng = 0;
-    long AuthLen = 0;
+    int AuthLng = 0;
+    int AuthLen = 0;
     CStr ReturnValue;
     CStr BufString;
 
@@ -543,8 +543,8 @@ CantGuessAuthor:
 // Retrieve the version of a DLL (AddIn of Filter)
 CStr GetDLLVersion(FARPROC VersionRoutine)
 {
-    long VersLng = 0;
-    long VersLen = 0;
+    int VersLng = 0;
+    int VersLen = 0;
     CStr ReturnValue;
     CStr BufString;
 
@@ -571,7 +571,7 @@ CantGuessVersion:
 
 // -----------------------------------------------------------------------
 // Check if a file is a suitable addin
-long IsAddIn(CStr AddInName)
+int IsAddIn(CStr AddInName)
 {
     HMODULE AddInLibMod = 0;
     FARPROC AddInDesc = 0;
@@ -580,7 +580,7 @@ long IsAddIn(CStr AddInName)
     FARPROC AddInLoad = 0;
     FARPROC AddInUnload = 0;
     FARPROC AddInMenu = 0;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     AddInLibMod = LoadLibrary(AddInName.Get_String());
     if(AddInLibMod != 0)
@@ -607,7 +607,7 @@ long IsAddIn(CStr AddInName)
 
 // -----------------------------------------------------------------------
 // Check if a file is a suitable support addin
-long IsSpAddIn(CStr SpAddInName)
+int IsSpAddIn(CStr SpAddInName)
 {
     HMODULE SpAddInLib = 0;
     FARPROC SpAddInDesc = 0;
@@ -616,7 +616,7 @@ long IsSpAddIn(CStr SpAddInName)
     FARPROC SpAddInLoad = 0;
     FARPROC SpAddInUnload = 0;
     FARPROC SpAddInMenu = 0;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     
     SpAddInLib = LoadLibrary(SpAddInName.Get_String());
     if(SpAddInLib != 0)
@@ -646,9 +646,9 @@ long IsSpAddIn(CStr SpAddInName)
 
 // -----------------------------------------------------------------------
 // Running asked
-long RunAddIn(long AddInToRun)
+int RunAddIn(int AddInToRun)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     RunningAddIns.Set(AddInToRun, 0);
     // if addin is already running then will need to notify a possible menu
@@ -658,7 +658,7 @@ long RunAddIn(long AddInToRun)
     ReturnValue = ADDIN_PERSISTANT;
     if(AddInsLoad.Get(AddInToRun)->Content != 0)
     {
-        switch(JumpToAddrArg(AddInsLoad.Get(AddInToRun)->Content, (long) &AddInLib))
+        switch(JumpToAddrArg(AddInsLoad.Get(AddInToRun)->Content, (int) &AddInLib))
         {
             case ADDIN_FINISHED:
                 RunningAddIns.Set(AddInToRun, 0);
@@ -666,7 +666,7 @@ long RunAddIn(long AddInToRun)
                 if(AddInsMenu.Get(AddInToRun)->Content != 0)
                 {
                     RunningAddIns.Set(AddInToRun, 1);
-                    switch(JumpToAddrArg(AddInsMenu.Get(AddInToRun)->Content, (long) &AddInLib))
+                    switch(JumpToAddrArg(AddInsMenu.Get(AddInToRun)->Content, (int) &AddInLib))
                     {
                         case ADDIN_DIE:
                             if(AddInsUnLoad.Get(AddInToRun)->Content != 0)
@@ -695,672 +695,672 @@ long RunAddIn(long AddInToRun)
 // Fill the ChromaticLib datas
 void FillChromaticLib(void)
 {
-    AddInLib.ButtonGetImage = (long) &ButtonGetImage;
-    AddInLib.ButtonGetState = (long) &ButtonGetState;
-    AddInLib.ButtonSetIcon = (long) &ButtonSetIcon;
-    AddInLib.CheckBoxGetState = (long) &CheckBoxGetState;
-    AddInLib.CheckBoxSetState = (long) &CheckBoxSetState;
-    AddInLib.ClientGetActiveChild = (long) &ClientGetActiveChild;
-    AddInLib.ClientSetNextChild = (long) &ClientSetNextChild;
-    AddInLib.ClientSetPreviousChild = (long) &ClientSetPreviousChild;
-    AddInLib.ClientResize = (long) &ClientResize;
-    AddInLib.ClientTileArrangeIconic = (long) &ClientTileArrangeIconic;
-    AddInLib.ClientTileCascade = (long) &ClientTileCascade;
-    AddInLib.ClientTileHorizontal = (long) &ClientTileHorizontal;
-    AddInLib.ClientTileVertical = (long) &ClientTileVertical;
-    AddInLib.ColorBoxGetColor = (long) &ColorBoxGetColor;
-    AddInLib.ColorBoxSetColor = (long) &ColorBoxSetColor;
-    AddInLib.GripBoxGetColor = (long) &GripBoxGetColor;
-    AddInLib.GripBoxSetColor = (long) &GripBoxSetColor;
-    AddInLib.GripBoxClose = (long) &GripBoxClose;
-    AddInLib.GripBoxVisible = (long) &GripBoxVisible;
-    AddInLib.GripBoxResize = (long) &GripBoxResize;
-    AddInLib.ComboBoxAddItem = (long) &Wrapper_ComboBoxAddItem;
-    AddInLib.ComboBoxCount = (long) &ComboBoxCount;
-    AddInLib.ComboBoxDeleteItem = (long) &ComboBoxDeleteItem;
-    AddInLib.ComboBoxGetCurrentItem = (long) &Wrapper_ComboBoxGetCurrentItem;
-    AddInLib.ComboBoxGetIndex = (long) &ComboBoxGetIndex;
-    AddInLib.ComboBoxGetItem = (long) &Wrapper_ComboBoxGetItem;
-    AddInLib.ComboBoxGetItemData = (long) &ComboBoxGetItemData;
-    AddInLib.ComboBoxItemExist = (long) &Wrapper_ComboBoxItemExist;
-    AddInLib.ComboBoxReset = (long) &ComboBoxReset;
-    AddInLib.ComboBoxSetIndex = (long) &ComboBoxSetIndex;
-    AddInLib.ComboBoxSetMaxLen = (long) &ComboBoxSetMaxLen;
-    AddInLib.ComboBoxSaveInIniFile = (long) &Wrapper_ComboBoxSaveInIniFile;
-    AddInLib.ComboBoxFillFromIniFile = (long) &Wrapper_ComboBoxFillFromIniFile;
-    AddInLib.ControlNextHook = (long) &ControlNextHook;
-    AddInLib.ControlBound = (long) &ControlBound;
-    AddInLib.ControlBringToBottom = (long) &ControlBringToBottom;
-    AddInLib.ControlBringToTop = (long) &ControlBringToTop;
-    AddInLib.ControlClientHeight = (long) &ControlClientHeight;
-    AddInLib.ControlClientLeft = (long) &ControlClientLeft;
-    AddInLib.ControlClientTop = (long) &ControlClientTop;
-    AddInLib.ControlClientWidth = (long) &ControlClientWidth;
-    AddInLib.ControlClose = (long) &ControlClose;
-    AddInLib.ControlEnable = (long) &ControlEnable;
-    AddInLib.ControlFreeze = (long) &ControlFreeze;
-    AddInLib.ControlGetClassName = (long) &Wrapper_ControlGetClassName;
-    AddInLib.ControlGetFont = (long) &ControlGetFont;
-    AddInLib.ControlGetHotKey = (long) &ControlGetHotKey;
-    AddInLib.ControlGetHwndFromPoint = (long) &ControlGetHwndFromPoint;
-    AddInLib.ControlGetIcon = (long) &ControlGetIcon;
-    AddInLib.ControlGetNotifiedCommand = (long) &ControlGetNotifiedCommand;
-    AddInLib.ControlGetNotifiedhWnd = (long) &ControlGetNotifiedhWnd;
-    AddInLib.ControlGetNotifiedID = (long) &ControlGetNotifiedID;
-    AddInLib.ControlGetNotifiedMsg = (long) &ControlGetNotifiedMsg;
-    AddInLib.ControlGetText = (long) &Wrapper_ControlGetText;
-    AddInLib.ControlGetTextLen = (long) &ControlGetTextLen;
-    AddInLib.ControlGetWindowState = (long) &ControlGetWindowState;
-    AddInLib.ControlGetXMousePos = (long) &ControlGetXMousePos;
-    AddInLib.ControlGetYMousePos = (long) &ControlGetYMousePos;
-    AddInLib.ControlHeight = (long) &ControlHeight;
-    AddInLib.ControlIsEnabled = (long) &ControlIsEnabled;
-    AddInLib.ControlIsVisible = (long) &ControlIsVisible;
-    AddInLib.ControlIsWindowChild = (long) &ControlIsWindowChild;
-    AddInLib.ControlLeft = (long) &ControlLeft;
-    AddInLib.ControlRefresh = (long) &ControlRefresh;
-    AddInLib.ControlRefreshLocal = (long) &ControlRefreshLocal;
-    AddInLib.ControlRemTopMost = (long) &ControlRemTopMost;
-    AddInLib.ControlRepaint = (long) &ControlRepaint;
-    AddInLib.ControlResize = (long) &ControlResize;
-    AddInLib.ControlSendMessage = (long) &ControlSendMessage;
-    AddInLib.ControlSetClassCursor = (long) &ControlSetClassCursor;
-    AddInLib.ControlSetFont = (long) &ControlSetFont;
-    AddInLib.ControlSetFontNoRedraw = (long) &ControlSetFontNoRedraw;
-    AddInLib.ControlSetText = (long) &Wrapper_ControlSetText;
-    AddInLib.ControlSetTopMost = (long) &ControlSetTopMost;
-    AddInLib.ControlTop = (long) &ControlTop;
-    AddInLib.ControlVisible = (long) &ControlVisible;
-    AddInLib.ControlWidth = (long) &ControlWidth;
-    AddInLib.CreateButton = (long) &Wrapper_CreateButton;
-    AddInLib.CreateCheckBox = (long) &Wrapper_CreateCheckBox;
-    AddInLib.CreateClient = (long) &CreateClient;
-    AddInLib.CreateColorBox = (long) &CreateColorBox;
-    AddInLib.CreateGripBox = (long) &CreateGripBox;
-    AddInLib.CreateComboBox = (long) &Wrapper_CreateComboBox;
-    AddInLib.CreateNonModalDialog = (long) &Wrapper_CreateNonModalDialog;
-    AddInLib.CreateFrame = (long) &Wrapper_CreateFrame;
-    AddInLib.CreateHexBox = (long) &Wrapper_CreateHexBox;
-    AddInLib.CreateImageList = (long) &CreateImageList;
-    AddInLib.CreateIPBox = (long) &CreateIPBox;
-    AddInLib.CreateLabel = (long) &Wrapper_CreateLabel;
-    AddInLib.CreateListBox = (long) &CreateListBox;
-    AddInLib.CreateListView = (long) &CreateListView;
-    AddInLib.CreateMDIChildDialog = (long) &Wrapper_CreateMDIChildDialog;
-    AddInLib.CreateMDIDialog = (long) &Wrapper_CreateMDIDialog;
-    AddInLib.CreateModalDialog = (long) &Wrapper_CreateModalDialog;
-    AddInLib.CreatePager = (long) &CreatePager;
-    AddInLib.CreatePictureBox = (long) &CreatePictureBox;
-    AddInLib.CreateProgressBar = (long) &CreateProgressBar;
-    AddInLib.CreateRadioButton = (long) &Wrapper_CreateRadioButton;
-    AddInLib.CreateRebar = (long) &CreateRebar;
-    AddInLib.CreateRichTextBox = (long) &Wrapper_CreateRichTextBox;
-    AddInLib.CreateScrollBar = (long) &CreateScrollBar;
-    AddInLib.CreateDumpBox = (long) &CreateDumpBox;
-    AddInLib.CreateStockModalDialog = (long) &Wrapper_CreateStockModalDialog;
-    AddInLib.DumpBoxScrollDown = (long) &DumpBoxScrollDown;
-    AddInLib.DumpBoxScrollUp = (long) &DumpBoxScrollUp;
-    AddInLib.DumpBoxGetVisibleLines = (long) &DumpBoxGetVisibleLines;
-    AddInLib.DumpBoxGetVisibleColumns = (long) &DumpBoxGetVisibleColumns;
-    AddInLib.DumpBoxResize = (long) &DumpBoxResize;
-    AddInLib.CreateSplashDialog = (long) &Wrapper_CreateSplashDialog;
-    AddInLib.CreateSplitter = (long) &CreateSplitter;
-    AddInLib.CreateStatusBar = (long) &Wrapper_CreateStatusBar;
-    AddInLib.CreateSysTab = (long) &CreateSysTab;
-    AddInLib.CreateTextBox = (long) &Wrapper_CreateTextBox;
-    AddInLib.CreateToolBar = (long) &CreateToolBar;
-    AddInLib.CreateTrackBar = (long) &CreateTrackBar;
-    AddInLib.CreateTreeView = (long) &CreateTreeView;
-    AddInLib.CreateUpDown = (long) &CreateUpDown;
-    AddInLib.CursorDisable = (long) &CursorDisable;
-    AddInLib.CursorEnable = (long) &CursorEnable;
-    AddInLib.CursorSetCross = (long) &CursorSetCross;
-    AddInLib.CursorSetNo = (long) &CursorSetNo;
-    AddInLib.CursorSetNormal = (long) &CursorSetNormal;
-    AddInLib.CursorSetWait = (long) &CursorSetWait;
-    AddInLib.DateGetDay = (long) &Wrapper_DateGetDay;
-    AddInLib.DateGetFormat = (long) &Wrapper_DateGetFormat;
-    AddInLib.DateGetHour = (long) &Wrapper_DateGetHour;
-    AddInLib.DateGetMinutes = (long) &Wrapper_DateGetMinutes;
-    AddInLib.DateGetMonth = (long) &Wrapper_DateGetMonth;
-    AddInLib.DateGetNow = (long) &Wrapper_DateGetNow;
-    AddInLib.DateGetSeconds = (long) &Wrapper_DateGetSeconds;
-    AddInLib.DateGetTimeFormat = (long) &Wrapper_DateGetTimeFormat;
-    AddInLib.DateGetYear = (long) &Wrapper_DateGetYear;
-    AddInLib.DialogGetXUnit = (long) &DialogGetXUnit;
-    AddInLib.DialogGetYUnit = (long) &DialogGetYUnit;
-    AddInLib.DialogSetIcon = (long) &DialogSetIcon;
-    AddInLib.DialogXPixelToUnit = (long) &DialogXPixelToUnit;
-    AddInLib.DialogXUnitToPixel = (long) &DialogXUnitToPixel;
-    AddInLib.DialogYPixelToUnit = (long) &DialogYPixelToUnit;
-    AddInLib.DialogYUnitToPixel = (long) &DialogYUnitToPixel;
-    AddInLib.FileClose = (long) &FileClose;
-    AddInLib.FileCreateEmpty = (long) &Wrapper_FileCreateEmpty;
-    AddInLib.FileExist = (long) &Wrapper_FileExist;
-    AddInLib.FileGetAccessedTime = (long) &Wrapper_FileGetAccessedTime;
-    AddInLib.FileGetCreationTime = (long) &Wrapper_FileGetCreationTime;
-    AddInLib.FileGetDirectory = (long) &Wrapper_FileGetDirectory;
-    AddInLib.FileGetExtension = (long) &Wrapper_FileGetExtension;
-    AddInLib.FileGetFileName = (long) &Wrapper_FileGetFileName;
-    AddInLib.FileGetSize = (long) &Wrapper_FileGetSize;
-    AddInLib.FileGetWriteTime = (long) &Wrapper_FileGetWriteTime;
-    AddInLib.FileIsDirectory = (long) &Wrapper_FileIsDirectory;
-    AddInLib.FileOpenR = (long) &Wrapper_FileOpenR;
-    AddInLib.FileOpenW = (long) &Wrapper_FileOpenW;
-    AddInLib.FileOpenWAppend = (long) &Wrapper_FileOpenWAppend;
-    AddInLib.FileRemoveExtension = (long) &Wrapper_FileRemoveExtension;
-    AddInLib.FileReplaceExtension = (long) &Wrapper_FileReplaceExtension;
-    AddInLib.FileIsReadOnly = (long) &Wrapper_FileIsReadOnly;
-    AddInLib.FileIsUnix = (long) &Wrapper_FileIsUnix;
-    AddInLib.FileWriteBuffer = (long) &FileWriteBuffer;
-    AddInLib.FileWriteLine = (long) &Wrapper_FileWriteLine;
-    AddInLib.FileLoadIntoMem = (long) &Wrapper_FileLoadIntoMem;
-    AddInLib.FileSaveFromMem = (long) &Wrapper_FileSaveFromMem;
-    AddInLib.FileDir = (long) &Wrapper_FileDir;
-    AddInLib.FrameRefreshToolbar = (long) &FrameRefreshToolbar;
-    AddInLib.FTPGetEntryDate = (long) &Wrapper_FTPGetEntryDate;
-    AddInLib.FTPGetEntryFileAttributes = (long) &Wrapper_FTPGetEntryFileAttributes;
-    AddInLib.FTPGetEntryFileName = (long) &Wrapper_FTPGetEntryFileName;
-    AddInLib.FTPGetEntryFileSize = (long) &Wrapper_FTPGetEntryFileSize;
-    AddInLib.FTPInitiatePort = (long) &FTPInitiatePort;
-    AddInLib.FTPIsEntryDir = (long) &Wrapper_FTPIsEntryDir;
-    AddInLib.GDIDrawHorzSep = (long) &GDIDrawHorzSep;
-    AddInLib.GDIDrawLine = (long) &GDIDrawLine;
-    AddInLib.GDIDrawLineXOR = (long) &GDIDrawLineXOR;
-    AddInLib.GDIDrawPixel = (long) &GDIDrawPixel;
-    AddInLib.GDIDrawVertSep = (long) &GDIDrawVertSep;
-    AddInLib.GDIFillWindow = (long) &GDIFillWindow;
-    AddInLib.GDIFillWindowFromBrush = (long) &GDIFillWindowFromBrush;
-    AddInLib.GDIFillWindowFromBrushAndhDC = (long) &GDIFillWindowFromBrushAndhDC;
-    AddInLib.GDICreateColorBrush = (long) &GDICreateColorBrush;
-    AddInLib.GDIGetTextHeight = (long) &Wrapper_GDIGetTextHeight;
-    AddInLib.GDIGetTextWidth = (long) &Wrapper_GDIGetTextWidth;
-    AddInLib.GDIObtainFont = (long) &Wrapper_GDIObtainFont;
-    AddInLib.GDIWriteClippedText = (long) &Wrapper_GDIWriteClippedText;
-    AddInLib.GDIWriteText = (long) &Wrapper_GDIWriteText;
-    AddInLib.GDIGetFontWidth = (long) &GDIGetFontWidth;
-    AddInLib.GDIGetFontHeight = (long) &GDIGetFontHeight;
-    AddInLib.GDICreateBackDC = (long) &GDICreateBackDC;
-    AddInLib.GDIDestroyBackDC = (long) &GDIDestroyBackDC;
-    AddInLib.GDIBlitBackDC = (long) &GDIBlitBackDC;
-    AddInLib.GDIColorCalcLuminosity = (long) &GDIColorCalcLuminosity;
-    AddInLib.GDIGetSerif = (long) &GDIGetSerif;
-    AddInLib.GDIGetSerif10 = (long) &GDIGetSerif10;
-    AddInLib.GDIGetCourierNew9 = (long) &GDIGetCourierNew9;
-    AddInLib.ImageListAddIcon = (long) &ImageListAddIcon;
-    AddInLib.ImageListDestroy = (long) &ImageListDestroy;
-    AddInLib.ImageListGetIcon = (long) &ImageListGetIcon;
-    AddInLib.ImageListGetIconsCount = (long) &ImageListGetIconsCount;
-    AddInLib.IniDeleteKey = (long) &Wrapper_IniDeleteKey;
-    AddInLib.IniReadKey = (long) &Wrapper_IniReadKey;
-    AddInLib.IniReadBoolKey = (long) &Wrapper_IniReadBoolKey;
-    AddInLib.IniWriteKey = (long) &Wrapper_IniWriteKey;
-    AddInLib.IniWriteSection = (long) &Wrapper_IniWriteSection;
-    AddInLib.IPBoxClearIP = (long) &IPBoxClearIP;
-    AddInLib.IPBoxGetIP = (long) &IPBoxGetIP;
-    AddInLib.IPBoxIsBlank = (long) &IPBoxIsBlank;
-    AddInLib.IPBoxSetFocus = (long) &IPBoxSetFocus;
-    AddInLib.IPBoxSetIP = (long) &IPBoxSetIP;
-    AddInLib.IPBoxSetRange = (long) &IPBoxSetRange;
-    AddInLib.LabelGetImage = (long) &LabelGetImage;
-    AddInLib.ListBoxAddItem = (long) &Wrapper_ListBoxAddItem;
-    AddInLib.ListBoxCount = (long) &ListBoxCount;
-    AddInLib.ListBoxDeleteItem = (long) &ListBoxDeleteItem;
-    AddInLib.ListBoxGetCurrentItem = (long) &Wrapper_ListBoxGetCurrentItem;
-    AddInLib.ListBoxGetItem = (long) &Wrapper_ListBoxGetItem;
-    AddInLib.ListBoxGetItemData = (long) &ListBoxGetItemData;
-    AddInLib.ListBoxGetSelItemIndex = (long) &ListBoxGetSelItemIndex;
-    AddInLib.ListBoxGetTopIndex = (long) &ListBoxGetTopIndex;
-    AddInLib.ListBoxIsItemSelected = (long) &ListBoxIsItemSelected;
-    AddInLib.ListBoxItemExist = (long) &Wrapper_ListBoxItemExist;
-    AddInLib.ListBoxProcessDrag = (long) &ListBoxProcessDrag;
-    AddInLib.ListBoxReplaceItem = (long) &Wrapper_ListBoxReplaceItem;
-    AddInLib.ListBoxReplaceSelItem = (long) &Wrapper_ListBoxReplaceSelItem;
-    AddInLib.ListBoxReset = (long) &ListBoxReset;
-    AddInLib.ListBoxSelItemDown = (long) &ListBoxSelItemDown;
-    AddInLib.ListBoxSelItemRemove = (long) &ListBoxSelItemRemove;
-    AddInLib.ListBoxSelItemUp = (long) &ListBoxSelItemUp;
-    AddInLib.ListBoxSetColumnsWidth = (long) &ListBoxSetColumnsWidth;
-    AddInLib.ListBoxSetHorzScrollWidth = (long) &ListBoxSetHorzScrollWidth;
-    AddInLib.ListBoxSetIndex = (long) &ListBoxSetIndex;
-    AddInLib.ListBoxSetItemData = (long) &ListBoxSetItemData;
-    AddInLib.ListBoxSetTopIndex = (long) &ListBoxSetTopIndex;
-    AddInLib.ListBoxItemUnderCursor = (long) &ListBoxItemUnderCursor;
-    AddInLib.ListViewAddCol = (long) &Wrapper_ListViewAddCol;
-    AddInLib.ListViewAddItem = (long) &Wrapper_ListViewAddItem;
-    AddInLib.ListViewBeginDrag = (long) &ListViewBeginDrag;
-    AddInLib.ListViewCheckBoxItemDoubleClick = (long) &ListViewCheckBoxItemDoubleClick;
-    AddInLib.ListViewClear = (long) &ListViewClear;
-    AddInLib.ListViewDeleteItem = (long) &ListViewDeleteItem;
-    AddInLib.ListViewDetachImageList = (long) &ListViewDetachImageList;
-    AddInLib.ListViewEditValidated = (long) &ListViewEditValidated;
-    AddInLib.ListViewEndDrag = (long) &ListViewEndDrag;
-    AddInLib.ListViewFindItem = (long) &Wrapper_ListViewFindItem;
-    AddInLib.ListViewFindSubItem = (long) &Wrapper_ListViewFindSubItem;
-    AddInLib.ListViewGetBackColor = (long) &ListViewGetBackColor;
-    AddInLib.ListViewGetColWidth = (long) &ListViewGetColWidth;
-    AddInLib.ListViewGetCountPerPage = (long) &ListViewGetCountPerPage;
-    AddInLib.ListViewGetEditControl = (long) &ListViewGetEditControl;
-    AddInLib.ListViewGetEditResult = (long) &Wrapper_ListViewGetEditResult;
-    AddInLib.ListViewGetExStyle = (long) &ListViewGetExStyle;
-    AddInLib.ListViewGetFirstFocusItem = (long) &ListViewGetFirstFocusItem;
-    AddInLib.ListViewGetHeaderLabel = (long) &Wrapper_ListViewGetHeaderLabel;
-    AddInLib.ListViewGetHeaderPosition = (long) &ListViewGetHeaderPosition;
-    AddInLib.ListViewGetHotCursor = (long) &ListViewGetHotCursor;
-    AddInLib.ListViewGetImageList = (long) &ListViewGetImageList;
-    AddInLib.ListViewGetItemCheckbox = (long) &ListViewGetItemCheckbox;
-    AddInLib.ListViewGetItemIcon = (long) &ListViewGetItemIcon;
-    AddInLib.ListViewGetItemSelState = (long) &ListViewGetItemSelState;
-    AddInLib.ListViewGetItemText = (long) &Wrapper_ListViewGetItemText;
-    AddInLib.ListViewGetItemUnderCursor = (long) &ListViewGetItemUnderCursor;
-    AddInLib.ListViewGetNotifiedColumnIndex = (long) &ListViewGetNotifiedColumnIndex;
-    AddInLib.ListViewGetSelItem = (long) &ListViewGetSelItem;
-    AddInLib.ListViewGetSelItemText = (long) &Wrapper_ListViewGetSelItemText;
-    AddInLib.ListViewGetSubItemImage = (long) &ListViewGetSubItemImage;
-    AddInLib.ListViewGetSysHeader = (long) &ListViewGetSysHeader;
-    AddInLib.ListViewGetTextBackColor = (long) &ListViewGetTextBackColor;
-    AddInLib.ListViewGetTextColor = (long) &ListViewGetTextColor;
-    AddInLib.ListViewGetToolTips = (long) &ListViewGetToolTips;
-    AddInLib.ListViewGetTopIndex = (long) &ListViewGetTopIndex;
-    AddInLib.ListViewIsCheckboxNotify = (long) &ListViewIsCheckboxNotify;
-    AddInLib.ListViewItemCount = (long) &ListViewItemCount;
-    AddInLib.ListViewMoveDrag = (long) &ListViewMoveDrag;
-    AddInLib.ListViewMultiSelFirstItem = (long) &ListViewMultiSelFirstItem;
-    AddInLib.ListViewPasteAutoEdit = (long) &ListViewPasteAutoEdit;
-    AddInLib.ListViewReOrder = (long) &ListViewReOrder;
-    AddInLib.ListViewSelItemCount = (long) &ListViewSelItemCount;
-    AddInLib.ListViewSetBackColor = (long) &ListViewSetBackColor;
-    AddInLib.ListViewSetColWidth = (long) &ListViewSetColWidth;
-    AddInLib.ListViewSetEditModeOn = (long) &ListViewSetEditModeOn;
-    AddInLib.ListViewSetHeaderPosition = (long) &ListViewSetHeaderPosition;
-    AddInLib.ListViewSetItemCheckbox = (long) &ListViewSetItemCheckbox;
-    AddInLib.ListViewSetItemFocus = (long) &ListViewSetItemFocus;
-    AddInLib.ListViewSetItemSel = (long) &ListViewSetItemSel;
-    AddInLib.ListViewSetItemHighlight = (long) &ListViewSetItemHighlight;
-    AddInLib.ListViewSetScroll = (long) &ListViewSetScroll;
-    AddInLib.ListViewSetSelItemText = (long) &Wrapper_ListViewSetSelItemText;
-    AddInLib.ListViewSetSubItem = (long) &Wrapper_ListViewSetSubItem;
-    AddInLib.ListViewSetSubItemImage = (long) &ListViewSetSubItemImage;
-    AddInLib.ListViewSort = (long) &ListViewSort;
-    AddInLib.MenuEnable = (long) &MenuEnable;
-    AddInLib.MenuGetString = (long) &Wrapper_MenuGetString;
-    AddInLib.MenuSetDefaultItem = (long) &MenuSetDefaultItem;
-    AddInLib.MenuSetItemState = (long) &MenuSetItemState;
-    AddInLib.MenuSetItemType = (long) &MenuSetItemType;
-    AddInLib.MenuSetItemText = (long) &Wrapper_MenuSetItemText;
-    AddInLib.MenuAddSeparator = (long) &MenuAddSeparator;
-    AddInLib.MenuAddString = (long) &Wrapper_MenuAddString;
-    AddInLib.PagerDisplaySetSize = (long) &PagerDisplaySetSize;
-    AddInLib.PagerGetBackColor = (long) &PagerGetBackColor;
-    AddInLib.PagerGetBorderSize = (long) &PagerGetBorderSize;
-    AddInLib.PagerGetButtonSize = (long) &PagerGetButtonSize;
-    AddInLib.PagerGetNotifiedChild = (long) &PagerGetNotifiedChild;
-    AddInLib.PagerGetScrollPos = (long) &PagerGetScrollPos;
-    AddInLib.PagerGetOrientation = (long) &PagerGetOrientation;
-    AddInLib.PagerSetOrientation = (long) &PagerSetOrientation;
-    AddInLib.PagerChangeOrientation = (long) &PagerChangeOrientation;
-    AddInLib.PagerMaximizeX = (long) &PagerMaximizeX;
-    AddInLib.PagerMaximizeY = (long) &PagerMaximizeY;
-    AddInLib.PagerSetBackColor = (long) &PagerSetBackColor;
-    AddInLib.PictureBoxChangeIcon = (long) &PictureBoxChangeIcon;
-    AddInLib.PictureBoxChangeImage = (long) &PictureBoxChangeImage;
-    AddInLib.ProgressBarSetRelPos = (long) &ProgressBarSetRelPos;
-    AddInLib.ProgressBarSetRange = (long) &ProgressBarSetRange;
-    AddInLib.RadioButtonGetState = (long) &RadioButtonGetState;
-    AddInLib.RadioButtonSetState = (long) &RadioButtonSetState;
-    AddInLib.RebarAddBand = (long) &Wrapper_RebarAddBand;
-    AddInLib.RebarBandVisible = (long) &RebarBandVisible;
-    AddInLib.RebarGetBackGroundColor = (long) &RebarGetBackGroundColor;
-    AddInLib.RebarGetBandsCount = (long) &RebarGetBandsCount;
-    AddInLib.RebarGetHeight = (long) &RebarGetHeight;
-    AddInLib.RebarGetImageList = (long) &RebarGetImageList;
-    AddInLib.RebarGetPalette = (long) &RebarGetPalette;
-    AddInLib.RebarGetRowsCount = (long) &RebarGetRowsCount;
-    AddInLib.RebarGetTextColor = (long) &RebarGetTextColor;
-    AddInLib.RebarGetToolTips = (long) &RebarGetToolTips;
-    AddInLib.RebarGetXSize = (long) &RebarGetXSize;
-    AddInLib.RebarGetYSize = (long) &RebarGetYSize;
-    AddInLib.RebarRemoveBand = (long) &RebarRemoveBand;
-    AddInLib.RebarResize = (long) &RebarResize;
-    AddInLib.RebarSetBackColor = (long) &RebarSetBackColor;
-    AddInLib.RebarSetTextColor = (long) &RebarSetTextColor;
-    AddInLib.RegistryDeleteKey = (long) &Wrapper_RegistryDeleteKey;
-    AddInLib.RegistryGetKeyValue = (long) &Wrapper_RegistryGetKeyValue;
-    AddInLib.RegistryUpdateKey = (long) &Wrapper_RegistryUpdateKey;
-    AddInLib.ScreenHeight = (long) &ScreenHeight;
-    AddInLib.ScreenWidth = (long) &ScreenWidth;
-    AddInLib.ScreenRectToClient = (long) &ScreenRectToClient;
-    AddInLib.ScrollBarGetMaxRange = (long) &ScrollBarGetMaxRange;
-    AddInLib.ScrollBarGetMinRange = (long) &ScrollBarGetMinRange;
-    AddInLib.ScrollBarGetPageRange = (long) &ScrollBarGetPageRange;
-    AddInLib.ScrollBarSetPageRange = (long) &ScrollBarSetPageRange;
-    AddInLib.ScrollBarShowHide = (long) &ScrollBarShowHide;
-    AddInLib.ScrollBarSetMinMaxRange = (long) &ScrollBarSetMinMaxRange;
-    AddInLib.MathGenerateRandomNumber = (long) &MathGenerateRandomNumber;
-    AddInLib.SocketAcceptConnection = (long) &SocketAcceptConnection;
-    AddInLib.SocketConnect = (long) &Wrapper_SocketConnect;
-    AddInLib.SocketCreate = (long) &SocketCreate;
-    AddInLib.SocketDestroy = (long) &SocketDestroy;
-    AddInLib.SocketGetPort = (long) &SocketGetPort;
-    AddInLib.SocketGetRevcLen = (long) &SocketGetRevcLen;
-    AddInLib.SocketListen = (long) &SocketListen;
-    AddInLib.SocketReceiveASCIIDatas = (long) &Wrapper_SocketReceiveASCIIDatas;
-    AddInLib.SocketReceiveUnknownDatas = (long) &SocketReceiveUnknownDatas;
-    AddInLib.SocketSendASCIIDatasCR = (long) &Wrapper_SocketSendASCIIDatasCR;
-    AddInLib.SocketSendUnknownDatas = (long) &SocketSendUnknownDatas;
-    AddInLib.StatusBarGetYSize = (long) &StatusBarGetYSize;
-    AddInLib.StatusBarSetParts = (long) &StatusBarSetParts;
-    AddInLib.StatusBarSetText = (long) &Wrapper_StatusBarSetText;
-    AddInLib.StringCount = (long) &Wrapper_StringCount;
-    AddInLib.StringReplace = (long) &Wrapper_StringReplace;
-    AddInLib.StringGetSplitElement = (long) &Wrapper_StringGetSplitElement;
-    AddInLib.StringGetSplitUBound = (long) &StringGetSplitUBound;
-    AddInLib.StringHex16 = (long) &Wrapper_StringHex16;
-    AddInLib.StringHex32 = (long) &Wrapper_StringHex32;
-    AddInLib.StringHex8 = (long) &Wrapper_StringHex8;
-    AddInLib.StringIsAlphaChar = (long) &Wrapper_StringIsAlphaChar;
-    AddInLib.StringIsArobasChar = (long) &Wrapper_StringIsArobasChar;
-    AddInLib.StringIsSpaceChar = (long) &Wrapper_StringIsSpaceChar;
-    AddInLib.StringIsBlankChar = (long) &Wrapper_StringIsBlankChar;
-    AddInLib.StringIsDecimal = (long) &Wrapper_StringIsDecimal;
-    AddInLib.StringIsDigitChar = (long) &Wrapper_StringIsDigitChar;
-    AddInLib.StringIsDotChar = (long) &Wrapper_StringIsDotChar;
-    AddInLib.StringIsCommaChar = (long) &Wrapper_StringIsCommaChar;
-    AddInLib.StringIsQuoteChar = (long) &Wrapper_StringIsQuoteChar;
-    AddInLib.StringIsEOL = (long) &Wrapper_StringIsEOL;
-    AddInLib.StringIsHexaChar = (long) &Wrapper_StringIsHexaChar;
-    AddInLib.StringIsHexaDecimal = (long) &Wrapper_StringIsHexaDecimal;
-    AddInLib.StringIsLabel = (long) &Wrapper_StringIsLabel;
-    AddInLib.StringIsLabelChar = (long) &Wrapper_StringIsLabelChar;
-    AddInLib.StringIsOpenBracketChar = (long) &Wrapper_StringIsOpenBracketChar;
-    AddInLib.StringIsUnderLineChar = (long) &Wrapper_StringIsUnderLineChar;
-    AddInLib.StringJoin = (long) &Wrapper_StringJoin;
-    AddInLib.StringNumberComplement = (long) &Wrapper_StringNumberComplement;
-    AddInLib.StringHexNumberComplement = (long) &Wrapper_StringHexNumberComplement;
-    AddInLib.StringOctNumberComplement = (long) &Wrapper_StringOctNumberComplement;
-    AddInLib.StringBinNumberComplement = (long) &Wrapper_StringBinNumberComplement;
-    AddInLib.StringReleaseSplit = (long) &StringReleaseSplit;
-    AddInLib.StringSplit = (long) &Wrapper_StringSplit;
-    AddInLib.StringFree = (long) &StringFree;
-    AddInLib.StringLen = (long) &StringLen;
-    AddInLib.StringCat = (long) &Wrapper_StringCat;
-    AddInLib.StringDecToString = (long) &Wrapper_StringDecToString;
-    AddInLib.StringStringToDec = (long) &Wrapper_StringStringToDec;
-    AddInLib.StringStringToHex = (long) &Wrapper_StringStringToHex;
-    AddInLib.StringCountLines = (long) &StringCountLines;
-    AddInLib.StringGetLinesOffsets = (long) &StringGetLinesOffsets;
-    AddInLib.StringFilterNonPrintableChars = (long) &StringFilterNonPrintableChars;
-    AddInLib.StringLeft = (long) &StringLeft;
-    AddInLib.StringRight = (long) &StringRight;
-    AddInLib.StringTrim = (long) &StringTrim;
-    AddInLib.StringLTrim = (long) &StringLTrim;
-    AddInLib.StringRTrim = (long) &StringRTrim;
-    AddInLib.StringInStr = (long) &StringInStr;
-    AddInLib.StringMid = (long) &StringMid;
-    AddInLib.StringUpperCase = (long) &StringUpperCase;
-    AddInLib.StringLowerCase = (long) &StringLowerCase;
-    AddInLib.StringReverse = (long) &StringReverse;
-    AddInLib.StringSpace = (long) &StringSpace;
-    AddInLib.StringString = (long) &StringString;
-    AddInLib.StringIsNumeric = (long) &StringIsNumeric;
-    AddInLib.StringFillHexBytes = (long) &StringFillHexBytes;
-    AddInLib.StringFillHexWords = (long) &StringFillHexWords;
-    AddInLib.StringFillHexDWords = (long) &StringFillHexDWords;
-    AddInLib.StringFileNameToLabel = (long) &StringFileNameToLabel;
-    AddInLib.SysTabAddItem = (long) &Wrapper_SysTabAddItem;
-    AddInLib.SysTabGetCurrentItem = (long) &SysTabGetCurrentItem;
-    AddInLib.SysTabGetImagelist = (long) &SysTabGetImagelist;
-    AddInLib.SysTabGetRowsCount = (long) &SysTabGetRowsCount;
-    AddInLib.SysTabHighLightItem = (long) &SysTabHighLightItem;
-    AddInLib.SysTabItemsCount = (long) &SysTabItemsCount;
-    AddInLib.SysTabSetCurrentItem = (long) &SysTabSetCurrentItem;
-    AddInLib.SysTabSetFocusItem = (long) &SysTabSetFocusItem;
-    AddInLib.SysTabSetSeparators = (long) &SysTabSetSeparators;
-    AddInLib.SysTabSetItemsSize = (long) &SysTabSetItemsSize;
-    AddInLib.SysTabRemoveItem = (long) &SysTabRemoveItem;
-    AddInLib.SysTabSetMinWidth = (long) &SysTabSetMinWidth;
-    AddInLib.SysTabSetPadding = (long) &SysTabSetPadding;
-    AddInLib.TextBoxGetLen = (long) &TextBoxGetLen;
-    AddInLib.TextBoxAddText = (long) &Wrapper_TextBoxAddText;
-    AddInLib.TextBoxCanPaste = (long) &TextBoxCanPaste;
-    AddInLib.TextBoxCanUndo = (long) &TextBoxCanUndo;
-    AddInLib.TextBoxGetBreakProcAddress = (long) &TextBoxGetBreakProcAddress;
-    AddInLib.TextBoxGetCurrentOptions = (long) &TextBoxGetCurrentOptions;
-    AddInLib.TextBoxGetFirstVisibleLine = (long) &TextBoxGetFirstVisibleLine;
-    AddInLib.TextBoxGetMarginWidth = (long) &TextBoxGetMarginWidth;
-    AddInLib.TextBoxGetMaxLen = (long) &TextBoxGetMaxLen;
-    AddInLib.TextBoxGetPasswordChar = (long) &Wrapper_TextBoxGetPasswordChar;
-    AddInLib.TextBoxSetPasswordChar = (long) &Wrapper_TextBoxSetPasswordChar;
-    AddInLib.TextBoxGetScrollPos = (long) &TextBoxGetScrollPos;
-    AddInLib.TextBoxGetSelection = (long) &TextBoxGetSelection;
-    AddInLib.TextBoxGetTextHandle = (long) &TextBoxGetTextHandle;
-    AddInLib.TextBoxIsModified = (long) &TextBoxIsModified;
-    AddInLib.TextBoxLinesCount = (long) &TextBoxLinesCount;
-    AddInLib.TextBoxRemoveSel = (long) &TextBoxRemoveSel;
-    AddInLib.TextBoxSelText = (long) &TextBoxSelText;
-    AddInLib.TextBoxSetCaretPos = (long) &TextBoxSetCaretPos;
-    AddInLib.TextBoxSetMaxLen = (long) &TextBoxSetMaxLen;
-    AddInLib.ToolBarAddButton = (long) &Wrapper_ToolBarAddButton;
-    AddInLib.ToolBarAddSeparator = (long) &ToolBarAddSeparator;
-    AddInLib.ToolBarDisplayPopupMenu = (long) &ToolBarDisplayPopupMenu;
-    AddInLib.ToolBarDisplayToolTip = (long) &Wrapper_ToolBarDisplayToolTip;
-    AddInLib.ToolBarGetButton = (long) &ToolBarGetButton;
-    AddInLib.ToolBarGetXPadding = (long) &ToolBarGetXPadding;
-    AddInLib.ToolBarGetYPadding = (long) &ToolBarGetYPadding;
-    AddInLib.ToolBarGetButtonIndexXSize = (long) &ToolBarGetButtonIndexXSize;
-    AddInLib.ToolBarGetButtonsCount = (long) &ToolBarGetButtonsCount;
-    AddInLib.ToolBarGetButtonXPosition = (long) &ToolBarGetButtonXPosition;
-    AddInLib.ToolBarGetButtonXSize = (long) &ToolBarGetButtonXSize;
-    AddInLib.ToolBarGetButtonXYPos = (long) &ToolBarGetButtonXYPos;
-    AddInLib.ToolBarGetButtonYSize = (long) &ToolBarGetButtonYSize;
-    AddInLib.ToolBarGetImagelist = (long) &ToolBarGetImagelist;
-    AddInLib.ToolBarGetNotifiedDropDownItem = (long) &ToolBarGetNotifiedDropDownItem;
-    AddInLib.ToolBarGetNotifiedHotItem = (long) &ToolBarGetNotifiedHotItem;
-    AddInLib.ToolBarGetNotifiedToolTip = (long) &ToolBarGetNotifiedToolTip;
-    AddInLib.ToolBarGetRealPos = (long) &ToolBarGetRealPos;
-    AddInLib.ToolBarGetRowsCount = (long) &ToolBarGetRowsCount;
-    AddInLib.ToolBarGetXSize = (long) &ToolBarGetXSize;
-    AddInLib.ToolBarGetXYSize = (long) &ToolBarGetXYSize;
-    AddInLib.ToolBarGetYSize = (long) &ToolBarGetYSize;
-    AddInLib.ToolBarIsButtonChecked = (long) &ToolBarIsButtonChecked;
-    AddInLib.ToolBarIsButtonPressed = (long) &ToolBarIsButtonPressed;
-    AddInLib.ToolBarResize = (long) &ToolBarResize;
-    AddInLib.ToolBarSetButtonChecked = (long) &ToolBarSetButtonChecked;
-    AddInLib.ToolBarSetButtonEnabled = (long) &ToolBarSetButtonEnabled;
-    AddInLib.ToolBarSetButtonPressed = (long) &ToolBarSetButtonPressed;
-    AddInLib.ToolBarRemoveButton = (long) &ToolBarRemoveButton;
-    AddInLib.ToolBarSetButtonBitmap = (long) &ToolBarSetButtonBitmap;
-    AddInLib.TrackBarGetPos = (long) &TrackBarGetPos;
-    AddInLib.TrackBarSetPos = (long) &TrackBarSetPos;
-    AddInLib.TrackBarSetRange = (long) &TrackBarSetRange;
-    AddInLib.TrackBarSetTicks = (long) &TrackBarSetTicks;
-    AddInLib.TrackBarGetToolTips = (long) &TrackBarGetToolTips;
-    AddInLib.TreeViewAddItem = (long) &Wrapper_TreeViewAddItem;
-    AddInLib.TreeViewGetBackColor = (long) &TreeViewGetBackColor;
-    AddInLib.TreeViewGetChildItemsCount = (long) &TreeViewGetChildItemsCount;
-    AddInLib.TreeViewGetDeletedItem = (long) &TreeViewGetDeletedItem;
-    AddInLib.TreeViewGetEditControl = (long) &TreeViewGetEditControl;
-    AddInLib.TreeViewGetExpandingItem = (long) &TreeViewGetExpandingItem;
-    AddInLib.TreeViewGetExpandingState = (long) &TreeViewGetExpandingState;
-    AddInLib.TreeViewGetFirstItemChild = (long) &TreeViewGetFirstItemChild;
-    AddInLib.TreeViewGetImageList = (long) &TreeViewGetImageList;
-    AddInLib.TreeViewGetIndent = (long) &TreeViewGetIndent;
-    AddInLib.TreeViewGetInsertMarkColor = (long) &TreeViewGetInsertMarkColor;
-    AddInLib.TreeViewGetItemCount = (long) &TreeViewGetItemCount;
-    AddInLib.TreeViewGetItemFromPos = (long) &TreeViewGetItemFromPos;
-    AddInLib.TreeViewGetItemHeight = (long) &TreeViewGetItemHeight;
-    AddInLib.TreeViewGetItemLevel = (long) &TreeViewGetItemLevel;
-    AddInLib.TreeViewGetItemParent = (long) &TreeViewGetItemParent;
-    AddInLib.TreeViewGetItemText = (long) &Wrapper_TreeViewGetItemText;
-    AddInLib.TreeViewGetLineColor = (long) &TreeViewGetLineColor;
-    AddInLib.TreeViewGetNextItem = (long) &TreeViewGetNextItem;
-    AddInLib.TreeViewGetPreviousItem = (long) &TreeViewGetPreviousItem;
-    AddInLib.TreeViewGetRoot = (long) &TreeViewGetRoot;
-    AddInLib.TreeViewGetScrollTime = (long) &TreeViewGetScrollTime;
-    AddInLib.TreeViewGetSelChildItemPos = (long) &TreeViewGetSelChildItemPos;
-    AddInLib.TreeViewGetSelectedItem = (long) &TreeViewGetSelectedItem;
-    AddInLib.TreeViewGetTextColor = (long) &TreeViewGetTextColor;
-    AddInLib.TreeViewGetToolTips = (long) &TreeViewGetToolTips;
-    AddInLib.TreeViewGetVisibleCount = (long) &TreeViewGetVisibleCount;
-    AddInLib.TreeViewRemoveItem = (long) &TreeViewRemoveItem;
-    AddInLib.TreeViewSearchChildPartialText = (long) &Wrapper_TreeViewSearchChildPartialText;
-    AddInLib.TreeViewSearchItemText = (long) &Wrapper_TreeViewSearchItemText;
-    AddInLib.TreeViewSetBackColor = (long) &TreeViewSetBackColor;
-    AddInLib.TreeViewSetIndent = (long) &TreeViewSetIndent;
-    AddInLib.TreeViewSetItemExpandedState = (long) &TreeViewSetItemExpandedState;
-    AddInLib.TreeViewGetItemExpandedState = (long) &TreeViewGetItemExpandedState;
-    AddInLib.TreeViewSetSingleExpandState = (long) &TreeViewSetSingleExpandState;
-    AddInLib.TreeViewSetItemIcon = (long) &TreeViewSetItemIcon;
-    AddInLib.TreeViewSetItemText = (long) &Wrapper_TreeViewSetItemText;
-    AddInLib.TreeViewSetSelectedItem = (long) &TreeViewSetSelectedItem;
-    AddInLib.TreeViewSetToolTips = (long) &TreeViewSetToolTips;
-    AddInLib.TreeViewGetItemTextRect = (long) &TreeViewGetItemTextRect;
-    AddInLib.TreeViewGetItemRect = (long) &TreeViewGetItemRect;
-    AddInLib.CreateDockingBox = (long) &Wrapper_CreateDockingBox;
-    AddInLib.DockingBoxGetState = (long) &DockingBoxGetState;
-    AddInLib.DockingBoxRemove = (long) &DockingBoxRemove;
-    AddInLib.DockingBoxShow = (long) &Wrapper_DockingBoxShow;
-    AddInLib.DockingBoxWasVisible = (long) &Wrapper_DockingBoxWasVisible;
-    AddInLib.WinsockInit = (long) &WinsockInit;
-    AddInLib.WinsockUnInit = (long) &WinsockUnInit;
-    AddInLib.MiscClipBoardCopyText = (long) &Wrapper_MiscClipBoardCopyText;
-    AddInLib.MiscClipBoardPasteText = (long) &Wrapper_MiscClipBoardPasteText;
-    AddInLib.MiscClipBoardIsEmpty = (long) &MiscClipBoardIsEmpty;
-    AddInLib.MiscDoEvents = (long) &MiscDoEvents;
-    AddInLib.MiscMsgBox = (long) &Wrapper_MiscMsgBox;
-    AddInLib.MiscSendBroadCastMsg = (long) &MiscSendBroadCastMsg;
-    AddInLib.MiscWaitEvents = (long) &MiscWaitEvents;
-    AddInLib.MiscObtainGUID = (long) &MiscObtainGUID;
-    AddInLib.MiscAllocMem = (long) &MiscAllocMem;
-    AddInLib.MiscFreeMem = (long) &MiscFreeMem;
-    AddInLib.MiscCopyMemLoop = (long) &MiscCopyMemLoop;
-    AddInLib.MiscCopyMemWithOffsets = (long) &MiscCopyMemWithOffsets;
-    AddInLib.MiscShellAddFileToRecents = (long) &Wrapper_MiscShellAddFileToRecents;
-    AddInLib.MiscGetOSClass = (long) &MiscGetOSClass;
-    AddInLib.MiscObtainExtendedFunctions = (long) &MiscObtainExtendedFunctions;
-    AddInLib.WAMMGetWindowLangGUID = (long) &WAMMGetWindowLangGUID;
-    AddInLib.WAMMGetWindowLangInclude = (long) &WAMMGetWindowLangInclude;
-    AddInLib.WAMMGetWindowLangDoubleSlash = (long) &WAMMGetWindowLangDoubleSlash;
-    AddInLib.WAMMGetWindowLangComment = (long) &WAMMGetWindowLangComment;
-    AddInLib.WAMMGetWindowLangMultiComment = (long) &WAMMGetWindowLangMultiComment;
-    AddInLib.WAMMGetWindowLangMultiCommentEnd = (long) &WAMMGetWindowLangMultiCommentEnd;
-    AddInLib.WAMMGetWindowLangProc = (long) &WAMMGetWindowLangProc;
-    AddInLib.WAMMGetWindowLangEndp = (long) &WAMMGetWindowLangEndp;
-    AddInLib.WAMMGetWindowLangProcInterlace = (long) &WAMMGetWindowLangProcInterlace;
-    AddInLib.WAMMGetWindowLangProcOrphan = (long) &WAMMGetWindowLangProcOrphan;
-    AddInLib.WAMMGetWindowLangProcOpenBlock = (long) &WAMMGetWindowLangProcOpenBlock;
-    AddInLib.WAMMGetWindowLangProcCloseBlock = (long) &WAMMGetWindowLangProcCloseBlock;
-    AddInLib.WAMMGetWindowLangFileName = (long) &WAMMGetWindowLangFileName;
-    AddInLib.WAMMGetWindowLangIncludeName = (long) &WAMMGetWindowLangIncludeName;
-    AddInLib.WAMMGetWindowLangIncludeNameFoot = (long) &WAMMGetWindowLangIncludeNameFoot;
-    AddInLib.WAMMDecodeRelativePaths = (long) &WAMMDecodeRelativePaths;
-    AddInLib.WAMMRemoveRelativePaths = (long) &WAMMRemoveRelativePaths;
-    AddInLib.WAMMEncodeRelativePaths = (long) &WAMMEncodeRelativePaths;
-    AddInLib.WAMMRunUserCommand = (long) &WAMMRunUserCommand;
-    AddInLib.WAMMRunCommandScript = (long) &WAMMRunCommandScript;
+    AddInLib.ButtonGetImage = (int) &ButtonGetImage;
+    AddInLib.ButtonGetState = (int) &ButtonGetState;
+    AddInLib.ButtonSetIcon = (int) &ButtonSetIcon;
+    AddInLib.CheckBoxGetState = (int) &CheckBoxGetState;
+    AddInLib.CheckBoxSetState = (int) &CheckBoxSetState;
+    AddInLib.ClientGetActiveChild = (int) &ClientGetActiveChild;
+    AddInLib.ClientSetNextChild = (int) &ClientSetNextChild;
+    AddInLib.ClientSetPreviousChild = (int) &ClientSetPreviousChild;
+    AddInLib.ClientResize = (int) &ClientResize;
+    AddInLib.ClientTileArrangeIconic = (int) &ClientTileArrangeIconic;
+    AddInLib.ClientTileCascade = (int) &ClientTileCascade;
+    AddInLib.ClientTileHorizontal = (int) &ClientTileHorizontal;
+    AddInLib.ClientTileVertical = (int) &ClientTileVertical;
+    AddInLib.ColorBoxGetColor = (int) &ColorBoxGetColor;
+    AddInLib.ColorBoxSetColor = (int) &ColorBoxSetColor;
+    AddInLib.GripBoxGetColor = (int) &GripBoxGetColor;
+    AddInLib.GripBoxSetColor = (int) &GripBoxSetColor;
+    AddInLib.GripBoxClose = (int) &GripBoxClose;
+    AddInLib.GripBoxVisible = (int) &GripBoxVisible;
+    AddInLib.GripBoxResize = (int) &GripBoxResize;
+    AddInLib.ComboBoxAddItem = (int) &Wrapper_ComboBoxAddItem;
+    AddInLib.ComboBoxCount = (int) &ComboBoxCount;
+    AddInLib.ComboBoxDeleteItem = (int) &ComboBoxDeleteItem;
+    AddInLib.ComboBoxGetCurrentItem = (int) &Wrapper_ComboBoxGetCurrentItem;
+    AddInLib.ComboBoxGetIndex = (int) &ComboBoxGetIndex;
+    AddInLib.ComboBoxGetItem = (int) &Wrapper_ComboBoxGetItem;
+    AddInLib.ComboBoxGetItemData = (int) &ComboBoxGetItemData;
+    AddInLib.ComboBoxItemExist = (int) &Wrapper_ComboBoxItemExist;
+    AddInLib.ComboBoxReset = (int) &ComboBoxReset;
+    AddInLib.ComboBoxSetIndex = (int) &ComboBoxSetIndex;
+    AddInLib.ComboBoxSetMaxLen = (int) &ComboBoxSetMaxLen;
+    AddInLib.ComboBoxSaveInIniFile = (int) &Wrapper_ComboBoxSaveInIniFile;
+    AddInLib.ComboBoxFillFromIniFile = (int) &Wrapper_ComboBoxFillFromIniFile;
+    AddInLib.ControlNextHook = (int) &ControlNextHook;
+    AddInLib.ControlBound = (int) &ControlBound;
+    AddInLib.ControlBringToBottom = (int) &ControlBringToBottom;
+    AddInLib.ControlBringToTop = (int) &ControlBringToTop;
+    AddInLib.ControlClientHeight = (int) &ControlClientHeight;
+    AddInLib.ControlClientLeft = (int) &ControlClientLeft;
+    AddInLib.ControlClientTop = (int) &ControlClientTop;
+    AddInLib.ControlClientWidth = (int) &ControlClientWidth;
+    AddInLib.ControlClose = (int) &ControlClose;
+    AddInLib.ControlEnable = (int) &ControlEnable;
+    AddInLib.ControlFreeze = (int) &ControlFreeze;
+    AddInLib.ControlGetClassName = (int) &Wrapper_ControlGetClassName;
+    AddInLib.ControlGetFont = (int) &ControlGetFont;
+    AddInLib.ControlGetHotKey = (int) &ControlGetHotKey;
+    AddInLib.ControlGetHwndFromPoint = (int) &ControlGetHwndFromPoint;
+    AddInLib.ControlGetIcon = (int) &ControlGetIcon;
+    AddInLib.ControlGetNotifiedCommand = (int) &ControlGetNotifiedCommand;
+    AddInLib.ControlGetNotifiedhWnd = (int) &ControlGetNotifiedhWnd;
+    AddInLib.ControlGetNotifiedID = (int) &ControlGetNotifiedID;
+    AddInLib.ControlGetNotifiedMsg = (int) &ControlGetNotifiedMsg;
+    AddInLib.ControlGetText = (int) &Wrapper_ControlGetText;
+    AddInLib.ControlGetTextLen = (int) &ControlGetTextLen;
+    AddInLib.ControlGetWindowState = (int) &ControlGetWindowState;
+    AddInLib.ControlGetXMousePos = (int) &ControlGetXMousePos;
+    AddInLib.ControlGetYMousePos = (int) &ControlGetYMousePos;
+    AddInLib.ControlHeight = (int) &ControlHeight;
+    AddInLib.ControlIsEnabled = (int) &ControlIsEnabled;
+    AddInLib.ControlIsVisible = (int) &ControlIsVisible;
+    AddInLib.ControlIsWindowChild = (int) &ControlIsWindowChild;
+    AddInLib.ControlLeft = (int) &ControlLeft;
+    AddInLib.ControlRefresh = (int) &ControlRefresh;
+    AddInLib.ControlRefreshLocal = (int) &ControlRefreshLocal;
+    AddInLib.ControlRemTopMost = (int) &ControlRemTopMost;
+    AddInLib.ControlRepaint = (int) &ControlRepaint;
+    AddInLib.ControlResize = (int) &ControlResize;
+    AddInLib.ControlSendMessage = (int) &ControlSendMessage;
+    AddInLib.ControlSetClassCursor = (int) &ControlSetClassCursor;
+    AddInLib.ControlSetFont = (int) &ControlSetFont;
+    AddInLib.ControlSetFontNoRedraw = (int) &ControlSetFontNoRedraw;
+    AddInLib.ControlSetText = (int) &Wrapper_ControlSetText;
+    AddInLib.ControlSetTopMost = (int) &ControlSetTopMost;
+    AddInLib.ControlTop = (int) &ControlTop;
+    AddInLib.ControlVisible = (int) &ControlVisible;
+    AddInLib.ControlWidth = (int) &ControlWidth;
+    AddInLib.CreateButton = (int) &Wrapper_CreateButton;
+    AddInLib.CreateCheckBox = (int) &Wrapper_CreateCheckBox;
+    AddInLib.CreateClient = (int) &CreateClient;
+    AddInLib.CreateColorBox = (int) &CreateColorBox;
+    AddInLib.CreateGripBox = (int) &CreateGripBox;
+    AddInLib.CreateComboBox = (int) &Wrapper_CreateComboBox;
+    AddInLib.CreateNonModalDialog = (int) &Wrapper_CreateNonModalDialog;
+    AddInLib.CreateFrame = (int) &Wrapper_CreateFrame;
+    AddInLib.CreateHexBox = (int) &Wrapper_CreateHexBox;
+    AddInLib.CreateImageList = (int) &CreateImageList;
+    AddInLib.CreateIPBox = (int) &CreateIPBox;
+    AddInLib.CreateLabel = (int) &Wrapper_CreateLabel;
+    AddInLib.CreateListBox = (int) &CreateListBox;
+    AddInLib.CreateListView = (int) &CreateListView;
+    AddInLib.CreateMDIChildDialog = (int) &Wrapper_CreateMDIChildDialog;
+    AddInLib.CreateMDIDialog = (int) &Wrapper_CreateMDIDialog;
+    AddInLib.CreateModalDialog = (int) &Wrapper_CreateModalDialog;
+    AddInLib.CreatePager = (int) &CreatePager;
+    AddInLib.CreatePictureBox = (int) &CreatePictureBox;
+    AddInLib.CreateProgressBar = (int) &CreateProgressBar;
+    AddInLib.CreateRadioButton = (int) &Wrapper_CreateRadioButton;
+    AddInLib.CreateRebar = (int) &CreateRebar;
+    AddInLib.CreateRichTextBox = (int) &Wrapper_CreateRichTextBox;
+    AddInLib.CreateScrollBar = (int) &CreateScrollBar;
+    AddInLib.CreateDumpBox = (int) &CreateDumpBox;
+    AddInLib.CreateStockModalDialog = (int) &Wrapper_CreateStockModalDialog;
+    AddInLib.DumpBoxScrollDown = (int) &DumpBoxScrollDown;
+    AddInLib.DumpBoxScrollUp = (int) &DumpBoxScrollUp;
+    AddInLib.DumpBoxGetVisibleLines = (int) &DumpBoxGetVisibleLines;
+    AddInLib.DumpBoxGetVisibleColumns = (int) &DumpBoxGetVisibleColumns;
+    AddInLib.DumpBoxResize = (int) &DumpBoxResize;
+    AddInLib.CreateSplashDialog = (int) &Wrapper_CreateSplashDialog;
+    AddInLib.CreateSplitter = (int) &CreateSplitter;
+    AddInLib.CreateStatusBar = (int) &Wrapper_CreateStatusBar;
+    AddInLib.CreateSysTab = (int) &CreateSysTab;
+    AddInLib.CreateTextBox = (int) &Wrapper_CreateTextBox;
+    AddInLib.CreateToolBar = (int) &CreateToolBar;
+    AddInLib.CreateTrackBar = (int) &CreateTrackBar;
+    AddInLib.CreateTreeView = (int) &CreateTreeView;
+    AddInLib.CreateUpDown = (int) &CreateUpDown;
+    AddInLib.CursorDisable = (int) &CursorDisable;
+    AddInLib.CursorEnable = (int) &CursorEnable;
+    AddInLib.CursorSetCross = (int) &CursorSetCross;
+    AddInLib.CursorSetNo = (int) &CursorSetNo;
+    AddInLib.CursorSetNormal = (int) &CursorSetNormal;
+    AddInLib.CursorSetWait = (int) &CursorSetWait;
+    AddInLib.DateGetDay = (int) &Wrapper_DateGetDay;
+    AddInLib.DateGetFormat = (int) &Wrapper_DateGetFormat;
+    AddInLib.DateGetHour = (int) &Wrapper_DateGetHour;
+    AddInLib.DateGetMinutes = (int) &Wrapper_DateGetMinutes;
+    AddInLib.DateGetMonth = (int) &Wrapper_DateGetMonth;
+    AddInLib.DateGetNow = (int) &Wrapper_DateGetNow;
+    AddInLib.DateGetSeconds = (int) &Wrapper_DateGetSeconds;
+    AddInLib.DateGetTimeFormat = (int) &Wrapper_DateGetTimeFormat;
+    AddInLib.DateGetYear = (int) &Wrapper_DateGetYear;
+    AddInLib.DialogGetXUnit = (int) &DialogGetXUnit;
+    AddInLib.DialogGetYUnit = (int) &DialogGetYUnit;
+    AddInLib.DialogSetIcon = (int) &DialogSetIcon;
+    AddInLib.DialogXPixelToUnit = (int) &DialogXPixelToUnit;
+    AddInLib.DialogXUnitToPixel = (int) &DialogXUnitToPixel;
+    AddInLib.DialogYPixelToUnit = (int) &DialogYPixelToUnit;
+    AddInLib.DialogYUnitToPixel = (int) &DialogYUnitToPixel;
+    AddInLib.FileClose = (int) &FileClose;
+    AddInLib.FileCreateEmpty = (int) &Wrapper_FileCreateEmpty;
+    AddInLib.FileExist = (int) &Wrapper_FileExist;
+    AddInLib.FileGetAccessedTime = (int) &Wrapper_FileGetAccessedTime;
+    AddInLib.FileGetCreationTime = (int) &Wrapper_FileGetCreationTime;
+    AddInLib.FileGetDirectory = (int) &Wrapper_FileGetDirectory;
+    AddInLib.FileGetExtension = (int) &Wrapper_FileGetExtension;
+    AddInLib.FileGetFileName = (int) &Wrapper_FileGetFileName;
+    AddInLib.FileGetSize = (int) &Wrapper_FileGetSize;
+    AddInLib.FileGetWriteTime = (int) &Wrapper_FileGetWriteTime;
+    AddInLib.FileIsDirectory = (int) &Wrapper_FileIsDirectory;
+    AddInLib.FileOpenR = (int) &Wrapper_FileOpenR;
+    AddInLib.FileOpenW = (int) &Wrapper_FileOpenW;
+    AddInLib.FileOpenWAppend = (int) &Wrapper_FileOpenWAppend;
+    AddInLib.FileRemoveExtension = (int) &Wrapper_FileRemoveExtension;
+    AddInLib.FileReplaceExtension = (int) &Wrapper_FileReplaceExtension;
+    AddInLib.FileIsReadOnly = (int) &Wrapper_FileIsReadOnly;
+    AddInLib.FileIsUnix = (int) &Wrapper_FileIsUnix;
+    AddInLib.FileWriteBuffer = (int) &FileWriteBuffer;
+    AddInLib.FileWriteLine = (int) &Wrapper_FileWriteLine;
+    AddInLib.FileLoadIntoMem = (int) &Wrapper_FileLoadIntoMem;
+    AddInLib.FileSaveFromMem = (int) &Wrapper_FileSaveFromMem;
+    AddInLib.FileDir = (int) &Wrapper_FileDir;
+    AddInLib.FrameRefreshToolbar = (int) &FrameRefreshToolbar;
+    AddInLib.FTPGetEntryDate = (int) &Wrapper_FTPGetEntryDate;
+    AddInLib.FTPGetEntryFileAttributes = (int) &Wrapper_FTPGetEntryFileAttributes;
+    AddInLib.FTPGetEntryFileName = (int) &Wrapper_FTPGetEntryFileName;
+    AddInLib.FTPGetEntryFileSize = (int) &Wrapper_FTPGetEntryFileSize;
+    AddInLib.FTPInitiatePort = (int) &FTPInitiatePort;
+    AddInLib.FTPIsEntryDir = (int) &Wrapper_FTPIsEntryDir;
+    AddInLib.GDIDrawHorzSep = (int) &GDIDrawHorzSep;
+    AddInLib.GDIDrawLine = (int) &GDIDrawLine;
+    AddInLib.GDIDrawLineXOR = (int) &GDIDrawLineXOR;
+    AddInLib.GDIDrawPixel = (int) &GDIDrawPixel;
+    AddInLib.GDIDrawVertSep = (int) &GDIDrawVertSep;
+    AddInLib.GDIFillWindow = (int) &GDIFillWindow;
+    AddInLib.GDIFillWindowFromBrush = (int) &GDIFillWindowFromBrush;
+    AddInLib.GDIFillWindowFromBrushAndhDC = (int) &GDIFillWindowFromBrushAndhDC;
+    AddInLib.GDICreateColorBrush = (int) &GDICreateColorBrush;
+    AddInLib.GDIGetTextHeight = (int) &Wrapper_GDIGetTextHeight;
+    AddInLib.GDIGetTextWidth = (int) &Wrapper_GDIGetTextWidth;
+    AddInLib.GDIObtainFont = (int) &Wrapper_GDIObtainFont;
+    AddInLib.GDIWriteClippedText = (int) &Wrapper_GDIWriteClippedText;
+    AddInLib.GDIWriteText = (int) &Wrapper_GDIWriteText;
+    AddInLib.GDIGetFontWidth = (int) &GDIGetFontWidth;
+    AddInLib.GDIGetFontHeight = (int) &GDIGetFontHeight;
+    AddInLib.GDICreateBackDC = (int) &GDICreateBackDC;
+    AddInLib.GDIDestroyBackDC = (int) &GDIDestroyBackDC;
+    AddInLib.GDIBlitBackDC = (int) &GDIBlitBackDC;
+    AddInLib.GDIColorCalcLuminosity = (int) &GDIColorCalcLuminosity;
+    AddInLib.GDIGetSerif = (int) &GDIGetSerif;
+    AddInLib.GDIGetSerif10 = (int) &GDIGetSerif10;
+    AddInLib.GDIGetCourierNew9 = (int) &GDIGetCourierNew9;
+    AddInLib.ImageListAddIcon = (int) &ImageListAddIcon;
+    AddInLib.ImageListDestroy = (int) &ImageListDestroy;
+    AddInLib.ImageListGetIcon = (int) &ImageListGetIcon;
+    AddInLib.ImageListGetIconsCount = (int) &ImageListGetIconsCount;
+    AddInLib.IniDeleteKey = (int) &Wrapper_IniDeleteKey;
+    AddInLib.IniReadKey = (int) &Wrapper_IniReadKey;
+    AddInLib.IniReadBoolKey = (int) &Wrapper_IniReadBoolKey;
+    AddInLib.IniWriteKey = (int) &Wrapper_IniWriteKey;
+    AddInLib.IniWriteSection = (int) &Wrapper_IniWriteSection;
+    AddInLib.IPBoxClearIP = (int) &IPBoxClearIP;
+    AddInLib.IPBoxGetIP = (int) &IPBoxGetIP;
+    AddInLib.IPBoxIsBlank = (int) &IPBoxIsBlank;
+    AddInLib.IPBoxSetFocus = (int) &IPBoxSetFocus;
+    AddInLib.IPBoxSetIP = (int) &IPBoxSetIP;
+    AddInLib.IPBoxSetRange = (int) &IPBoxSetRange;
+    AddInLib.LabelGetImage = (int) &LabelGetImage;
+    AddInLib.ListBoxAddItem = (int) &Wrapper_ListBoxAddItem;
+    AddInLib.ListBoxCount = (int) &ListBoxCount;
+    AddInLib.ListBoxDeleteItem = (int) &ListBoxDeleteItem;
+    AddInLib.ListBoxGetCurrentItem = (int) &Wrapper_ListBoxGetCurrentItem;
+    AddInLib.ListBoxGetItem = (int) &Wrapper_ListBoxGetItem;
+    AddInLib.ListBoxGetItemData = (int) &ListBoxGetItemData;
+    AddInLib.ListBoxGetSelItemIndex = (int) &ListBoxGetSelItemIndex;
+    AddInLib.ListBoxGetTopIndex = (int) &ListBoxGetTopIndex;
+    AddInLib.ListBoxIsItemSelected = (int) &ListBoxIsItemSelected;
+    AddInLib.ListBoxItemExist = (int) &Wrapper_ListBoxItemExist;
+    AddInLib.ListBoxProcessDrag = (int) &ListBoxProcessDrag;
+    AddInLib.ListBoxReplaceItem = (int) &Wrapper_ListBoxReplaceItem;
+    AddInLib.ListBoxReplaceSelItem = (int) &Wrapper_ListBoxReplaceSelItem;
+    AddInLib.ListBoxReset = (int) &ListBoxReset;
+    AddInLib.ListBoxSelItemDown = (int) &ListBoxSelItemDown;
+    AddInLib.ListBoxSelItemRemove = (int) &ListBoxSelItemRemove;
+    AddInLib.ListBoxSelItemUp = (int) &ListBoxSelItemUp;
+    AddInLib.ListBoxSetColumnsWidth = (int) &ListBoxSetColumnsWidth;
+    AddInLib.ListBoxSetHorzScrollWidth = (int) &ListBoxSetHorzScrollWidth;
+    AddInLib.ListBoxSetIndex = (int) &ListBoxSetIndex;
+    AddInLib.ListBoxSetItemData = (int) &ListBoxSetItemData;
+    AddInLib.ListBoxSetTopIndex = (int) &ListBoxSetTopIndex;
+    AddInLib.ListBoxItemUnderCursor = (int) &ListBoxItemUnderCursor;
+    AddInLib.ListViewAddCol = (int) &Wrapper_ListViewAddCol;
+    AddInLib.ListViewAddItem = (int) &Wrapper_ListViewAddItem;
+    AddInLib.ListViewBeginDrag = (int) &ListViewBeginDrag;
+    AddInLib.ListViewCheckBoxItemDoubleClick = (int) &ListViewCheckBoxItemDoubleClick;
+    AddInLib.ListViewClear = (int) &ListViewClear;
+    AddInLib.ListViewDeleteItem = (int) &ListViewDeleteItem;
+    AddInLib.ListViewDetachImageList = (int) &ListViewDetachImageList;
+    AddInLib.ListViewEditValidated = (int) &ListViewEditValidated;
+    AddInLib.ListViewEndDrag = (int) &ListViewEndDrag;
+    AddInLib.ListViewFindItem = (int) &Wrapper_ListViewFindItem;
+    AddInLib.ListViewFindSubItem = (int) &Wrapper_ListViewFindSubItem;
+    AddInLib.ListViewGetBackColor = (int) &ListViewGetBackColor;
+    AddInLib.ListViewGetColWidth = (int) &ListViewGetColWidth;
+    AddInLib.ListViewGetCountPerPage = (int) &ListViewGetCountPerPage;
+    AddInLib.ListViewGetEditControl = (int) &ListViewGetEditControl;
+    AddInLib.ListViewGetEditResult = (int) &Wrapper_ListViewGetEditResult;
+    AddInLib.ListViewGetExStyle = (int) &ListViewGetExStyle;
+    AddInLib.ListViewGetFirstFocusItem = (int) &ListViewGetFirstFocusItem;
+    AddInLib.ListViewGetHeaderLabel = (int) &Wrapper_ListViewGetHeaderLabel;
+    AddInLib.ListViewGetHeaderPosition = (int) &ListViewGetHeaderPosition;
+    AddInLib.ListViewGetHotCursor = (int) &ListViewGetHotCursor;
+    AddInLib.ListViewGetImageList = (int) &ListViewGetImageList;
+    AddInLib.ListViewGetItemCheckbox = (int) &ListViewGetItemCheckbox;
+    AddInLib.ListViewGetItemIcon = (int) &ListViewGetItemIcon;
+    AddInLib.ListViewGetItemSelState = (int) &ListViewGetItemSelState;
+    AddInLib.ListViewGetItemText = (int) &Wrapper_ListViewGetItemText;
+    AddInLib.ListViewGetItemUnderCursor = (int) &ListViewGetItemUnderCursor;
+    AddInLib.ListViewGetNotifiedColumnIndex = (int) &ListViewGetNotifiedColumnIndex;
+    AddInLib.ListViewGetSelItem = (int) &ListViewGetSelItem;
+    AddInLib.ListViewGetSelItemText = (int) &Wrapper_ListViewGetSelItemText;
+    AddInLib.ListViewGetSubItemImage = (int) &ListViewGetSubItemImage;
+    AddInLib.ListViewGetSysHeader = (int) &ListViewGetSysHeader;
+    AddInLib.ListViewGetTextBackColor = (int) &ListViewGetTextBackColor;
+    AddInLib.ListViewGetTextColor = (int) &ListViewGetTextColor;
+    AddInLib.ListViewGetToolTips = (int) &ListViewGetToolTips;
+    AddInLib.ListViewGetTopIndex = (int) &ListViewGetTopIndex;
+    AddInLib.ListViewIsCheckboxNotify = (int) &ListViewIsCheckboxNotify;
+    AddInLib.ListViewItemCount = (int) &ListViewItemCount;
+    AddInLib.ListViewMoveDrag = (int) &ListViewMoveDrag;
+    AddInLib.ListViewMultiSelFirstItem = (int) &ListViewMultiSelFirstItem;
+    AddInLib.ListViewPasteAutoEdit = (int) &ListViewPasteAutoEdit;
+    AddInLib.ListViewReOrder = (int) &ListViewReOrder;
+    AddInLib.ListViewSelItemCount = (int) &ListViewSelItemCount;
+    AddInLib.ListViewSetBackColor = (int) &ListViewSetBackColor;
+    AddInLib.ListViewSetColWidth = (int) &ListViewSetColWidth;
+    AddInLib.ListViewSetEditModeOn = (int) &ListViewSetEditModeOn;
+    AddInLib.ListViewSetHeaderPosition = (int) &ListViewSetHeaderPosition;
+    AddInLib.ListViewSetItemCheckbox = (int) &ListViewSetItemCheckbox;
+    AddInLib.ListViewSetItemFocus = (int) &ListViewSetItemFocus;
+    AddInLib.ListViewSetItemSel = (int) &ListViewSetItemSel;
+    AddInLib.ListViewSetItemHighlight = (int) &ListViewSetItemHighlight;
+    AddInLib.ListViewSetScroll = (int) &ListViewSetScroll;
+    AddInLib.ListViewSetSelItemText = (int) &Wrapper_ListViewSetSelItemText;
+    AddInLib.ListViewSetSubItem = (int) &Wrapper_ListViewSetSubItem;
+    AddInLib.ListViewSetSubItemImage = (int) &ListViewSetSubItemImage;
+    AddInLib.ListViewSort = (int) &ListViewSort;
+    AddInLib.MenuEnable = (int) &MenuEnable;
+    AddInLib.MenuGetString = (int) &Wrapper_MenuGetString;
+    AddInLib.MenuSetDefaultItem = (int) &MenuSetDefaultItem;
+    AddInLib.MenuSetItemState = (int) &MenuSetItemState;
+    AddInLib.MenuSetItemType = (int) &MenuSetItemType;
+    AddInLib.MenuSetItemText = (int) &Wrapper_MenuSetItemText;
+    AddInLib.MenuAddSeparator = (int) &MenuAddSeparator;
+    AddInLib.MenuAddString = (int) &Wrapper_MenuAddString;
+    AddInLib.PagerDisplaySetSize = (int) &PagerDisplaySetSize;
+    AddInLib.PagerGetBackColor = (int) &PagerGetBackColor;
+    AddInLib.PagerGetBorderSize = (int) &PagerGetBorderSize;
+    AddInLib.PagerGetButtonSize = (int) &PagerGetButtonSize;
+    AddInLib.PagerGetNotifiedChild = (int) &PagerGetNotifiedChild;
+    AddInLib.PagerGetScrollPos = (int) &PagerGetScrollPos;
+    AddInLib.PagerGetOrientation = (int) &PagerGetOrientation;
+    AddInLib.PagerSetOrientation = (int) &PagerSetOrientation;
+    AddInLib.PagerChangeOrientation = (int) &PagerChangeOrientation;
+    AddInLib.PagerMaximizeX = (int) &PagerMaximizeX;
+    AddInLib.PagerMaximizeY = (int) &PagerMaximizeY;
+    AddInLib.PagerSetBackColor = (int) &PagerSetBackColor;
+    AddInLib.PictureBoxChangeIcon = (int) &PictureBoxChangeIcon;
+    AddInLib.PictureBoxChangeImage = (int) &PictureBoxChangeImage;
+    AddInLib.ProgressBarSetRelPos = (int) &ProgressBarSetRelPos;
+    AddInLib.ProgressBarSetRange = (int) &ProgressBarSetRange;
+    AddInLib.RadioButtonGetState = (int) &RadioButtonGetState;
+    AddInLib.RadioButtonSetState = (int) &RadioButtonSetState;
+    AddInLib.RebarAddBand = (int) &Wrapper_RebarAddBand;
+    AddInLib.RebarBandVisible = (int) &RebarBandVisible;
+    AddInLib.RebarGetBackGroundColor = (int) &RebarGetBackGroundColor;
+    AddInLib.RebarGetBandsCount = (int) &RebarGetBandsCount;
+    AddInLib.RebarGetHeight = (int) &RebarGetHeight;
+    AddInLib.RebarGetImageList = (int) &RebarGetImageList;
+    AddInLib.RebarGetPalette = (int) &RebarGetPalette;
+    AddInLib.RebarGetRowsCount = (int) &RebarGetRowsCount;
+    AddInLib.RebarGetTextColor = (int) &RebarGetTextColor;
+    AddInLib.RebarGetToolTips = (int) &RebarGetToolTips;
+    AddInLib.RebarGetXSize = (int) &RebarGetXSize;
+    AddInLib.RebarGetYSize = (int) &RebarGetYSize;
+    AddInLib.RebarRemoveBand = (int) &RebarRemoveBand;
+    AddInLib.RebarResize = (int) &RebarResize;
+    AddInLib.RebarSetBackColor = (int) &RebarSetBackColor;
+    AddInLib.RebarSetTextColor = (int) &RebarSetTextColor;
+    AddInLib.RegistryDeleteKey = (int) &Wrapper_RegistryDeleteKey;
+    AddInLib.RegistryGetKeyValue = (int) &Wrapper_RegistryGetKeyValue;
+    AddInLib.RegistryUpdateKey = (int) &Wrapper_RegistryUpdateKey;
+    AddInLib.ScreenHeight = (int) &ScreenHeight;
+    AddInLib.ScreenWidth = (int) &ScreenWidth;
+    AddInLib.ScreenRectToClient = (int) &ScreenRectToClient;
+    AddInLib.ScrollBarGetMaxRange = (int) &ScrollBarGetMaxRange;
+    AddInLib.ScrollBarGetMinRange = (int) &ScrollBarGetMinRange;
+    AddInLib.ScrollBarGetPageRange = (int) &ScrollBarGetPageRange;
+    AddInLib.ScrollBarSetPageRange = (int) &ScrollBarSetPageRange;
+    AddInLib.ScrollBarShowHide = (int) &ScrollBarShowHide;
+    AddInLib.ScrollBarSetMinMaxRange = (int) &ScrollBarSetMinMaxRange;
+    AddInLib.MathGenerateRandomNumber = (int) &MathGenerateRandomNumber;
+    AddInLib.SocketAcceptConnection = (int) &SocketAcceptConnection;
+    AddInLib.SocketConnect = (int) &Wrapper_SocketConnect;
+    AddInLib.SocketCreate = (int) &SocketCreate;
+    AddInLib.SocketDestroy = (int) &SocketDestroy;
+    AddInLib.SocketGetPort = (int) &SocketGetPort;
+    AddInLib.SocketGetRevcLen = (int) &SocketGetRevcLen;
+    AddInLib.SocketListen = (int) &SocketListen;
+    AddInLib.SocketReceiveASCIIDatas = (int) &Wrapper_SocketReceiveASCIIDatas;
+    AddInLib.SocketReceiveUnknownDatas = (int) &SocketReceiveUnknownDatas;
+    AddInLib.SocketSendASCIIDatasCR = (int) &Wrapper_SocketSendASCIIDatasCR;
+    AddInLib.SocketSendUnknownDatas = (int) &SocketSendUnknownDatas;
+    AddInLib.StatusBarGetYSize = (int) &StatusBarGetYSize;
+    AddInLib.StatusBarSetParts = (int) &StatusBarSetParts;
+    AddInLib.StatusBarSetText = (int) &Wrapper_StatusBarSetText;
+    AddInLib.StringCount = (int) &Wrapper_StringCount;
+    AddInLib.StringReplace = (int) &Wrapper_StringReplace;
+    AddInLib.StringGetSplitElement = (int) &Wrapper_StringGetSplitElement;
+    AddInLib.StringGetSplitUBound = (int) &StringGetSplitUBound;
+    AddInLib.StringHex16 = (int) &Wrapper_StringHex16;
+    AddInLib.StringHex32 = (int) &Wrapper_StringHex32;
+    AddInLib.StringHex8 = (int) &Wrapper_StringHex8;
+    AddInLib.StringIsAlphaChar = (int) &Wrapper_StringIsAlphaChar;
+    AddInLib.StringIsArobasChar = (int) &Wrapper_StringIsArobasChar;
+    AddInLib.StringIsSpaceChar = (int) &Wrapper_StringIsSpaceChar;
+    AddInLib.StringIsBlankChar = (int) &Wrapper_StringIsBlankChar;
+    AddInLib.StringIsDecimal = (int) &Wrapper_StringIsDecimal;
+    AddInLib.StringIsDigitChar = (int) &Wrapper_StringIsDigitChar;
+    AddInLib.StringIsDotChar = (int) &Wrapper_StringIsDotChar;
+    AddInLib.StringIsCommaChar = (int) &Wrapper_StringIsCommaChar;
+    AddInLib.StringIsQuoteChar = (int) &Wrapper_StringIsQuoteChar;
+    AddInLib.StringIsEOL = (int) &Wrapper_StringIsEOL;
+    AddInLib.StringIsHexaChar = (int) &Wrapper_StringIsHexaChar;
+    AddInLib.StringIsHexaDecimal = (int) &Wrapper_StringIsHexaDecimal;
+    AddInLib.StringIsLabel = (int) &Wrapper_StringIsLabel;
+    AddInLib.StringIsLabelChar = (int) &Wrapper_StringIsLabelChar;
+    AddInLib.StringIsOpenBracketChar = (int) &Wrapper_StringIsOpenBracketChar;
+    AddInLib.StringIsUnderLineChar = (int) &Wrapper_StringIsUnderLineChar;
+    AddInLib.StringJoin = (int) &Wrapper_StringJoin;
+    AddInLib.StringNumberComplement = (int) &Wrapper_StringNumberComplement;
+    AddInLib.StringHexNumberComplement = (int) &Wrapper_StringHexNumberComplement;
+    AddInLib.StringOctNumberComplement = (int) &Wrapper_StringOctNumberComplement;
+    AddInLib.StringBinNumberComplement = (int) &Wrapper_StringBinNumberComplement;
+    AddInLib.StringReleaseSplit = (int) &StringReleaseSplit;
+    AddInLib.StringSplit = (int) &Wrapper_StringSplit;
+    AddInLib.StringFree = (int) &StringFree;
+    AddInLib.StringLen = (int) &StringLen;
+    AddInLib.StringCat = (int) &Wrapper_StringCat;
+    AddInLib.StringDecToString = (int) &Wrapper_StringDecToString;
+    AddInLib.StringStringToDec = (int) &Wrapper_StringStringToDec;
+    AddInLib.StringStringToHex = (int) &Wrapper_StringStringToHex;
+    AddInLib.StringCountLines = (int) &StringCountLines;
+    AddInLib.StringGetLinesOffsets = (int) &StringGetLinesOffsets;
+    AddInLib.StringFilterNonPrintableChars = (int) &StringFilterNonPrintableChars;
+    AddInLib.StringLeft = (int) &StringLeft;
+    AddInLib.StringRight = (int) &StringRight;
+    AddInLib.StringTrim = (int) &StringTrim;
+    AddInLib.StringLTrim = (int) &StringLTrim;
+    AddInLib.StringRTrim = (int) &StringRTrim;
+    AddInLib.StringInStr = (int) &StringInStr;
+    AddInLib.StringMid = (int) &StringMid;
+    AddInLib.StringUpperCase = (int) &StringUpperCase;
+    AddInLib.StringLowerCase = (int) &StringLowerCase;
+    AddInLib.StringReverse = (int) &StringReverse;
+    AddInLib.StringSpace = (int) &StringSpace;
+    AddInLib.StringString = (int) &StringString;
+    AddInLib.StringIsNumeric = (int) &StringIsNumeric;
+    AddInLib.StringFillHexBytes = (int) &StringFillHexBytes;
+    AddInLib.StringFillHexWords = (int) &StringFillHexWords;
+    AddInLib.StringFillHexDWords = (int) &StringFillHexDWords;
+    AddInLib.StringFileNameToLabel = (int) &StringFileNameToLabel;
+    AddInLib.SysTabAddItem = (int) &Wrapper_SysTabAddItem;
+    AddInLib.SysTabGetCurrentItem = (int) &SysTabGetCurrentItem;
+    AddInLib.SysTabGetImagelist = (int) &SysTabGetImagelist;
+    AddInLib.SysTabGetRowsCount = (int) &SysTabGetRowsCount;
+    AddInLib.SysTabHighLightItem = (int) &SysTabHighLightItem;
+    AddInLib.SysTabItemsCount = (int) &SysTabItemsCount;
+    AddInLib.SysTabSetCurrentItem = (int) &SysTabSetCurrentItem;
+    AddInLib.SysTabSetFocusItem = (int) &SysTabSetFocusItem;
+    AddInLib.SysTabSetSeparators = (int) &SysTabSetSeparators;
+    AddInLib.SysTabSetItemsSize = (int) &SysTabSetItemsSize;
+    AddInLib.SysTabRemoveItem = (int) &SysTabRemoveItem;
+    AddInLib.SysTabSetMinWidth = (int) &SysTabSetMinWidth;
+    AddInLib.SysTabSetPadding = (int) &SysTabSetPadding;
+    AddInLib.TextBoxGetLen = (int) &TextBoxGetLen;
+    AddInLib.TextBoxAddText = (int) &Wrapper_TextBoxAddText;
+    AddInLib.TextBoxCanPaste = (int) &TextBoxCanPaste;
+    AddInLib.TextBoxCanUndo = (int) &TextBoxCanUndo;
+    AddInLib.TextBoxGetBreakProcAddress = (int) &TextBoxGetBreakProcAddress;
+    AddInLib.TextBoxGetCurrentOptions = (int) &TextBoxGetCurrentOptions;
+    AddInLib.TextBoxGetFirstVisibleLine = (int) &TextBoxGetFirstVisibleLine;
+    AddInLib.TextBoxGetMarginWidth = (int) &TextBoxGetMarginWidth;
+    AddInLib.TextBoxGetMaxLen = (int) &TextBoxGetMaxLen;
+    AddInLib.TextBoxGetPasswordChar = (int) &Wrapper_TextBoxGetPasswordChar;
+    AddInLib.TextBoxSetPasswordChar = (int) &Wrapper_TextBoxSetPasswordChar;
+    AddInLib.TextBoxGetScrollPos = (int) &TextBoxGetScrollPos;
+    AddInLib.TextBoxGetSelection = (int) &TextBoxGetSelection;
+    AddInLib.TextBoxGetTextHandle = (int) &TextBoxGetTextHandle;
+    AddInLib.TextBoxIsModified = (int) &TextBoxIsModified;
+    AddInLib.TextBoxLinesCount = (int) &TextBoxLinesCount;
+    AddInLib.TextBoxRemoveSel = (int) &TextBoxRemoveSel;
+    AddInLib.TextBoxSelText = (int) &TextBoxSelText;
+    AddInLib.TextBoxSetCaretPos = (int) &TextBoxSetCaretPos;
+    AddInLib.TextBoxSetMaxLen = (int) &TextBoxSetMaxLen;
+    AddInLib.ToolBarAddButton = (int) &Wrapper_ToolBarAddButton;
+    AddInLib.ToolBarAddSeparator = (int) &ToolBarAddSeparator;
+    AddInLib.ToolBarDisplayPopupMenu = (int) &ToolBarDisplayPopupMenu;
+    AddInLib.ToolBarDisplayToolTip = (int) &Wrapper_ToolBarDisplayToolTip;
+    AddInLib.ToolBarGetButton = (int) &ToolBarGetButton;
+    AddInLib.ToolBarGetXPadding = (int) &ToolBarGetXPadding;
+    AddInLib.ToolBarGetYPadding = (int) &ToolBarGetYPadding;
+    AddInLib.ToolBarGetButtonIndexXSize = (int) &ToolBarGetButtonIndexXSize;
+    AddInLib.ToolBarGetButtonsCount = (int) &ToolBarGetButtonsCount;
+    AddInLib.ToolBarGetButtonXPosition = (int) &ToolBarGetButtonXPosition;
+    AddInLib.ToolBarGetButtonXSize = (int) &ToolBarGetButtonXSize;
+    AddInLib.ToolBarGetButtonXYPos = (int) &ToolBarGetButtonXYPos;
+    AddInLib.ToolBarGetButtonYSize = (int) &ToolBarGetButtonYSize;
+    AddInLib.ToolBarGetImagelist = (int) &ToolBarGetImagelist;
+    AddInLib.ToolBarGetNotifiedDropDownItem = (int) &ToolBarGetNotifiedDropDownItem;
+    AddInLib.ToolBarGetNotifiedHotItem = (int) &ToolBarGetNotifiedHotItem;
+    AddInLib.ToolBarGetNotifiedToolTip = (int) &ToolBarGetNotifiedToolTip;
+    AddInLib.ToolBarGetRealPos = (int) &ToolBarGetRealPos;
+    AddInLib.ToolBarGetRowsCount = (int) &ToolBarGetRowsCount;
+    AddInLib.ToolBarGetXSize = (int) &ToolBarGetXSize;
+    AddInLib.ToolBarGetXYSize = (int) &ToolBarGetXYSize;
+    AddInLib.ToolBarGetYSize = (int) &ToolBarGetYSize;
+    AddInLib.ToolBarIsButtonChecked = (int) &ToolBarIsButtonChecked;
+    AddInLib.ToolBarIsButtonPressed = (int) &ToolBarIsButtonPressed;
+    AddInLib.ToolBarResize = (int) &ToolBarResize;
+    AddInLib.ToolBarSetButtonChecked = (int) &ToolBarSetButtonChecked;
+    AddInLib.ToolBarSetButtonEnabled = (int) &ToolBarSetButtonEnabled;
+    AddInLib.ToolBarSetButtonPressed = (int) &ToolBarSetButtonPressed;
+    AddInLib.ToolBarRemoveButton = (int) &ToolBarRemoveButton;
+    AddInLib.ToolBarSetButtonBitmap = (int) &ToolBarSetButtonBitmap;
+    AddInLib.TrackBarGetPos = (int) &TrackBarGetPos;
+    AddInLib.TrackBarSetPos = (int) &TrackBarSetPos;
+    AddInLib.TrackBarSetRange = (int) &TrackBarSetRange;
+    AddInLib.TrackBarSetTicks = (int) &TrackBarSetTicks;
+    AddInLib.TrackBarGetToolTips = (int) &TrackBarGetToolTips;
+    AddInLib.TreeViewAddItem = (int) &Wrapper_TreeViewAddItem;
+    AddInLib.TreeViewGetBackColor = (int) &TreeViewGetBackColor;
+    AddInLib.TreeViewGetChildItemsCount = (int) &TreeViewGetChildItemsCount;
+    AddInLib.TreeViewGetDeletedItem = (int) &TreeViewGetDeletedItem;
+    AddInLib.TreeViewGetEditControl = (int) &TreeViewGetEditControl;
+    AddInLib.TreeViewGetExpandingItem = (int) &TreeViewGetExpandingItem;
+    AddInLib.TreeViewGetExpandingState = (int) &TreeViewGetExpandingState;
+    AddInLib.TreeViewGetFirstItemChild = (int) &TreeViewGetFirstItemChild;
+    AddInLib.TreeViewGetImageList = (int) &TreeViewGetImageList;
+    AddInLib.TreeViewGetIndent = (int) &TreeViewGetIndent;
+    AddInLib.TreeViewGetInsertMarkColor = (int) &TreeViewGetInsertMarkColor;
+    AddInLib.TreeViewGetItemCount = (int) &TreeViewGetItemCount;
+    AddInLib.TreeViewGetItemFromPos = (int) &TreeViewGetItemFromPos;
+    AddInLib.TreeViewGetItemHeight = (int) &TreeViewGetItemHeight;
+    AddInLib.TreeViewGetItemLevel = (int) &TreeViewGetItemLevel;
+    AddInLib.TreeViewGetItemParent = (int) &TreeViewGetItemParent;
+    AddInLib.TreeViewGetItemText = (int) &Wrapper_TreeViewGetItemText;
+    AddInLib.TreeViewGetLineColor = (int) &TreeViewGetLineColor;
+    AddInLib.TreeViewGetNextItem = (int) &TreeViewGetNextItem;
+    AddInLib.TreeViewGetPreviousItem = (int) &TreeViewGetPreviousItem;
+    AddInLib.TreeViewGetRoot = (int) &TreeViewGetRoot;
+    AddInLib.TreeViewGetScrollTime = (int) &TreeViewGetScrollTime;
+    AddInLib.TreeViewGetSelChildItemPos = (int) &TreeViewGetSelChildItemPos;
+    AddInLib.TreeViewGetSelectedItem = (int) &TreeViewGetSelectedItem;
+    AddInLib.TreeViewGetTextColor = (int) &TreeViewGetTextColor;
+    AddInLib.TreeViewGetToolTips = (int) &TreeViewGetToolTips;
+    AddInLib.TreeViewGetVisibleCount = (int) &TreeViewGetVisibleCount;
+    AddInLib.TreeViewRemoveItem = (int) &TreeViewRemoveItem;
+    AddInLib.TreeViewSearchChildPartialText = (int) &Wrapper_TreeViewSearchChildPartialText;
+    AddInLib.TreeViewSearchItemText = (int) &Wrapper_TreeViewSearchItemText;
+    AddInLib.TreeViewSetBackColor = (int) &TreeViewSetBackColor;
+    AddInLib.TreeViewSetIndent = (int) &TreeViewSetIndent;
+    AddInLib.TreeViewSetItemExpandedState = (int) &TreeViewSetItemExpandedState;
+    AddInLib.TreeViewGetItemExpandedState = (int) &TreeViewGetItemExpandedState;
+    AddInLib.TreeViewSetSingleExpandState = (int) &TreeViewSetSingleExpandState;
+    AddInLib.TreeViewSetItemIcon = (int) &TreeViewSetItemIcon;
+    AddInLib.TreeViewSetItemText = (int) &Wrapper_TreeViewSetItemText;
+    AddInLib.TreeViewSetSelectedItem = (int) &TreeViewSetSelectedItem;
+    AddInLib.TreeViewSetToolTips = (int) &TreeViewSetToolTips;
+    AddInLib.TreeViewGetItemTextRect = (int) &TreeViewGetItemTextRect;
+    AddInLib.TreeViewGetItemRect = (int) &TreeViewGetItemRect;
+    AddInLib.CreateDockingBox = (int) &Wrapper_CreateDockingBox;
+    AddInLib.DockingBoxGetState = (int) &DockingBoxGetState;
+    AddInLib.DockingBoxRemove = (int) &DockingBoxRemove;
+    AddInLib.DockingBoxShow = (int) &Wrapper_DockingBoxShow;
+    AddInLib.DockingBoxWasVisible = (int) &Wrapper_DockingBoxWasVisible;
+    AddInLib.WinsockInit = (int) &WinsockInit;
+    AddInLib.WinsockUnInit = (int) &WinsockUnInit;
+    AddInLib.MiscClipBoardCopyText = (int) &Wrapper_MiscClipBoardCopyText;
+    AddInLib.MiscClipBoardPasteText = (int) &Wrapper_MiscClipBoardPasteText;
+    AddInLib.MiscClipBoardIsEmpty = (int) &MiscClipBoardIsEmpty;
+    AddInLib.MiscDoEvents = (int) &MiscDoEvents;
+    AddInLib.MiscMsgBox = (int) &Wrapper_MiscMsgBox;
+    AddInLib.MiscSendBroadCastMsg = (int) &MiscSendBroadCastMsg;
+    AddInLib.MiscWaitEvents = (int) &MiscWaitEvents;
+    AddInLib.MiscObtainGUID = (int) &MiscObtainGUID;
+    AddInLib.MiscAllocMem = (int) &MiscAllocMem;
+    AddInLib.MiscFreeMem = (int) &MiscFreeMem;
+    AddInLib.MiscCopyMemLoop = (int) &MiscCopyMemLoop;
+    AddInLib.MiscCopyMemWithOffsets = (int) &MiscCopyMemWithOffsets;
+    AddInLib.MiscShellAddFileToRecents = (int) &Wrapper_MiscShellAddFileToRecents;
+    AddInLib.MiscGetOSClass = (int) &MiscGetOSClass;
+    AddInLib.MiscObtainExtendedFunctions = (int) &MiscObtainExtendedFunctions;
+    AddInLib.WAMMGetWindowLangGUID = (int) &WAMMGetWindowLangGUID;
+    AddInLib.WAMMGetWindowLangInclude = (int) &WAMMGetWindowLangInclude;
+    AddInLib.WAMMGetWindowLangDoubleSlash = (int) &WAMMGetWindowLangDoubleSlash;
+    AddInLib.WAMMGetWindowLangComment = (int) &WAMMGetWindowLangComment;
+    AddInLib.WAMMGetWindowLangMultiComment = (int) &WAMMGetWindowLangMultiComment;
+    AddInLib.WAMMGetWindowLangMultiCommentEnd = (int) &WAMMGetWindowLangMultiCommentEnd;
+    AddInLib.WAMMGetWindowLangProc = (int) &WAMMGetWindowLangProc;
+    AddInLib.WAMMGetWindowLangEndp = (int) &WAMMGetWindowLangEndp;
+    AddInLib.WAMMGetWindowLangProcInterlace = (int) &WAMMGetWindowLangProcInterlace;
+    AddInLib.WAMMGetWindowLangProcOrphan = (int) &WAMMGetWindowLangProcOrphan;
+    AddInLib.WAMMGetWindowLangProcOpenBlock = (int) &WAMMGetWindowLangProcOpenBlock;
+    AddInLib.WAMMGetWindowLangProcCloseBlock = (int) &WAMMGetWindowLangProcCloseBlock;
+    AddInLib.WAMMGetWindowLangFileName = (int) &WAMMGetWindowLangFileName;
+    AddInLib.WAMMGetWindowLangIncludeName = (int) &WAMMGetWindowLangIncludeName;
+    AddInLib.WAMMGetWindowLangIncludeNameFoot = (int) &WAMMGetWindowLangIncludeNameFoot;
+    AddInLib.WAMMDecodeRelativePaths = (int) &WAMMDecodeRelativePaths;
+    AddInLib.WAMMRemoveRelativePaths = (int) &WAMMRemoveRelativePaths;
+    AddInLib.WAMMEncodeRelativePaths = (int) &WAMMEncodeRelativePaths;
+    AddInLib.WAMMRunUserCommand = (int) &WAMMRunUserCommand;
+    AddInLib.WAMMRunCommandScript = (int) &WAMMRunCommandScript;
 
-    AddInLib.ComDlgChooseColor = (long) &Wrapper_ComDlgChooseColor;
-    AddInLib.ComDlgGetOpenFileName = (long) &Wrapper_ComDlgGetOpenFileName;
-    AddInLib.ComDlgGetSaveFileName = (long) &Wrapper_ComDlgGetSaveFileName;
-    AddInLib.ComDlgChooseFont = (long) &Wrapper_ComDlgChooseFont;
-    AddInLib.ComDlgBrowseForFolder = (long) &Wrapper_ComDlgBrowseForFolder;
-    AddInLib.ComDlgParseMultiFilesSelection = (long) &Wrapper_ComDlgParseMultiFilesSelection;
+    AddInLib.ComDlgChooseColor = (int) &Wrapper_ComDlgChooseColor;
+    AddInLib.ComDlgGetOpenFileName = (int) &Wrapper_ComDlgGetOpenFileName;
+    AddInLib.ComDlgGetSaveFileName = (int) &Wrapper_ComDlgGetSaveFileName;
+    AddInLib.ComDlgChooseFont = (int) &Wrapper_ComDlgChooseFont;
+    AddInLib.ComDlgBrowseForFolder = (int) &Wrapper_ComDlgBrowseForFolder;
+    AddInLib.ComDlgParseMultiFilesSelection = (int) &Wrapper_ComDlgParseMultiFilesSelection;
 
-    AddInLib.WAMMDisplayHelpFile = (long) &WAMMDisplayHelpFile;
-    AddInLib.WAMMRunDOSCmd = (long) &WAMMRunDOSCmd;
-    AddInLib.WAMMRunDOSCmdCapture = (long) &WAMMRunDOSCmdCapture;
-    AddInLib.WAMMGetWindowPath = (long) &WAMMGetWindowPath;
-    AddInLib.WAMMIsFileWorkSpace = (long) &WAMMIsFileWorkSpace;
-    AddInLib.WAMMIsFileProject = (long) &WAMMIsFileProject;
-    AddInLib.WAMMGetCurrentChildState = (long) &WAMMGetCurrentChildState;
-    AddInLib.GotoFileLine = (long) &GotoFileLine;
-    AddInLib.WAMMFocusOnFile = (long) &WAMMFocusOnFile;
-    AddInLib.WAMMGetFileNameFromTreeViewItem = (long) &WAMMGetFileNameFromTreeViewItem;
-    AddInLib.WAMMGetLabelFromTreeViewItem = (long) &WAMMGetLabelFromTreeViewItem;
-    AddInLib.WAMMOpenUnknownFile = (long) &WAMMOpenUnknownFile;
-    AddInLib.WAMMHexToDec = (long) &WAMMHexToDec;
-    AddInLib.WAMMDecToHex = (long) &WAMMDecToHex;
-    AddInLib.WAMMDecToBin = (long) &WAMMDecToBin;
-    AddInLib.WAMMHexToBin = (long) &WAMMHexToBin;
-    AddInLib.WAMMBinToDec = (long) &WAMMBinToDec;
-    AddInLib.WAMMBinToHex = (long) &WAMMBinToHex;
-    AddInLib.WAMMHexToFlt = (long) &WAMMHexToFlt;
-    AddInLib.WAMMFltToHex = (long) &WAMMFltToHex;
-    AddInLib.WAMMGetProceduresList = (long) &WAMMGetProceduresList;
-    AddInLib.WAMMGetLineFromFile = (long) &WAMMGetLineFromFile;
-    AddInLib.WAMMCreateNewWindow = (long) &WAMMCreateNewWindow;
-    AddInLib.WAMMClearWindow = (long) &WAMMClearWindow;
-    AddInLib.WAMMReloadWindow = (long) &WAMMReloadWindow;
-    AddInLib.WAMMCloseWindow = (long) &WAMMCloseWindow;
-    AddInLib.WAMMCloseAllWindows = (long) &WAMMCloseAllWindows;
-    AddInLib.WAMMSaveAllWindows = (long) &WAMMSaveAllWindows;
-    AddInLib.WAMMPrintWindow = (long) &WAMMPrintWindow;
-    AddInLib.WAMMSaveWindow = (long) &WAMMSaveWindow;
-    AddInLib.WAMMUndo = (long) &WAMMUndo;
-    AddInLib.WAMMRedo = (long) &WAMMRedo;
-    AddInLib.WAMMCut = (long) &WAMMCut;
-    AddInLib.WAMMCopy = (long) &WAMMCopy;
-    AddInLib.WAMMCopyFilePathName = (long) &WAMMCopyFilePathName;
-    AddInLib.WAMMCopyEntireText = (long) &WAMMCopyEntireText;
-    AddInLib.WAMMPaste = (long) &WAMMPaste;
-    AddInLib.WAMMDeleteSel = (long) &WAMMDeleteSel;
-    AddInLib.WAMMDeleteLine = (long) &WAMMDeleteLine;
-    AddInLib.WAMMDeleteToStart = (long) &WAMMDeleteToStart;
-    AddInLib.WAMMDeleteToEnd = (long) &WAMMDeleteToEnd;
-    AddInLib.WAMMSelectLine = (long) &WAMMSelectLine;
-    AddInLib.WAMMSelectAll = (long) &WAMMSelectAll;
-    AddInLib.WAMMSelectProc = (long) &WAMMSelectProc;
-    AddInLib.WAMMFindNext = (long) &WAMMFindNext;
-    AddInLib.WAMMFindPrevious = (long) &WAMMFindPrevious;
-    AddInLib.WAMMFindSelection = (long) &WAMMFindSelection;
-    AddInLib.GotoTop = (long) &GotoTop;
-    AddInLib.GotoBottom = (long) &GotoBottom;
-    AddInLib.GotoLine = (long) &GotoLine;
-    AddInLib.GotoMatchingBracket = (long) &GotoMatchingBracket;
-    AddInLib.GotoPrevWord = (long) &GotoPrevWord;
-    AddInLib.GotoNextWord = (long) &GotoNextWord;
-    AddInLib.GotoPrevLetter = (long) &GotoPrevLetter;
-    AddInLib.GotoNextLetter = (long) &GotoNextLetter;
-    AddInLib.GotoPrevLine = (long) &GotoPrevLine;
-    AddInLib.GotoNextLine = (long) &GotoNextLine;
-    AddInLib.GotoPrevPage = (long) &GotoPrevPage;
-    AddInLib.GotoNextPage = (long) &GotoNextPage;
-    AddInLib.WAMMGetMiniChildStruct = (long) &WAMMGetMiniChildStruct;
-    AddInLib.WAMMGetIniFilePathName = (long) &WAMMGetIniFilePathName;
-    AddInLib.WAMMGetQuickDirectory = (long) &WAMMGetQuickDirectory;
-    AddInLib.WAMMGetContext = (long) &WAMMGetContext;
-    AddInLib.WAMMGetcurrentLine = (long) &WAMMGetcurrentLine;
-    AddInLib.WAMMSelectCurrentWord = (long) &WAMMSelectCurrentWord;
-    AddInLib.WAMMGetCurrentWord = (long) &WAMMGetCurrentWord;
-    AddInLib.InsertText = (long) &InsertText;
-    AddInLib.WAMMInsertLine = (long) &WAMMInsertLine;
-    AddInLib.WAMMInsertLines = (long) &WAMMInsertLines;
-    AddInLib.WAMMSetText = (long) &WAMMSetText;
-    AddInLib.WAMMGetCaretRealXCoordinate = (long) &WAMMGetCaretRealXCoordinate;
-    AddInLib.WAMMGetCaretRealYCoordinate = (long) &WAMMGetCaretRealYCoordinate;
-    AddInLib.WAMMSetFocusInsideWindow = (long) &WAMMSetFocusInsideWindow;
-    AddInLib.WAMMRestoreMDIFromSysTray = (long) &WAMMRestoreMDIFromSysTray;
-    AddInLib.WAMMInstallHookProc = (long) &WAMMInstallHookProc;
-    AddInLib.WAMMUnInstallHookProc = (long) &WAMMUnInstallHookProc;
-    AddInLib.WAMMGetCurrentLineNumber = (long) &WAMMGetCurrentLineNumber;
-    AddInLib.WAMMGetCurrentColNumber = (long) &WAMMGetCurrentColNumber;
-    AddInLib.WAMMGetCurrentLineText = (long) &WAMMGetCurrentLineText;
-    AddInLib.WAMMGetLineText = (long) &WAMMGetLineText;
-    AddInLib.WAMMWriteToOutputBox = (long) &WAMMWriteToOutputBox;
-    AddInLib.WAMMEnumSourceWindows = (long) &WAMMEnumSourceWindows;
-    AddInLib.WAMMAddInKillZombie = (long) &WAMMAddInKillZombie;
-    AddInLib.WAMMSpAddInIsAvailable = (long) &WAMMSpAddInIsAvailable;
-    AddInLib.WAMMMiscInputBox = (long) &WAMMMiscInputBox;
-    AddInLib.WAMMIsChildReadOnly = (long) &IsChildReadOnly;
-    AddInLib.WAMMSetChildReadOnly = (long) &SetChildReadOnly;
-    AddInLib.WAMMCreateCustomChildDialog = (long) &Wrapper_WAMMCreateCustomChildDialog;
-    AddInLib.WAMMCreateCodeMax = (long) &WAMMCreateCodeMax;
+    AddInLib.WAMMDisplayHelpFile = (int) &WAMMDisplayHelpFile;
+    AddInLib.WAMMRunDOSCmd = (int) &WAMMRunDOSCmd;
+    AddInLib.WAMMRunDOSCmdCapture = (int) &WAMMRunDOSCmdCapture;
+    AddInLib.WAMMGetWindowPath = (int) &WAMMGetWindowPath;
+    AddInLib.WAMMIsFileWorkSpace = (int) &WAMMIsFileWorkSpace;
+    AddInLib.WAMMIsFileProject = (int) &WAMMIsFileProject;
+    AddInLib.WAMMGetCurrentChildState = (int) &WAMMGetCurrentChildState;
+    AddInLib.GotoFileLine = (int) &GotoFileLine;
+    AddInLib.WAMMFocusOnFile = (int) &WAMMFocusOnFile;
+    AddInLib.WAMMGetFileNameFromTreeViewItem = (int) &WAMMGetFileNameFromTreeViewItem;
+    AddInLib.WAMMGetLabelFromTreeViewItem = (int) &WAMMGetLabelFromTreeViewItem;
+    AddInLib.WAMMOpenUnknownFile = (int) &WAMMOpenUnknownFile;
+    AddInLib.WAMMHexToDec = (int) &WAMMHexToDec;
+    AddInLib.WAMMDecToHex = (int) &WAMMDecToHex;
+    AddInLib.WAMMDecToBin = (int) &WAMMDecToBin;
+    AddInLib.WAMMHexToBin = (int) &WAMMHexToBin;
+    AddInLib.WAMMBinToDec = (int) &WAMMBinToDec;
+    AddInLib.WAMMBinToHex = (int) &WAMMBinToHex;
+    AddInLib.WAMMHexToFlt = (int) &WAMMHexToFlt;
+    AddInLib.WAMMFltToHex = (int) &WAMMFltToHex;
+    AddInLib.WAMMGetProceduresList = (int) &WAMMGetProceduresList;
+    AddInLib.WAMMGetLineFromFile = (int) &WAMMGetLineFromFile;
+    AddInLib.WAMMCreateNewWindow = (int) &WAMMCreateNewWindow;
+    AddInLib.WAMMClearWindow = (int) &WAMMClearWindow;
+    AddInLib.WAMMReloadWindow = (int) &WAMMReloadWindow;
+    AddInLib.WAMMCloseWindow = (int) &WAMMCloseWindow;
+    AddInLib.WAMMCloseAllWindows = (int) &WAMMCloseAllWindows;
+    AddInLib.WAMMSaveAllWindows = (int) &WAMMSaveAllWindows;
+    AddInLib.WAMMPrintWindow = (int) &WAMMPrintWindow;
+    AddInLib.WAMMSaveWindow = (int) &WAMMSaveWindow;
+    AddInLib.WAMMUndo = (int) &WAMMUndo;
+    AddInLib.WAMMRedo = (int) &WAMMRedo;
+    AddInLib.WAMMCut = (int) &WAMMCut;
+    AddInLib.WAMMCopy = (int) &WAMMCopy;
+    AddInLib.WAMMCopyFilePathName = (int) &WAMMCopyFilePathName;
+    AddInLib.WAMMCopyEntireText = (int) &WAMMCopyEntireText;
+    AddInLib.WAMMPaste = (int) &WAMMPaste;
+    AddInLib.WAMMDeleteSel = (int) &WAMMDeleteSel;
+    AddInLib.WAMMDeleteLine = (int) &WAMMDeleteLine;
+    AddInLib.WAMMDeleteToStart = (int) &WAMMDeleteToStart;
+    AddInLib.WAMMDeleteToEnd = (int) &WAMMDeleteToEnd;
+    AddInLib.WAMMSelectLine = (int) &WAMMSelectLine;
+    AddInLib.WAMMSelectAll = (int) &WAMMSelectAll;
+    AddInLib.WAMMSelectProc = (int) &WAMMSelectProc;
+    AddInLib.WAMMFindNext = (int) &WAMMFindNext;
+    AddInLib.WAMMFindPrevious = (int) &WAMMFindPrevious;
+    AddInLib.WAMMFindSelection = (int) &WAMMFindSelection;
+    AddInLib.GotoTop = (int) &GotoTop;
+    AddInLib.GotoBottom = (int) &GotoBottom;
+    AddInLib.GotoLine = (int) &GotoLine;
+    AddInLib.GotoMatchingBracket = (int) &GotoMatchingBracket;
+    AddInLib.GotoPrevWord = (int) &GotoPrevWord;
+    AddInLib.GotoNextWord = (int) &GotoNextWord;
+    AddInLib.GotoPrevLetter = (int) &GotoPrevLetter;
+    AddInLib.GotoNextLetter = (int) &GotoNextLetter;
+    AddInLib.GotoPrevLine = (int) &GotoPrevLine;
+    AddInLib.GotoNextLine = (int) &GotoNextLine;
+    AddInLib.GotoPrevPage = (int) &GotoPrevPage;
+    AddInLib.GotoNextPage = (int) &GotoNextPage;
+    AddInLib.WAMMGetMiniChildStruct = (int) &WAMMGetMiniChildStruct;
+    AddInLib.WAMMGetIniFilePathName = (int) &WAMMGetIniFilePathName;
+    AddInLib.WAMMGetQuickDirectory = (int) &WAMMGetQuickDirectory;
+    AddInLib.WAMMGetContext = (int) &WAMMGetContext;
+    AddInLib.WAMMGetcurrentLine = (int) &WAMMGetcurrentLine;
+    AddInLib.WAMMSelectCurrentWord = (int) &WAMMSelectCurrentWord;
+    AddInLib.WAMMGetCurrentWord = (int) &WAMMGetCurrentWord;
+    AddInLib.InsertText = (int) &InsertText;
+    AddInLib.WAMMInsertLine = (int) &WAMMInsertLine;
+    AddInLib.WAMMInsertLines = (int) &WAMMInsertLines;
+    AddInLib.WAMMSetText = (int) &WAMMSetText;
+    AddInLib.WAMMGetCaretRealXCoordinate = (int) &WAMMGetCaretRealXCoordinate;
+    AddInLib.WAMMGetCaretRealYCoordinate = (int) &WAMMGetCaretRealYCoordinate;
+    AddInLib.WAMMSetFocusInsideWindow = (int) &WAMMSetFocusInsideWindow;
+    AddInLib.WAMMRestoreMDIFromSysTray = (int) &WAMMRestoreMDIFromSysTray;
+    AddInLib.WAMMInstallHookProc = (int) &WAMMInstallHookProc;
+    AddInLib.WAMMUnInstallHookProc = (int) &WAMMUnInstallHookProc;
+    AddInLib.WAMMGetCurrentLineNumber = (int) &WAMMGetCurrentLineNumber;
+    AddInLib.WAMMGetCurrentColNumber = (int) &WAMMGetCurrentColNumber;
+    AddInLib.WAMMGetCurrentLineText = (int) &WAMMGetCurrentLineText;
+    AddInLib.WAMMGetLineText = (int) &WAMMGetLineText;
+    AddInLib.WAMMWriteToOutputBox = (int) &WAMMWriteToOutputBox;
+    AddInLib.WAMMEnumSourceWindows = (int) &WAMMEnumSourceWindows;
+    AddInLib.WAMMAddInKillZombie = (int) &WAMMAddInKillZombie;
+    AddInLib.WAMMSpAddInIsAvailable = (int) &WAMMSpAddInIsAvailable;
+    AddInLib.WAMMMiscInputBox = (int) &WAMMMiscInputBox;
+    AddInLib.WAMMIsChildReadOnly = (int) &IsChildReadOnly;
+    AddInLib.WAMMSetChildReadOnly = (int) &SetChildReadOnly;
+    AddInLib.WAMMCreateCustomChildDialog = (int) &Wrapper_WAMMCreateCustomChildDialog;
+    AddInLib.WAMMCreateCodeMax = (int) &WAMMCreateCodeMax;
 }
 
 // -----------------------------------------------------------------------
 // Create a stock dialog
-long CALLBACK Wrapper_CreateStockModalDialog(long TemplateNumber, long DLeft, long DTop, long DWidth, long DHeight,
-                                               HWND hParent, char *DTitle, DLGPROC WinProc, long Centered)
+int CALLBACK Wrapper_CreateStockModalDialog(int TemplateNumber, int DLeft, int DTop, int DWidth, int DHeight,
+                                               HWND hParent, char *DTitle, DLGPROC WinProc, int Centered)
 {
     int RetValue = 0;
 
@@ -1369,7 +1369,7 @@ long CALLBACK Wrapper_CreateStockModalDialog(long TemplateNumber, long DLeft, lo
     switch(TemplateNumber)
     {
         case MODALDLG_STOCK_WIZARD:
-            RetValue = CreateStockModalDialog(TemplateNumber, DLeft, DTop, DWidth, DHeight, hParent, DTitle, WinProc, Centered, (long) MAKEINTRESOURCE(MBMP_BASE + MBMP_WIZARD));
+            RetValue = CreateStockModalDialog(TemplateNumber, DLeft, DTop, DWidth, DHeight, hParent, DTitle, WinProc, Centered, (int) MAKEINTRESOURCE(MBMP_BASE + MBMP_WIZARD));
             break;
         default:
             RetValue = CreateStockModalDialog(TemplateNumber, DLeft, DTop, DWidth, DHeight, hParent, DTitle, WinProc, Centered, 0);
@@ -1466,7 +1466,7 @@ char * CALLBACK WAMMGetWindowLangEndp(HWND hForm)
 
 // -----------------------------------------------------------------------
 // Get interlace from window
-long CALLBACK WAMMGetWindowLangProcInterlace(HWND hForm)
+int CALLBACK WAMMGetWindowLangProcInterlace(HWND hForm)
 {
     if(hForm != 0) return(GetCMLangProcInterlace(hForm));
     else return(0);
@@ -1474,7 +1474,7 @@ long CALLBACK WAMMGetWindowLangProcInterlace(HWND hForm)
 
 // -----------------------------------------------------------------------
 // Get orphan from window
-long CALLBACK WAMMGetWindowLangProcOrphan(HWND hForm)
+int CALLBACK WAMMGetWindowLangProcOrphan(HWND hForm)
 {
     if(hForm != 0) return(GetCMLangProcOrphan(hForm));
     else return(0);
@@ -1565,14 +1565,14 @@ char * CALLBACK WAMMEncodeRelativePaths(char *PathName)
 
 // -----------------------------------------------------------------------
 // Run an user command
-void CALLBACK WAMMRunUserCommand(long CmdNumber)
+void CALLBACK WAMMRunUserCommand(int CmdNumber)
 {
     RunUserCommand(CmdNumber);
 }
 
 // -----------------------------------------------------------------------
 // Run a script command
-void CALLBACK WAMMRunCommandScript(char *CommandScript, long SaveFiles)
+void CALLBACK WAMMRunCommandScript(char *CommandScript, int SaveFiles)
 {
     CStr TmpCom;
     
@@ -1590,9 +1590,9 @@ void CALLBACK WAMMRunCommandScript(char *CommandScript, long SaveFiles)
 
 // -----------------------------------------------------------------------
 // Display a color selector
-long CALLBACK Wrapper_ComDlgChooseColor(HWND hWnd, long *ColorToGet)
+int CALLBACK Wrapper_ComDlgChooseColor(HWND hWnd, int *ColorToGet)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     if(ComDlgChooseColor(hWnd, ColorToGet[0]) != 0)
     {
@@ -1604,7 +1604,7 @@ long CALLBACK Wrapper_ComDlgChooseColor(HWND hWnd, long *ColorToGet)
 
 // -----------------------------------------------------------------------
 // Display an open file selector
-char * CALLBACK Wrapper_ComDlgGetOpenFileName(HWND hWnd, char *FilesFilter, char *PrimaryDir, long MultiSelect)
+char * CALLBACK Wrapper_ComDlgGetOpenFileName(HWND hWnd, char *FilesFilter, char *PrimaryDir, int MultiSelect)
 {
     CStr LdFile;
     CStr ReturnValue;
@@ -1616,8 +1616,8 @@ char * CALLBACK Wrapper_ComDlgGetOpenFileName(HWND hWnd, char *FilesFilter, char
 
 // -----------------------------------------------------------------------
 // Display a multi files selector
-char * CALLBACK Wrapper_ComDlgParseMultiFilesSelection(char *SelectedFiles, long (CALLBACK *EnumProc)(char *, long),
-                                                         long SearchDirection, long UserValue)
+char * CALLBACK Wrapper_ComDlgParseMultiFilesSelection(char *SelectedFiles, int (CALLBACK *EnumProc)(char *, int),
+                                                         int SearchDirection, int UserValue)
 {
     return(StringCStrConvertToString(&ComDlgParseMultiFilesSelection(&StringConvertToCStr(SelectedFiles), EnumProc, SearchDirection, UserValue)));
 }
@@ -1636,18 +1636,18 @@ char * CALLBACK Wrapper_ComDlgGetSaveFileName(HWND hWnd, char *FilesFilter, char
 
 // -----------------------------------------------------------------------
 // Choose a font
-long CALLBACK Wrapper_ComDlgChooseFont(HWND hWnd, char *FntName, long FntSize,
-                                         long FixedOnly, LPLOGFONT WALogFont,
+int CALLBACK Wrapper_ComDlgChooseFont(HWND hWnd, char *FntName, int FntSize,
+                                         int FixedOnly, LPLOGFONT WALogFont,
                                          LPCHOOSEFONT WAMyFont)
 {
     int i = 0;
     HDC FhDC = 0;
     CStr LocFntName;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     LocFntName = &StringConvertToCStr(FntName);
     FhDC = GetDC(hWnd);
-    WALogFont->lfHeight = -((long) (FntSize * GetDeviceCaps(FhDC, LOGPIXELSY)) / 72);
+    WALogFont->lfHeight = -((int) (FntSize * GetDeviceCaps(FhDC, LOGPIXELSY)) / 72);
     WALogFont->lfWidth = 0;
     WALogFont->lfEscapement = 0;
     WALogFont->lfOrientation = 0;
@@ -1713,14 +1713,14 @@ char * CALLBACK Wrapper_ComDlgBrowseForFolder(HWND hParent, char *BrowseTitle)
 
 // -----------------------------------------------------------------------
 // Load a .hlp/.chm/.col file
-long CALLBACK WAMMDisplayHelpFile(char *HelpFile, char *HelpWord)
+int CALLBACK WAMMDisplayHelpFile(char *HelpFile, char *HelpWord)
 {
     return(OpenContextHelpFile(&StringConvertToCStr(HelpFile), &StringConvertToCStr(HelpWord)));
 }
 
 // -----------------------------------------------------------------------
 // Run a DOS command
-long CALLBACK WAMMRunDOSCmd(char *CmdName, char *CmdArgs, char *CmdDir, char *CmdOutputFile)
+int CALLBACK WAMMRunDOSCmd(char *CmdName, char *CmdArgs, char *CmdDir, char *CmdOutputFile)
 {
     return(RunDOSCmd(&StringConvertToCStr(CmdName), &StringConvertToCStr(CmdArgs), &StringConvertToCStr(CmdDir),
                      &StringConvertToCStr(CmdOutputFile)));
@@ -1750,35 +1750,35 @@ char * CALLBACK WAMMGetWindowPath(void)
 
 // -----------------------------------------------------------------------
 // Check if a given filename is a workspace
-long CALLBACK WAMMIsFileWorkSpace(char *FileName)
+int CALLBACK WAMMIsFileWorkSpace(char *FileName)
 {
     return(CheckWorkSpaceFile(&StringConvertToCStr(FileName)));
 }
 
 // -----------------------------------------------------------------------
 // Check if a given filename is a project
-long CALLBACK WAMMIsFileProject(char *FileName)
+int CALLBACK WAMMIsFileProject(char *FileName)
 {
     return(CheckProjectFile(&StringConvertToCStr(FileName)));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the current state of the current child window
-long CALLBACK WAMMGetCurrentChildState(void)
+int CALLBACK WAMMGetCurrentChildState(void)
 {
     return(GetChildState());
 }
 
 // -----------------------------------------------------------------------
 // Goto a line number of a given filename
-HWND CALLBACK GotoFileLine(char *FileName, long LineNbr, long AddInRecents)
+HWND CALLBACK GotoFileLine(char *FileName, int LineNbr, int AddInRecents)
 {
     return(GoToLine(&StringConvertToCStr(FileName), LineNbr, AddInRecents));
 }
 
 // -----------------------------------------------------------------------
 // Focus on a given file
-void CALLBACK WAMMFocusOnFile(char *FileName, long AddInRecents)
+void CALLBACK WAMMFocusOnFile(char *FileName, int AddInRecents)
 {
     FocusFile(&StringConvertToCStr(FileName), AddInRecents);
 }
@@ -1799,7 +1799,7 @@ char * CALLBACK WAMMGetLabelFromTreeViewItem(HTREEITEM hItem)
 
 // -----------------------------------------------------------------------
 // Open an alien file
-long CALLBACK WAMMOpenUnknownFile(char *FileName, int AddInRecent)
+int CALLBACK WAMMOpenUnknownFile(char *FileName, int AddInRecent)
 {
     return(OpenUnknownFile(&StringConvertToCStr(FileName), AddInRecent));
 }
@@ -1885,15 +1885,15 @@ char * CALLBACK WAMMGetProceduresList(char *FileName)
 
 // -----------------------------------------------------------------------
 // Retrieve a text line from a file
-char * CALLBACK WAMMGetLineFromFile(HANDLE hFile, long LineNumber)
+char * CALLBACK WAMMGetLineFromFile(HANDLE hFile, int LineNumber)
 {
     CStr ReturnValue;
-    long FlSize = 0;
+    int FlSize = 0;
 
     if(hFile != 0)
     {
         FlSize = GetFileSize(hFile, NULL);
-        ReturnValue = &GetTxtLineFromFile((long) hFile, FlSize, LineNumber);
+        ReturnValue = &GetTxtLineFromFile((int) hFile, FlSize, LineNumber);
     }
     return(StringCStrConvertToString(ReturnValue));
 }
@@ -1951,7 +1951,7 @@ void CALLBACK WAMMSaveAllWindows(void)
     
 // -----------------------------------------------------------------------
 // Print a window
-void CALLBACK WAMMPrintWindow(HWND hForm, long PrintSelection)
+void CALLBACK WAMMPrintWindow(HWND hForm, int PrintSelection)
 {
     if(NbForms != 0) if(hForm != 0) PrintFile(hForm, PrintSelection);
 }
@@ -2016,9 +2016,9 @@ void CALLBACK WAMMCopy(HWND hForm)
 
 // -----------------------------------------------------------------------
 // Copy filepathname command
-long CALLBACK WAMMCopyFilePathName(HWND hForm)
+int CALLBACK WAMMCopyFilePathName(HWND hForm)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     if(NbForms == 0) return(0);
     if(hForm != 0)
@@ -2032,10 +2032,10 @@ long CALLBACK WAMMCopyFilePathName(HWND hForm)
 
 // -----------------------------------------------------------------------
 // Copy entire text command
-long CALLBACK WAMMCopyEntireText(HWND hForm)
+int CALLBACK WAMMCopyEntireText(HWND hForm)
 {
     CStr EntText;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     if(NbForms == 0) return(0);
     if(hForm != 0)
@@ -2135,7 +2135,7 @@ void CALLBACK WAMMSelectAll(HWND hForm)
 
 // -----------------------------------------------------------------------
 // Select a procedure in current window
-long CALLBACK WAMMSelectProc(HWND hForm)
+int CALLBACK WAMMSelectProc(HWND hForm)
 {
     if(NbForms == 0) if(hForm != 0) return(SelectProcedure(hForm));
     return(0);
@@ -2216,7 +2216,7 @@ void CALLBACK GotoBottom(HWND hForm)
 
 // -----------------------------------------------------------------------
 // Goto line
-void CALLBACK GotoLine(HWND hForm, long LineNumber)
+void CALLBACK GotoLine(HWND hForm, int LineNumber)
 {
     if(NbForms == 0) return;
     if(hForm != 0)
@@ -2242,7 +2242,7 @@ void CALLBACK GotoMatchingBracket(HWND hForm)
 
 // -----------------------------------------------------------------------
 // Goto previous word
-void CALLBACK GotoPrevWord(HWND hForm, long Selection)
+void CALLBACK GotoPrevWord(HWND hForm, int Selection)
 {
     if(NbForms == 0) return;
     if(hForm != 0)
@@ -2262,7 +2262,7 @@ void CALLBACK GotoPrevWord(HWND hForm, long Selection)
 
 // -----------------------------------------------------------------------
 // Goto next word
-void CALLBACK GotoNextWord(HWND hForm, long Selection)
+void CALLBACK GotoNextWord(HWND hForm, int Selection)
 {
     if(NbForms == 0) return;
     if(hForm != 0)
@@ -2282,7 +2282,7 @@ void CALLBACK GotoNextWord(HWND hForm, long Selection)
 
 // -----------------------------------------------------------------------
 // Goto previous letter
-void CALLBACK GotoPrevLetter(HWND hForm, long Selection)
+void CALLBACK GotoPrevLetter(HWND hForm, int Selection)
 {
     if(NbForms == 0) return;
     if(hForm != 0)
@@ -2302,7 +2302,7 @@ void CALLBACK GotoPrevLetter(HWND hForm, long Selection)
 
 // -----------------------------------------------------------------------
 // Goto next letter
-void CALLBACK GotoNextLetter(HWND hForm, long Selection)
+void CALLBACK GotoNextLetter(HWND hForm, int Selection)
 {
     if(NbForms == 0) return;
     if(hForm != 0)
@@ -2322,7 +2322,7 @@ void CALLBACK GotoNextLetter(HWND hForm, long Selection)
 
 // -----------------------------------------------------------------------
 // Goto previous line
-void CALLBACK GotoPrevLine(HWND hForm, long Selection)
+void CALLBACK GotoPrevLine(HWND hForm, int Selection)
 {
     if(NbForms == 0) return;
     if(hForm != 0)
@@ -2342,7 +2342,7 @@ void CALLBACK GotoPrevLine(HWND hForm, long Selection)
 
 // -----------------------------------------------------------------------
 // Goto next line
-void CALLBACK GotoNextLine(HWND hForm, long Selection)
+void CALLBACK GotoNextLine(HWND hForm, int Selection)
 {
     if(NbForms == 0) return;
     if(hForm != 0)
@@ -2362,7 +2362,7 @@ void CALLBACK GotoNextLine(HWND hForm, long Selection)
 
 // -----------------------------------------------------------------------
 // Goto previous page
-void CALLBACK GotoPrevPage(HWND hForm, long Selection)
+void CALLBACK GotoPrevPage(HWND hForm, int Selection)
 {
     if(NbForms == 0) return;
     if(hForm != 0)
@@ -2382,7 +2382,7 @@ void CALLBACK GotoPrevPage(HWND hForm, long Selection)
 
 // -----------------------------------------------------------------------
 // Goto next page
-void CALLBACK GotoNextPage(HWND hForm, long Selection)
+void CALLBACK GotoNextPage(HWND hForm, int Selection)
 {
     if(NbForms == 0) return;
     if(hForm != 0)
@@ -2439,7 +2439,7 @@ void CALLBACK WAMMGetMiniChildStruct(HWND hForm, LPMINICHILDDAT MiniChildStruct)
 
 // -----------------------------------------------------------------------
 // Retrieve the filename of an ini file
-char * CALLBACK WAMMGetIniFilePathName(long FileNumber)
+char * CALLBACK WAMMGetIniFilePathName(int FileNumber)
 {
     CStr BufString;
     CStr ReturnValue;
@@ -2489,7 +2489,7 @@ char * CALLBACK WAMMGetIniFilePathName(long FileNumber)
 
 // -----------------------------------------------------------------------
 // Retrieve a stock directory
-char * CALLBACK WAMMGetQuickDirectory(long DirNumber)
+char * CALLBACK WAMMGetQuickDirectory(int DirNumber)
 {
     switch(DirNumber)
     {
@@ -2813,7 +2813,7 @@ void CALLBACK WAMMInsertLine(HWND hForm, char *Txt)
 
 // -----------------------------------------------------------------------
 // Insert a file at current position
-void CALLBACK WAMMInsertLines(HWND hForm, long Txt)
+void CALLBACK WAMMInsertLines(HWND hForm, int Txt)
 {
     if(NbForms == 0) return;
     if(hForm != 0) SmartInsertFile(hForm, Txt);
@@ -2836,10 +2836,10 @@ void CALLBACK WAMMRestoreMDIFromSysTray(void) {
 
 // -----------------------------------------------------------------------
 // Hook chaining
-long CALLBACK WAMMInstallHookProc(long HookAddress, long HookType)
+int CALLBACK WAMMInstallHookProc(int HookAddress, int HookType)
 {
     int i = 0;
-    long FoundHook = 0;
+    int FoundHook = 0;
 
     switch(HookType)
     {
@@ -2976,10 +2976,10 @@ long CALLBACK WAMMInstallHookProc(long HookAddress, long HookType)
     return(HookNbr);
 }
 
-void CALLBACK WAMMUnInstallHookProc(long HookAddress, long HookType, long HookNumber)
+void CALLBACK WAMMUnInstallHookProc(int HookAddress, int HookType, int HookNumber)
 {
     int i = 0;
-    long FoundHook = 0;
+    int FoundHook = 0;
 
     switch(HookType)
     {
@@ -3075,7 +3075,7 @@ void CALLBACK WAMMUnInstallHookProc(long HookAddress, long HookType, long HookNu
 
 // -----------------------------------------------------------------------
 // Retrieve the current line of a window
-long CALLBACK WAMMGetCurrentLineNumber(HWND hWnd)
+int CALLBACK WAMMGetCurrentLineNumber(HWND hWnd)
 {
     ChildStruct = LoadStructure(hWnd);
     LoadCurrentSel(ChildStruct->hChildCodeMax);
@@ -3084,7 +3084,7 @@ long CALLBACK WAMMGetCurrentLineNumber(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Retrieve the current col of a window
-long CALLBACK WAMMGetCurrentColNumber(HWND hWnd)
+int CALLBACK WAMMGetCurrentColNumber(HWND hWnd)
 {
     ChildStruct = LoadStructure(hWnd);
     LoadCurrentSel(ChildStruct->hChildCodeMax);
@@ -3102,7 +3102,7 @@ char * CALLBACK WAMMGetCurrentLineText(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Retrieve the current line text of a window
-char * CALLBACK WAMMGetLineText(HWND hWnd, long Line)
+char * CALLBACK WAMMGetLineText(HWND hWnd, int Line)
 {
     ChildStruct = LoadStructure(hWnd);
     return(StringCStrConvertToString(&CMGetCurrentLine(ChildStruct->hChildCodeMax, Line)));
@@ -3117,7 +3117,7 @@ void CALLBACK WAMMWriteToOutputBox(char *WAText)
 
 // -----------------------------------------------------------------------
 // Enumerate the childs windows
-void CALLBACK WAMMEnumSourceWindows(long CallBack)
+void CALLBACK WAMMEnumSourceWindows(int CallBack)
 {
     if(CallBack != 0)
     {
@@ -3125,7 +3125,7 @@ void CALLBACK WAMMEnumSourceWindows(long CallBack)
     }
 }
                     
-int CALLBACK EnumChilds(HWND hWnd, long lParam)
+BOOL CALLBACK EnumChilds(HWND hWnd, LPARAM lParam)
 {
     if(NbForms == 0)
     {
@@ -3135,7 +3135,7 @@ int CALLBACK EnumChilds(HWND hWnd, long lParam)
     {
         if(ControlIsWindowChild(hWnd) == 0) goto NoEnumChildsProc;
         if(GetWindowLong(hWnd, GWL_USERDATA) == 0) goto NoEnumChildsProc;
-        if(lParam != 0) return(JumpToAddrArg((FARPROC) lParam, (long) hWnd));
+        if(lParam != 0) return(JumpToAddrArg((FARPROC) lParam, (int) hWnd));
 NoEnumChildsProc:
         return(TRUE);
     }
@@ -3143,10 +3143,10 @@ NoEnumChildsProc:
 
 // -----------------------------------------------------------------------
 // An AddIn requested a kill
-void CALLBACK WAMMAddInKillZombie(long CallBack)
+void CALLBACK WAMMAddInKillZombie(int CallBack)
 {
     int i = 0;
-    long FoundAddInProc = 0;
+    int FoundAddInProc = 0;
 
     if(CallBack == 0) return;
     // Search Unload routine address
@@ -3171,7 +3171,7 @@ void CALLBACK WAMMAddInKillZombie(long CallBack)
                     
 // -----------------------------------------------------------------------
 // Check if a DLL is a support AddIn
-long CALLBACK WAMMSpAddInIsAvailable(char *AlienDllName)
+int CALLBACK WAMMSpAddInIsAvailable(char *AlienDllName)
 {
     CStr BufString;
 
@@ -3183,8 +3183,8 @@ long CALLBACK WAMMSpAddInIsAvailable(char *AlienDllName)
 
 // -----------------------------------------------------------------------
 // Chromatic standard inputbox
-char * CALLBACK WAMMMiscInputBox(HWND hParent, char *NameTitle, long Icon, char *ValueToPass,
-                                 long PromptLen, long PromptType, char *PromptIniKey)
+char * CALLBACK WAMMMiscInputBox(HWND hParent, char *NameTitle, int Icon, char *ValueToPass,
+                                 int PromptLen, int PromptType, char *PromptIniKey)
 {
     return(StringCStrConvertToString(&MiscInputBox(hParent,
                                                    &StringConvertToCStr(NameTitle),
@@ -3199,17 +3199,17 @@ char * CALLBACK WAMMMiscInputBox(HWND hParent, char *NameTitle, long Icon, char 
 // WA Library wrappers for wide strings conversions
 // -----------------------------------------------------------------------
     
-long CALLBACK Wrapper_MenuSetItemText(HMENU hMenu, char *Wrapper_ItemText, long ItemID)
+int CALLBACK Wrapper_MenuSetItemText(HMENU hMenu, char *Wrapper_ItemText, int ItemID)
 {
     return(MenuSetItemText(hMenu, &StringConvertToCStr(Wrapper_ItemText), ItemID));
 }
 
-long CALLBACK Wrapper_MenuAddString(HMENU hMenu, char *Wrapper_ItemText, long ItemID, long Enabled)
+int CALLBACK Wrapper_MenuAddString(HMENU hMenu, char *Wrapper_ItemText, int ItemID, int Enabled)
 {
     return(MenuAddString(hMenu, &StringConvertToCStr(Wrapper_ItemText), ItemID, Enabled));
 }
 
-long CALLBACK Wrapper_MiscClipBoardCopyText(char *Wrapper_WATxt)
+int CALLBACK Wrapper_MiscClipBoardCopyText(char *Wrapper_WATxt)
 {
     return(MiscClipBoardCopyText(&StringConvertToCStr(Wrapper_WATxt)));
 }
@@ -3219,7 +3219,7 @@ char * CALLBACK Wrapper_MiscClipBoardPasteText(void)
     return(StringCStrConvertToString(&MiscClipBoardPasteText()));
 }
 
-long CALLBACK Wrapper_ComboBoxAddItem(HWND Wrapper_WAhCB, char *Wrapper_WACBItemText, long Wrapper_WACBItemIndex)
+int CALLBACK Wrapper_ComboBoxAddItem(HWND Wrapper_WAhCB, char *Wrapper_WACBItemText, int Wrapper_WACBItemIndex)
 {
     return(ComboBoxAddItem(Wrapper_WAhCB, &StringConvertToCStr(Wrapper_WACBItemText), Wrapper_WACBItemIndex));
 }
@@ -3229,12 +3229,12 @@ char * CALLBACK Wrapper_ComboBoxGetCurrentItem(HWND Wrapper_WAhCB)
     return(StringCStrConvertToString(&ComboBoxGetCurrentItem(Wrapper_WAhCB)));
 }
 
-char * CALLBACK Wrapper_ComboBoxGetItem(HWND Wrapper_WAhCB, long Wrapper_WACBIndex)
+char * CALLBACK Wrapper_ComboBoxGetItem(HWND Wrapper_WAhCB, int Wrapper_WACBIndex)
 {
     return(StringCStrConvertToString(&ComboBoxGetItem(Wrapper_WAhCB, Wrapper_WACBIndex)));
 }
 
-long CALLBACK Wrapper_ComboBoxItemExist(HWND Wrapper_WAhCB, char *Wrapper_WACBItem)
+int CALLBACK Wrapper_ComboBoxItemExist(HWND Wrapper_WAhCB, char *Wrapper_WACBItem)
 {
     return(ComboBoxItemExist(Wrapper_WAhCB, &StringConvertToCStr(Wrapper_WACBItem)));
 }
@@ -3263,14 +3263,14 @@ char * CALLBACK Wrapper_ControlGetText(HWND Wrapper_WAhWnd)
     return(StringCStrConvertToString(&ControlGetText(Wrapper_WAhWnd)));
 }
 
-long CALLBACK Wrapper_ControlSetText(HWND Wrapper_WAhWnd, char *WAATextToSet)
+int CALLBACK Wrapper_ControlSetText(HWND Wrapper_WAhWnd, char *WAATextToSet)
 {
     return(ControlSetText(Wrapper_WAhWnd, &StringConvertToCStr(WAATextToSet)));
 }
 
-HWND CALLBACK Wrapper_CreateButton(long Wrapper_WABLeft, long Wrapper_WABTop, long Wrapper_WABWidth, long Wrapper_WABHeight,
-                                     HWND Wrapper_WAhParent, char *Wrapper_WABText, long Wrapper_WACtrlID, long Wrapper_WAImgType,
-                                     HICON Wrapper_WAhImage, WNDPROC Wrapper_WAWinProc, long Wrapper_WAExtraStyle, long Wrapper_WAExtraExStyle)
+HWND CALLBACK Wrapper_CreateButton(int Wrapper_WABLeft, int Wrapper_WABTop, int Wrapper_WABWidth, int Wrapper_WABHeight,
+                                     HWND Wrapper_WAhParent, char *Wrapper_WABText, int Wrapper_WACtrlID, int Wrapper_WAImgType,
+                                     HICON Wrapper_WAhImage, WNDPROC Wrapper_WAWinProc, int Wrapper_WAExtraStyle, int Wrapper_WAExtraExStyle)
 {
     return(CreateButton(Wrapper_WABLeft,
                         Wrapper_WABTop,
@@ -3286,12 +3286,12 @@ HWND CALLBACK Wrapper_CreateButton(long Wrapper_WABLeft, long Wrapper_WABTop, lo
                         Wrapper_WAExtraExStyle | Buttons_StaticEdge));
 }
 
-long CALLBACK Wrapper_MiscMsgBox(HWND WAHParent, char *WAMBText, long WAMBType)
+int CALLBACK Wrapper_MiscMsgBox(HWND WAHParent, char *WAMBText, int WAMBType)
 {
     return(MiscMsgBox(WAHParent, &StringConvertToCStr(WAMBText), WAMBType, Requesters));
 }
 
-HWND CALLBACK Wrapper_CreateCheckBox(long WABLeft, long WABTop, long WABWidth, long WABHeight, HWND WAHParent, char *WABText, long WACtrlID, WNDPROC WAWinProc, long WAExtraStyle, long WAUnderState)
+HWND CALLBACK Wrapper_CreateCheckBox(int WABLeft, int WABTop, int WABWidth, int WABHeight, HWND WAHParent, char *WABText, int WACtrlID, WNDPROC WAWinProc, int WAExtraStyle, int WAUnderState)
 {
     return(CreateCheckBox(WABLeft,
                           WABTop,
@@ -3305,79 +3305,79 @@ HWND CALLBACK Wrapper_CreateCheckBox(long WABLeft, long WABTop, long WABWidth, l
                           WAUnderState));
 }
 
-HWND CALLBACK Wrapper_CreateComboBox(long WABLeft, long WABTop, long WABWidth, long WABHeight, HWND WAHParent, char *WABText, long WACtrlID, WNDPROC WAWinProc, long WAExtraStyle)
+HWND CALLBACK Wrapper_CreateComboBox(int WABLeft, int WABTop, int WABWidth, int WABHeight, HWND WAHParent, char *WABText, int WACtrlID, WNDPROC WAWinProc, int WAExtraStyle)
 {
     return(CreateComboBox(WABLeft, WABTop, WABWidth, WABHeight, WAHParent,
                           &StringConvertToCStr(WABText), WACtrlID, WAWinProc, WAExtraStyle));
 }
 
-HWND CALLBACK Wrapper_CreateNonModalDialog(long WADLeft, long WADTop, long WADWidth, long WADHeight, HWND WAHParent, HMENU WAhMenu, HICON WAhIcon, char *WADTitle, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, long WAWExStyle, long WAWStyle, long WAShowType)
+HWND CALLBACK Wrapper_CreateNonModalDialog(int WADLeft, int WADTop, int WADWidth, int WADHeight, HWND WAHParent, HMENU WAhMenu, HICON WAhIcon, char *WADTitle, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, int WAWExStyle, int WAWStyle, int WAShowType)
 {
     return(CreateNonModalDialog(WADLeft, WADTop, WADWidth, WADHeight, WAHParent, WAhMenu, WAhIcon,
                                 &StringConvertToCStr(WADTitle), InitProc, WAWinProc, WAWExStyle, WAWStyle, WAShowType));
 }
 
-HWND CALLBACK Wrapper_CreateFrame(long WABLeft, long WABTop, long WABWidth, long WABHeight, HWND WAHParent, char *WABText, long WACtrlID, WNDPROC WAWinProc, long WAExtraStyle)
+HWND CALLBACK Wrapper_CreateFrame(int WABLeft, int WABTop, int WABWidth, int WABHeight, HWND WAHParent, char *WABText, int WACtrlID, WNDPROC WAWinProc, int WAExtraStyle)
 {
     return(CreateFrame(WABLeft, WABTop, WABWidth, WABHeight, WAHParent,
                        &StringConvertToCStr(WABText), WACtrlID, WAWinProc, WAExtraStyle));
 }
 
-HWND CALLBACK Wrapper_CreateHexBox(long WAEDLeft, long WAEDTop, long WAEDWidth, long WAEDHeight, HWND WAHParent, char *WAEDText, long WACtrlID, long WAMaxDigits, long WAExtraStyle, long WAExtraExStyle)
+HWND CALLBACK Wrapper_CreateHexBox(int WAEDLeft, int WAEDTop, int WAEDWidth, int WAEDHeight, HWND WAHParent, char *WAEDText, int WACtrlID, int WAMaxDigits, int WAExtraStyle, int WAExtraExStyle)
 {
     return(CreateHexBox(WAEDLeft, WAEDTop, WAEDWidth, WAEDHeight, WAHParent,
                         &StringConvertToCStr(WAEDText), WACtrlID, WAMaxDigits, WAExtraStyle, WAExtraExStyle));
 }
 
-HWND CALLBACK Wrapper_CreateLabel(long WALLeft, long WALTop, long WALWidth, long WALHeight, HWND WAHParent, char *WALText, long WACtrlID, WNDPROC WAWinProc, long WAExtraStyle, HFONT WAhFont)
+HWND CALLBACK Wrapper_CreateLabel(int WALLeft, int WALTop, int WALWidth, int WALHeight, HWND WAHParent, char *WALText, int WACtrlID, WNDPROC WAWinProc, int WAExtraStyle, HFONT WAhFont)
 {
     return(CreateLabel(WALLeft, WALTop, WALWidth, WALHeight, WAHParent,
                        &StringConvertToCStr(WALText), WACtrlID, WAWinProc, WAExtraStyle, WAhFont));
 }
 
-HWND CALLBACK Wrapper_CreateMDIChildDialog(HWND WAHParent, char *WACTitle, HICON WAhIcon, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, long WAExtraStyle, long WAZeroPos, char *WACustomClass)
+HWND CALLBACK Wrapper_CreateMDIChildDialog(HWND WAHParent, char *WACTitle, HICON WAhIcon, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, int WAExtraStyle, int WAZeroPos, char *WACustomClass)
 {
     return(CreateMDIChildDialog(WAHParent,
                                 &StringConvertToCStr(WACTitle), WAhIcon, InitProc, WAWinProc, WAExtraStyle, WAZeroPos,
                                 &StringConvertToCStr(WACustomClass)));
 }
 
-HWND CALLBACK Wrapper_CreateMDIDialog(long WAMDILeft, long WAMDITop, long WAMDIWidth, long WAMDIHeight, HWND WAHParent, HMENU WAhMenu, HICON WAhIcon, char *WAMDITitle, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, long WAExtraStyle, long WAShowType)
+HWND CALLBACK Wrapper_CreateMDIDialog(int WAMDILeft, int WAMDITop, int WAMDIWidth, int WAMDIHeight, HWND WAHParent, HMENU WAhMenu, HICON WAhIcon, char *WAMDITitle, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, int WAExtraStyle, int WAShowType)
 {
     return(CreateMDIDialog(WAMDILeft, WAMDITop, WAMDIWidth, WAMDIHeight, WAHParent, WAhMenu, WAhIcon,
                            &StringConvertToCStr(WAMDITitle), InitProc, WAWinProc, WAExtraStyle, WAShowType));
 }
 
-long CALLBACK Wrapper_CreateModalDialog(long WADLeft, long WADTop, long WADWidth, long WADHeight, HWND WAHParent, DLGPROC WAWinProc, long WAExtraStyle, long WACentered)
+int CALLBACK Wrapper_CreateModalDialog(int WADLeft, int WADTop, int WADWidth, int WADHeight, HWND WAHParent, DLGPROC WAWinProc, int WAExtraStyle, int WACentered)
 {
     return(CreateModalDialog(WADLeft, WADTop, WADWidth, WADHeight, WAHParent, WAWinProc, WAExtraStyle, WACentered));
 }
 
-HWND CALLBACK Wrapper_CreateRadioButton(long WABLeft, long WABTop, long WABWidth, long WABHeight, HWND WAHParent, char *WABText, long WACtrlID, WNDPROC WAWinProc, long WAExtraStyle)
+HWND CALLBACK Wrapper_CreateRadioButton(int WABLeft, int WABTop, int WABWidth, int WABHeight, HWND WAHParent, char *WABText, int WACtrlID, WNDPROC WAWinProc, int WAExtraStyle)
 {
     return(CreateRadioButton(WABLeft, WABTop, WABWidth, WABHeight, WAHParent,
                              &StringConvertToCStr(WABText), WACtrlID, WAWinProc, WAExtraStyle));
 }
 
-HWND CALLBACK Wrapper_CreateRichTextBox(long WAEDLeft, long WAEDTop, long WAEDWidth, long WAEDHeight, HWND WAHParent, char *WAEDText, long WACtrlID, WNDPROC WAWinProc, long WAExtraStyle, long WASetborder)
+HWND CALLBACK Wrapper_CreateRichTextBox(int WAEDLeft, int WAEDTop, int WAEDWidth, int WAEDHeight, HWND WAHParent, char *WAEDText, int WACtrlID, WNDPROC WAWinProc, int WAExtraStyle, int WASetborder)
 {
     return(CreateRichTextBox(WAEDLeft, WAEDTop, WAEDWidth, WAEDHeight, WAHParent,
                              &StringConvertToCStr(WAEDText), WACtrlID, WAWinProc, WAExtraStyle, WASetborder));
 }
 
-HWND CALLBACK Wrapper_CreateSplashDialog(long WADLeft, long WADTop, long WADWidth, long WADHeight, char *WADTitle, HWND WAHParent, HMENU WAhMenu, HICON WAhIcon, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, long WAWExStyle, long WAWStyle, long WAShowType)
+HWND CALLBACK Wrapper_CreateSplashDialog(int WADLeft, int WADTop, int WADWidth, int WADHeight, char *WADTitle, HWND WAHParent, HMENU WAhMenu, HICON WAhIcon, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WAWinProc, int WAWExStyle, int WAWStyle, int WAShowType)
 {
     return(CreateSplashDialog(WADLeft, WADTop, WADWidth, WADHeight,
                               &StringConvertToCStr(WADTitle), WAHParent, WAhMenu, WAhIcon,
                               InitProc, WAWinProc, WAWExStyle, WAWStyle, WAShowType));
 }
 
-HWND CALLBACK Wrapper_CreateStatusBar(char *WASBText, long WARaiseType, HWND WAHParent, long WACtrlID, WNDPROC WAWinProc, long WAExtraStyle)
+HWND CALLBACK Wrapper_CreateStatusBar(char *WASBText, int WARaiseType, HWND WAHParent, int WACtrlID, WNDPROC WAWinProc, int WAExtraStyle)
 {
     return(CreateStatusBar(&StringConvertToCStr(WASBText), WARaiseType, WAHParent, WACtrlID, WAWinProc, WAExtraStyle));
 }
 
-HWND CALLBACK Wrapper_CreateTextBox(long WAEDLeft, long WAEDTop, long WAEDWidth, long WAEDHeight, HWND WAHParent, char *WAEDText, long WACtrlID, WNDPROC WAWinProc, long WAExtraStyle, long WAExtraExStyle)
+HWND CALLBACK Wrapper_CreateTextBox(int WAEDLeft, int WAEDTop, int WAEDWidth, int WAEDHeight, HWND WAHParent, char *WAEDText, int WACtrlID, WNDPROC WAWinProc, int WAExtraStyle, int WAExtraExStyle)
 {
     return(CreateTextBox(WAEDLeft, WAEDTop, WAEDWidth, WAEDHeight, WAHParent,
                          &StringConvertToCStr(WAEDText), WACtrlID, WAWinProc, WAExtraStyle, WAExtraExStyle));
@@ -3408,7 +3408,7 @@ char * CALLBACK Wrapper_DateGetMonth(void)
     return(StringCStrConvertToString(&DateGetMonth()));
 }
 
-char * CALLBACK Wrapper_DateGetNow(long WAReportSeconds)
+char * CALLBACK Wrapper_DateGetNow(int WAReportSeconds)
 {
     return(StringCStrConvertToString(&DateGetNow(WAReportSeconds)));
 }
@@ -3428,22 +3428,22 @@ char * CALLBACK Wrapper_DateGetYear(void)
     return(StringCStrConvertToString(&DateGetYear()));
 }
 
-HANDLE CALLBACK Wrapper_FileCreateEmpty(char *FileName, long WASecurity)
+HANDLE CALLBACK Wrapper_FileCreateEmpty(char *FileName, int WASecurity)
 {
     return(FileCreateEmpty(&StringConvertToCStr(FileName), WASecurity));
 }
 
-long CALLBACK Wrapper_FileExist(char *FileToSearch)
+int CALLBACK Wrapper_FileExist(char *FileToSearch)
 {
     return(FileExist(&StringConvertToCStr(FileToSearch)));
 }
 
-long CALLBACK Wrapper_FileGetAccessedTime(char *FileName, LPFILETIME FileAccessedTime)
+int CALLBACK Wrapper_FileGetAccessedTime(char *FileName, LPFILETIME FileAccessedTime)
 {
     return(FileGetAccessedTime(&StringConvertToCStr(FileName), FileAccessedTime));
 }
 
-long CALLBACK Wrapper_FileGetCreationTime(char *FileName, LPFILETIME FileCreationTime)
+int CALLBACK Wrapper_FileGetCreationTime(char *FileName, LPFILETIME FileCreationTime)
 {
     return(FileGetCreationTime(&StringConvertToCStr(FileName), FileCreationTime));
 }
@@ -3463,17 +3463,17 @@ char * CALLBACK Wrapper_FileGetFileName(char *FileName)
     return(StringCStrConvertToString(&FileGetFileName(&StringConvertToCStr(FileName))));
 }
 
-long CALLBACK Wrapper_FileGetSize(char *FileName)
+int CALLBACK Wrapper_FileGetSize(char *FileName)
 {
     return(FileGetSize(&StringConvertToCStr(FileName)));
 }
 
-long CALLBACK Wrapper_FileGetWriteTime(char *FileName, LPFILETIME FileWriteTime)
+int CALLBACK Wrapper_FileGetWriteTime(char *FileName, LPFILETIME FileWriteTime)
 {
     return(FileGetWriteTime(&StringConvertToCStr(FileName), FileWriteTime));
 }
 
-long CALLBACK Wrapper_FileIsDirectory(char *FileToSearch)
+int CALLBACK Wrapper_FileIsDirectory(char *FileToSearch)
 {
     return(FileIsDirectory(&StringConvertToCStr(FileToSearch)));
 }
@@ -3482,7 +3482,7 @@ HANDLE CALLBACK Wrapper_FileOpenR(char *FileName) {
     return(FileOpenR(&StringConvertToCStr(FileName)));
 }
 
-HANDLE CALLBACK Wrapper_FileOpenW(char *FileName, long FilePos)
+HANDLE CALLBACK Wrapper_FileOpenW(char *FileName, int FilePos)
 {
     return(FileOpenW(&StringConvertToCStr(FileName), FilePos));
 }
@@ -3502,32 +3502,32 @@ char * CALLBACK Wrapper_FileReplaceExtension(char *FileName, char *WANewExtensio
     return(StringCStrConvertToString(&FileReplaceExtension(&StringConvertToCStr(FileName),& StringConvertToCStr(WANewExtension))));
 }
 
-long CALLBACK Wrapper_FileIsReadOnly(char *FileToCheck)
+int CALLBACK Wrapper_FileIsReadOnly(char *FileToCheck)
 {
     return(FileIsReadOnly(&StringConvertToCStr(FileToCheck)));
 }
 
-long CALLBACK Wrapper_FileIsUnix(char *FileToCheck)
+int CALLBACK Wrapper_FileIsUnix(char *FileToCheck)
 {
     return(FileIsUnix(&StringConvertToCStr(FileToCheck)));
 }
 
-HGLOBAL CALLBACK Wrapper_FileLoadIntoMem(char *FileToLoad, long *BytesRd)
+HGLOBAL CALLBACK Wrapper_FileLoadIntoMem(char *FileToLoad, int *BytesRd)
 {
     return(FileLoadIntoMem(&StringConvertToCStr(FileToLoad), BytesRd));
 }
 
-long CALLBACK Wrapper_FileSaveFromMem(char *FileToSave, long MemToSave, long LenToSave)
+int CALLBACK Wrapper_FileSaveFromMem(char *FileToSave, int MemToSave, int LenToSave)
 {
     return(FileSaveFromMem(&StringConvertToCStr(FileToSave), MemToSave, LenToSave));
 }
 
-char * CALLBACK Wrapper_FileDir(char *WAWildCard, long FileType)
+char * CALLBACK Wrapper_FileDir(char *WAWildCard, int FileType)
 {
     return(StringCStrConvertToString(&FileDir(&StringConvertToCStr(WAWildCard), FileType)));
 }
 
-long CALLBACK Wrapper_FileWriteLine(HANDLE FileHandle, char *WALineToWrite)
+int CALLBACK Wrapper_FileWriteLine(HANDLE FileHandle, char *WALineToWrite)
 {
     return(FileWriteLine(FileHandle, &StringConvertToCStr(WALineToWrite)));
 }
@@ -3552,39 +3552,39 @@ char * CALLBACK Wrapper_FTPGetEntryFileSize(char *WADirEntry)
     return(StringCStrConvertToString(&FTPGetEntryFileSize(&StringConvertToCStr(WADirEntry))));
 }
 
-long CALLBACK Wrapper_FTPIsEntryDir(char *WADirEntry)
+int CALLBACK Wrapper_FTPIsEntryDir(char *WADirEntry)
 {
     return(FTPIsEntryDir(&StringConvertToCStr(WADirEntry)));
 }
 
-long CALLBACK Wrapper_GDIGetTextHeight(HWND WAhWnd, HFONT WAhFont, char *WATxt)
+int CALLBACK Wrapper_GDIGetTextHeight(HWND WAhWnd, HFONT WAhFont, char *WATxt)
 {
     return(GDIGetTextHeight(WAhWnd, WAhFont, &StringConvertToCStr(WATxt)));
 }
 
-long CALLBACK Wrapper_GDIGetTextWidth(HWND WAhWnd, HFONT WAhFont, char *WATxt)
+int CALLBACK Wrapper_GDIGetTextWidth(HWND WAhWnd, HFONT WAhFont, char *WATxt)
 {
     return(GDIGetTextWidth(WAhWnd, WAhFont, &StringConvertToCStr(WATxt)));
 }
 
-HFONT CALLBACK Wrapper_GDIObtainFont(char *WAFontNameToObtain, long WAFontSizeToObtain, HWND WAhWnd, long WABold, long WAItalic)
+HFONT CALLBACK Wrapper_GDIObtainFont(char *WAFontNameToObtain, int WAFontSizeToObtain, HWND WAhWnd, int WABold, int WAItalic)
 {
     return(GDIObtainFont(&StringConvertToCStr(WAFontNameToObtain), WAFontSizeToObtain, WAhWnd, WABold, WAItalic));
 }
 
-void CALLBACK Wrapper_GDIWriteClippedText(HDC WAhDC, long WAx, long WAy, long WAWidth, long WAHeight, char *WAText, long WATextColor, HFONT WAhTextFont, long WATextTransparent, long WABackGroundColor)
+void CALLBACK Wrapper_GDIWriteClippedText(HDC WAhDC, int WAx, int WAy, int WAWidth, int WAHeight, char *WAText, int WATextColor, HFONT WAhTextFont, int WATextTransparent, int WABackGroundColor)
 {
     GDIWriteClippedText(WAhDC, WAx, WAy, WAWidth, WAHeight,
                         &StringConvertToCStr(WAText), WATextColor, WAhTextFont, WATextTransparent, WABackGroundColor);
 }
 
-void CALLBACK Wrapper_GDIWriteText(HDC WAhDC, long WAx, long WAy, char *WAText, long WATextColor, HFONT WAhTextFont, long WATextTransparent, long WABackGroundColor)
+void CALLBACK Wrapper_GDIWriteText(HDC WAhDC, int WAx, int WAy, char *WAText, int WATextColor, HFONT WAhTextFont, int WATextTransparent, int WABackGroundColor)
 {
     GDIWriteText(WAhDC, WAx, WAy,
                  &StringConvertToCStr(WAText), WATextColor, WAhTextFont, WATextTransparent, WABackGroundColor);
 }
 
-long CALLBACK Wrapper_IniDeleteKey(char *WASection, char *WAKey, char *File)
+int CALLBACK Wrapper_IniDeleteKey(char *WASection, char *WAKey, char *File)
 {
     return(IniDeleteKey(&StringConvertToCStr(WASection),
                         &StringConvertToCStr(WAKey),
@@ -3598,14 +3598,14 @@ char * CALLBACK Wrapper_IniReadKey(char *WASection, char *WAKey, char *File)
                                                  &StringConvertToCStr(File))));
 }
 
-long CALLBACK Wrapper_IniReadBoolKey(char *WASection, char *WAKey, char *File)
+int CALLBACK Wrapper_IniReadBoolKey(char *WASection, char *WAKey, char *File)
 {
     return(IniReadBoolKey(&StringConvertToCStr(WASection),
                           &StringConvertToCStr(WAKey),
                           &StringConvertToCStr(File)));
 }
 
-long CALLBACK Wrapper_IniWriteKey(char *WASection, char *WAKey, char *WAValue, char *File)
+int CALLBACK Wrapper_IniWriteKey(char *WASection, char *WAKey, char *WAValue, char *File)
 {
     return(IniWriteKey(&StringConvertToCStr(WASection),
                        &StringConvertToCStr(WAKey),
@@ -3613,14 +3613,14 @@ long CALLBACK Wrapper_IniWriteKey(char *WASection, char *WAKey, char *WAValue, c
                        &StringConvertToCStr(File)));
 }
 
-long CALLBACK Wrapper_IniWriteSection(char *WASection, char *WAKey, char *File)
+int CALLBACK Wrapper_IniWriteSection(char *WASection, char *WAKey, char *File)
 {
     return(IniWriteSection(&StringConvertToCStr(WASection),
                            &StringConvertToCStr(WAKey),
                            &StringConvertToCStr(File)));
 }
 
-long CALLBACK Wrapper_ListBoxAddItem(HWND WAhLB, char *WALBItemText, long WALBItemIndex)
+int CALLBACK Wrapper_ListBoxAddItem(HWND WAhLB, char *WALBItemText, int WALBItemIndex)
 {
     return(ListBoxAddItem(WAhLB, &StringConvertToCStr(WALBItemText), WALBItemIndex));
 }
@@ -3630,87 +3630,87 @@ char * CALLBACK Wrapper_ListBoxGetCurrentItem(HWND WAhLB)
     return(StringCStrConvertToString(&ListBoxGetCurrentItem(WAhLB)));
 }
 
-char * CALLBACK Wrapper_ListBoxGetItem(HWND WAhLB, long WALBIndex)
+char * CALLBACK Wrapper_ListBoxGetItem(HWND WAhLB, int WALBIndex)
 {
     return(StringCStrConvertToString(&ListBoxGetItem(WAhLB, WALBIndex)));
 }
 
-long CALLBACK Wrapper_ListBoxItemExist(HWND WAhListBox, char *WACBItem)
+int CALLBACK Wrapper_ListBoxItemExist(HWND WAhListBox, char *WACBItem)
 {
     return(ListBoxItemExist(WAhListBox, &StringConvertToCStr(WACBItem)));
 }
 
-long CALLBACK Wrapper_ListBoxReplaceItem(HWND WAhLB, long WALBIndex, char *WALBNewItem)
+int CALLBACK Wrapper_ListBoxReplaceItem(HWND WAhLB, int WALBIndex, char *WALBNewItem)
 {
     return(ListBoxReplaceItem(WAhLB, WALBIndex, &StringConvertToCStr(WALBNewItem)));
 }
 
-long CALLBACK Wrapper_ListBoxReplaceSelItem(HWND WAhLB, char *WBLBNewItemText)
+int CALLBACK Wrapper_ListBoxReplaceSelItem(HWND WAhLB, char *WBLBNewItemText)
 {
     return(ListBoxReplaceSelItem(WAhLB, &StringConvertToCStr(WBLBNewItemText)));
 }
 
-long CALLBACK Wrapper_ListViewAddCol(HWND WAhListView, char *WALVColText, long WALVWidth, long WAColPosition)
+int CALLBACK Wrapper_ListViewAddCol(HWND WAhListView, char *WALVColText, int WALVWidth, int WAColPosition)
 {
     return(ListViewAddCol(WAhListView, &StringConvertToCStr(WALVColText), WALVWidth, WAColPosition));
 }
 
-long CALLBACK Wrapper_ListViewAddItem(HWND WAhListView, char *WALVItemText, long WALVItemPos, long WALVImage)
+int CALLBACK Wrapper_ListViewAddItem(HWND WAhListView, char *WALVItemText, int WALVItemPos, int WALVImage)
 {
     return(ListViewAddItem(WAhListView, &StringConvertToCStr(WALVItemText), WALVItemPos, WALVImage));
 }
 
-long CALLBACK Wrapper_ListViewFindItem(HWND WAhListView, char *WALVItemText)
+int CALLBACK Wrapper_ListViewFindItem(HWND WAhListView, char *WALVItemText)
 {
     return(ListViewFindItem(WAhListView, &StringConvertToCStr(WALVItemText)));
 }
 
-long CALLBACK Wrapper_ListViewFindSubItem(HWND WAhListView, char *WATextToFind, long WASubItemNbr, long WASearchCase)
+int CALLBACK Wrapper_ListViewFindSubItem(HWND WAhListView, char *WATextToFind, int WASubItemNbr, int WASearchCase)
 {
     return(ListViewFindSubItem(WAhListView, &StringConvertToCStr(WATextToFind), WASubItemNbr, WASearchCase));
 }
 
-char * CALLBACK Wrapper_ListViewGetEditResult(long WAlParam)
+char * CALLBACK Wrapper_ListViewGetEditResult(int WAlParam)
 {
     return(StringCStrConvertToString(&ListViewGetEditResult(WAlParam)));
 }
 
-char * CALLBACK Wrapper_ListViewGetHeaderLabel(HWND WAhListView, long WALVColNumber)
+char * CALLBACK Wrapper_ListViewGetHeaderLabel(HWND WAhListView, int WALVColNumber)
 {
     return(StringCStrConvertToString(&ListViewGetHeaderLabel(WAhListView, WALVColNumber)));
 }
 
-char * CALLBACK Wrapper_ListViewGetItemText(HWND WAhListView, long WALVItemIndex, long WALVSubItemNumber)
+char * CALLBACK Wrapper_ListViewGetItemText(HWND WAhListView, int WALVItemIndex, int WALVSubItemNumber)
 {
     return(StringCStrConvertToString(&ListViewGetItemText(WAhListView, WALVItemIndex, WALVSubItemNumber)));
 }
 
-char * CALLBACK Wrapper_ListViewGetSelItemText(HWND WAhListView, long WALVSubItemNumber)
+char * CALLBACK Wrapper_ListViewGetSelItemText(HWND WAhListView, int WALVSubItemNumber)
 {
     return(StringCStrConvertToString(&ListViewGetSelItemText(WAhListView, WALVSubItemNumber)));
 }
 
-long CALLBACK Wrapper_ListViewSetSelItemText(HWND WAhListView, char *WALVItemText, long WALVSubItemNumber)
+int CALLBACK Wrapper_ListViewSetSelItemText(HWND WAhListView, char *WALVItemText, int WALVSubItemNumber)
 {
     return(ListViewSetSelItemText(WAhListView, &StringConvertToCStr(WALVItemText), WALVSubItemNumber));
 }
 
-long CALLBACK Wrapper_ListViewSetSubItem(HWND WAhListView, char *WALVItemText, long WALVItemPos, long WALVSubItemPos)
+int CALLBACK Wrapper_ListViewSetSubItem(HWND WAhListView, char *WALVItemText, int WALVItemPos, int WALVSubItemPos)
 {
     return(ListViewSetSubItem(WAhListView, &StringConvertToCStr(WALVItemText), WALVItemPos, WALVSubItemPos));
 }
 
-char * CALLBACK Wrapper_MenuGetString(HMENU WAhMenu, long WAItemID)
+char * CALLBACK Wrapper_MenuGetString(HMENU WAhMenu, int WAItemID)
 {
     return(StringCStrConvertToString(&MenuGetString(WAhMenu, WAItemID)));
 }
 
-long CALLBACK Wrapper_RebarAddBand(HWND WAhRebar, HWND WAhChild, char *WARBText, long WARBYSize, long WAExtraStyle, long WAMinSize)
+int CALLBACK Wrapper_RebarAddBand(HWND WAhRebar, HWND WAhChild, char *WARBText, int WARBYSize, int WAExtraStyle, int WAMinSize)
 {
     return(RebarAddBand(WAhRebar, WAhChild, &StringConvertToCStr(WARBText), WARBYSize, WAExtraStyle, WAMinSize));
 }
 
-long CALLBACK Wrapper_RegistryDeleteKey(HKEY WAKeyRoot, char *WAKeyName, char *WASubKeyName, long WAKeyType)
+int CALLBACK Wrapper_RegistryDeleteKey(HKEY WAKeyRoot, char *WAKeyName, char *WASubKeyName, int WAKeyType)
 {
     return(RegistryDeleteKey(WAKeyRoot, &StringConvertToCStr(WAKeyName), &StringConvertToCStr(WASubKeyName), WAKeyType));
 }
@@ -3722,7 +3722,7 @@ char * CALLBACK Wrapper_RegistryGetKeyValue(HKEY WAKeyRoot, char *WAKeyName, cha
                                                           &StringConvertToCStr(WASubKeyRef))));
 }
 
-long CALLBACK Wrapper_RegistryUpdateKey(HKEY WAKeyRoot, char *WAKeyName, char *WASubKeyName, char *WASubKeyValue, long WAKeyType)
+int CALLBACK Wrapper_RegistryUpdateKey(HKEY WAKeyRoot, char *WAKeyName, char *WASubKeyName, char *WASubKeyValue, int WAKeyType)
 {
     return(RegistryUpdateKey(WAKeyRoot,
                              &StringConvertToCStr(WAKeyName),
@@ -3735,7 +3735,7 @@ void CALLBACK Wrapper_MiscShellAddFileToRecents(char *FileName)
     MiscShellAddFileToRecents(&StringConvertToCStr(FileName));
 }
 
-long CALLBACK Wrapper_SocketConnect(SOCKET WAhSock, LPSOCKADDR_IN WASockStruct, long WAMessage, HWND WAhWnd, char *WAIP, long WAPort, long WATimeOut)
+int CALLBACK Wrapper_SocketConnect(SOCKET WAhSock, LPSOCKADDR_IN WASockStruct, int WAMessage, HWND WAhWnd, char *WAIP, int WAPort, int WATimeOut)
 {
     return(SocketConnect(WAhSock, WASockStruct, WAMessage, WAhWnd,
                          &StringConvertToCStr(WAIP), WAPort, WATimeOut));
@@ -3746,23 +3746,23 @@ char * CALLBACK Wrapper_SocketReceiveASCIIDatas(SOCKET WAhSock)
     return(StringCStrConvertToString(&SocketReceiveASCIIDatas(WAhSock)));
 }
 
-long CALLBACK Wrapper_SocketSendASCIIDatasCR(SOCKET WAhSock, char *WABuffer)
+int CALLBACK Wrapper_SocketSendASCIIDatasCR(SOCKET WAhSock, char *WABuffer)
 {
     return(SocketSendASCIIDatasCR(WAhSock, &StringConvertToCStr(WABuffer)));
 }
 
-long CALLBACK Wrapper_StatusBarSetText(HWND WAhStatusBar, long WASBPart, long WARaiseType, char *WASBText, long WAOwnerDatas)
+int CALLBACK Wrapper_StatusBarSetText(HWND WAhStatusBar, int WASBPart, int WARaiseType, char *WASBText, int WAOwnerDatas)
 {
     return(StatusBarSetText(WAhStatusBar, WASBPart, WARaiseType, &StringConvertToCStr(WASBText), WAOwnerDatas));
 }
 
-long CALLBACK Wrapper_StringCount(char *WAMaIn_String, char *StringToCount, long WACountStart, long WACompareType)
+int CALLBACK Wrapper_StringCount(char *WAMaIn_String, char *StringToCount, int WACountStart, int WACompareType)
 {
     return(StringCount(&StringConvertToCStr(WAMaIn_String),
                        &StringConvertToCStr(StringToCount), WACountStart, WACompareType));
 }
 
-char * CALLBACK Wrapper_StringReplace(char *WAMaIn_String, char *StringToFind, char *StringToReplace, long WAReplaceStart, long WARepCount, long WACompareType)
+char * CALLBACK Wrapper_StringReplace(char *WAMaIn_String, char *StringToFind, char *StringToReplace, int WAReplaceStart, int WARepCount, int WACompareType)
 {
     return(StringCStrConvertToString(&StringReplace(&StringConvertToCStr(WAMaIn_String),
                                                     &StringConvertToCStr(StringToFind),
@@ -3770,133 +3770,133 @@ char * CALLBACK Wrapper_StringReplace(char *WAMaIn_String, char *StringToFind, c
                                                     WAReplaceStart, WARepCount, WACompareType)));
 }
 
-char * CALLBACK Wrapper_StringGetSplitElement(char *WAStrFromSplit, long *WASplitMem, long WAElement)
+char * CALLBACK Wrapper_StringGetSplitElement(char *WAStrFromSplit, int *WASplitMem, int WAElement)
 {
     return(StringCStrConvertToString(&StringGetSplitElement(&StringConvertToCStr(WAStrFromSplit), WASplitMem, WAElement)));
 }
 
-char * CALLBACK Wrapper_StringHex16(long WANumber)
+char * CALLBACK Wrapper_StringHex16(int WANumber)
 {
     return(StringCStrConvertToString(&StringHex16(WANumber)));
 }
 
-char * CALLBACK Wrapper_StringHex32(long WANumber)
+char * CALLBACK Wrapper_StringHex32(int WANumber)
 {
     return(StringCStrConvertToString(&StringHex32(WANumber)));
 }
 
-char * CALLBACK Wrapper_StringHex8(long WANumber)
+char * CALLBACK Wrapper_StringHex8(int WANumber)
 {
     return(StringCStrConvertToString(&StringHex8(WANumber)));
 }
 
-long CALLBACK Wrapper_StringIsAlphaChar(char *WAALetter)
+int CALLBACK Wrapper_StringIsAlphaChar(char *WAALetter)
 {
     return(StringIsAlphaChar(&StringConvertToCStr(WAALetter)));
 }
 
-long CALLBACK Wrapper_StringIsArobasChar(char *WAPLetter)
+int CALLBACK Wrapper_StringIsArobasChar(char *WAPLetter)
 {
     return(StringIsArobasChar(&StringConvertToCStr(WAPLetter)));
 }
 
-long CALLBACK Wrapper_StringIsSpaceChar(char *WAPLetter)
+int CALLBACK Wrapper_StringIsSpaceChar(char *WAPLetter)
 {
     return(StringIsSpaceChar(&StringConvertToCStr(WAPLetter)));
 }
 
-long CALLBACK Wrapper_StringIsBlankChar(char *WABLetter)
+int CALLBACK Wrapper_StringIsBlankChar(char *WABLetter)
 {
     return(StringIsBlankChar(&StringConvertToCStr(WABLetter)));
 }
 
-long CALLBACK Wrapper_StringIsDecimal(char *WADecText, long WAMaxLen)
+int CALLBACK Wrapper_StringIsDecimal(char *WADecText, int WAMaxLen)
 {
     return(StringIsDecimal(&StringConvertToCStr(WADecText), WAMaxLen));
 }
 
-long CALLBACK Wrapper_StringIsDigitChar(char *WADLetter)
+int CALLBACK Wrapper_StringIsDigitChar(char *WADLetter)
 {
     return(StringIsDigitChar(&StringConvertToCStr(WADLetter)));
 }
 
-long CALLBACK Wrapper_StringIsDotChar(char *WAPLetter)
+int CALLBACK Wrapper_StringIsDotChar(char *WAPLetter)
 {
     return(StringIsDotChar(&StringConvertToCStr(WAPLetter)));
 }
 
-long CALLBACK Wrapper_StringIsCommaChar(char *WAPLetter)
+int CALLBACK Wrapper_StringIsCommaChar(char *WAPLetter)
 {
     return(StringIsCommaChar(&StringConvertToCStr(WAPLetter)));
 }
 
-long CALLBACK Wrapper_StringIsQuoteChar(char *WAPLetter)
+int CALLBACK Wrapper_StringIsQuoteChar(char *WAPLetter)
 {
     return(StringIsQuoteChar(&StringConvertToCStr(WAPLetter)));
 }
 
-long CALLBACK Wrapper_StringIsEOL(char *WAEOLetter)
+int CALLBACK Wrapper_StringIsEOL(char *WAEOLetter)
 {
     return(StringIsEOL(&StringConvertToCStr(WAEOLetter)));
 }
 
-long CALLBACK Wrapper_StringIsHexaChar(char *WAALetter)
+int CALLBACK Wrapper_StringIsHexaChar(char *WAALetter)
 {
     return(StringIsHexaChar(&StringConvertToCStr(WAALetter)));
 }
 
-long CALLBACK Wrapper_StringIsHexaDecimal(char *WAHexaText)
+int CALLBACK Wrapper_StringIsHexaDecimal(char *WAHexaText)
 {
     return(StringIsHexaDecimal(&StringConvertToCStr(WAHexaText)));
 }
 
-long CALLBACK Wrapper_StringIsLabel(char *WAAsmText, int Allow_Space)
+int CALLBACK Wrapper_StringIsLabel(char *WAAsmText, int Allow_Space)
 {
     return(StringIsLabel(&StringConvertToCStr(WAAsmText), Allow_Space));
 }
 
-long CALLBACK Wrapper_StringIsLabelChar(char *WAVCLetter)
+int CALLBACK Wrapper_StringIsLabelChar(char *WAVCLetter)
 {
     return(StringIsLabelChar(&StringConvertToCStr(WAVCLetter)));
 }
 
-long CALLBACK Wrapper_StringIsOpenBracketChar(char *WAOLetter)
+int CALLBACK Wrapper_StringIsOpenBracketChar(char *WAOLetter)
 {
     return(StringIsOpenBracketChar(&StringConvertToCStr(WAOLetter)));
 }
 
-long CALLBACK Wrapper_StringIsUnderLineChar(char *WAULetter)
+int CALLBACK Wrapper_StringIsUnderLineChar(char *WAULetter)
 {
     return(StringIsUnderLineChar(&StringConvertToCStr(WAULetter)));
 }
 
-char * CALLBACK Wrapper_StringJoin(char *WAStrFromSplit, long *WASplitMem, char *WAJoIn_String, long WAFirstElement, long WAElementLimit)
+char * CALLBACK Wrapper_StringJoin(char *WAStrFromSplit, int *WASplitMem, char *WAJoIn_String, int WAFirstElement, int WAElementLimit)
 {
     return(StringCStrConvertToString(&StringJoin(&StringConvertToCStr(WAStrFromSplit), WASplitMem,
                                                  &StringConvertToCStr(WAJoIn_String), WAFirstElement, WAElementLimit)));
 }
 
-char * CALLBACK Wrapper_StringNumberComplement(long WANbr, long WAComplement)
+char * CALLBACK Wrapper_StringNumberComplement(int WANbr, int WAComplement)
 {
     return(StringCStrConvertToString(&StringNumberComplement(WANbr, WAComplement)));
 }
 
-char * CALLBACK Wrapper_StringHexNumberComplement(long WANbr, long WAComplement)
+char * CALLBACK Wrapper_StringHexNumberComplement(int WANbr, int WAComplement)
 {
     return(StringCStrConvertToString(&StringHexNumberComplement(WANbr, WAComplement)));
 }
 
-char * CALLBACK Wrapper_StringOctNumberComplement(long WANbr, long WAComplement)
+char * CALLBACK Wrapper_StringOctNumberComplement(int WANbr, int WAComplement)
 {
     return(StringCStrConvertToString(&StringOctNumberComplement(WANbr, WAComplement)));
 }
 
-char * CALLBACK Wrapper_StringBinNumberComplement(long WANbr, long WAComplement)
+char * CALLBACK Wrapper_StringBinNumberComplement(int WANbr, int WAComplement)
 {
     return(StringCStrConvertToString(&StringBinNumberComplement(WANbr, WAComplement)));
 }
 
-long * CALLBACK Wrapper_StringSplit(char *WAStrToSplit, char *WAStrSplitter)
+int * CALLBACK Wrapper_StringSplit(char *WAStrToSplit, char *WAStrSplitter)
 {
     return(StringSplit(&StringConvertToCStr(WAStrToSplit),
                        &StringConvertToCStr(WAStrSplitter)));
@@ -3908,22 +3908,22 @@ char * CALLBACK Wrapper_StringCat(char *String1, char *String2)
                                                 &StringConvertToCStr(String2))));
 }
 
-char * CALLBACK Wrapper_StringDecToString(long WADecimalNbr)
+char * CALLBACK Wrapper_StringDecToString(int WADecimalNbr)
 {
     return(StringCStrConvertToString(&StringDecToString(WADecimalNbr)));
 }
 
-long CALLBACK Wrapper_StringStringToDec(char *WADecString)
+int CALLBACK Wrapper_StringStringToDec(char *WADecString)
 {
     return(StringStringToDec(&StringConvertToCStr(WADecString)));
 }
 
-long CALLBACK Wrapper_StringStringToHex(char *WAHexString)
+int CALLBACK Wrapper_StringStringToHex(char *WAHexString)
 {
     return(StringStringToHex(&StringConvertToCStr(WAHexString)));
 }
 
-long CALLBACK Wrapper_SysTabAddItem(HWND WAhTab, char *WATabText, long WATabIndex, long WAImgIndex)
+int CALLBACK Wrapper_SysTabAddItem(HWND WAhTab, char *WATabText, int WATabIndex, int WAImgIndex)
 {
     return(SysTabAddItem(WAhTab, &StringConvertToCStr(WATabText), WATabIndex, WAImgIndex));
 }
@@ -3938,23 +3938,23 @@ char * CALLBACK Wrapper_TextBoxGetPasswordChar(HWND WAhTextBox)
     return(StringCStrConvertToString(&TextBoxGetPasswordChar(WAhTextBox)));
 }
 
-long CALLBACK Wrapper_TextBoxSetPasswordChar(HWND WAhTextBox, char *PassChar)
+int CALLBACK Wrapper_TextBoxSetPasswordChar(HWND WAhTextBox, char *PassChar)
 {
     return(TextBoxSetPasswordChar(WAhTextBox, &StringConvertToCStr(PassChar)));
 }
 
-long CALLBACK Wrapper_ToolBarAddButton(HWND WAhToolbar, char *ButtonText, long WATBButtonID, long WAImgIndex, long ButtonStyle, long ButtonState, long WANoImage)
+int CALLBACK Wrapper_ToolBarAddButton(HWND WAhToolbar, char *ButtonText, int WATBButtonID, int WAImgIndex, int ButtonStyle, int ButtonState, int WANoImage)
 {
     return(ToolBarAddButton(WAhToolbar, &StringConvertToCStr(ButtonText),
                             WATBButtonID, WAImgIndex, ButtonStyle, ButtonState, WANoImage));
 }
 
-void CALLBACK Wrapper_ToolBarDisplayToolTip(char *WATextToShow, long WAlParam)
+void CALLBACK Wrapper_ToolBarDisplayToolTip(char *WATextToShow, int WAlParam)
 {
     ToolBarDisplayToolTip(&StringConvertToCStr(WATextToShow), WAlParam);
 }
 
-HTREEITEM CALLBACK Wrapper_TreeViewAddItem(HWND WAhTreeView, char *WATVItemText, HTREEITEM WATVParent, HTREEITEM WATVChildPos, long WATVImage, long WATVSelImage, long WAExtraStyle, long WARefreshParentAfterAdd)
+HTREEITEM CALLBACK Wrapper_TreeViewAddItem(HWND WAhTreeView, char *WATVItemText, HTREEITEM WATVParent, HTREEITEM WATVChildPos, int WATVImage, int WATVSelImage, int WAExtraStyle, int WARefreshParentAfterAdd)
 {
     return(TreeViewAddItem(WAhTreeView, &StringConvertToCStr(WATVItemText),
                            WATVParent, WATVChildPos, WATVImage, WATVSelImage, WAExtraStyle, WARefreshParentAfterAdd));
@@ -3965,27 +3965,27 @@ char * CALLBACK Wrapper_TreeViewGetItemText(HWND WAhTreeView, HTREEITEM WAhItem)
     return(StringCStrConvertToString(&TreeViewGetItemText(WAhTreeView, WAhItem)));
 }
 
-long CALLBACK Wrapper_TreeViewSearchChildPartialText(HWND WAhTreeView, HTREEITEM WAhNode, char *WAItemText)
+int CALLBACK Wrapper_TreeViewSearchChildPartialText(HWND WAhTreeView, HTREEITEM WAhNode, char *WAItemText)
 {
     return(TreeViewSearchChildPartialText(WAhTreeView, WAhNode, &StringConvertToCStr(WAItemText)));
 }
 
-long CALLBACK Wrapper_TreeViewSearchItemText(HWND WAhTreeView, HTREEITEM WAhNode, char *WAItemText)
+int CALLBACK Wrapper_TreeViewSearchItemText(HWND WAhTreeView, HTREEITEM WAhNode, char *WAItemText)
 {
     return(TreeViewSearchItemText(WAhTreeView, WAhNode, &StringConvertToCStr(WAItemText)));
 }
 
-long CALLBACK Wrapper_TreeViewSetItemText(HWND WAhTreeView, HTREEITEM WAhItem, char *WAItemText)
+int CALLBACK Wrapper_TreeViewSetItemText(HWND WAhTreeView, HTREEITEM WAhItem, char *WAItemText)
 {
     return(TreeViewSetItemText(WAhTreeView, WAhItem, &StringConvertToCStr(WAItemText)));
 }
 
-char * CALLBACK StringLeft(char *String, long Dat)
+char * CALLBACK StringLeft(char *String, int Dat)
 {
     return(StringCStrConvertToString(&StringConvertToCStr(String).Left(Dat)));
 }
 
-char * CALLBACK StringRight(char *String, long Dat)
+char * CALLBACK StringRight(char *String, int Dat)
 {
     return(StringCStrConvertToString(&StringConvertToCStr(String).Right(Dat)));
 }
@@ -4005,12 +4005,12 @@ char * CALLBACK StringRTrim(char *String)
     return(StringCStrConvertToString(&StringConvertToCStr(String).R_Trim()));
 }
 
-long CALLBACK StringInStr(char *String, long Start, char *WASearchString, long CompType)
+int CALLBACK StringInStr(char *String, int Start, char *WASearchString, int CompType)
 {
     return(StringConvertToCStr(String).In_Str(Start, WASearchString, CompType));
 }
 
-char * CALLBACK StringMid(char *String, long Start, long Len)
+char * CALLBACK StringMid(char *String, int Start, int Len)
 {
     return(StringCStrConvertToString(&StringConvertToCStr(String).Mid(Start, Len)));
 }
@@ -4030,25 +4030,25 @@ char * CALLBACK StringReverse(char *String)
     return(StringCStrConvertToString(&StringConvertToCStr(String).Str_Reverse()));
 }
 
-char * CALLBACK StringSpace(long Len)
+char * CALLBACK StringSpace(int Len)
 {
     CStr BufString;
     return(StringCStrConvertToString(&BufString.Space(Len)));
 }
 
-char * CALLBACK StringString(long Len, long Dat)
+char * CALLBACK StringString(int Len, int Dat)
 {
     CStr BufString;
     return(StringCStrConvertToString(&BufString.String(Len, Dat)));
 }
 
-long CALLBACK StringIsNumeric(char *String)
+int CALLBACK StringIsNumeric(char *String)
 {
     return(StringConvertToCStr(String).Is_Numeric());
 }
 
 // Future extensions
-long CALLBACK MiscObtainExtendedFunctions(void)
+int CALLBACK MiscObtainExtendedFunctions(void)
 {
     return(0);
 }
@@ -4058,7 +4058,7 @@ HWND CALLBACK Wrapper_CreateDockingBox(char *Title, WNDPROC WindowProc)
     return(CreateDockingBox(&StringConvertToCStr(Title), WindowProc, hMDIform.hDock, MainIniFile.Get_String()));
 }
 
-long CALLBACK Wrapper_DockingBoxWasVisible(char *DockName)
+int CALLBACK Wrapper_DockingBoxWasVisible(char *DockName)
 {
     return(DockingBoxWasVisible(&StringConvertToCStr(DockName), MainIniFile));
 }
@@ -4127,7 +4127,7 @@ void CALLBACK CustChildWinInitProc(HWND hWnd)
     ControlSetText(hWnd, CurCustChildTitle);
     CurrentForm = hWnd;
     // Now we can set the pointer to the structure
-    SetWindowLong(hWnd, GWL_USERDATA, (long) NewChildMem);
+    SetWindowLong(hWnd, GWL_USERDATA, (int) NewChildMem);
     NbForms++;
     SendMessage(hMDIform.hClient, CHILD_MSG_CREATED, ICON_WINDOWLOCK, (LPARAM) hWnd);
     // Run user init now
@@ -4176,19 +4176,19 @@ LRESULT CALLBACK CustChildWinProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lP
             delete ChildStruct->Language;
             delete ChildStruct->oldAPIFnc;
             delete ChildStruct->oldAPILineFnc;
-            FreeMem((long) ChildStruct->FileDateOpen);
+            FreeMem((int) ChildStruct->FileDateOpen);
             // Free the child structure
             FreeMem(GetWindowLong(hWnd, GWL_USERDATA));
             // Put a fictive structure for following messages
             // (Re-use global one since it never changes)
-            SetWindowLong(hWnd, GWL_USERDATA, (long) &ChildStructBack);
+            SetWindowLong(hWnd, GWL_USERDATA, (int) &ChildStructBack);
             // (User callback called above)
             return(DefMDIChildProc(hWnd, uMsg, wParam, lParam));
         case WM_DESTROY:
             NbForms--;
             if(NbForms == 0) ClearStatusBarParts();
             // Notify the parent
-            SendMessage(hMDIform.hClient, CHILD_MSG_DESTROYED, 0, (long) hWnd);
+            SendMessage(hMDIform.hClient, CHILD_MSG_DESTROYED, 0, (int) hWnd);
             return(0);
     }
     ChildStruct = LoadStructure(hWnd);
@@ -4201,7 +4201,7 @@ LRESULT CALLBACK CustChildWinProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lP
 
 // -----------------------------------------------------------------------
 // Attach a codemax control to a child window
-HWND CALLBACK WAMMCreateCodeMax(long Left, long Top, long Width, long Height, HWND hWnd, void (CALLBACK *CodeMaxPropertiesHook)(HWND))
+HWND CALLBACK WAMMCreateCodeMax(int Left, int Top, int Width, int Height, HWND hWnd, void (CALLBACK *CodeMaxPropertiesHook)(HWND))
 {
     HWND hCodeMax;
     

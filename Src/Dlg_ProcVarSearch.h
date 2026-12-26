@@ -47,15 +47,15 @@ extern HWND FRMProcVarSearchRadioProc;
 extern HWND FRMProcVarSearchRadioVar;
 extern HWND FRMProcVarSearchFileLabel;
 extern HWND FRMProcVarSearchhwnd;
-extern long FRMProcSearchInCalc;
-extern long FRMProcSearchStopCalc;
+extern int FRMProcSearchInCalc;
+extern int FRMProcSearchStopCalc;
 extern CStr FRMProcSearchCommChar;
 extern CStr FRMProcSearchSearchWord;
 
-extern long FRMProcVarSearchRadioVPValue;
-extern long FRMProcVarSearchChkIncludesValue;
-extern long FRMProcVarSearchChkCaseSensValue;
-extern long FRMProcVarSearchChkRawValue;
+extern int FRMProcVarSearchRadioVPValue;
+extern int FRMProcVarSearchChkIncludesValue;
+extern int FRMProcVarSearchChkCaseSensValue;
+extern int FRMProcVarSearchChkRawValue;
 extern WIN32_FIND_DATA ProcFindIncludeDat;
 
 // -----------------------------------------------------------------------

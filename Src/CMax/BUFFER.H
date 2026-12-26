@@ -169,7 +169,7 @@ public:
 	BOOL NormalizeCase() const { return m_bNormalizeCase; }
 	__forceinline void EnableNormalizeCase( BOOL bEnable ) { m_bNormalizeCase = bEnable; }
 
-	__forceinline void SetTokenCallBack( long CallBackRoutine ) { TokenCallBack = CallBackRoutine; }
+	__forceinline void SetTokenCallBack( int CallBackRoutine ) { TokenCallBack = CallBackRoutine; }
 
 	// misc
 	BOOL PASCAL SetLanguage( CM_LANGUAGE *pLang );
@@ -370,7 +370,7 @@ private:
 	BUFFERCALLBACKFN *m_pfnCallback;
 	LPARAM m_lParam;
 	CEdit *m_pCtrl;
-	long TokenCallBack;
+	int TokenCallBack;
 };
 
 class CLineParser

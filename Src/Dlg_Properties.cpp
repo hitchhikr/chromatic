@@ -311,14 +311,14 @@ COLORREF Orig_Prof_ColorFValue;
 COLORREF Orig_Prof_ColorGValue;
 COLORREF Orig_Prof_ColorHValue;
 
-long Prof_ItalicComment;
-long Prof_Luminosity;
+int Prof_ItalicComment;
+int Prof_Luminosity;
 
-long FRMPropertiesFirstTab;
+int FRMPropertiesFirstTab;
 
 CM_RANGE LineRange;
 CStr NewAccountName;
-long FRMPropertiesInFtpCreation;
+int FRMPropertiesInFtpCreation;
 
 CStr PrefsGenProg;
 CStr PrefsGenCmd;
@@ -372,7 +372,7 @@ int CALLBACK FRMPropertiesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
     PAINTSTRUCT CreatePs;
     int i = 0;
     CStr BufString;
-    long LbOldIdx = 0;
+    int LbOldIdx = 0;
     CStr Name;
     CStr Extensions;
     CStr Name1;
@@ -417,6 +417,7 @@ int CALLBACK FRMPropertiesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
             SysTabSetCurrentItem(FRMPropertiesSysTab, FRMPropertiesFirstTab);
             FRMPropertiesChangeCurrentTab();
             FreezeTimer = 1;
+			SetWindowMode(hwndDlg);
             return(1);
         case WM_SIZE:
             ListBoxSetHorzScrollWidth(FRMPropertiesLbFileExt, ControlWidth(FRMPropertiesLbFileExt) * 2);
@@ -1204,9 +1205,9 @@ void FillProperties(void)
     int i = 0;
 
     FRMPropertiesRetVal = IniReadKey("Layout", "AutoSaveDelay", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) ComboBoxSetIndex(FRMPropertiesCbSave, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) ComboBoxSetIndex(FRMPropertiesCbSave, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "VerboseSave", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkVerbose, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkVerbose, FRMPropertiesRetVal.Get_Int());
     ControlSetText(FRMPropertiesTxtROOTDIR, IniReadKey("Dirs", DirsRepl[DIR_ROOT], MainIniFile));
     ControlSetText(FRMPropertiesTxtBINDIR, IniReadKey("Dirs", DirsRepl[DIR_BIN], MainIniFile));
     ControlSetText(FRMPropertiesTxtINCLUDEDIR, IniReadKey("Dirs", DirsRepl[DIR_INCLUDE], MainIniFile));
@@ -1214,7 +1215,7 @@ void FillProperties(void)
     ControlSetText(FRMPropertiesTxtHELPDIR, IniReadKey("Dirs", DirsRepl[DIR_HELP], MainIniFile));
     ControlSetText(FRMPropertiesTxtPROJECTSDIR, IniReadKey("Dirs", DirsRepl[DIR_PROJECTS], MainIniFile));
     FRMPropertiesRetVal = IniReadKey("Layout", "LinesStyle", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) ComboBoxSetIndex(FRMPropertiesCbLines, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) ComboBoxSetIndex(FRMPropertiesCbLines, FRMPropertiesRetVal.Get_Int());
     ControlSetText(FRMPropertiesTxtLines, "0");
     FRMPropertiesRetVal = IniReadKey("Layout", "LinesStart", MainIniFile);
     if(FRMPropertiesRetVal.Len() != 0) ControlSetText(FRMPropertiesTxtLines, FRMPropertiesRetVal);
@@ -1326,67 +1327,67 @@ void FillProperties(void)
     Prof_ColorHValue = ColorBoxGetColor(FRMPropertiesColExtraHighLight3);
     Orig_Prof_ColorHValue = Prof_ColorHValue;
     FRMPropertiesRetVal = IniReadKey("Layout", "CommentItalic", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkItalic, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkItalic, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "Margin", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkLeftMargin, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkLeftMargin, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "WhiteSpace", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkWhiteSpaces, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkWhiteSpaces, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "HighLight", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkHighlightLine, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkHighlightLine, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "WordWrap", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkCursorwrap, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkCursorwrap, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "Syntax", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkSyntaxHighlighting, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkSyntaxHighlighting, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "IndentScope", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkLanguageScopeIndent, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkLanguageScopeIndent, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "EnDragDrop", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkTextDragAndDrop, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkTextDragAndDrop, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "APIToolTip", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkWinAPITooltipInfos, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkWinAPITooltipInfos, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "SmoothScrolling", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkSmoothScrolling, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkSmoothScrolling, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "LineToolTip", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkLineNumberTooltip, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkLineNumberTooltip, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "FollowScrolling", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkCaretAlwaysVisible, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkCaretAlwaysVisible, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "ExpandTabs", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkTabsToSpaces, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkTabsToSpaces, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "AutoCorrect", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkAutoCorrectKeywords, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkAutoCorrectKeywords, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "HorizSplit", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkHorizontalSplitter, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkHorizontalSplitter, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "DetectChange", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkDetectChange, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkDetectChange, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "RememberState", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkRememberState, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkRememberState, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "AutoConvUNIX", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkUNIX, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkUNIX, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "AutoZoomFiles", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkAutoZoom, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkAutoZoom, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "OutputDates", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkOutputDates, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkOutputDates, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "AutoSave", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkSaveAll, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkSaveAll, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "Multiple", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkMultiplesInst, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkMultiplesInst, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "Remember", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkRemember, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkRemember, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "CreateBak", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkBakFiles, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkBakFiles, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "DecorateBak", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkDecorateBak, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkDecorateBak, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "AcceptFiles", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkAcceptFiles, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkAcceptFiles, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "AutoMax", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkAutoMax, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkAutoMax, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "AutoClear", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkAutoClean, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkAutoClean, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "UseSysTray", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkMinimize, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkMinimize, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "AlwaysOnTop", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkOnTop, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkOnTop, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "SaveBookmarks", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkSaveBk, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkSaveBk, FRMPropertiesRetVal.Get_Int());
     ControlSetText(FRMPropertiesTxtBackupDir, IniReadKey("Layout", "BackupDir", MainIniFile));
     SetBackupEn();
     FRMPropertiesRetVal = IniReadKey("Layout", "Recent", MainIniFile);
@@ -1424,30 +1425,30 @@ void FillProperties(void)
     ControlSetText(FRMPropertiesTxtDDK, IniReadKey("Layout", "DDKHelp", MainIniFile));
     ControlSetText(FRMPropertiesTxtDirectXSDK, IniReadKey("Layout", "DirectXSDKHelp", MainIniFile));
     FRMPropertiesRetVal = IniReadKey("Layout", "TVToolTips", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkTVTool, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkTVTool, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "WinRecent", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkRecentDoc, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkRecentDoc, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "SilentAuto", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkAutoOut, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkAutoOut, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "UseFileDir", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkUseFileDir, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkUseFileDir, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "NewWindowOnDrop", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkCreateDrop, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkCreateDrop, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "SaveProjectState", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkSaveProjectState, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkSaveProjectState, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "ConfirmBeforeExit", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkConfirmBeforeExit, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkConfirmBeforeExit, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "SaveFontWhenExiting", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkSaveFontWhenExiting, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkSaveFontWhenExiting, FRMPropertiesRetVal.Get_Int());
     // Load building steps
     FRMPropertiesRetVal = IniReadKey("Layout", "StepRes", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) ListViewSetItemCheckbox(FRMStepListView, 0, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) ListViewSetItemCheckbox(FRMStepListView, 0, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "StepAsm", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) ListViewSetItemCheckbox(FRMStepListView, 1, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) ListViewSetItemCheckbox(FRMStepListView, 1, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "StepLink", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) ListViewSetItemCheckbox(FRMStepListView, 2, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) ListViewSetItemCheckbox(FRMStepListView, 2, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "StepClean", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) ListViewSetItemCheckbox(FRMStepListView, 3, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) ListViewSetItemCheckbox(FRMStepListView, 3, FRMPropertiesRetVal.Get_Int());
     // Load prototypes generator datas
     PrefsGenProg = IniReadKey("Layout", "GenProto", MainIniFile);
     PrefsGenCmd = IniReadKey("Layout", "GenCmd", MainIniFile);
@@ -1456,17 +1457,17 @@ void FillProperties(void)
     ControlSetText(FRMPropertiesTxtGenSource, PrefsGenCmd);
     ControlSetText(FRMPropertiesTxtGenDest, PrefsGenDest);
     FRMPropertiesRetVal = IniReadKey("Layout", "UseDbFnc", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkUseFncDB, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkUseFncDB, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "UseDbConst", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkUseConstDB, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkUseConstDB, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "DbLinesNumbers", MainIniFile);
     // Put a default value (6 lines)
     if(FRMPropertiesRetVal.Len() == 0) FRMPropertiesRetVal = "6";
     ControlSetText(FRMPropertiesTxtAPILines, FRMPropertiesRetVal);
     FRMPropertiesRetVal = IniReadKey("Layout", "ShowSplash", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkShowSplash, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkShowSplash, FRMPropertiesRetVal.Get_Int());
     FRMPropertiesRetVal = IniReadKey("Layout", "TVSingle", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkTVSingle, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkTVSingle, FRMPropertiesRetVal.Get_Int());
 }
 
 // -----------------------------------------------------------------------
@@ -1487,8 +1488,8 @@ void SavePrefs(void)
     int i = 0;
     int k = 0;
     CStr TmpSkinName;
-    long SkinValue = 0;
-    long RadioValue = 0;
+    int SkinValue = 0;
+    int RadioValue = 0;
     CStr TextBoxValue;
     CStr TmpBakDir;
     CStr TmpHelpWinAPI;
@@ -1505,7 +1506,7 @@ void SavePrefs(void)
         if(FRMPropertiesRetVal.Len()  == 0) break;
         IniDeleteKey("Extensions", "Ext" + (CStr) StringNumberComplement(i, 3).Get_String(), MainIniFile);
     }
-    for(i = 0; i <= (long) ListBoxCount(FRMPropertiesLbFileExt) - 1; i++)
+    for(i = 0; i <= (int) ListBoxCount(FRMPropertiesLbFileExt) - 1; i++)
     {
         RegisteredExts.Add(ListBoxGetItem(FRMPropertiesLbFileExt, i).Get_String());
         IniWriteKey("Extensions", "Ext" + (CStr) StringNumberComplement(i, 3).Get_String(), RegisteredExts.Get(i)->Content, MainIniFile);
@@ -1571,7 +1572,7 @@ void SavePrefs(void)
     LnStyle = ComboBoxGetIndex(FRMPropertiesCbLines);
     if(ControlGetText(FRMPropertiesTxtLines).Len() == 0) ControlSetText(FRMPropertiesTxtLines, "0");
     IniWriteKey("Layout", "LinesStart", ControlGetText(FRMPropertiesTxtLines), MainIniFile);
-    LnStart = ControlGetText(FRMPropertiesTxtLines).Get_Long();
+    LnStart = ControlGetText(FRMPropertiesTxtLines).Get_Int();
 
     // Font
 	SaveFont();
@@ -1579,13 +1580,13 @@ void SavePrefs(void)
     // Other
     if(ControlGetText(FRMPropertiesTabulations).Len() == 0) ControlSetText(FRMPropertiesTabulations, "8");
     IniWriteKey("Layout", "Tabs", ControlGetText(FRMPropertiesTabulations), MainIniFile);
-    Tabulations = ControlGetText(FRMPropertiesTabulations).Get_Long();
+    Tabulations = ControlGetText(FRMPropertiesTabulations).Get_Int();
     if(ControlGetText(FRMPropertiesRecentFiles).Len() == 0) ControlSetText(FRMPropertiesRecentFiles, "12");
     IniWriteKey("Layout", "Recent", ControlGetText(FRMPropertiesRecentFiles), MainIniFile);
-    MaxRecent = ControlGetText(FRMPropertiesRecentFiles).Get_Long();
+    MaxRecent = ControlGetText(FRMPropertiesRecentFiles).Get_Int();
     if(ControlGetText(FRMPropertiesRecentProjects).Len() == 0) ControlSetText(FRMPropertiesRecentProjects, "5");
     IniWriteKey("Layout", "RecentPrj", ControlGetText(FRMPropertiesRecentProjects), MainIniFile);
-    MaxRecentPrj = ControlGetText(FRMPropertiesRecentProjects).Get_Long();
+    MaxRecentPrj = ControlGetText(FRMPropertiesRecentProjects).Get_Int();
 
     // AutoSave delay
     IniWriteKey("Layout", "AutoSaveDelay", ComboBoxGetIndex(FRMPropertiesCbSave), MainIniFile);
@@ -1594,7 +1595,7 @@ void SavePrefs(void)
     if(CheckBoxGetState(FRMPropertiesChkVerbose) == 0) VerboseSave = 0;
     else VerboseSave = 1;
     FRMPropertiesRetVal = IniReadKey("Layout", "VerboseSave", MainIniFile);
-    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkVerbose, FRMPropertiesRetVal.Get_Long());
+    if(FRMPropertiesRetVal.Len() != 0) CheckBoxSetState(FRMPropertiesChkVerbose, FRMPropertiesRetVal.Get_Int());
     
     // General
     IniWriteKey("Layout", "AutoSave", CheckBoxGetState(FRMPropertiesChkSaveAll), MainIniFile);
@@ -1641,7 +1642,7 @@ void SavePrefs(void)
     // Number of lines in API fncs/constants popup list
     if(ControlGetText(FRMPropertiesTxtAPILines).Len() == 0) ControlSetText(FRMPropertiesTxtAPILines, "1");
     IniWriteKey("Layout", "DbLinesNumbers", ControlGetText(FRMPropertiesTxtAPILines), MainIniFile);
-    DbLinesNumbers = ControlGetText(FRMPropertiesTxtAPILines).Get_Long();
+    DbLinesNumbers = ControlGetText(FRMPropertiesTxtAPILines).Get_Int();
     
     IniWriteKey("Layout", "TVToolTips", CheckBoxGetState(FRMPropertiesChkTVTool), MainIniFile);
     // Refresh the treeview's tooltips
@@ -1812,7 +1813,7 @@ void SavePrefs(void)
         }
         else if(BufString == "LISTC")
         {
-            for(k = 0; k <= (long) ListViewItemCount(PrgSkinControls.Get(i)->Content); k++)
+            for(k = 0; k <= (int) ListViewItemCount(PrgSkinControls.Get(i)->Content); k++)
             {
                 BufString = PrgSkinControlsDest.Get(i)->Content;
                 BufString = BufString + (CStr) StringNumberComplement(k, 3).Get_String();
@@ -1826,7 +1827,7 @@ void SavePrefs(void)
             {
                 BufString = PrgSkinControlsDest.Get(i)->Content;
                 BufString = BufString.Mid(9);
-                RadioValue = BufString.Get_Long();
+                RadioValue = BufString.Get_Int();
                 BufString = PrgSkinControlsDest.Get(i)->Content;
                 BufString = BufString.Left(8);
                 IniWriteKey("CURRENT", BufString, RadioValue, TmpSkinName);
@@ -2139,7 +2140,7 @@ void BuildPreview(HWND hwnd)
     if(CheckBoxGetState(FRMPropertiesChkHighlightLine) != 0) CM_SetHighlightedLine(hwnd, FRMPropertiesGetCurrentLineNumber(hwnd));
     else CM_SetHighlightedLine(hwnd, -1);
     if(ControlGetText(FRMPropertiesTabulations).Len() == 0) CM_SetTabSize(hwnd, 8);
-    else CM_SetTabSize(hwnd, ControlGetText(FRMPropertiesTabulations).Get_Long());
+    else CM_SetTabSize(hwnd, ControlGetText(FRMPropertiesTabulations).Get_Int());
     switch(CheckBoxGetState(FRMPropertiesChkLanguageScopeIndent))
     {
         case 0:
@@ -2374,7 +2375,7 @@ void LoadColorsProfile(CStr ProfileName)
 
     RetValProf = IniReadKey(ProfileName, "ItalicComment", ColorsIniFile);
     if(RetValProf.Len() == 0) goto ProfileCorrupted;
-    Prof_ItalicComment = RetValProf.Get_Long();
+    Prof_ItalicComment = RetValProf.Get_Int();
 
     // Handle new profile keys
     RetColProf = IniReadKey(ProfileName, "ColorFValue", ColorsIniFile);
@@ -2418,11 +2419,11 @@ ProfileCorrupted:
 
 // -----------------------------------------------------------------------
 // Save profiles datas
-long SaveColorsProfile(CStr ProfileName)
+int SaveColorsProfile(CStr ProfileName)
 {
     CStr ProfNameToRegister;
     int i = 0;
-    long NoReg = 0;
+    int NoReg = 0;
     CStr UProfName;
     CStr BufString;
 
@@ -2501,7 +2502,7 @@ void SetLines(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Retrieve current line number
-long FRMPropertiesGetCurrentLineNumber(HWND hwnd)
+int FRMPropertiesGetCurrentLineNumber(HWND hwnd)
 {
     CM_GetSel(hwnd, &LineRange, 1);
     return(LineRange.posStart.nLine);
@@ -2636,7 +2637,7 @@ LRESULT CALLBACK FRMPropertiesFrameCodeMax(HWND hWnd, UINT uMsg, WPARAM wParam, 
                     if(CheckBoxGetState(FRMPropertiesChkHighlightLine) == 1)
                     {
                         LoadCurrentSel(FRMPropertiesCodeMax);
-                        if(CodeMaxCurRange.posStart.nLine != (long) CM_GetHighlightedLine(FRMPropertiesCodeMax)) CM_SetHighlightedLine(FRMPropertiesCodeMax, CodeMaxCurRange.posStart.nLine);
+                        if(CodeMaxCurRange.posStart.nLine != (int) CM_GetHighlightedLine(FRMPropertiesCodeMax)) CM_SetHighlightedLine(FRMPropertiesCodeMax, CodeMaxCurRange.posStart.nLine);
                     }
                     break;
                 case CMN_VSCROLL:
@@ -2693,8 +2694,8 @@ LRESULT CALLBACK FRMPropertiesFrameMain(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
 // Make caret always visible
 void FRMProPertiesConfineCaret(void)
 {
-    long ViCount = 0;
-    long ViTop = 0;
+    int ViCount = 0;
+    int ViTop = 0;
 
     if(CheckBoxGetState(FRMPropertiesChkCaretAlwaysVisible) == 1)
     {
@@ -2703,14 +2704,14 @@ void FRMProPertiesConfineCaret(void)
         CodeMaxCurRange.posStart.nCol = CodeMaxCurRange.posEnd.nCol;
         ViCount = CM_GetVisibleLineCount(FRMPropertiesCodeMax, CM_GetCurrentView(FRMPropertiesCodeMax), 1);
         ViTop = CM_GetTopIndex(FRMPropertiesCodeMax, CM_GetCurrentView(FRMPropertiesCodeMax));
-        if(CodeMaxCurRange.posStart.nLine < (long) ViTop)
+        if(CodeMaxCurRange.posStart.nLine < (int) ViTop)
         {
             CodeMaxCurRange.posStart.nLine = ViTop;
             CodeMaxCurRange.posEnd.nLine = ViTop;
             CM_SetSel(FRMPropertiesCodeMax, &CodeMaxCurRange, 1);
             return;
         }
-        if(CodeMaxCurRange.posStart.nLine >= (long) (ViTop + ViCount))
+        if(CodeMaxCurRange.posStart.nLine >= (int) (ViTop + ViCount))
         {
             CodeMaxCurRange.posStart.nLine = ViTop + ViCount - 1;
             CodeMaxCurRange.posEnd.nLine = ViTop + ViCount - 1;
@@ -2722,12 +2723,7 @@ void FRMProPertiesConfineCaret(void)
     
 // -----------------------------------------------------------------------
 // Refresh the codemax childs
-void RefreshChilds(void)
-{
-    if(NbForms != 0) EnumChildWindows(hMDIform.hClient, &EnumRefreshChilds, 0);
-}
-
-int CALLBACK EnumRefreshChilds(HWND hWnd, long lParam)
+BOOL CALLBACK EnumRefreshChilds(HWND hWnd, LPARAM lParam)
 {
     if(NbForms == 0)
     {
@@ -2759,6 +2755,11 @@ int CALLBACK EnumRefreshChilds(HWND hWnd, long lParam)
     }
 }
 
+void RefreshChilds(void)
+{
+    if(NbForms != 0) EnumChildWindows(hMDIform.hClient, &EnumRefreshChilds, 0);
+}
+
 // -----------------------------------------------------------------------
 // Build ftp accounts list
 void BuildFTP(HWND hComboBox)
@@ -2784,7 +2785,7 @@ void FillFTPProps(void)
     FRMPropertiesRetVal = IniReadKey(AccountName, "FTPAnon", FtpAccountsIniFile);
     if(FRMPropertiesRetVal.Len() != 0)
     {
-        CheckBoxSetState(FRMPropertiesChkAnonymous, FRMPropertiesRetVal.Get_Long());
+        CheckBoxSetState(FRMPropertiesChkAnonymous, FRMPropertiesRetVal.Get_Int());
     }
     else
     {
@@ -2795,8 +2796,8 @@ void FillFTPProps(void)
     FRMPropertiesRetVal = IniReadKey(AccountName, "FTPSavePass", FtpAccountsIniFile);
     if(FRMPropertiesRetVal.Len() != 0)
     {
-        ComboBoxSetIndex(FRMPropertiesCbPasswordType, FRMPropertiesRetVal.Get_Long());
-        switch(FRMPropertiesRetVal.Get_Long())
+        ComboBoxSetIndex(FRMPropertiesCbPasswordType, FRMPropertiesRetVal.Get_Int());
+        switch(FRMPropertiesRetVal.Get_Int())
         {
             case 0:
                 ControlSetText(FRMPropertiesTxtPassword, "");
@@ -2823,7 +2824,7 @@ void FillFTPProps(void)
     FRMPropertiesRetVal = IniReadKey(AccountName, "FTPTransfersType", FtpAccountsIniFile);
     if(FRMPropertiesRetVal.Len() != 0)
     {
-        switch(FRMPropertiesRetVal.Get_Long())
+        switch(FRMPropertiesRetVal.Get_Int())
         {
             case 1:
                 RadioButtonSetState(FRMPropertiesRBASCII, 1);
@@ -2843,7 +2844,7 @@ void FillFTPProps(void)
     FRMPropertiesRetVal = IniReadKey(AccountName, "FTPPassive", FtpAccountsIniFile);
     if(FRMPropertiesRetVal.Len() != 0)
     {
-        CheckBoxSetState(FRMPropertiesChkPassive, FRMPropertiesRetVal.Get_Long());
+        CheckBoxSetState(FRMPropertiesChkPassive, FRMPropertiesRetVal.Get_Int());
     }
     else
     {
@@ -2871,7 +2872,7 @@ void ResetFTPProps(void)
 
 // -----------------------------------------------------------------------
 // Enable/Disable anonymous state
-void SetAnonymousState(long DontFocus)
+void SetAnonymousState(int DontFocus)
 {
     switch(CheckBoxGetState(FRMPropertiesChkAnonymous))
     {
@@ -3295,7 +3296,7 @@ void Fillskins(void)
 {
     int i = 0;
     CStr SkinToAdd;
-    long SelectedIdx = 0;
+    int SelectedIdx = 0;
     
     PrgSkinArray.Erase();
     PrfCurrentSkin = IniReadKey("BuildSkins", "CurrentSkin", SkinsIniFile);
@@ -3320,10 +3321,10 @@ void FillCurrentSkin(void)
     int i = 0;
     int j = 0;
     int k = 0;
-    long ctId = 0;
-    long CurrentRadio = 0;
-    long FirstRadio = 0;
-    long *ElementArray = 0;
+    int ctId = 0;
+    int CurrentRadio = 0;
+    int FirstRadio = 0;
+    int *ElementArray = 0;
     HWND ElementLabel = 0;
     CStr Skinelement;
     HWND ElementhWnd = 0;
@@ -3350,7 +3351,7 @@ void FillCurrentSkin(void)
             if(ElementCoords.Len() != 0)
             {
                 ElementArray = StringSplit(ElementCoords, "|");
-                ElementLabel = CreateLabel(StringGetSplitElement(ElementCoords, ElementArray, 0).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 1).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 2).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 3).Get_Long(), FRMPropertiesPageProjects, ElementName, ctId, 0, 0, 0);
+                ElementLabel = CreateLabel(StringGetSplitElement(ElementCoords, ElementArray, 0).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 1).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 2).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 3).Get_Int(), FRMPropertiesPageProjects, ElementName, ctId, 0, 0, 0);
                 StringReleaseSplit(ElementArray);
                 PrgSkinLabels.Add(ElementLabel);
                 ctId++;
@@ -3358,7 +3359,7 @@ void FillCurrentSkin(void)
                 if(ElementCoords.Len() != 0)
                 {
                     ElementArray = StringSplit(ElementCoords, "|");
-                    ElementhWnd = CreateComboBox(StringGetSplitElement(ElementCoords, ElementArray, 0).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 1).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 2).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 3).Get_Long(), FRMPropertiesPageProjects, "", ctId, 0, CBS_DROPDOWNLIST | WS_TABSTOP);
+                    ElementhWnd = CreateComboBox(StringGetSplitElement(ElementCoords, ElementArray, 0).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 1).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 2).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 3).Get_Int(), FRMPropertiesPageProjects, "", ctId, 0, CBS_DROPDOWNLIST | WS_TABSTOP);
                     StringReleaseSplit(ElementArray);
                     ctId++;
                     PrgSkinControlsDest.Add(Skinelement.Get_String());
@@ -3371,7 +3372,7 @@ void FillCurrentSkin(void)
                     }
                     ElementSelected = IniReadKey("CURRENT", Skinelement, PrfCurrentSkin);
                     if(ElementSelected.Len() == 0) ElementSelected = "0";
-                    ComboBoxSetIndex(ElementhWnd, ElementSelected.Get_Long());
+                    ComboBoxSetIndex(ElementhWnd, ElementSelected.Get_Int());
                 }
             }
         }
@@ -3382,7 +3383,7 @@ void FillCurrentSkin(void)
             if(ElementCoords.Len() != 0)
             {
                 ElementArray = StringSplit(ElementCoords, "|");
-                ElementFrame = CreateFrame(StringGetSplitElement(ElementCoords, ElementArray, 0).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 1).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 2).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 3).Get_Long(), FRMPropertiesPageProjects, ElementName, 0, 0, 0);
+                ElementFrame = CreateFrame(StringGetSplitElement(ElementCoords, ElementArray, 0).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 1).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 2).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 3).Get_Int(), FRMPropertiesPageProjects, ElementName, 0, 0, 0);
                 StringReleaseSplit(ElementArray);
                 PrgSkinLabels.Add(ElementFrame);
                 ctId++;
@@ -3395,7 +3396,7 @@ void FillCurrentSkin(void)
                     if(ElementCoords.Len() != 0)
                     {
                         ElementArray = StringSplit(ElementCoords, "|");
-                        ElementhWnd = CreateRadioButton(StringGetSplitElement(ElementCoords, ElementArray, 0).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 1).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 2).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 3).Get_Long(), ElementFrame, ElementName, ctId, 0, WS_TABSTOP | FirstRadio);
+                        ElementhWnd = CreateRadioButton(StringGetSplitElement(ElementCoords, ElementArray, 0).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 1).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 2).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 3).Get_Int(), ElementFrame, ElementName, ctId, 0, WS_TABSTOP | FirstRadio);
                         StringReleaseSplit(ElementArray);
                         BufString = Skinelement + (CStr) j;
                         PrgSkinControlsDest.Add(BufString.Get_String());
@@ -3403,8 +3404,8 @@ void FillCurrentSkin(void)
                         ctId++;
                         ElementSelected = IniReadKey("CURRENT", Skinelement, PrfCurrentSkin);
                         if(ElementSelected.Len() == 0) ElementSelected = "0";
-                        CurrentRadio = ElementSelected.Get_Long();
-                        if((long) CurrentRadio == j) RadioButtonSetState(ElementhWnd, 1);
+                        CurrentRadio = ElementSelected.Get_Int();
+                        if((int) CurrentRadio == j) RadioButtonSetState(ElementhWnd, 1);
                         FirstRadio = 0;
                     }
                 }
@@ -3417,14 +3418,14 @@ void FillCurrentSkin(void)
             if(ElementCoords.Len() != 0)
             {
                 ElementArray = StringSplit(ElementCoords, "|");
-                ElementhWnd = CreateCheckBox(StringGetSplitElement(ElementCoords, ElementArray, 0).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 1).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 2).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 3).Get_Long(), FRMPropertiesPageProjects, ElementName, ctId, 0, WS_TABSTOP, 0);
+                ElementhWnd = CreateCheckBox(StringGetSplitElement(ElementCoords, ElementArray, 0).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 1).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 2).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 3).Get_Int(), FRMPropertiesPageProjects, ElementName, ctId, 0, WS_TABSTOP, 0);
                 StringReleaseSplit(ElementArray);
                 ctId++;
                 PrgSkinControlsDest.Add(Skinelement.Get_String());
                 PrgSkinControls.Add(ElementhWnd);
                 ElementSelected = IniReadKey("CURRENT", Skinelement, PrfCurrentSkin);
                 if(ElementSelected.Len() == 0) ElementSelected = "0";
-                CheckBoxSetState(ElementhWnd, ElementSelected.Get_Long());
+                CheckBoxSetState(ElementhWnd, ElementSelected.Get_Int());
             }
         }
         else if(BufString == "TEXTB")
@@ -3434,7 +3435,7 @@ void FillCurrentSkin(void)
             if(ElementCoords.Len() != 0)
             {
                 ElementArray = StringSplit(ElementCoords, "|");
-                ElementLabel = CreateLabel(StringGetSplitElement(ElementCoords, ElementArray, 0).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 1).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 2).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 3).Get_Long(), FRMPropertiesPageProjects, ElementName, ctId, 0, 0, 0);
+                ElementLabel = CreateLabel(StringGetSplitElement(ElementCoords, ElementArray, 0).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 1).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 2).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 3).Get_Int(), FRMPropertiesPageProjects, ElementName, ctId, 0, 0, 0);
                 StringReleaseSplit(ElementArray);
                 PrgSkinLabels.Add(ElementLabel);
                 ctId++;
@@ -3442,7 +3443,7 @@ void FillCurrentSkin(void)
                 if(ElementCoords.Len() != 0)
                 {
                     ElementArray = StringSplit(ElementCoords, "|");
-                    ElementhWnd = CreateTextBox(StringGetSplitElement(ElementCoords, ElementArray, 0).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 1).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 2).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 3).Get_Long(), FRMPropertiesPageProjects, "", ctId, 0, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
+                    ElementhWnd = CreateTextBox(StringGetSplitElement(ElementCoords, ElementArray, 0).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 1).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 2).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 3).Get_Int(), FRMPropertiesPageProjects, "", ctId, 0, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
                     StringReleaseSplit(ElementArray);
                     ctId++;
                     PrgSkinControlsDest.Add(Skinelement.Get_String());
@@ -3458,7 +3459,7 @@ void FillCurrentSkin(void)
             if(ElementCoords.Len() != 0)
             {
                 ElementArray = StringSplit(ElementCoords, "|");
-                ElementLabel = CreateLabel(StringGetSplitElement(ElementCoords, ElementArray, 0).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 1).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 2).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 3).Get_Long(), FRMPropertiesPageProjects, ElementName, ctId, 0, 0, 0);
+                ElementLabel = CreateLabel(StringGetSplitElement(ElementCoords, ElementArray, 0).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 1).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 2).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 3).Get_Int(), FRMPropertiesPageProjects, ElementName, ctId, 0, 0, 0);
                 StringReleaseSplit(ElementArray);
                 PrgSkinLabels.Add(ElementLabel);
                 ctId++;
@@ -3466,8 +3467,8 @@ void FillCurrentSkin(void)
                 if(ElementCoords.Len() != 0)
                 {
                     ElementArray = StringSplit(ElementCoords, "|");
-                    ElementhWnd = CreateListView(StringGetSplitElement(ElementCoords, ElementArray, 0).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 1).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 2).Get_Long(), StringGetSplitElement(ElementCoords, ElementArray, 3).Get_Long(), FRMPropertiesPageProjects, ctId, 0, PropStepListViewProc, LVS_EX_FULLROWSELECT | LVS_EX_CHECKBOXES | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
-                    ListViewAddCol(ElementhWnd, "", StringGetSplitElement(ElementCoords, ElementArray, 2).Get_Long() - 23, 0);
+                    ElementhWnd = CreateListView(StringGetSplitElement(ElementCoords, ElementArray, 0).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 1).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 2).Get_Int(), StringGetSplitElement(ElementCoords, ElementArray, 3).Get_Int(), FRMPropertiesPageProjects, ctId, 0, PropStepListViewProc, LVS_EX_FULLROWSELECT | LVS_EX_CHECKBOXES | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
+                    ListViewAddCol(ElementhWnd, "", StringGetSplitElement(ElementCoords, ElementArray, 2).Get_Int() - 23, 0);
                     StringReleaseSplit(ElementArray);
                     ctId++;
                     SkinListViews.Add(ElementhWnd);
@@ -3480,7 +3481,7 @@ void FillCurrentSkin(void)
                         ListViewAddItem(ElementhWnd, ElementName, k, -1);
                         ElementSelected = IniReadKey("CURRENT", Skinelement + (CStr) StringNumberComplement(k, 3).Get_String(), PrfCurrentSkin);
                         if(ElementSelected.Len() == 0) ElementSelected = "0";
-                        ListViewSetItemCheckbox(ElementhWnd, k, ElementSelected.Get_Long());
+                        ListViewSetItemCheckbox(ElementhWnd, k, ElementSelected.Get_Int());
                     }
                 }
             }
@@ -3570,7 +3571,7 @@ void ClearSkincontrols(void)
 // Fill the default language combo
 void FillDefLanguage(void)
 {
-    long AsmPos = 0;
+    int AsmPos = 0;
     CStr OldDefault;
     int i = 0;
 
@@ -3600,7 +3601,7 @@ void FillDefLanguage(void)
 // Fill the languages list
 void FillLanguagesList(void)
 {
-    long AsmPos = 0;
+    int AsmPos = 0;
     CStr OldDefault;
     int i = 0;
 

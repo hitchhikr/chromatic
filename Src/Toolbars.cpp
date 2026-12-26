@@ -54,12 +54,12 @@ CStr ToolBarKey;
 CStr ToolBarType;
 CStr ToolBarShow;
 CStr BtnIcon;
-long BtnID;
+int BtnID;
 CStr BtnMenu;
 CStr BtnToolTip;
 CStr BtnComment;
 CStr BtnCommand;
-long CurrenthToolbar;
+int CurrenthToolbar;
 CList <HWND> ToolBarArray;
 CList <int> ToolBarMenus;
 CList <char *> ToolBarToolTips;
@@ -70,32 +70,32 @@ CList <int> PagersSize;
 CList <HWND> ToolbarsHwnd;
 CList <int> ToolBarsShow;
 CList <char *> ToolBarsName;
-long MaxToolbarBtn;
+int MaxToolbarBtn;
 SIZE TtSize;
-long OldTBSize;
+int OldTBSize;
 
-long ToolbarFileIcons[MENU_FILE_LAST_ID + 1];
-long ToolbarEditIcons[MENU_EDIT_LAST_ID + 1];
-long ToolbarViewIcons[MENU_VIEW_LAST_ID + 1];
-long ToolbarProjectIcons[MENU_PROJECT_LAST_ID + 1];
-long ToolbarWindowIcons[MENU_WINDOW_LAST_ID + 1];
+int ToolbarFileIcons[MENU_FILE_LAST_ID + 1];
+int ToolbarEditIcons[MENU_EDIT_LAST_ID + 1];
+int ToolbarViewIcons[MENU_VIEW_LAST_ID + 1];
+int ToolbarProjectIcons[MENU_PROJECT_LAST_ID + 1];
+int ToolbarWindowIcons[MENU_WINDOW_LAST_ID + 1];
 
 // -----------------------------------------------------------------------
 // Create the rebar and attained toolbars
 void InitReBarContent(HWND hParent)
 {
-    long i = 0;
-    long j = 0;
+    int i = 0;
+    int j = 0;
     bool RealCreated = false;
-    long NbrPager = 0;
-    long CreatedBtn = 0;
+    int NbrPager = 0;
+    int CreatedBtn = 0;
     HWND hCurrentPager = 0;
     HWND hCurrentToolBar = 0;
-    long NbrDrop = 0;
+    int NbrDrop = 0;
     CStr BufString;
     CStr BufString2;
-    long CurrentCommandNumber;
-    long MarginWidth = 13;
+    int CurrentCommandNumber;
+    int MarginWidth = 13;
 
     MARGINS MarginDatas;
 
@@ -161,7 +161,7 @@ void InitReBarContent(HWND hParent)
             BtnCommand = IniReadKey(ToolBarKey, BufString, ToolbarsIniFile);
             if(BtnIcon.Len() == 0) break;
             if(BtnMenu.Len() == 0) break;
-            switch(BtnMenu.Get_Long())
+            switch(BtnMenu.Get_Int())
             {
                 // Separator
                 case -2:
@@ -173,7 +173,7 @@ void InitReBarContent(HWND hParent)
                 case -1:
                     if(BtnIcon.Is_Numeric())
                     {
-                        ToolBarAddButton(hCurrentToolBar, "", BtnID, BtnIcon.Get_Long(), TBSTYLE_BUTTON | TBSTYLE_AUTOSIZE, TBSTATE_ENABLED, 1);
+                        ToolBarAddButton(hCurrentToolBar, "", BtnID, BtnIcon.Get_Int(), TBSTYLE_BUTTON | TBSTYLE_AUTOSIZE, TBSTATE_ENABLED, 1);
                         OldTBSize += ToolBarGetButtonIndexXSize(hCurrentToolBar, BtnID);
                     }
                     else
@@ -186,25 +186,25 @@ void InitReBarContent(HWND hParent)
                 default:
                     if(BtnIcon.Is_Numeric())
                     {
-                        switch(BtnMenu.Get_Long())
+                        switch(BtnMenu.Get_Int())
                         {
                             case 9:
-                                ToolBarAddButton(hCurrentToolBar, "", BtnID, BtnIcon.Get_Long(), TBSTYLE_DROPDOWN | TBSTYLE_AUTOSIZE | BTNS_WHOLEDROPDOWN, TBSTATE_ENABLED, 1);
+                                ToolBarAddButton(hCurrentToolBar, "", BtnID, BtnIcon.Get_Int(), TBSTYLE_DROPDOWN | TBSTYLE_AUTOSIZE | BTNS_WHOLEDROPDOWN, TBSTATE_ENABLED, 1);
                                 OldTBSize += ToolBarGetButtonIndexXSize(hCurrentToolBar, BtnID);
                                 break;
                             case 10:
-                                ToolBarAddButton(hCurrentToolBar, "", BtnID, BtnIcon.Get_Long(), TBSTYLE_DROPDOWN | TBSTYLE_AUTOSIZE | BTNS_WHOLEDROPDOWN, TBSTATE_ENABLED, 1);
+                                ToolBarAddButton(hCurrentToolBar, "", BtnID, BtnIcon.Get_Int(), TBSTYLE_DROPDOWN | TBSTYLE_AUTOSIZE | BTNS_WHOLEDROPDOWN, TBSTATE_ENABLED, 1);
                                 OldTBSize += ToolBarGetButtonIndexXSize(hCurrentToolBar, BtnID);
                                 break;
                             default:
-                                ToolBarAddButton(hCurrentToolBar, "", BtnID, BtnIcon.Get_Long(), TBSTYLE_BUTTON | BTNS_DROPDOWN | TBSTYLE_AUTOSIZE, TBSTATE_ENABLED, 1);
+                                ToolBarAddButton(hCurrentToolBar, "", BtnID, BtnIcon.Get_Int(), TBSTYLE_BUTTON | BTNS_DROPDOWN | TBSTYLE_AUTOSIZE, TBSTATE_ENABLED, 1);
                                 OldTBSize += ToolBarGetButtonIndexXSize(hCurrentToolBar, BtnID);
                                 break;
                         }
                     }
                     else
                     {
-                        switch(BtnMenu.Get_Long())
+                        switch(BtnMenu.Get_Int())
                         {
                             case 9:
                                 ToolBarAddButton(hCurrentToolBar, BtnIcon, BtnID, 0, TBSTYLE_DROPDOWN | TBSTYLE_AUTOSIZE | BTNS_WHOLEDROPDOWN, TBSTATE_ENABLED, 1);
@@ -222,7 +222,7 @@ void InitReBarContent(HWND hParent)
                     }
                     NbrDrop++;
             }
-            ToolBarMenus.Add(BtnMenu.Get_Long());
+            ToolBarMenus.Add(BtnMenu.Get_Int());
             ToolBarArray.Add(hCurrentToolBar);
             ToolBarToolTips.Add(BtnToolTip.Get_String());
             ToolBarComments.Add(BtnComment.Get_String());
@@ -232,7 +232,7 @@ void InitReBarContent(HWND hParent)
                 // Correct a bug that can happens with some older common controls.
                 // The dropdown is not included with the button in recent lists
                 // (not a bug but i wanted it to act like that).
-                switch(BtnMenu.Get_Long())
+                switch(BtnMenu.Get_Int())
                 {
                     case 9:
                         CurrentCommandNumber = -1;
@@ -241,7 +241,7 @@ void InitReBarContent(HWND hParent)
                         CurrentCommandNumber = -1;
                         break;
                     default:
-                        CurrentCommandNumber = BtnCommand.Get_Long();
+                        CurrentCommandNumber = BtnCommand.Get_Int();
                         break;
                 }
             }
@@ -259,9 +259,9 @@ void InitReBarContent(HWND hParent)
             PagersHwnd.Add(hCurrentPager);
             PagersSize.Add(OldTBSize);
             ToolbarsHwnd.Add(hCurrentToolBar);
-            ToolBarsShow.Add(ToolBarShow.Get_Long());
+            ToolBarsShow.Add(ToolBarShow.Get_Int());
             ToolBarsName.Add(ToolBarKey.Get_String());
-            switch(ToolBarType.Get_Long())
+            switch(ToolBarType.Get_Int())
             {
                 case 1:
                     RebarAddBand(hRebar, hCurrentPager, "", ToolBarGetButtonYSize(hCurrentToolBar), RBBS_BREAK | RBBS_GRIPPERALWAYS, OldTBSize + MarginWidth);
@@ -270,7 +270,7 @@ void InitReBarContent(HWND hParent)
                     RebarAddBand(hRebar, hCurrentPager, "", ToolBarGetButtonYSize(hCurrentToolBar), RBBS_GRIPPERALWAYS, OldTBSize + MarginWidth);
                     break;
             }
-            RebarBandVisible(hRebar, i, ToolBarShow.Get_Long());
+            RebarBandVisible(hRebar, i, ToolBarShow.Get_Int());
         }
     }
     if(RealCreated == false) ControlVisible(hRebar, 0);
@@ -378,6 +378,19 @@ void InitToolBarsIcons(void)
     ToolbarEditIcons[MENU_EDIT_BREAKPOINTS_NEXT_ID] = ICON_NEXTBREAK;
     ToolbarEditIcons[MENU_EDIT_BREAKPOINTS_LAST_ID] = ICON_LASTBREAK;
     ToolbarEditIcons[MENU_EDIT_BREAKPOINTS_CLEARALL_ID] = ICON_CLEARBREAK;
+    ToolbarEditIcons[MENU_EDIT_RECORD_MACRO_ID] = ICON_ADDOBJECT;
+    ToolbarEditIcons[MENU_EDIT_LOAD_MACROS_PACK_ID] = ICON_OPEN;
+    ToolbarEditIcons[MENU_EDIT_SAVE_MACROS_PACK_ID] = ICON_SAVE;
+    ToolbarEditIcons[MENU_EDIT_PLAY_MACRO_1_ID] = ICON_OBJECT;
+    ToolbarEditIcons[MENU_EDIT_PLAY_MACRO_2_ID] = ICON_OBJECT;
+    ToolbarEditIcons[MENU_EDIT_PLAY_MACRO_3_ID] = ICON_OBJECT;
+    ToolbarEditIcons[MENU_EDIT_PLAY_MACRO_4_ID] = ICON_OBJECT;
+    ToolbarEditIcons[MENU_EDIT_PLAY_MACRO_5_ID] = ICON_OBJECT;
+    ToolbarEditIcons[MENU_EDIT_PLAY_MACRO_6_ID] = ICON_OBJECT;
+    ToolbarEditIcons[MENU_EDIT_PLAY_MACRO_7_ID] = ICON_OBJECT;
+    ToolbarEditIcons[MENU_EDIT_PLAY_MACRO_8_ID] = ICON_OBJECT;
+    ToolbarEditIcons[MENU_EDIT_PLAY_MACRO_9_ID] = ICON_OBJECT;
+    ToolbarEditIcons[MENU_EDIT_PLAY_MACRO_10_ID] = ICON_OBJECT;
 
     ToolbarViewIcons[MENU_VIEW_STATUSBAR_ID] = ICON_STATUSBAR;
     ToolbarViewIcons[MENU_VIEW_PROJECTDOCK_ID] = ICON_CASCADE;

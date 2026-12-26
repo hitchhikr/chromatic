@@ -53,12 +53,12 @@ extern HWND FRMFavToolbar;
 // -----------------------------------------------------------------------
 // Functions declarations
 int CALLBACK FRMFavoritesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-long CALLBACK AddAllActiveFilesProc(HWND hWnd);
+int CALLBACK AddAllActiveFilesProc(HWND hWnd);
 void SaveFavList(void);
 void LoadFavList(void);
-long CheckFavFile(CStr FavFileToCheck);
+int CheckFavFile(CStr FavFileToCheck);
 void OpenFavFiles(void);
 void RemFavFiles(void);
-long CALLBACK EnumFavFiles(char *FileToAdd, long UserValue);
+int CALLBACK EnumFavFiles(char *FileToAdd, int UserValue);
 
 #endif

@@ -36,7 +36,7 @@
 
 // -----------------------------------------------------------------------
 // Functions declarations
-void RegisterExt(CStr Extension, long IconNumber);
+void RegisterExt(CStr Extension, int IconNumber);
 void UnRegisterExt(CStr Extension);
 
 #endif

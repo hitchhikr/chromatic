@@ -42,8 +42,8 @@ extern HGDIOBJ APIOldObject;
 extern SIZE APISize;
 extern HBRUSH APIhBrush;
 extern HPEN APIPen;
-extern long APIXDim;
-extern long APIYDim;
+extern int APIXDim;
+extern int APIYDim;
 
 // -----------------------------------------------------------------------
 // Functions declarations

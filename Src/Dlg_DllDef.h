@@ -42,7 +42,7 @@ extern HWND FRMDllDefCmdSelAll;
 extern HWND FRMDllDefCmdUnSelAll;
 extern HWND FRMDllDefListview;
 extern HWND FRMDllDefComboBox;
-extern long *DllDefArray;
+extern int *DllDefArray;
 extern CStr DllDefFile;
 extern CStr RealProcList;
 
@@ -50,7 +50,7 @@ extern CStr RealProcList;
 // Functions declarations
 void DisplayDefForm(CStr DefFile);
 int CALLBACK FRMDllDef(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-long DllDefFillFilesList(void);
+int DllDefFillFilesList(void);
 void SaveDllDef(void);
 
 #endif

@@ -142,7 +142,7 @@ InstallProceed:
 }
 
 /* --------------- Initialize service thread */
-long InitServiceThread(void)
+int InitServiceThread(void)
 {
     DWORD ThreadID;
     hServiceThread = CreateThread(0, 0, &ServiceThread, 0, 0, &ThreadID);
@@ -179,11 +179,11 @@ void StopService(void)
 }
     
 /* --------------- Send message to system */
-long SendStatus(DWORD dwCurrentState,
-                DWORD dwWin32ExitCode,
-                DWORD dwServiceSpecificExitCode,
-                DWORD dwCheckPoint,
-                DWORD dwWaitHint)
+int SendStatus(DWORD dwCurrentState,
+               DWORD dwWin32ExitCode,
+               DWORD dwServiceSpecificExitCode,
+               DWORD dwCheckPoint,
+               DWORD dwWaitHint)
 {
     ServiceStatusTable.dwServiceType = SERVICE_WIN32_OWN_PROCESS;
     ServiceStatusTable.dwCurrentState = dwCurrentState;
@@ -199,7 +199,7 @@ long SendStatus(DWORD dwCurrentState,
 }
 
 /* --------------- Terminate service */
-long TerminateService(DWORD ProvidedErr)
+int TerminateService(DWORD ProvidedErr)
 {
     if(ServiceEvent) CloseHandle(ServiceEvent);
     if(ServiceStatus) SendStatus(SERVICE_STOPPED, ProvidedErr, 0, 0, 0);

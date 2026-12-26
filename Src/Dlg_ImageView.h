@@ -46,31 +46,31 @@ typedef struct _IMGVIEW
 {
     WNDPROC Proc;
     HANDLE hBitmap;
-    long ImType;
-    long OldX;
-    long OldY;
+    int ImType;
+    int OldX;
+    int OldY;
     HIMAGELIST CurrentImage;
 } IMGVIEW, *LPIMGVIEW;
 
 // -----------------------------------------------------------------------
 // Variables
-extern long DisplayType;
+extern int DisplayType;
 extern CStr FileToDisplay;
 extern IMGVIEW ViewStruct;
 extern HANDLE ImgHandle;
-extern long NewViewMem;
+extern int NewViewMem;
 extern HIMAGELIST hImgList;
-extern long Patched;
+extern int Patched;
 
 // -----------------------------------------------------------------------
 // Functions declarations
-void DisplayImageView(long ImageType, CStr ImageFileName);
+void DisplayImageView(int ImageType, CStr ImageFileName);
 void CALLBACK FrmImageViewInitProc(HWND hwnd);
 LRESULT CALLBACK FrmImageViewWinHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void LoadViewStruct(HWND hwnd);
 void StoreViewStruct(HWND hwnd);
-void ScrollPicHorz(HWND hwnd, long Amount, long Absolute);
-void ScrollPicVert(HWND hwnd, long Amount, long Absolute);
+void ScrollPicHorz(HWND hwnd, int Amount, int Absolute);
+void ScrollPicVert(HWND hwnd, int Amount, int Absolute);
 void ResizeImgView(HWND hwnd);
 
 #endif

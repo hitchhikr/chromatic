@@ -38,45 +38,45 @@
 // Variables
 extern char *APiLib;
 extern CStr APIFuckStrLib;
-extern long *APIBlockLib;
-extern long *APIInfosLib;
-extern long *APIInfosName;
+extern int *APIBlockLib;
+extern int *APIInfosLib;
+extern int *APIInfosName;
 extern CStr LibToFind;
-extern long APIX;
-extern long APIY;
+extern int APIX;
+extern int APIY;
 extern CStr APIFnc;
 extern CStr APILineFnc;
 extern char *APIDescription;
 extern CStr APIFuckStr;
-extern long *APIBlock;
-extern long APIFound;
-extern long *APIInfos;
-extern long *APIArgs;
-extern long MaxAPIArgs;
+extern int *APIBlock;
+extern int APIFound;
+extern int *APIInfos;
+extern int *APIArgs;
+extern int MaxAPIArgs;
 extern CStr APIString;
 extern HWND APIhText;
-extern long *APIArrParse;
+extern int *APIArrParse;
 extern HFONT APIhFont;
 extern HFONT APIhFontBold;
-extern long APICurHiglight;
+extern int APICurHiglight;
 extern CStr APIFile;
 extern CStr APIFncFile;
 extern CStr APIConstFile;
 extern HWND APIhListBox;
-extern long APIOldRealPosition;
-extern long APILineOldRealPosition;
-extern long APINoRedraw;
-extern long HighOn;
-extern long HighPar;
-extern long DbLinesNumbers;
-extern long UseDbFnc;
-extern long UseDbConst;
+extern int APIOldRealPosition;
+extern int APILineOldRealPosition;
+extern int APINoRedraw;
+extern int HighOn;
+extern int HighPar;
+extern int DbLinesNumbers;
+extern int UseDbFnc;
+extern int UseDbConst;
 
 // -----------------------------------------------------------------------
 // Functions declarations
 CStr RetrieveAPI(void);
-CStr DisplayAPI(long dx, long dy);
+CStr DisplayAPI(int dx, int dy);
 CStr RetrieveAPIName(CStr APIFnc);
-void DisplayAPIWindow(long dx, long dy, HWND hWnd, CStr APIFnc);
+void DisplayAPIWindow(int dx, int dy, HWND hWnd, CStr APIFnc);
 
 #endif

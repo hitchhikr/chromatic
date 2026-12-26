@@ -60,8 +60,8 @@ extern "C"
 // Functions declarations
 int AllocScriptEngine(void);
 void ReleaseScriptEngine(void);
-long InsertScriptCode(char *ScriptName, char *SnippetVal);
-long RunScriptFile(CStr FileName, CStr Arguments);
+int InsertScriptCode(char *ScriptName, char *SnippetVal);
+int RunScriptFile(CStr FileName, CStr Arguments);
 void PrintScriptError(lua_State *L);
 
 void Push_Class_Object(lua_State *L, void *Value);

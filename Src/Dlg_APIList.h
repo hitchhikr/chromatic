@@ -38,8 +38,8 @@
 // Variables
 extern HWND FRMAPIListhWnd;
 extern HDC APIListhDC;
-extern long APIListWidth;
-extern long APIListHeight;
+extern int APIListWidth;
+extern int APIListHeight;
 extern HFONT APIListhFont;
 
 // -----------------------------------------------------------------------

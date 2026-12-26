@@ -38,13 +38,13 @@
 // Variables
 extern HFONT AboutSerFont8;
 extern HFONT AboutCourFont8;
-extern long AboutTimerHandle;
+extern int AboutTimerHandle;
 extern HWND AbouthWnd;
 extern HWND MainAbouthWnd;
 extern CStr AboutText;
-extern long AboutPosInText;
-extern long AboutPosOnScreen;
-extern long AboutScrollAmount;
+extern int AboutPosInText;
+extern int AboutPosOnScreen;
+extern int AboutScrollAmount;
 extern CStr AbLine1;
 extern CStr AbLine2;
 extern CStr AbLine3;
@@ -55,13 +55,13 @@ extern CStr AbLine7;
 extern CStr AbLine8;
 extern LOGBRUSH AboutBrush;
 extern HBRUSH hAboutBrush;
-extern long LetterWidth;
+extern int LetterWidth;
 
 // -----------------------------------------------------------------------
 // Functions declarations
 int CALLBACK FRMAboutProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK FrmAboutTypeWriterHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
-void CALLBACK AboutTimerNotify(HWND hWnd, UINT uMsg, UINT_PTR idEvent, unsigned long dwTime);
-void DisplayTypeWriterLine(HDC hDC, CStr TextToShow, long Position, long Col);
+void CALLBACK AboutTimerNotify(HWND hWnd, UINT uMsg, UINT_PTR idEvent, DWORD dwTime);
+void DisplayTypeWriterLine(HDC hDC, CStr TextToShow, int Position, int Col);
 
 #endif

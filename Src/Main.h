@@ -45,7 +45,7 @@ extern LPTOP_LEVEL_EXCEPTION_FILTER OldExceptFilter;
 void InitAppVars(void);
 void InitAppArrays(void);
 void InstallExceptFilter(void);
-long CALLBACK MainFilter(EXCEPTION_POINTERS *Filter);
+int CALLBACK MainFilter(EXCEPTION_POINTERS *Filter);
 void CheckDirectories(void);
 void CheckStockDirectory(CStr DirectoryName);
 

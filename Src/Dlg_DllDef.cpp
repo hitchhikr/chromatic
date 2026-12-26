@@ -47,7 +47,7 @@ HWND FRMDllDefCmdSelAll;
 HWND FRMDllDefCmdUnSelAll;
 HWND FRMDllDefListview;
 HWND FRMDllDefComboBox;
-long *DllDefArray;
+int *DllDefArray;
 CStr DllDefFile;
 CStr RealProcList;
 
@@ -139,12 +139,12 @@ int CALLBACK FRMDllDef(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 // -----------------------------------------------------------------------
 // Fill the listview with filenames
-long DllDefFillFilesList(void)
+int DllDefFillFilesList(void)
 {
     int i = 0;
     CStr DefValue;
     CStr DefEntryValue;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     DefEntryValue = IniReadKey("ENTRYPOINT", "Proc", DllDefFile);
     for(i = 0; i <= StringGetSplitUBound(DllDefArray) - 1; i++)

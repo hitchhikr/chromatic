@@ -73,7 +73,7 @@ public:
     // Methods
 	char *Get_String(int = 0);
     long Get_Long(void);
-    long Get_Hex(void);
+    int Get_Hex(void);
     int Get_Int(void);
     void Set_String(char *Datas_To_Set);
     int Set_Char(int Char_Index, char Datas_To_Set);

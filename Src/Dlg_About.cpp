@@ -55,13 +55,13 @@
 // Variables
 HFONT AboutSerFont8;
 HFONT AboutCourFont8;
-long AboutTimerHandle;
+int AboutTimerHandle;
 HWND AbouthWnd;
 HWND MainAbouthWnd;
 CStr AboutText;
-long AboutPosInText;
-long AboutPosOnScreen;
-long AboutScrollAmount;
+int AboutPosInText;
+int AboutPosOnScreen;
+int AboutScrollAmount;
 CStr AbLine1;
 CStr AbLine2;
 CStr AbLine3;
@@ -72,7 +72,7 @@ CStr AbLine7;
 CStr AbLine8;
 LOGBRUSH AboutBrush;
 HBRUSH hAboutBrush;
-long LetterWidth;
+int LetterWidth;
 
 // -----------------------------------------------------------------------
 // Initialize Form
@@ -175,7 +175,7 @@ LRESULT CALLBACK FrmAboutTypeWriterHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
     return(CallWindowProc((WNDPROC) GetWindowLong(hWnd, GWL_USERDATA), hWnd, uMsg, wParam, lParam));
 }
 
-void CALLBACK AboutTimerNotify(HWND hWnd, UINT uMsg, UINT_PTR idEvent, unsigned long dwTime)
+void CALLBACK AboutTimerNotify(HWND hWnd, UINT uMsg, UINT_PTR idEvent, DWORD dwTime)
 {
     HDC AbouthDC = 0;
 
@@ -183,7 +183,7 @@ void CALLBACK AboutTimerNotify(HWND hWnd, UINT uMsg, UINT_PTR idEvent, unsigned 
     {
         case WM_TIMER:
             AboutPosInText++;
-            if((long) AboutPosInText > (long) AboutText.Len())
+            if((int) AboutPosInText > (int) AboutText.Len())
             {
                 AboutPosInText = 1;
                 AboutPosOnScreen = 0;
@@ -231,7 +231,7 @@ void CALLBACK AboutTimerNotify(HWND hWnd, UINT uMsg, UINT_PTR idEvent, unsigned 
 
 // -----------------------------------------------------------------------
 // Display a line of text in the typewriter
-void DisplayTypeWriterLine(HDC hDC, CStr TextToShow, long Position, long Col)
+void DisplayTypeWriterLine(HDC hDC, CStr TextToShow, int Position, int Col)
 {
     GDIWriteClippedText(hDC, 0, Position, 302, AboutScrollAmount, TextToShow, Col, AboutCourFont8, 0, ABOUT_BACKCOLOR);
 }

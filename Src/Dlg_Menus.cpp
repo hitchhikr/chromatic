@@ -59,8 +59,8 @@ HWND FRMMenusChkRadio;
 HWND FRMMenusCbBreak;
 HWND FRMMenusChkBold;
 
-long MenusBase;
-long EditMenus;
+int MenusBase;
+int EditMenus;
 CStr MenusFileToEdit;
 CStr MenusBaseToEdit;
 
@@ -69,13 +69,13 @@ CList <int> MenusTypeArray;
 CList <int> MenusCmdArray;
 CList <int> MenusPropsArray;
 
-long InCloseProcess;
+int InCloseProcess;
 
 // -----------------------------------------------------------------------
 // Create an empty menus resource
 void CreateMenus(void)
 {
-    long EntryMnuCount = 0;
+    int EntryMnuCount = 0;
 
     EditMenus = 0;
     EntryMnuCount = TreeViewGetChildItemsCount(hTreeView, hTreeViewMenus);
@@ -117,9 +117,9 @@ int CALLBACK FRMMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
     HTREEITEM TemphMenu = 0;
     HTREEITEM CurrentTreeItem = 0;
     PAINTSTRUCT EnterValuePs;
-    long TVIndex = 0;
-    long *lParamKey = 0;
-    long TreeViewKey = 0;
+    int TVIndex = 0;
+    int *lParamKey = 0;
+    int TreeViewKey = 0;
 
     switch(uMsg)
     {
@@ -217,7 +217,7 @@ int CALLBACK FRMMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                     }
                     break;
                 case TVN_KEYDOWN:
-                    lParamKey = (long *) lParam;
+                    lParamKey = (int *) lParam;
                     TreeViewKey = lParamKey[3] & 0xffff;
                     switch(TreeViewKey)
                     {
@@ -468,10 +468,10 @@ LRESULT CALLBACK MenuTreeViewHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lP
 
 // -----------------------------------------------------------------------
 // Retrieve index of a treeview entry from hWnds array
-long GetEntryIndex(HTREEITEM hWnd)
+int GetEntryIndex(HTREEITEM hWnd)
 {
     int i = 0;
-    long ReturnValue = -1;
+    int ReturnValue = -1;
     
     for(i = 0; i < MenusArray.Amount(); i++)
     {
@@ -492,9 +492,9 @@ long GetEntryIndex(HTREEITEM hWnd)
 LRESULT CALLBACK MenusFrameHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     HTREEITEM hItemToUpdate = 0;
-    long TVIndex = 0;
-    long CurrentProp = 0;
-    long CbIndexToStore = 0;
+    int TVIndex = 0;
+    int CurrentProp = 0;
+    int CbIndexToStore = 0;
     CStr CommandStr;
     CStr MenuCapt;
 
@@ -524,7 +524,7 @@ LRESULT CALLBACK MenusFrameHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
                     }
                     else
                     {
-                        MenusCmdArray.Set(TVIndex, CommandStr.Get_Long());
+                        MenusCmdArray.Set(TVIndex, CommandStr.Get_Int());
                     }
                 }
                 return(0);
@@ -586,10 +586,10 @@ LRESULT CALLBACK MenusFrameHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
 
 // -----------------------------------------------------------------------
 // Set controls according to menu properties
-void PutMenuProps(long PropIndex)
+void PutMenuProps(int PropIndex)
 {
-    long MenuProp = 0;
-    long MenuPropBreak = 0;
+    int MenuProp = 0;
+    int MenuPropBreak = 0;
     
     MenuProp = MenusPropsArray.Get(PropIndex)->Content;
     if((MenuProp & MENUPROP_CHECKED) != 0)
@@ -630,7 +630,7 @@ void PutMenuProps(long PropIndex)
 
 // -----------------------------------------------------------------------
 // Return properties datas of current selected menu
-long GetCurrentPropIndex(void)
+int GetCurrentPropIndex(void)
 {
     HTREEITEM hItemToUpdate = 0;
     
@@ -647,11 +647,11 @@ void CreateNewMenusFile(void)
     CStr MnuFileName;
     CStr MnuName;
     CStr EntryToAdd;
-    long EntryIDX = 0;
+    int EntryIDX = 0;
     HTREEITEM hBar = 0;
     HTREEITEM hChild = 0;
     HTREEITEM SavedChild = 0;
-    long ItemNbrToSave = 0;
+    int ItemNbrToSave = 0;
 
     MnuName = "MENUS_" + (CStr) MenusBase;
     MnuFileName = FileGetDirectory(ProjectFName) + (CStr) MnuName + (CStr) ".mnu";
@@ -667,7 +667,7 @@ void CreateNewMenusFile(void)
     // Save menu bar by bar
     hBar = TreeViewGetRoot(FRMMenusTreeView);
     ItemNbrToSave = TreeViewGetItemCount(FRMMenusTreeView);
-    for(i = 0; i <= (long) ItemNbrToSave - 1; i++)
+    for(i = 0; i <= (int) ItemNbrToSave - 1; i++)
     {
         EntryIDX = GetEntryIndex(hBar);
         IniWriteKey("MNUDAT", "MNU" + (CStr) StringNumberComplement(i, 3).Get_String(), TreeViewGetItemText(FRMMenusTreeView, MenusArray.Get(EntryIDX)->Content), MnuFileName);
@@ -701,13 +701,13 @@ SeekParent:     hChild = TreeViewGetItemParent(FRMMenusTreeView, hBar);
 
 // -----------------------------------------------------------------------
 // Save a menus ini file for current project
-long SaveMenusFile(CStr MenusFileToSave)
+int SaveMenusFile(CStr MenusFileToSave)
 {
     int i = 0;
     HANDLE MnuFileHandle = 0;
-    long ItemNbrToSave = 0;
+    int ItemNbrToSave = 0;
     HTREEITEM hChild = 0;
-    long EntryIDX = 0;
+    int EntryIDX = 0;
     HTREEITEM hBar = 0;
     HTREEITEM SavedChild = 0;
 
@@ -724,7 +724,7 @@ long SaveMenusFile(CStr MenusFileToSave)
         // Save menu bar by bar
         hBar = TreeViewGetRoot(FRMMenusTreeView);
         ItemNbrToSave = TreeViewGetItemCount(FRMMenusTreeView);
-        for(i = 0; i <= (long) ItemNbrToSave - 1; i++)
+        for(i = 0; i <= (int) ItemNbrToSave - 1; i++)
         {
             EntryIDX = GetEntryIndex(hBar);
             IniWriteKey("MNUDAT", "MNU" + (CStr) StringNumberComplement(i, 3).Get_String(), TreeViewGetItemText(FRMMenusTreeView, MenusArray.Get(EntryIDX)->Content), MenusFileToSave);
@@ -768,13 +768,13 @@ void FillTReeViewMenus(void)
     CStr MenuEntryName;
     CStr MenuEntryCmd;
     CStr MenuEntryType;
-    long MenuEntryTypeLng = 0;
+    int MenuEntryTypeLng = 0;
     int i = 0;
     int j = 0;
     CStr MenuEntryProps;
     CStr MenuEntryLevel;
-    long MenuEntryLevelLng = 0;
-    long MenuEntryOldLevel = 0;
+    int MenuEntryLevelLng = 0;
+    int MenuEntryOldLevel = 0;
 
     for(i = 0; i <= 999; i++)
     {
@@ -788,16 +788,16 @@ void FillTReeViewMenus(void)
         if(MenuEntryProps.Len() == 0) break;
         MenuEntryLevel = IniReadKey("MNUDAT", "MNULEVEL" + (CStr) StringNumberComplement(i, 3).Get_String(), MenusFileToEdit);
         if(MenuEntryLevel.Len() == 0) break;
-        MenuEntryTypeLng = MenuEntryType.Get_Long();
-        MenuEntryLevelLng = MenuEntryLevel.Get_Long();
+        MenuEntryTypeLng = MenuEntryType.Get_Int();
+        MenuEntryLevelLng = MenuEntryLevel.Get_Int();
         switch(MenuEntryTypeLng)
         {
             case MENUTYPE_BAR:
                 LasthMenu = TreeViewAddItem(FRMMenusTreeView, MenuEntryName, TVI_ROOT, 0, ICON_MENUED, ICON_MENUED, TVIS_BOLD, 1);
                 MenusArray.Add(LasthMenu);
-                MenusTypeArray.Add(MenuEntryType.Get_Long());
-                MenusCmdArray.Add(MenuEntryCmd.Get_Long());
-                MenusPropsArray.Add(MenuEntryProps.Get_Long());
+                MenusTypeArray.Add(MenuEntryType.Get_Int());
+                MenusCmdArray.Add(MenuEntryCmd.Get_Int());
+                MenusPropsArray.Add(MenuEntryProps.Get_Int());
                 MenuEntryOldLevel = MenuEntryLevelLng;
                 break;
             case MENUTYPE_POPUP:
@@ -808,7 +808,7 @@ void FillTReeViewMenus(void)
                     if((MenuEntryOldLevel - MenuEntryLevelLng) > 0)
                     {
                         // Dig backward
-                        for(j = MenuEntryOldLevel; j >= (long) MenuEntryLevelLng; j--)
+                        for(j = MenuEntryOldLevel; j >= (int) MenuEntryLevelLng; j--)
                         {
                             LasthMenu = TreeViewGetItemParent(FRMMenusTreeView, LasthMenu);
                         }
@@ -823,7 +823,7 @@ void FillTReeViewMenus(void)
                 MenusArray.Add(LasthMenu);
                 MenusTypeArray.Add(MENUTYPE_POPUP);
                 MenusCmdArray.Add(0L);
-                MenusPropsArray.Add(MenuEntryProps.Get_Long());
+                MenusPropsArray.Add(MenuEntryProps.Get_Int());
                 MenuEntryOldLevel = MenuEntryLevelLng;
                 break;
             case MENUTYPE_ITEM:
@@ -834,7 +834,7 @@ void FillTReeViewMenus(void)
                     if((MenuEntryOldLevel - MenuEntryLevelLng) > 0)
                     {
                         // Dig backward
-                        for(j = MenuEntryOldLevel; j >= (long) MenuEntryLevelLng; j--)
+                        for(j = MenuEntryOldLevel; j >= (int) MenuEntryLevelLng; j--)
                         {
                             LasthMenu = TreeViewGetItemParent(FRMMenusTreeView, LasthMenu);
                         }
@@ -848,8 +848,8 @@ void FillTReeViewMenus(void)
                 LasthMenu = TreeViewAddItem(FRMMenusTreeView, MenuEntryName, LasthMenu, 0, ICON_ITEM, ICON_ITEM, 0, 1);
                 MenusArray.Add(LasthMenu);
                 MenusTypeArray.Add(MENUTYPE_ITEM);
-                MenusCmdArray.Add(MenuEntryCmd.Get_Long());
-                MenusPropsArray.Add(MenuEntryProps.Get_Long());
+                MenusCmdArray.Add(MenuEntryCmd.Get_Int());
+                MenusPropsArray.Add(MenuEntryProps.Get_Int());
                 MenuEntryOldLevel = MenuEntryLevelLng;
                 break;
             case MENUTYPE_SEPS:
@@ -860,7 +860,7 @@ void FillTReeViewMenus(void)
                     if((MenuEntryOldLevel - MenuEntryLevelLng) > 0)
                     {
                         // Dig backward
-                        for(j = MenuEntryOldLevel; j >= (long) MenuEntryLevelLng; j--)
+                        for(j = MenuEntryOldLevel; j >= (int) MenuEntryLevelLng; j--)
                         {
                             LasthMenu = TreeViewGetItemParent(FRMMenusTreeView, LasthMenu);
                         }
@@ -895,8 +895,8 @@ void MoveMenuEntryUp(HTREEITEM hItem)
 {
     HTREEITEM NewhItem = 0;
     HTREEITEM ItemToSwap = 0;
-    long IdxCurrent = 0;
-    long IdxToSwap = 0;
+    int IdxCurrent = 0;
+    int IdxToSwap = 0;
     TV_ITEM TreeViewItem;
     TV_INSERTSTRUCT TreeViewInsertItem;
     CStr TVItemTxt;
@@ -934,7 +934,7 @@ void MoveMenuEntryUp(HTREEITEM hItem)
     hChild = TreeViewGetFirstItemChild(FRMMenusTreeView, ItemToSwap);
     if(hChild != 0) MoveEntryChilds(hChild, NewhItem);
     //' Delete old item + childrens (at least this shit can do that for us)
-    SendMessage(FRMMenusTreeView, TVM_DELETEITEM, 0, (long) ItemToSwap);
+    SendMessage(FRMMenusTreeView, TVM_DELETEITEM, 0, (int) ItemToSwap);
     // Register the new hwnd
     MenusArray.Set(IdxToSwap, NewhItem);
     if(TreeViewGetChildItemsCount(FRMMenusTreeView, TreeViewGetItemParent(FRMMenusTreeView, ItemToSwap)) == 1) ControlRefreshLocal(FRMMenusTreeView);
@@ -946,8 +946,8 @@ void MoveMenuEntryDown(HTREEITEM hItem)
 {
     HTREEITEM NewhItem = 0;
     HTREEITEM ItemToSwap = 0;
-    long IdxCurrent = 0;
-    long IdxToSwap = 0;
+    int IdxCurrent = 0;
+    int IdxToSwap = 0;
     TV_ITEM TreeViewItem;
     TV_INSERTSTRUCT TreeViewInsertItem;
     CStr TVItemTxt;
@@ -988,7 +988,7 @@ void MoveMenuEntryDown(HTREEITEM hItem)
     hChild = TreeViewGetFirstItemChild(FRMMenusTreeView, ItemToSwap);
     if(hChild != 0) MoveEntryChilds(hChild, NewhItem);
     // Delete old item + childrens (at least this shit can do that for us)
-    SendMessage(FRMMenusTreeView, TVM_DELETEITEM, 0, (long) ItemToSwap);
+    SendMessage(FRMMenusTreeView, TVM_DELETEITEM, 0, (int) ItemToSwap);
     // Register the new hwnd
     MenusArray.Set(IdxToSwap, NewhItem);
     if(TreeViewGetChildItemsCount(FRMMenusTreeView, TreeViewGetItemParent(FRMMenusTreeView, ItemToSwap)) == 1) ControlRefreshLocal(FRMMenusTreeView);
@@ -1002,7 +1002,7 @@ void MoveEntryChilds(HTREEITEM hTVChild, HTREEITEM MainParent)
     TV_ITEM TreeViewItem;
     TV_INSERTSTRUCT TreeViewInsertItem;
     HTREEITEM hNewChild = 0;
-    long IdxChild = 0;
+    int IdxChild = 0;
     HTREEITEM hNextChild = 0;
     HTREEITEM SubChild = 0;
 
@@ -1033,7 +1033,7 @@ MoveNextChild:
     // Yea then add them to new entry
     if(SubChild != 0) MoveEntryChilds(SubChild, hNewChild);
     // Delete old item + childrens (at least this shit can do that for us)
-    SendMessage(FRMMenusTreeView, TVM_DELETEITEM, 0, (long) hTVChild);
+    SendMessage(FRMMenusTreeView, TVM_DELETEITEM, 0, (int) hTVChild);
     MenusArray.Set(IdxChild, hNewChild);
     // End of children list ?
     if(hNextChild != 0)
@@ -1086,30 +1086,30 @@ void ConstructTestMenus(HWND hwnd)
     MENUITEMINFO InfosToChange;
     HMENU LasthMenu = 0;
     HMENU LasthBar = 0;
-    long LasthBarProps = 0;
+    int LasthBarProps = 0;
     HMENU LasthMenuSub = 0;
     CStr LastMenuStr;
     HMENU LastBarPop = 0;
     CStr MenuEntryName;
     CStr MenuEntryCmd;
     CStr MenuEntryType;
-    long MenuEntryTypeLng = 0;
+    int MenuEntryTypeLng = 0;
     int i = 0;
     int j = 0;
     CStr MenuEntryProps;
-    long MenuEntryPropsLng = 0;
+    int MenuEntryPropsLng = 0;
     CStr MenuEntryLevel;
-    long MenuEntryLevelLng = 0;
-    long MenuEntryOldLevel = 0;
+    int MenuEntryLevelLng = 0;
+    int MenuEntryOldLevel = 0;
     HMENU hMainMenu = 0;
     CStr TestFile;
     CList <HMENU> PopupStack;
     CList <int> LevelStack;
-    long BarPos = 0;
-    long ItemNumber = 0;
-    long ItemState = 0;
-    long ItemType = 0;
-    long ItemTypeMask = 0;
+    int BarPos = 0;
+    int ItemNumber = 0;
+    int ItemState = 0;
+    int ItemType = 0;
+    int ItemTypeMask = 0;
 
     TestFile = FileGetDirectory(ProjectFName) + (CStr) "mnutest.mut";
     hMainMenu = CreateMenu();
@@ -1130,9 +1130,9 @@ void ConstructTestMenus(HWND hwnd)
         if(MenuEntryProps.Len() == 0) break;
         MenuEntryLevel = IniReadKey("MNUDAT", "MNULEVEL" + (CStr) StringNumberComplement(i, 3).Get_String(), TestFile);
         if(MenuEntryLevel.Len() == 0) break;
-        MenuEntryTypeLng = MenuEntryType.Get_Long();
-        MenuEntryLevelLng = MenuEntryLevel.Get_Long();
-        MenuEntryPropsLng = MenuEntryProps.Get_Long();
+        MenuEntryTypeLng = MenuEntryType.Get_Int();
+        MenuEntryLevelLng = MenuEntryLevel.Get_Int();
+        MenuEntryPropsLng = MenuEntryProps.Get_Int();
         switch(MenuEntryTypeLng)
         {
             case MENUTYPE_BAR:

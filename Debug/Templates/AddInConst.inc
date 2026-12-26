@@ -366,6 +366,19 @@ MENU_EDIT_BREAKPOINTS_PREVIOUS_ID equ   65
 MENU_EDIT_BREAKPOINTS_NEXT_ID   equ     66
 MENU_EDIT_BREAKPOINTS_LAST_ID   equ     67
 MENU_EDIT_BREAKPOINTS_CLEARALL_ID equ   68
+MENU_EDIT_RECORD_MACRO_ID       equ     69
+MENU_EDIT_LOAD_MACROS_PACK_ID   equ     70
+MENU_EDIT_SAVE_MACROS_PACK_ID   equ     71
+MENU_EDIT_PLAY_MACRO_1_ID       equ     72
+MENU_EDIT_PLAY_MACRO_2_ID       equ     73
+MENU_EDIT_PLAY_MACRO_3_ID       equ     74
+MENU_EDIT_PLAY_MACRO_4_ID       equ     75
+MENU_EDIT_PLAY_MACRO_5_ID       equ     76
+MENU_EDIT_PLAY_MACRO_6_ID       equ     77
+MENU_EDIT_PLAY_MACRO_7_ID       equ     78
+MENU_EDIT_PLAY_MACRO_8_ID       equ     79
+MENU_EDIT_PLAY_MACRO_9_ID       equ     80
+MENU_EDIT_PLAY_MACRO_10_ID      equ     81
 
 MENU_VIEW_STATUSBAR_ID          equ     0
 MENU_VIEW_PROJECTDOCK_ID        equ     1
@@ -899,6 +912,10 @@ CMM_SHOWSCROLLBAR               equ     (WM_USER + 3700)
 CMM_HASSCROLLBAR                equ     (WM_USER + 3710)
 CMM_ENABLESPLITTER              equ     (WM_USER + 3720)
 CMM_ISSPLITTERENABLED           equ     (WM_USER + 3730)
+CMM_ISRECORDINGMACRO            equ     (WM_USER + 3731)
+CMM_ISPLAYINGMACRO              equ     (WM_USER + 3732)
+CMM_RECORDMACRO                 equ     (WM_USER + 3733)
+CMM_PLAYMACRO                   equ     (WM_USER + 3734)
 CMM_ENABLEGLOBALPROPS           equ     (WM_USER + 3740)
 CMM_ISGLOBALPROPSENABLED        equ     (WM_USER + 3741)
 CMM_SETDLGPARENT                equ     (WM_USER + 3750)
@@ -1095,26 +1112,39 @@ CMD_BREAKPOINTJUMPTOLAST        equ     (CMD_FIRST + 115)
 CMD_APPENDNEXTCUT               equ     (CMD_FIRST + 116)
 CMD_INSERTCHAR                  equ     (CMD_FIRST + 117)
 CMD_NEWLINE                     equ     (CMD_FIRST + 118)
-CMD_PROPERTIES                  equ     (CMD_FIRST + 119)
-CMD_BEGINUNDO                   equ     (CMD_FIRST + 120)
-CMD_ENDUNDO                     equ     (CMD_FIRST + 121)
-CMD_RESERVED3                   equ     (CMD_FIRST + 122)
-CMD_TOGGLEREGEXP                equ     (CMD_FIRST + 123)
-CMD_CLEARSELECTION              equ     (CMD_FIRST + 124)
-CMD_REGEXPON                    equ     (CMD_FIRST + 125)
-CMD_REGEXPOFF                   equ     (CMD_FIRST + 126)
-CMD_WHOLEWORDON                 equ     (CMD_FIRST + 127)
-CMD_WHOLEWORDOFF                equ     (CMD_FIRST + 128)
-CMD_PRESERVECASEON              equ     (CMD_FIRST + 129)
-CMD_PRESERVECASEOFF             equ     (CMD_FIRST + 130)
-CMD_CASESENSITIVEON             equ     (CMD_FIRST + 131)
-CMD_CASESENSITIVEOFF            equ     (CMD_FIRST + 132)
-CMD_WHITESPACEDISPLAYON         equ     (CMD_FIRST + 133)
-CMD_WHITESPACEDISPLAYOFF        equ     (CMD_FIRST + 134)
-CMD_OVERTYPEON                  equ     (CMD_FIRST + 135)
-CMD_OVERTYPEOFF                 equ     (CMD_FIRST + 136)
-CMD_ALLOPENED                   equ     (CMD_FIRST + 137)
-CMD_LAST                        equ     (CMD_FIRST + 138)
+CMD_RECORDMACRO                 equ     (CMD_FIRST + 119)
+CMD_PLAYMACRO1                  equ     (CMD_FIRST + 120)
+CMD_PLAYMACRO2                  equ     (CMD_FIRST + 121)
+CMD_PLAYMACRO3                  equ     (CMD_FIRST + 122)
+CMD_PLAYMACRO4                  equ     (CMD_FIRST + 123)
+CMD_PLAYMACRO5                  equ     (CMD_FIRST + 124)
+CMD_PLAYMACRO6                  equ     (CMD_FIRST + 125)
+CMD_PLAYMACRO7                  equ     (CMD_FIRST + 126)
+CMD_PLAYMACRO8                  equ     (CMD_FIRST + 127)
+CMD_PLAYMACRO9                  equ     (CMD_FIRST + 128)
+CMD_PLAYMACRO10                 equ     (CMD_FIRST + 129)
+CMD_PROPERTIES                  equ     (CMD_FIRST + 130)
+CMD_BEGINUNDO                   equ     (CMD_FIRST + 131)
+CMD_ENDUNDO                     equ     (CMD_FIRST + 132)
+CMD_RESERVED3                   equ     (CMD_FIRST + 133)
+CMD_TOGGLEREGEXP                equ     (CMD_FIRST + 134)
+CMD_CLEARSELECTION              equ     (CMD_FIRST + 135)
+CMD_REGEXPON                    equ     (CMD_FIRST + 136)
+CMD_REGEXPOFF                   equ     (CMD_FIRST + 137)
+CMD_WHOLEWORDON                 equ     (CMD_FIRST + 138)
+CMD_WHOLEWORDOFF                equ     (CMD_FIRST + 139)
+CMD_PRESERVECASEON              equ     (CMD_FIRST + 140)
+CMD_PRESERVECASEOFF             equ     (CMD_FIRST + 141)
+CMD_CASESENSITIVEON             equ     (CMD_FIRST + 142)
+CMD_CASESENSITIVEOFF            equ     (CMD_FIRST + 143)
+CMD_WHITESPACEDISPLAYON         equ     (CMD_FIRST + 144)
+CMD_WHITESPACEDISPLAYOFF        equ     (CMD_FIRST + 145)
+CMD_OVERTYPEON                  equ     (CMD_FIRST + 146)
+CMD_OVERTYPEOFF                 equ     (CMD_FIRST + 147)
+CMD_ALLOPENED                   equ     (CMD_FIRST + 148)
+CMD_SETALLOPENED				equ     (CMD_FIRST + 149)
+CMD_RESETALLOPENED				equ     (CMD_FIRST + 150)
+CMD_LAST                        equ     (CMD_FIRST + 151)
 
 CMD_USER_BASE                   equ     (CMD_FIRST + 900)
 

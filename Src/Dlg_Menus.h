@@ -90,8 +90,8 @@ extern HWND FRMMenusChkRadio;
 extern HWND FRMMenusCbBreak;
 extern HWND FRMMenusChkBold;
 
-extern long MenusBase;
-extern long EditMenus;
+extern int MenusBase;
+extern int EditMenus;
 extern CStr MenusFileToEdit;
 extern CStr MenusBaseToEdit;
 
@@ -100,7 +100,7 @@ extern CList <int> MenusTypeArray;
 extern CList <int> MenusCmdArray;
 extern CList <int> MenusPropsArray;
 
-extern long InCloseProcess;
+extern int InCloseProcess;
 
 // -----------------------------------------------------------------------
 // Functions declarations
@@ -108,12 +108,12 @@ void CreateMenus(void);
 void EditMenusTable(CStr MenusEditBase, CStr MenusFile);
 int CALLBACK FRMMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK MenuTreeViewHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
-long GetEntryIndex(HTREEITEM hwnd);
+int GetEntryIndex(HTREEITEM hwnd);
 LRESULT CALLBACK MenusFrameHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
-void PutMenuProps(long PropIndex);
-long GetCurrentPropIndex(void);
+void PutMenuProps(int PropIndex);
+int GetCurrentPropIndex(void);
 void CreateNewMenusFile(void);
-long SaveMenusFile(CStr MenusFileToSave);
+int SaveMenusFile(CStr MenusFileToSave);
 void FillTReeViewMenus(void);
 void RemoveMenuEntry(HTREEITEM hItem);
 void MoveMenuEntryUp(HTREEITEM hItem);

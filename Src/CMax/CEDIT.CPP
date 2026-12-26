@@ -252,7 +252,7 @@ BOOL CEdit::Register()
 
 		for ( int i = 0; i < CM_MAX_MACROS; i++ )
 		{
-			g_Macros[ i ] = NULL;
+			g_Macros[ i ].Buffer = NULL;
 		}
 		// calculate all upper case conversions and bit states for each character in the Ansi charset
 		for ( int ch = 0; ch < 256; ch++ )
@@ -325,7 +325,7 @@ void CEdit::Unregister()
 
 		for ( int i = 0; i < CM_MAX_MACROS; i++ )
 		{
-			LPBYTE pMacro = g_Macros[ i ];
+			LPBYTE pMacro = g_Macros[ i ].Buffer;
 			if ( pMacro )
 			{
 				free( pMacro );
@@ -1042,7 +1042,9 @@ void CEdit::ExecuteCommand( WORD wCmd, DWORD dwData, BOOL bApplyDefaultParam, BO
 				// is essential because the calling cmd proc has effectively hardcoded
 				// this information by virtual of it's own code.
 				if ( m_nCmdNestLevel == 0 || bForcePersistInMacro )
+                {
 					AddMacroData( ( LPBYTE) &wCmd, sizeof( wCmd ) );
+                }
 				break;
 			case CMD_RECORDMACRO:
 			case CMD_PLAYMACRO1:case CMD_PLAYMACRO2:case CMD_PLAYMACRO3:case CMD_PLAYMACRO4:case CMD_PLAYMACRO5:
@@ -1577,7 +1579,7 @@ COLORREF CEdit::GetTokenColor( CBuffer::LangToken eToken, BOOL bTextColor ) cons
 	return CLR_INVALID;
 }
 
-HFONT CEdit::GetTokenFont( CBuffer::LangToken eToken, long &cxExtraSpacing, long &cyDescentShift, FONT_DATA *pFonts ) const
+HFONT CEdit::GetTokenFont( CBuffer::LangToken eToken, int &cxExtraSpacing, int &cyDescentShift, FONT_DATA *pFonts ) const
 {
 	int nFont = CM_FONT_NORMAL;
 	// under DBCS, the fancy font support is disabled because of inter-character spacing issues.

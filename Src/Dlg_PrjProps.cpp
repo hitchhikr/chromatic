@@ -68,7 +68,7 @@ HWND FRMPrjPropsOk;
 HWND FRMPrjPropsCancel;
 
 CStr LastPrjIconDir;
-long LastListBoxIndex;
+int LastListBoxIndex;
 
 CStr TmpPrj_Comments;
 CStr TmpPrj_CompanyName;
@@ -309,7 +309,7 @@ LRESULT CALLBACK FRMPrjPropsTypeTxtHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
         case WM_KEYDOWN:
             if(wParam == 27)
             {
-                ControlSendMessage(FRMPrjPropshWnd, WM_CLOSE, (long) FRMPrjPropsCancel);
+                ControlSendMessage(FRMPrjPropshWnd, WM_CLOSE, (int) FRMPrjPropsCancel);
                 return(0);
             }
     }
@@ -344,10 +344,10 @@ void SaveProjectProperties(void)
     Prj_Minor = 0;
     Prj_Revision = 0;
     Prj_Release = 0;
-    if(ControlGetText(FRMPrjPropsTxtMajor).Len() != 0) Prj_Major = ControlGetText(FRMPrjPropsTxtMajor).Get_Long();
-    if(ControlGetText(FRMPrjPropsTxtMinor).Len() != 0) Prj_Minor = ControlGetText(FRMPrjPropsTxtMinor).Get_Long();
-    if(ControlGetText(FRMPrjPropsTxtRevision).Len() != 0) Prj_Revision = ControlGetText(FRMPrjPropsTxtRevision).Get_Long();
-    if(ControlGetText(FRMPrjPropsTxtRelease).Len() != 0) Prj_Release = ControlGetText(FRMPrjPropsTxtRelease).Get_Long();
+    if(ControlGetText(FRMPrjPropsTxtMajor).Len() != 0) Prj_Major = ControlGetText(FRMPrjPropsTxtMajor).Get_Int();
+    if(ControlGetText(FRMPrjPropsTxtMinor).Len() != 0) Prj_Minor = ControlGetText(FRMPrjPropsTxtMinor).Get_Int();
+    if(ControlGetText(FRMPrjPropsTxtRevision).Len() != 0) Prj_Revision = ControlGetText(FRMPrjPropsTxtRevision).Get_Int();
+    if(ControlGetText(FRMPrjPropsTxtRelease).Len() != 0) Prj_Release = ControlGetText(FRMPrjPropsTxtRelease).Get_Int();
     Prj_IncludeVersion = CheckBoxGetState(FRMPrjPropsIncludeVersion);
     Prj_IncludeManifest = CheckBoxGetState(FRMPrjPropsIncludeXPManifest);
     if(ComboBoxGetIndex(FRMPrjPropsOS) == -1) ComboBoxSetIndex(FRMPrjPropsOS, 0);

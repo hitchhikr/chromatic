@@ -61,7 +61,7 @@ extern HWND FRMPrjPropsOk;
 extern HWND FRMPrjPropsCancel;
 
 extern CStr LastPrjIconDir;
-extern long LastListBoxIndex;
+extern int LastListBoxIndex;
 
 extern CStr TmpPrj_Comments;
 extern CStr TmpPrj_CompanyName;

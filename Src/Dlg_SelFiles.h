@@ -43,10 +43,10 @@
 // -----------------------------------------------------------------------
 // Variables
 extern CStr FRMFilesTitle;
-extern long FRMFilesScheme;
-extern long FRMFilesChoice;
+extern int FRMFilesScheme;
+extern int FRMFilesChoice;
 extern HDC FRMFileshDC;
-extern long InSelFile;
+extern int InSelFile;
 
 extern HWND FRMFilesListview;
 extern HWND FRMFilesCmdYes;
@@ -59,7 +59,7 @@ extern CList <int> FRMFilesSelArray;
 // -----------------------------------------------------------------------
 // Functions declarations
 int CALLBACK FRMFilesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-long FillFilesList(HDC hDC);
+int FillFilesList(HDC hDC);
 void FillFilesSelArray(void);
 
 #endif

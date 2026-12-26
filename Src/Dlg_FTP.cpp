@@ -58,15 +58,15 @@ HWND FRMFTPToolbar;
 HWND FRMFTPStatLabel;
 
 CStr FTPIP;
-long FTPAnonymous;
-long FTPGotPass;
+int FTPAnonymous;
+int FTPGotPass;
 CStr FTPUserName;
 CStr FTPUserPass;
 CStr FTPPath;
-long FTPPort;
-long FTPTimeOut;
-long FTPTransType;
-long FTPPassive;
+int FTPPort;
+int FTPTimeOut;
+int FTPTransType;
+int FTPPassive;
     
 SOCKET FRMFTPhSocketDir;
 SOCKET FRMFTPhSocketDown;
@@ -77,62 +77,62 @@ SOCKET FRMFTPhSocketUploading;
 SOCKET FTMFTPhSocketMain;
 sockaddr_in FRMFTPSocketInfos;
 sockaddr_in FTMFTPSocketInfosAccept;
-long FRMFTPDirEntries;
-long FTMFTPConnectionState;
+int FRMFTPDirEntries;
+int FTMFTPConnectionState;
 WSADATA FRMFTPMyWinsock;
 CStr FTPCurrentIP;
-long FTPCurrentPort;
-long FTPNoAnonAllowed;
+int FTPCurrentPort;
+int FTPNoAnonAllowed;
 CStr FTPCurrentPath;
 
 CStr NewDatToSend;
 CStr FTPDirectories;
-long *FTPDirectoriesArray;
-long *FilesArray;
+int *FTPDirectoriesArray;
+int *FilesArray;
 CStr OldRename;
 CStr NewRename;
-long CurrentSelected;
-long CurrentOperation;
+int CurrentSelected;
+int CurrentOperation;
 HANDLE CurrenthFile;
-long OkUser;
-long OkConnected;
-long TriggerDir;
+int OkUser;
+int OkConnected;
+int TriggerDir;
 CStr UpLdFile;
 
 CList <char *> PermFileName;
 CList <char *> PermFilePerms;
 
-long PermOwnerR;
-long PermOwnerW;
-long PermOwnerX;
-long PermGroupR;
-long PermGroupW;
-long PermGroupX;
-long PermOtherR;
-long PermOtherW;
-long PermOtherX;
-long PermNbrFiles;
+int PermOwnerR;
+int PermOwnerW;
+int PermOwnerX;
+int PermGroupR;
+int PermGroupW;
+int PermGroupX;
+int PermOtherR;
+int PermOtherW;
+int PermOtherX;
+int PermNbrFiles;
 CStr CurrentDownloaded;
 CStr CurrentUploaded;
 CStr CurrentSize;
-long CurrentSizeLng;
-long CurrentResume;
-long CurrentUp;
+int CurrentSizeLng;
+int CurrentResume;
+int CurrentUp;
 CStr CurrentUpReal;
-long CurrentUphFile;
-long CurrentUpLen;
-long CurrentUpActual;
-long CurrentUpFileNbr;
-long CurrentUpBreak;
-long WinSErrFlag;
+int CurrentUphFile;
+int CurrentUpLen;
+int CurrentUpActual;
+int CurrentUpFileNbr;
+int CurrentUpBreak;
+int WinSErrFlag;
 HMENU hFTPMenu;
 
 // -----------------------------------------------------------------------
 // Initialize Form
 int CALLBACK FRMFTPProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-    long CurrentLvItem = 0;
-    long CurrentPopupItem = 0;
+    int CurrentLvItem = 0;
+    int CurrentPopupItem = 0;
     POINT PopMenuCoords;
     PAINTSTRUCT Ps;
     CStr BufString;
@@ -157,6 +157,7 @@ int CALLBACK FRMFTPProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             UploadSocketEvents(lParam, hwndDlg);
             break;
         case WM_INITDIALOG:
+			SetWindowMode(hwndDlg);
             FRMFTPhWnd = hwndDlg;
             ControlSetText(hwndDlg, "FTP manager");
             FRMFTPCbAccounts = CreateComboBox(2, 2, 152, 150, hwndDlg, "", 0, 0, CBS_DROPDOWNLIST | WS_TABSTOP);
@@ -396,10 +397,10 @@ int CALLBACK FRMFTPProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             switch(wParam)
             {
                 case (FTP_IDBASE + FTP_DOWNLOAD):
-                    SendMessage(hwndDlg, WM_COMMAND, FTPDOWNLOAD, (long) FRMFTPToolbar);
+                    SendMessage(hwndDlg, WM_COMMAND, FTPDOWNLOAD, (int) FRMFTPToolbar);
                     return(0);
                 case (FTP_IDBASE + FTP_DELETE):
-                    SendMessage(hwndDlg, WM_COMMAND, FTPDEL, (long) FRMFTPToolbar);
+                    SendMessage(hwndDlg, WM_COMMAND, FTPDEL, (int) FRMFTPToolbar);
                     return(0);
             }
             break;
@@ -527,7 +528,7 @@ int CALLBACK FRMFTPProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 // -----------------------------------------------------------------------
 // Get account informations
-void FillAccount(long AccNumber)
+void FillAccount(int AccNumber)
 {
     CStr AccName;
     CStr FFPort;
@@ -540,12 +541,12 @@ void FillAccount(long AccNumber)
     FTPIP = IniReadKey(AccName, "FTPIP", FtpAccountsIniFile);
     FFAnon = IniReadKey(AccName, "FTPAnon", FtpAccountsIniFile);
     FTPAnonymous = 0;
-    if(FFAnon.Len() != 0) FTPAnonymous = IniReadKey(AccName, "FTPAnon", FtpAccountsIniFile).Get_Long();
+    if(FFAnon.Len() != 0) FTPAnonymous = IniReadKey(AccName, "FTPAnon", FtpAccountsIniFile).Get_Int();
     FTPUserName = IniReadKey(AccName, "FTPUserName", FtpAccountsIniFile);
     FTPUserPass = "";
     FTPGotPass = 0;
     RetrieveUserP = IniReadKey(AccName, "FTPSavePass", FtpAccountsIniFile);
-    if(RetrieveUserP.Len() != 0) FTPGotPass = RetrieveUserP.Get_Long();
+    if(RetrieveUserP.Len() != 0) FTPGotPass = RetrieveUserP.Get_Int();
     if(_strcmpi(RetrieveUserP.Get_String(), "2") == 0)
     {
         // Load and decrypt it
@@ -560,11 +561,11 @@ void FillAccount(long AccNumber)
     FFPort = IniReadKey(AccName, "FTPPort", FtpAccountsIniFile);
     FFTimeOut = IniReadKey(AccName, "FTPTimeout", FtpAccountsIniFile);
     FTPPort = 21;
-    if(FFPort.Len() != 0) FTPPort = FFPort.Get_Long();
+    if(FFPort.Len() != 0) FTPPort = FFPort.Get_Int();
     FTPTimeOut = 500;
-    if(FFTimeOut.Len() != 0) FTPTimeOut = FFTimeOut.Get_Long();
-    FTPTransType = IniReadKey(AccName, "FTPTransfersType", FtpAccountsIniFile).Get_Long();
-    FTPPassive = IniReadKey(AccName, "FTPPassive", FtpAccountsIniFile).Get_Long();
+    if(FFTimeOut.Len() != 0) FTPTimeOut = FFTimeOut.Get_Int();
+    FTPTransType = IniReadKey(AccName, "FTPTransfersType", FtpAccountsIniFile).Get_Int();
+    FTPPassive = IniReadKey(AccName, "FTPPassive", FtpAccountsIniFile).Get_Int();
 }
 
 // -----------------------------------------------------------------------
@@ -579,7 +580,7 @@ void WriteFTPStatus(CStr Txt)
 void DispatchFTPMessages(CStr Message)
 {
     int k = 0;
-    long *MessageArray = 0;
+    int *MessageArray = 0;
     CStr SavedMessage;
     CStr BufString;
 
@@ -608,7 +609,7 @@ SkipFile:                   CurrentSelected = ListViewGetSelItem(FRMFTPListview,
                         }
                         CurrentDownloaded = ListViewGetItemText(FRMFTPListview, CurrentSelected, 0);
                         CurrentSize = CurrentSize.Trim();
-                        CurrentSizeLng = CurrentSize.Get_Long();
+                        CurrentSizeLng = CurrentSize.Get_Int();
                         // Check if file exists to ask a resume operation
                         if(FileExist(Dirs[DIR_DOWNLOADS] + (CStr) "\\" + (CStr) CurrentDownloaded) != 0)
                         {
@@ -942,7 +943,7 @@ ReleaseMessage:
 // Connect to FTP server
 void ConnectToFTP(HWND hWnd)
 {
-    long WSError = 0;
+    int WSError = 0;
     CStr BufString;
 
     FTMFTPhSocketMain = SocketCreate();
@@ -974,7 +975,7 @@ void ConnectToFTP(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Handle the main socket events
-void MainSocketEvents(long Message, HWND hWnd)
+void MainSocketEvents(int Message, HWND hWnd)
 {
     CStr Retrieved;
 
@@ -1008,10 +1009,10 @@ void MainSocketEvents(long Message, HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Handle upload socket events
-void UploadSocketEvents(long Message, HWND hWnd)
+void UploadSocketEvents(int Message, HWND hWnd)
 {
     CStr RetrievedDirEntry;
-    long CurrentSend = 0;
+    int CurrentSend = 0;
 
     switch(Message)
     {
@@ -1073,7 +1074,7 @@ void UploadSocketEvents(long Message, HWND hWnd)
         case FD_ACCEPT:
             FRMFTPhSocketUploading = SocketAcceptConnection(FRMFTPhSocketUp, &FTMFTPSocketInfosAccept);
             CurrentUpActual = 0;
-            CurrentUphFile = (long) MLoadFile(CurrentUpReal.Get_String(), &CurrentUpLen);
+            CurrentUphFile = (int) MLoadFile(CurrentUpReal.Get_String(), &CurrentUpLen);
             if(CurrentUphFile == 0)
             {
                 if(MiscMsgBox(FRMFTPhWnd, (CStr) "Error while loading file '" + (CStr) CurrentUpReal + (CStr) "'\rContinue operation ?", MB_ERRORQUESTION, Requesters) == IDYES)
@@ -1158,16 +1159,16 @@ void UploadSocketEvents(long Message, HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Handle downloads socket events
-void DownloadSocketEvents(long Message, HWND hWnd)
+void DownloadSocketEvents(int Message, HWND hWnd)
 {
-    long *RetrievedDirEntry = 0;
-    long RetrievedDirEntryLen = 0;
+    int *RetrievedDirEntry = 0;
+    int RetrievedDirEntryLen = 0;
 
     switch(Message)
     {
         case FD_READ:
             RetrievedDirEntryLen = SocketGetRevcLen(FRMFTPhSocketDownloading);
-            RetrievedDirEntry = (long *) AllocMem(RetrievedDirEntryLen);
+            RetrievedDirEntry = (int *) AllocMem(RetrievedDirEntryLen);
             RetrievedDirEntryLen = SocketReceiveUnknownDatas(FRMFTPhSocketDownloading, RetrievedDirEntry, RetrievedDirEntryLen);
             if(RetrievedDirEntryLen != 0)
             {
@@ -1178,7 +1179,7 @@ void DownloadSocketEvents(long Message, HWND hWnd)
                 CurrentResume = CurrentResume + RetrievedDirEntryLen;
             }
             WriteFTPStatus((CStr) "Retrieving file '" + (CStr) CurrentDownloaded + (CStr) "' (" + (CStr) CurrentResume + (CStr) "/" + (CStr) CurrentSizeLng + (CStr) " bytes)...");
-            FreeMem((long) RetrievedDirEntry);
+            FreeMem((int) RetrievedDirEntry);
             break;
         case FD_ACCEPT:
             FRMFTPhSocketDownloading = SocketAcceptConnection(FRMFTPhSocketDown, &FTMFTPSocketInfosAccept);
@@ -1219,7 +1220,7 @@ void DownloadSocketEvents(long Message, HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Handle directories socket events
-void DirSocketEvents(long Message, HWND hWnd)
+void DirSocketEvents(int Message, HWND hWnd)
 {
     CStr RetrievedDirEntry;
 
@@ -1269,8 +1270,8 @@ void FilCListView(void)
     int i = 0;
     CStr CurrentDirEntry;
     CStr PointEntry;
-    long FoundPoint = 0;
-    long FoundDoublePoint = 0;
+    int FoundPoint = 0;
+    int FoundDoublePoint = 0;
     CStr PointDate;
     CStr PointAttr;
     CStr DoublePointDate;
@@ -1279,7 +1280,7 @@ void FilCListView(void)
 
     FTPDirectoriesArray = StringSplit(FTPDirectories, "\r\n");
     ListViewClear(FRMFTPListview);
-    for(i = 0; i <= (long) StringGetSplitUBound(FTPDirectoriesArray) - 1; i++)
+    for(i = 0; i <= (int) StringGetSplitUBound(FTPDirectoriesArray) - 1; i++)
     {
         CurrentDirEntry = StringGetSplitElement(FTPDirectories, FTPDirectoriesArray, i).Trim();
         if(CurrentDirEntry.Len() != 0)
@@ -1344,7 +1345,7 @@ void FilCListView(void)
 
 // -----------------------------------------------------------------------
 // User select files to upload
-long SelectFilesToUpload(HWND hWnd)
+int SelectFilesToUpload(HWND hWnd)
 {
     CStr OpFilters;
     CStr FirstUp;
@@ -1439,7 +1440,7 @@ LRESULT CALLBACK FRMFTPListviewHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM 
             // Del key
             if(wParam == 46)
             {
-                ControlSendMessage(FRMFTPhWnd, FTPDEL, (long) FRMFTPToolbar);
+                ControlSendMessage(FRMFTPhWnd, FTPDEL, (int) FRMFTPToolbar);
                 return(0);
             }
     }
@@ -1453,8 +1454,8 @@ int CALLBACK FRMFTPListviewSort(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSor
     int ReturnValue = 0;
     CStr Data1;
     CStr Data2;
-    long Datas1Lng = 0;
-    long Datas2Lng = 0;
+    int Datas1Lng = 0;
+    int Datas2Lng = 0;
     FILETIME Date1;
     FILETIME Date2;
 
@@ -1498,8 +1499,8 @@ int CALLBACK FRMFTPListviewSort(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSor
                 ReturnValue = 1;
                 goto ExitSort;
             }
-            Datas1Lng = Data1.Get_Long();
-            Datas2Lng = Data2.Get_Long();
+            Datas1Lng = Data1.Get_Int();
+            Datas2Lng = Data2.Get_Int();
             if(Datas1Lng > Datas2Lng)
             {
                 ReturnValue = 1;

@@ -51,7 +51,7 @@ void Read_Value(lua_State *L, int Index)
             lua_pushinteger(L, Struct[Index]);
             break;
         case 1:
-            lua_pushinteger(L, (long) ButtonGetState((HWND) Struct[0]));
+            lua_pushinteger(L, (int) ButtonGetState((HWND) Struct[0]));
             break;
     }
 }
@@ -60,7 +60,7 @@ void Read_Value(lua_State *L, int Index)
 int SetIcon(lua_State *L)
 {
     lua_pushinteger(L, ButtonSetIcon((HWND) Pop_Class_Object(L),
-                                     (long) luaL_checkint(L, 1),
+                                     (int) luaL_checkint(L, 1),
                                      (HICON) luaL_checkint(L, 2)
                                      ));
     return(1);
@@ -70,7 +70,7 @@ int SetIcon(lua_State *L)
 int GetImage(lua_State *L)
 {
     lua_pushinteger(L, (int) ButtonGetImage((HWND) Pop_Class_Object(L),
-                                            (long) luaL_checkint(L, 1)
+                                            (int) luaL_checkint(L, 1)
                                             ));
     return(1);
 }
@@ -88,12 +88,12 @@ int Allocate(lua_State *L)
 
     Value = (int *) lua_newuserdata(L, sizeof(void *));
 
-/*    HWND CALLBACK Wrapper_CreateButton(long Wrapper_WABLeft, long Wrapper_WABTop,
-                                         long Wrapper_WABWidth, long Wrapper_WABHeight,
+/*    HWND CALLBACK Wrapper_CreateButton(int Wrapper_WABLeft, int Wrapper_WABTop,
+                                         int Wrapper_WABWidth, int Wrapper_WABHeight,
                                          HWND Wrapper_WAhParent, char *Wrapper_WABText,
-                                         long Wrapper_WACtrlID, long Wrapper_WAImgType,
+                                         int Wrapper_WACtrlID, int Wrapper_WAImgType,
                                          HICON Wrapper_WAhImage, WNDPROC Wrapper_WAWinProc,
-                                         long Wrapper_WAExtraStyle, long Wrapper_WAExtraExStyle)
+                                         int Wrapper_WAExtraStyle, int Wrapper_WAExtraExStyle)
 */
     *Value = (int) Wrapper_CreateButton(luaL_checkint(L, 1), luaL_checkint(L, 2),
                                         luaL_checkint(L, 3), luaL_checkint(L, 4),
@@ -108,9 +108,9 @@ int Allocate(lua_State *L)
         lua_setmetatable(L, -2);
         // Store our lua function here
         // (the class is register with 12 bytes extra)
-        SetWindowLong((HWND) *Value, 8, (long) Func);
+        SetWindowLong((HWND) *Value, 8, (int) Func);
         // Store the script context
-        SetWindowLong((HWND) *Value, 12, (long) L);
+        SetWindowLong((HWND) *Value, 12, (int) L);
     }
 
     return(1);
@@ -125,7 +125,7 @@ int Release(lua_State *L)
 
     // Avoid the mess with WM_CLOSE
     // I know it's ugly but lua was fucking with the windows messages
-    SetWindowLong((HWND) *Value, 8, (long) 0);
+    SetWindowLong((HWND) *Value, 8, (int) 0);
     DockingBoxRemove((HWND) *Value);
     ControlClose((HWND) *Value);
     DestroyWindow((HWND) *Value);

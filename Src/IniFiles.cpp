@@ -45,10 +45,10 @@ CStr InitRetVal;
 
 // -----------------------------------------------------------------------
 // Read the Main.ini file
-long ReadIniFile(void)
+int ReadIniFile(void)
 {
     int i = 0;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     CStr TmpSysDir;
     CStr TmpExt;
     CStr BufString;
@@ -334,7 +334,7 @@ long ReadIniFile(void)
     if(InitRetVal.Len() != 0) if(_strcmpi(InitRetVal.Get_String(), "1") == 0) Wrap = 1;
     AutoSaveDelay = 0;
     InitRetVal = IniReadKey("Layout", "AutoSaveDelay", MainIniFile);
-    if(InitRetVal.Len() != 0) AutoSaveDelay = InitRetVal.Get_Long();
+    if(InitRetVal.Len() != 0) AutoSaveDelay = InitRetVal.Get_Int();
     VerboseSave = 0;
     InitRetVal = IniReadKey("Layout", "VerboseSave", MainIniFile);
     if(InitRetVal.Len() != 0) if(_strcmpi(InitRetVal.Get_String(), "1") == 0) VerboseSave = 1;
@@ -361,16 +361,16 @@ long ReadIniFile(void)
     if(InitRetVal.Len() != 0) if(_strcmpi(InitRetVal.Get_String(), "1") == 0) AutoCorrectKey = 1;
     MaxRecent = 10;
     InitRetVal = IniReadKey("Layout", "Recent", MainIniFile);
-    if(InitRetVal.Len() != 0) MaxRecent = InitRetVal.Get_Long();
+    if(InitRetVal.Len() != 0) MaxRecent = InitRetVal.Get_Int();
     MaxRecentPrj = 5;
     InitRetVal = IniReadKey("Layout", "RecentPrj", MainIniFile);
-    if(InitRetVal.Len() != 0) MaxRecentPrj = InitRetVal.Get_Long();
+    if(InitRetVal.Len() != 0) MaxRecentPrj = InitRetVal.Get_Int();
     LnStyle = 0;
     InitRetVal = IniReadKey("Layout", "LinesStyle", MainIniFile);
-    if(InitRetVal.Len() != 0) LnStyle = InitRetVal.Get_Long();
+    if(InitRetVal.Len() != 0) LnStyle = InitRetVal.Get_Int();
     LnStart = 1;
     InitRetVal = IniReadKey("Layout", "LinesStart", MainIniFile);
-    if(InitRetVal.Len() != 0) LnStart = InitRetVal.Get_Long();
+    if(InitRetVal.Len() != 0) LnStart = InitRetVal.Get_Int();
     AutoMaximizeChilds = 0;
     InitRetVal = IniReadKey("Layout", "AutoMax", MainIniFile);
     if(InitRetVal.Len() != 0) if(_strcmpi(InitRetVal.Get_String(), "1") == 0) AutoMaximizeChilds = 1;
@@ -379,12 +379,12 @@ long ReadIniFile(void)
     if(InitRetVal.Len() != 0) if(_strcmpi(InitRetVal.Get_String(), "1") == 0) AutoClearOut = 1;
     Tabulations = 8;
     InitRetVal = IniReadKey("Layout", "Tabs", MainIniFile);
-    if(InitRetVal.Len() != 0) Tabulations = InitRetVal.Get_Long();
+    if(InitRetVal.Len() != 0) Tabulations = InitRetVal.Get_Int();
     CurFontName = IniReadKey("Layout", "FontName", MainIniFile);
     InitRetVal = IniReadKey("Layout", "FontSize", MainIniFile);
     CurFontSize = 9;
     if(CurFontName.Len() == 0) CurFontName = "Courier New";
-    if(InitRetVal.Len() != 0) CurFontSize = InitRetVal.Get_Long();
+    if(InitRetVal.Len() != 0) CurFontSize = InitRetVal.Get_Int();
     CurFontBold = 0;
     InitRetVal = IniReadKey("Layout", "FontBold", MainIniFile);
     if(InitRetVal.Len() != 0) if(_strcmpi(InitRetVal.Get_String(), "1") == 0) CurFontBold = 1;
@@ -408,7 +408,7 @@ long ReadIniFile(void)
     if(InitRetVal.Len() != 0) if(_strcmpi(InitRetVal.Get_String(), "1") == 0) UseDbConst = 1;
     DbLinesNumbers = 6;
     InitRetVal = IniReadKey("Layout", "DbLinesNumbers", MainIniFile);
-    if(InitRetVal.Len() != 0) DbLinesNumbers = InitRetVal.Get_Long();
+    if(InitRetVal.Len() != 0) DbLinesNumbers = InitRetVal.Get_Int();
     if(DbLinesNumbers < 1) DbLinesNumbers = 1;
     // User menus by default
     TmpString = AppPath;

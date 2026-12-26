@@ -60,8 +60,8 @@ int CALLBACK FRMFavoritesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
     int i = 0;
     int j = 0;
     CStr NameToAdd;
-    long CurrentSelected = 0;
-    long *FavFilesArray = 0;
+    int CurrentSelected = 0;
+    int *FavFilesArray = 0;
     CStr SelFavFiles;
     LV_KEYDOWN *lParamKey = 0;
     
@@ -148,7 +148,7 @@ int CALLBACK FRMFavoritesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
                         }
                         return(0);
                     case FAVADDALLACTIVEFILES:
-                        WAMMEnumSourceWindows((long) &AddAllActiveFilesProc);
+                        WAMMEnumSourceWindows((int) &AddAllActiveFilesProc);
                         return(0);
                     case FAVREMSELECTION:
                         RemFavFiles();
@@ -213,7 +213,7 @@ int CALLBACK FRMFavoritesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 
 // -----------------------------------------------------------------------
 // Callback for WAMMEnumChilds
-long CALLBACK AddAllActiveFilesProc(HWND hWnd)
+int CALLBACK AddAllActiveFilesProc(HWND hWnd)
 {
     CStr NameToAdd;
     int i = 0;
@@ -271,7 +271,7 @@ void LoadFavList(void)
 
 // -----------------------------------------------------------------------
 // Check if an entry is already in favorite files list
-long CheckFavFile(CStr FavFileToCheck)
+int CheckFavFile(CStr FavFileToCheck)
 {
     int i = 0;
 
@@ -289,7 +289,7 @@ long CheckFavFile(CStr FavFileToCheck)
 // Open the selected favorites files
 void OpenFavFiles(void)
 {
-    long CurrentSelected = 0;
+    int CurrentSelected = 0;
 
     CurrentSelected = ListViewGetSelItem(FRMFavListView, -1);
     while(CurrentSelected != -1)
@@ -303,7 +303,7 @@ void OpenFavFiles(void)
 // Remove the selected favorites files
 void RemFavFiles(void)
 {
-    long CurrentSelected;
+    int CurrentSelected;
 
     CurrentSelected = ListViewGetSelItem(FRMFavListView, -1);
     while(CurrentSelected != -1)
@@ -315,7 +315,7 @@ void RemFavFiles(void)
 
 // -----------------------------------------------------------------------
 // Callback to add the selected favorites files
-long CALLBACK EnumFavFiles(char *FileToAdd, long UserValue)
+int CALLBACK EnumFavFiles(char *FileToAdd, int UserValue)
 {
     CStr BufString;
     int j;

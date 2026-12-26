@@ -159,7 +159,7 @@
 #define REG_MXCSR 95
 #define REG_NBR 96
 
-long Reg_Icons[] =
+int Reg_Icons[] =
 {
     ICON_REGEAX,
     ICON_REGEBX,
@@ -242,18 +242,18 @@ DEBUG_EVENT MyDebug;
 CStr DeCStr;
 BYTE OldOpCode;
 const BYTE X86INT3 = 0xcc;
-long AdrToRead;
-unsigned long ExCode;
-long ProcessBase;
+int AdrToRead;
+unsigned int ExCode;
+int ProcessBase;
 CONTEXT MyContext;
 BYTE AdrBuffer[3 + 1];
 BYTE ESPBuffer[266 + 1];
 BYTE SMBuffer[73 + 1];
-long SnapRunning;
-long Threadrunning;
+int SnapRunning;
+int Threadrunning;
 HANDLE ChildhFile;
 CList <HWND> DbWinH;
-long CurrentDThread;
+int CurrentDThread;
 FILETIME lpProcCreationTm;
 FILETIME lpProcExitTm;
 FILETIME lpProcKModeTm;
@@ -270,9 +270,9 @@ SYSTEMTIME lpThreadCreationSysTm;
 SYSTEMTIME lpThreadExitSysTm;
 SYSTEMTIME lpThreadKModeSysTm;
 SYSTEMTIME lpThreadUModeSysTm;
-long InException;
-long SysTabItem;
-long EntryPoint;
+int InException;
+int SysTabItem;
+int EntryPoint;
 
 DWORD WasBreakPoint;
 
@@ -294,53 +294,53 @@ HTREEITEM hTreeViewDebugDLLs;
 
 // -----------------------------------------------------------------------
 // Functions declarations
-long SetBreakPoint(CList <LPSNAPBP> *BPList, DWORD BPAddress, int BPType);
-long RestoreBreakPoint(DWORD BPAddress);
-long KillBreakPoint(DWORD BPAddress);
+int SetBreakPoint(CList <LPSNAPBP> *BPList, DWORD BPAddress, int BPType);
+int RestoreBreakPoint(DWORD BPAddress);
+int KillBreakPoint(DWORD BPAddress);
 void FlushBranchBreakPoints(void);
 int BreakPointType(DWORD BPAddress);
-void StopThread(long ThreadID);
-void DebugStepBack(long dwThreadID);
-void DebugSetEIP(long dwThreadID, DWORD Address);
-void GetCurrentContext(long dwThreadID, LPCONTEXT Context);
-LPCONTEXT GetLastContext(long dwThreadID);
-void SetCurrentContext(long dwThreadID, LPCONTEXT Context);
-DWORD GetCurrentEIP(long dwThreadID);
-DWORD GetCurrentESP(long dwThreadID);
-DWORD GetCurrentWord(long dwThreadID, DWORD Address);
-DWORD GetCurrentDWord(long dwThreadID, DWORD Address);
-long ReadThreadbytes(long dwThreadID, DWORD Address, BYTE *Dest, DWORD Bytes);
-void SetSingleStep(long ThreadID);
-void ClearSingleStep(long ThreadID);
-void RunThread(long ThreadID);
-void UpdateRegs(long dwThreadID);
+void StopThread(int ThreadID);
+void DebugStepBack(int dwThreadID);
+void DebugSetEIP(int dwThreadID, DWORD Address);
+void GetCurrentContext(int dwThreadID, LPCONTEXT Context);
+LPCONTEXT GetLastContext(int dwThreadID);
+void SetCurrentContext(int dwThreadID, LPCONTEXT Context);
+DWORD GetCurrentEIP(int dwThreadID);
+DWORD GetCurrentESP(int dwThreadID);
+DWORD GetCurrentWord(int dwThreadID, DWORD Address);
+DWORD GetCurrentDWord(int dwThreadID, DWORD Address);
+int ReadThreadbytes(int dwThreadID, DWORD Address, BYTE *Dest, DWORD Bytes);
+void SetSingleStep(int ThreadID);
+void ClearSingleStep(int ThreadID);
+void RunThread(int ThreadID);
+void UpdateRegs(int dwThreadID);
 LRESULT CALLBACK TreeviewDebugContainerProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK RegistersContainerProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
-int DisplaySourceLine(long ThreadID, DWORD Address);
-void SetTopFromLine(HWND hWnd, long LineNumber);
+int DisplaySourceLine(int ThreadID, DWORD Address);
+void SetTopFromLine(HWND hWnd, int LineNumber);
 int IsSourceLine(DWORD Address);
 int GetSourceLineNumber(DWORD Address);
 void BringThreadToForeGround(void);
-int CALLBACK EnumThreadWins(HWND hWnd, long lParam);
+int CALLBACK EnumThreadWins(HWND hWnd, int lParam);
 void SetNextBreak(int StepOver);
 int BreakOnCaller(void);
 DWORD GetCaller(void);
-long CALLBACK DebuggedFilesProc(HWND hWnd);
+int CALLBACK DebuggedFilesProc(HWND hWnd);
 
 // -----------------------------------------------------------------------
 // Open a process and trap the OutDebugString() function
-long WaitForDebugOutput(CStr FileName, CStr Arguments)
+int WaitForDebugOutput(CStr FileName, CStr Arguments)
 {
-    long ThreadClass = 0;
-    long i = 0;
-    long j = 0;
-    long BtnPos = 0;
-    long No_Debug = 0;
+    int ThreadClass = 0;
+    int i = 0;
+    int j = 0;
+    int BtnPos = 0;
+    int No_Debug = 0;
     CStr DebugDir;
     SECURITY_ATTRIBUTES DebSecAt;
     PSAPI_WS_WATCH_INFORMATION MyWatch;
-    unsigned long VolatValue = 0;
-    unsigned long VolatValue2 = 0;
+    unsigned int VolatValue = 0;
+    unsigned int VolatValue2 = 0;
     CStr BufString;
     LPSNAPDLL NewDll;
     LPSNAPPROCESS NewProcess;
@@ -409,7 +409,7 @@ DoubleInstance:
     CreateSnapTreeView();
 
     hDebugToolbar = CreateToolBar(0, 0, 0, 23, hDebugContainer, GlobalImageList1, 1, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | TBS_VERT | TBSTYLE_WRAPABLE, 0);
-    SendMessage(hDebugToolbar, TB_SETROWS, 0x60001, (long) &Rec);
+    SendMessage(hDebugToolbar, TB_SETROWS, 0x60001, (int) &Rec);
     ToolBarAddButton(hDebugToolbar, "", DEBUGTOOLBAR_RUN, ICON_RUNPROJECT, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
     ToolBarAddButton(hDebugToolbar, "", DEBUGTOOLBAR_PAUSE, ICON_PAUSE, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
     ToolBarAddButton(hDebugToolbar, "", DEBUGTOOLBAR_STOP, ICON_STOP, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
@@ -486,7 +486,7 @@ WaitEnd:
             NewProcess->PriorityClass = GetPriorityClass(MyDebug.u.CreateProcessInfo.hProcess);
             NewProcess->WorkSize1 = 0;
             NewProcess->WorkSize2 = 0;
-            if(GetProcessWorkingSetSize(MyDebug.u.CreateProcessInfo.hProcess, &VolatValue, &VolatValue2) != 0)
+            if(GetProcessWorkingSetSize(MyDebug.u.CreateProcessInfo.hProcess, (PSIZE_T) &VolatValue, (PSIZE_T) &VolatValue2) != 0)
             {
                 NewProcess->WorkSize1 = VolatValue;
                 NewProcess->WorkSize2 = VolatValue2;
@@ -520,7 +520,7 @@ WaitEnd:
             NewProcess->dwThreadId = MyDebug.dwThreadId;
             NewProcess->ThreadPriority = GetThreadPriority(MyDebug.u.CreateProcessInfo.hThread);
             NewProcess->ThreadStartAddress = MyDebug.u.CreateProcessInfo.lpStartAddress;
-            EntryPoint = (long) MyDebug.u.CreateProcessInfo.lpStartAddress;
+            EntryPoint = (int) MyDebug.u.CreateProcessInfo.lpStartAddress;
             // Sticky breakpoint at entry point
             SetBreakPoint(&DebBreakPoints, EntryPoint, BP_BRANCH);
             NewProcess->ImageBase = MyDebug.u.CreateProcessInfo.lpBaseOfImage;
@@ -539,11 +539,11 @@ WaitEnd:
             }
             //THREAD_ALL_ACCESS
             DuplicateHandle(GetCurrentProcess(), NewProcess->hThread, GetCurrentProcess(), &NewProcess->hThread, THREAD_ALL_ACCESS, 0, 0);
-            WriteToDebug("Create process: 0x" + (CStr) StringHexNumberComplement((long) MyDebug.u.CreateProcessInfo.hProcess, 8));
-            WriteToDebug("Create thread: 0x" + (CStr) StringHexNumberComplement((long) NewProcess->hThread, 8));
+            WriteToDebug("Create process: 0x" + (CStr) StringHexNumberComplement((int) MyDebug.u.CreateProcessInfo.hProcess, 8));
+            WriteToDebug("Create thread: 0x" + (CStr) StringHexNumberComplement((int) NewProcess->hThread, 8));
 
-            NewProcess->ProcessTreeViewEntry = TreeViewAddItem(hTreeViewDebug, "Process: 0x" + (CStr) StringHex32((long) NewProcess->hProcess), hTreeViewDebugProcesses, 0, ICON_PROCESS, ICON_PROCESS, 0, 1);
-            NewProcess->DatasTreeViewEntry = TreeViewAddItem(hTreeViewDebug, "Thread: 0x" + (CStr) StringHex32((long) NewProcess->hThread) + (CStr) " (Start address: 0x" + (CStr) StringHex32((long) NewProcess->ThreadStartAddress) + (CStr) ")", NewProcess->ProcessTreeViewEntry, 0, ICON_THREAD, ICON_THREAD, 0, 1);
+            NewProcess->ProcessTreeViewEntry = TreeViewAddItem(hTreeViewDebug, "Process: 0x" + (CStr) StringHex32((int) NewProcess->hProcess), hTreeViewDebugProcesses, 0, ICON_PROCESS, ICON_PROCESS, 0, 1);
+            NewProcess->DatasTreeViewEntry = TreeViewAddItem(hTreeViewDebug, "Thread: 0x" + (CStr) StringHex32((int) NewProcess->hThread) + (CStr) " (Start address: 0x" + (CStr) StringHex32((int) NewProcess->ThreadStartAddress) + (CStr) ")", NewProcess->ProcessTreeViewEntry, 0, ICON_THREAD, ICON_THREAD, 0, 1);
             DebProcesses.Add(NewProcess);
 
             // Try to load the symbol table
@@ -611,7 +611,7 @@ WaitEnd:
 
             //hCurProcess = MyDebug.dwProcessId;
             DuplicateHandle(GetCurrentProcess(), NewProcess->hThread, GetCurrentProcess(), &NewProcess->hThread, THREAD_ALL_ACCESS, 0, 0);
-            WriteToDebug("Create thread: 0x" + (CStr) StringHexNumberComplement((long) NewProcess->hThread, 8));
+            WriteToDebug("Create thread: 0x" + (CStr) StringHexNumberComplement((int) NewProcess->hThread, 8));
             
             // Search the process
             hProcessThread = 0;
@@ -628,7 +628,7 @@ WaitEnd:
             if(hProcessThread)
             {
                 NewProcess->ProcessTreeViewEntry = hProcessThread->ProcessTreeViewEntry;
-                NewProcess->DatasTreeViewEntry = TreeViewAddItem(hTreeViewDebug, "Thread: 0x" + (CStr) StringHex32((long) NewProcess->hThread) + (CStr) " (Start address: 0x" + (CStr) StringHex32((long) NewProcess->ThreadStartAddress) + (CStr) ")", NewProcess->ProcessTreeViewEntry, 0, ICON_THREAD, ICON_THREAD, 0, 1);
+                NewProcess->DatasTreeViewEntry = TreeViewAddItem(hTreeViewDebug, "Thread: 0x" + (CStr) StringHex32((int) NewProcess->hThread) + (CStr) " (Start address: 0x" + (CStr) StringHex32((int) NewProcess->ThreadStartAddress) + (CStr) ")", NewProcess->ProcessTreeViewEntry, 0, ICON_THREAD, ICON_THREAD, 0, 1);
                 DebProcesses.Add(NewProcess);
             }
             GetCurrentContext(CurrentDThread, &NewProcess->LastContext);
@@ -660,7 +660,7 @@ WaitEnd:
             if(GetModuleFileName((HMODULE) MyDebug.u.LoadDll.lpBaseOfDll, BufString.Get_String(), MAX_PATH) == 0)
             {
                 // Empty it
-                BufString = "0x" + (CStr) StringHexNumberComplement((long) MyDebug.u.LoadDll.lpBaseOfDll, 8);
+                BufString = "0x" + (CStr) StringHexNumberComplement((int) MyDebug.u.LoadDll.lpBaseOfDll, 8);
             }
             NewDll->DllName->Set_String(BufString.Get_String());
             NewDll->TreeViewEntry = TreeViewAddItem(hTreeViewDebug, BufString, hTreeViewDebugDLLs, 0, ICON_STATIC, ICON_STATIC, 0, 1);
@@ -699,7 +699,7 @@ WaitEnd:
                     for(j = 0; j < DebModules.Amount(); j++)
                     {
                         NewModule = DebModules.Get(j)->Content;
-                        if((long) NewModule->BaseOfImage == (long) NewDll->lpBaseOfDll)
+                        if((int) NewModule->BaseOfImage == (int) NewDll->lpBaseOfDll)
                         {
                             SymUnloadModule(DebuggedProc.hProcess, (DWORD) NewModule->BaseOfImage);
                             DebModules.Del(j);
@@ -724,16 +724,16 @@ WaitEnd:
                     case EXCEPTION_SINGLE_STEP:
                         break;
                     default:
-                        WriteToDebug("In process: 0x" + (CStr) StringHexNumberComplement((long) GetProcessHandle(MyDebug.dwProcessId), 8));
-                        WriteToDebug("In thread: 0x" + (CStr) StringHexNumberComplement((long) GetThreadHandle(CurrentDThread), 8));
-                        WriteToDebug("*** Exception raised at address: 0x" + (CStr) StringHex32((long) MyDebug.u.Exception.ExceptionRecord.ExceptionAddress).Get_String());
+                        WriteToDebug("In process: 0x" + (CStr) StringHexNumberComplement((int) GetProcessHandle(MyDebug.dwProcessId), 8));
+                        WriteToDebug("In thread: 0x" + (CStr) StringHexNumberComplement((int) GetThreadHandle(CurrentDThread), 8));
+                        WriteToDebug("*** Exception raised at address: 0x" + (CStr) StringHex32((int) MyDebug.u.Exception.ExceptionRecord.ExceptionAddress).Get_String());
                 }
                 if(Windows2K == 1)
                 {
                     if(Ptr_GetWsChanges(DebuggedProc.hProcess, &MyWatch, sizeof(MyWatch)) != 0)
                     {
-                        WriteToDebug("*** Instruction at: 0x" + (CStr) StringHex32((long) MyWatch.FaultingPc).Get_String());
-                        WriteToDebug("*** Page at: 0x" + (CStr) StringHex32((long) MyWatch.FaultingVa).Get_String());
+                        WriteToDebug("*** Instruction at: 0x" + (CStr) StringHex32((int) MyWatch.FaultingPc).Get_String());
+                        WriteToDebug("*** Page at: 0x" + (CStr) StringHex32((int) MyWatch.FaultingVa).Get_String());
                     }
                 }
                 switch(MyDebug.u.Exception.ExceptionRecord.ExceptionCode)
@@ -897,7 +897,7 @@ WaitEnd:
                     WasBreakPoint = BreakPointType(WasBreakPoint);
                     if(WasBreakPoint != BP_VOLATILE && WasBreakPoint != BP_BRANCH)
                     {
-                        WriteToDebug("*** Breakpoint reached at address: 0x" + (CStr) StringHex32((long) MyDebug.u.Exception.ExceptionRecord.ExceptionAddress).Get_String());
+                        WriteToDebug("*** Breakpoint reached at address: 0x" + (CStr) StringHex32((int) MyDebug.u.Exception.ExceptionRecord.ExceptionAddress).Get_String());
                     }
                     SnapPausestate();
                 }
@@ -916,7 +916,7 @@ WaitEnd:
             if(MyDebug.u.DebugString.nDebugStringLength > 1)
             {
                 DeCStr = DeCStr.String(MyDebug.u.DebugString.nDebugStringLength - 1, 1);
-                AdrToRead = (long) MyDebug.u.DebugString.lpDebugStringData;
+                AdrToRead = (int) MyDebug.u.DebugString.lpDebugStringData;
                 if(DeCStr.Right(1).Asc() == 10) DeCStr = DeCStr.Mid(1, DeCStr.Len() - 1);
                 WriteToDebug(DeCStr);
             }
@@ -926,7 +926,7 @@ WaitEnd:
         // A thread has been terminated
         case EXIT_THREAD_DEBUG_EVENT:
             CurrentDThread = MyDebug.dwThreadId;
-            WriteToDebug("Thread exited with code : 0x" + (CStr) StringHexNumberComplement((long) MyDebug.u.ExitThread.dwExitCode, 8));
+            WriteToDebug("Thread exited with code : 0x" + (CStr) StringHexNumberComplement((int) MyDebug.u.ExitThread.dwExitCode, 8));
             RemoveThread(MyDebug.dwThreadId);
             ContinueDebugEvent(MyDebug.dwProcessId, MyDebug.dwThreadId, DBG_CONTINUE);
             break;
@@ -935,7 +935,7 @@ WaitEnd:
         // (Should occurs only one time as far as i know)
         case EXIT_PROCESS_DEBUG_EVENT:
             CurrentDThread = MyDebug.dwThreadId;
-            WriteToDebug("Process exited with code : 0x" + (CStr) StringHexNumberComplement((long) MyDebug.u.ExitProcess.dwExitCode, 8));
+            WriteToDebug("Process exited with code : 0x" + (CStr) StringHexNumberComplement((int) MyDebug.u.ExitProcess.dwExitCode, 8));
             ContinueDebugEvent(MyDebug.dwProcessId, MyDebug.dwThreadId, DBG_CONTINUE);
             SnapRunning = 0;
             goto TchaoProc;
@@ -971,7 +971,7 @@ TchaoProc:
     if(NbForms != 0)
     {
         // Remove them all
-        WAMMEnumSourceWindows((long) &DebuggedFilesProc);
+        WAMMEnumSourceWindows((int) &DebuggedFilesProc);
         if(ShowH == 1)
         {
             ChildStruct = LoadStructure(CurrentForm);
@@ -1019,7 +1019,7 @@ TchaoProc:
 
 // -----------------------------------------------------------------------
 // Callback for WAMMEnumChilds
-long CALLBACK DebuggedFilesProc(HWND hWnd)
+int CALLBACK DebuggedFilesProc(HWND hWnd)
 {
     ChildStruct = LoadStructure(hWnd);
     // Remove it
@@ -1029,7 +1029,7 @@ long CALLBACK DebuggedFilesProc(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Refresh snap screen
-void UpdateRegs(long dwThreadID)
+void UpdateRegs(int dwThreadID)
 {
     int i = 0;
     LPSNAPPROCESS Process = 0;
@@ -1038,14 +1038,14 @@ void UpdateRegs(long dwThreadID)
     TCHAR szScratchPad[255];
     long double pDoubleReg;
     float pFloatReg;
-    long *lMXCSR;
-    long *lOldMXCSR;
+    int *lMXCSR;
+    int *lOldMXCSR;
     LPCONTEXT LastContext;
     int HighLightReg = FALSE;
     int j;
     BYTE RegByte;
     BYTE OldRegByte;
-    long *pReg;
+    int *pReg;
     LONGLONG *pFpuReg;
 
     GetCurrentContext(dwThreadID, &Context);
@@ -1177,7 +1177,7 @@ void UpdateRegs(long dwThreadID)
     //int tos = (Context.FloatSave.StatusWord & 0x3800) >> 11;
     for(i = 0; i < 8; i++)
     {
-        pReg = (long *) (Context.FloatSave.RegisterArea + (10 * i));
+        pReg = (int *) (Context.FloatSave.RegisterArea + (10 * i));
         sprintf(szScratchPad, "%08lx%08lx", pReg[1], pReg[0]);
         ListViewSetSubItem(hRegistersListView, szScratchPad, REG_MM0 + i, 0);
 
@@ -1241,7 +1241,7 @@ void UpdateRegs(long dwThreadID)
     //int tos = (Context.FloatSave.StatusWord & 0x3800) >> 11;
     for(i = 0; i < 8; i++)
     {
-        pReg = (long *) (Context.ExtendedRegisters + (16 * (i + 10)));
+        pReg = (int *) (Context.ExtendedRegisters + (16 * (i + 10)));
         sprintf(szScratchPad, "%08lx%08lx%08lx%08lx", pReg[3], pReg[2], pReg[1], pReg[0]);
         ListViewSetSubItem(hRegistersListView, szScratchPad, REG_XMM0 + i, 0);
 
@@ -1339,8 +1339,8 @@ void UpdateRegs(long dwThreadID)
         }
         ListViewSetItemHighlight(hRegistersListView, REG_XMM03 + (i * 4), HighLightReg);
     }
-    lMXCSR = (long *) &Context.ExtendedRegisters[24];
-    lOldMXCSR = (long *) &LastContext->ExtendedRegisters[24];
+    lMXCSR = (int *) &Context.ExtendedRegisters[24];
+    lOldMXCSR = (int *) &LastContext->ExtendedRegisters[24];
     ListViewSetSubItem(hRegistersListView, HexDat.Hex_Fix_To_String(*lMXCSR, 8), REG_MXCSR, 0);
     if(*lOldMXCSR != *lMXCSR) HighLightReg = TRUE;
     else HighLightReg = FALSE;
@@ -1400,7 +1400,7 @@ void SnapDeadstate(void)
 
 // -----------------------------------------------------------------------
 // Stop the thread
-void StopThread(long ThreadID)
+void StopThread(int ThreadID)
 {
     SuspendThread(GetThreadHandle(ThreadID));
     Threadrunning = 0;
@@ -1408,7 +1408,7 @@ void StopThread(long ThreadID)
 
 // -----------------------------------------------------------------------
 // Resume the thread
-void RunThread(long ThreadID)
+void RunThread(int ThreadID)
 {
     ResumeThread(GetThreadHandle(ThreadID));
     InException = 0;
@@ -1420,9 +1420,9 @@ void RunThread(long ThreadID)
 void KillProcess(void)
 {
     Threadrunning = 1;
-    GetExitCodeThread(DebuggedProc.hThread, &ExCode);
+    GetExitCodeThread(DebuggedProc.hThread, (LPDWORD) &ExCode);
     TerminateThread(DebuggedProc.hThread, ExCode);
-    GetExitCodeProcess(DebuggedProc.hProcess, &ExCode);
+    GetExitCodeProcess(DebuggedProc.hProcess, (LPDWORD) &ExCode);
     TerminateProcess(DebuggedProc.hProcess, ExCode);
     SnapDeadstate();
 }
@@ -1434,7 +1434,7 @@ void GetThreadWindows(void)
 {
     int i = 0;
     CStr Up32;
-    long LastLbCount = 0;
+    int LastLbCount = 0;
     PROCESS_MEMORY_COUNTERS MyProcMem;
     IO_COUNTERS MyIoCount;
 
@@ -1449,24 +1449,24 @@ void GetThreadWindows(void)
     {
         if(GetProcessIoCounters(DebuggedProc.hProcess, &MyIoCount) != 0)
         {
-            Up32 = (long) MyIoCount.ReadOperationCount;
+            Up32 = (int) MyIoCount.ReadOperationCount;
             if(strcmpi(Up32.Get_String(), "0") == 0) Up32 = "";
-            ListBoxAddItem(FRMDebugLbWindows, "Read operations: " + (CStr) Up32 + (CStr) (long) Int64ShrlMod32(MyIoCount.ReadOperationCount,32), -1);
-            Up32 = (long) MyIoCount.ReadTransferCount;
+            ListBoxAddItem(FRMDebugLbWindows, "Read operations: " + (CStr) Up32 + (CStr) (int) Int64ShrlMod32(MyIoCount.ReadOperationCount,32), -1);
+            Up32 = (int) MyIoCount.ReadTransferCount;
             if(strcmpi(Up32.Get_String(), "0") == 0) Up32 = "";
-            ListBoxAddItem(FRMDebugLbWindows, "Read transfers: " + (CStr) Up32 + (CStr) (long) Int64ShrlMod32(MyIoCount.ReadTransferCount,32), -1);
-            Up32 = (long) MyIoCount.WriteOperationCount;
+            ListBoxAddItem(FRMDebugLbWindows, "Read transfers: " + (CStr) Up32 + (CStr) (int) Int64ShrlMod32(MyIoCount.ReadTransferCount,32), -1);
+            Up32 = (int) MyIoCount.WriteOperationCount;
             if(strcmpi(Up32.Get_String(), "0") == 0) Up32 = "";
-            ListBoxAddItem(FRMDebugLbWindows, "Write operations: " + (CStr) Up32 + (CStr) (long) Int64ShrlMod32(MyIoCount.WriteOperationCount,32), -1);
-            Up32 = (long) MyIoCount.WriteTransferCount;
+            ListBoxAddItem(FRMDebugLbWindows, "Write operations: " + (CStr) Up32 + (CStr) (int) Int64ShrlMod32(MyIoCount.WriteOperationCount,32), -1);
+            Up32 = (int) MyIoCount.WriteTransferCount;
             if(strcmpi(Up32.Get_String(), "0") == 0) Up32 = "";
-            ListBoxAddItem(FRMDebugLbWindows, "Write transfers: " + (CStr) Up32 + (CStr) (long) Int64ShrlMod32(MyIoCount.WriteTransferCount,32), -1);
-            Up32 = (long) MyIoCount.OtherOperationCount;
+            ListBoxAddItem(FRMDebugLbWindows, "Write transfers: " + (CStr) Up32 + (CStr) (int) Int64ShrlMod32(MyIoCount.WriteTransferCount,32), -1);
+            Up32 = (int) MyIoCount.OtherOperationCount;
             if(strcmpi(Up32.Get_String(), "0") == 0) Up32 = "";
-            ListBoxAddItem(FRMDebugLbWindows, "Other operations: " + (CStr) Up32 + (CStr) (long) Int64ShrlMod32(MyIoCount.OtherOperationCount,32), -1);
-            Up32 = (long) MyIoCount.OtherTransferCount;
+            ListBoxAddItem(FRMDebugLbWindows, "Other operations: " + (CStr) Up32 + (CStr) (int) Int64ShrlMod32(MyIoCount.OtherOperationCount,32), -1);
+            Up32 = (int) MyIoCount.OtherTransferCount;
             if(strcmpi(Up32.Get_String(), "0") == 0) Up32 = "";
-            ListBoxAddItem(FRMDebugLbWindows, "Other transfers: " + (CStr) Up32 + (CStr) (long) Int64ShrlMod32(MyIoCount.OtherTransferCount,32), -1);
+            ListBoxAddItem(FRMDebugLbWindows, "Other transfers: " + (CStr) Up32 + (CStr) (int) Int64ShrlMod32(MyIoCount.OtherTransferCount,32), -1);
         }
         MyProcMem.cb = sizeof(MyProcMem);
         GetProcessMemoryInfo(DebuggedProc.hProcess, &MyProcMem, sizeof(MyProcMem));
@@ -1492,7 +1492,7 @@ void GetThreadWindows(void)
     if(SysTabGetCurrentItem(FRMDebugSB) != 6) if(ListBoxCount(FRMDebugLbWindows) != LastLbCount) SysTabHighLightItem(FRMDebugSB, 6, 1);
 }
 
-int CALLBACK EnumChildWins(HWND hWnd, long lParam)
+int CALLBACK EnumChildWins(HWND hWnd, int lParam)
 {
     AffDWindowInfo(hWnd);
     return(1);
@@ -1507,13 +1507,13 @@ void AffDWindowInfo(HWND hWnd)
     HIMAGELIST hImg = 0;
     HGDIOBJ hStatic = 0;
     CStr EdPChar;
-    long EdSel = 0;
-    long HKe = 0;
+    int EdSel = 0;
+    int HKe = 0;
     HFONT Fonth = 0;
-    long CDat = 0;
+    int CDat = 0;
     CStr BufString;
 
-    ListBoxAddItem(FRMDebugLbWindows, "Handle: 0x" + (CStr) StringHex32((long) hWnd), -1);
+    ListBoxAddItem(FRMDebugLbWindows, "Handle: 0x" + (CStr) StringHex32((int) hWnd), -1);
     WClass = ControlGetClassName(hWnd);
     WClass = WClass.Trim();
     ListBoxAddItem(FRMDebugLbWindows, "    Class name: " + (CStr) WClass, -1);
@@ -1534,7 +1534,7 @@ void AffDWindowInfo(HWND hWnd)
     ListBoxAddItem(FRMDebugLbWindows, "    Style: 0" + (CStr) StringHex32(GetWindowLong(hWnd, GWL_STYLE))->Get_String() + (CStr) "h", -1);
     ListBoxAddItem(FRMDebugLbWindows, "    ExStyle: 0" + (CStr) StringHex32(GetWindowLong(hWnd, GWL_EXSTYLE))->Get_String() + (CStr) "h", -1);
     ListBoxAddItem(FRMDebugLbWindows, "    CProc: 0" + (CStr) StringHex32(GetClassLong(hWnd, GCL_WNDPROC))->Get_String() + (CStr) "h", -1);
-    ListBoxAddItem(FRMDebugLbWindows, "    Menu handle: 0" + (CStr) StringHex32((long) GetMenu(hWnd)) + (CStr) "h", -1);
+    ListBoxAddItem(FRMDebugLbWindows, "    Menu handle: 0" + (CStr) StringHex32((int) GetMenu(hWnd)) + (CStr) "h", -1);
     Fonth = ControlGetFont(hWnd);
     if(Fonth == 0)
     {
@@ -1542,10 +1542,10 @@ void AffDWindowInfo(HWND hWnd)
     }
     else
     {
-        ListBoxAddItem(FRMDebugLbWindows, "    Font handle: 0" + (CStr) StringHex32((long) ControlGetFont(hWnd))->Get_String() + (CStr) "h", -1);
+        ListBoxAddItem(FRMDebugLbWindows, "    Font handle: 0" + (CStr) StringHex32((int) ControlGetFont(hWnd))->Get_String() + (CStr) "h", -1);
     }
-    ListBoxAddItem(FRMDebugLbWindows, "    Small icon: 0" + (CStr) StringHex32((long) ControlGetIcon(hWnd, ICON_SMALL))->Get_String() + (CStr) "h", -1);
-    ListBoxAddItem(FRMDebugLbWindows, "    Large icon: 0" + (CStr) StringHex32((long) ControlGetIcon(hWnd, ICON_BIG))->Get_String() + (CStr) "h", -1);
+    ListBoxAddItem(FRMDebugLbWindows, "    Small icon: 0" + (CStr) StringHex32((int) ControlGetIcon(hWnd, ICON_SMALL))->Get_String() + (CStr) "h", -1);
+    ListBoxAddItem(FRMDebugLbWindows, "    Large icon: 0" + (CStr) StringHex32((int) ControlGetIcon(hWnd, ICON_BIG))->Get_String() + (CStr) "h", -1);
     HKe = ControlGetHotKey(hWnd);
     if(HKe != 0) ListBoxAddItem(FRMDebugLbWindows, "    Associated hotkey: " + (CStr) HKe, -1);
     switch(ControlIsWindowChild(hWnd))
@@ -1596,7 +1596,7 @@ void AffDWindowInfo(HWND hWnd)
     else if(BufString == "TOOLBARWINDOW32")
     {
         hImg = ToolBarGetImagelist(hWnd);
-        ListBoxAddItem(FRMDebugLbWindows, "        Imagelist handle: 0" + (CStr) StringHex32((long) hImg) + (CStr) "h", -1);
+        ListBoxAddItem(FRMDebugLbWindows, "        Imagelist handle: 0" + (CStr) StringHex32((int) hImg) + (CStr) "h", -1);
         ListBoxAddItem(FRMDebugLbWindows, "        Icons entries: " + (CStr) ImageListGetIconsCount(hImg), -1);
         ListBoxAddItem(FRMDebugLbWindows, "        Entries: " + (CStr) ToolBarGetButtonsCount(hWnd), -1);
         ListBoxAddItem(FRMDebugLbWindows, "        Rows: " + (CStr) ToolBarGetRowsCount(hWnd), -1);
@@ -1605,7 +1605,7 @@ void AffDWindowInfo(HWND hWnd)
     else if(BufString == "SYSTABCONTROL32")
     {
         hImg = ToolBarGetImagelist(hWnd);
-        ListBoxAddItem(FRMDebugLbWindows, "        Imagelist handle: 0" + (CStr) StringHex32((long) hImg) + (CStr) "h", -1);
+        ListBoxAddItem(FRMDebugLbWindows, "        Imagelist handle: 0" + (CStr) StringHex32((int) hImg) + (CStr) "h", -1);
         ListBoxAddItem(FRMDebugLbWindows, "        Icons entries: " + (CStr) ImageListGetIconsCount(hImg), -1);
         ListBoxAddItem(FRMDebugLbWindows, "        Selected item: " + (CStr) SysTabGetCurrentItem(hWnd), -1);
         ListBoxAddItem(FRMDebugLbWindows, "        Entries: " + (CStr) SysTabItemsCount(hWnd), -1);
@@ -1616,25 +1616,25 @@ void AffDWindowInfo(HWND hWnd)
         hStatic = LabelGetImage(hWnd, IMAGE_BITMAP);
         if(hStatic != 0)
         {
-            ListBoxAddItem(FRMDebugLbWindows, "        Bitmap handle: 0" + (CStr) StringHex32((long) hStatic)->Get_String() + (CStr) "h", -1);
+            ListBoxAddItem(FRMDebugLbWindows, "        Bitmap handle: 0" + (CStr) StringHex32((int) hStatic)->Get_String() + (CStr) "h", -1);
             goto DoneStatic;
         }
         hStatic = LabelGetImage(hWnd, IMAGE_CURSOR);
         if(hStatic != 0)
         {
-            ListBoxAddItem(FRMDebugLbWindows, "        Cursor handle: 0" + (CStr) StringHex32((long) hStatic)->Get_String() + (CStr) "h", -1);
+            ListBoxAddItem(FRMDebugLbWindows, "        Cursor handle: 0" + (CStr) StringHex32((int) hStatic)->Get_String() + (CStr) "h", -1);
             goto DoneStatic;
         }
         hStatic = LabelGetImage(hWnd, IMAGE_ENHMETAFILE);
         if(hStatic != 0)
         {
-            ListBoxAddItem(FRMDebugLbWindows, "        Metafile handle: 0" + (CStr) StringHex32((long) hStatic)->Get_String() + (CStr) "h", -1);
+            ListBoxAddItem(FRMDebugLbWindows, "        Metafile handle: 0" + (CStr) StringHex32((int) hStatic)->Get_String() + (CStr) "h", -1);
             goto DoneStatic;
         }
         hStatic = LabelGetImage(hWnd, IMAGE_ICON);
         if(hStatic != 0)
         {
-            ListBoxAddItem(FRMDebugLbWindows, "        Icon handle: 0" + (CStr) StringHex32((long) hStatic)->Get_String() + (CStr) "h", -1);
+            ListBoxAddItem(FRMDebugLbWindows, "        Icon handle: 0" + (CStr) StringHex32((int) hStatic)->Get_String() + (CStr) "h", -1);
             goto DoneStatic;
         }
 DoneStatic:;
@@ -1645,13 +1645,13 @@ DoneStatic:;
         hStatic = ButtonGetImage(hWnd, IMAGE_BITMAP);
         if(hStatic != 0)
         {
-            ListBoxAddItem(FRMDebugLbWindows, "        Bitmap handle: 0" + (CStr) StringHex32((long) hStatic)->Get_String() + (CStr) "h", -1);
+            ListBoxAddItem(FRMDebugLbWindows, "        Bitmap handle: 0" + (CStr) StringHex32((int) hStatic)->Get_String() + (CStr) "h", -1);
             goto DoneButton;
         }
         hStatic = ButtonGetImage(hWnd, IMAGE_ICON);
         if(hStatic != 0)
         {
-            ListBoxAddItem(FRMDebugLbWindows, "        Icon handle: 0" + (CStr) StringHex32((long) hStatic) + (CStr) "h", -1);
+            ListBoxAddItem(FRMDebugLbWindows, "        Icon handle: 0" + (CStr) StringHex32((int) hStatic) + (CStr) "h", -1);
             goto DoneButton;
         }
 DoneButton:;
@@ -1700,8 +1700,8 @@ DoneButton:;
     }
     else if(BufString == "REBARWINDOW32")
     {
-            ListBoxAddItem(FRMDebugLbWindows, "        Imagelist handle: 0" + (CStr) StringHex32((long) RebarGetImageList(hWnd))->Get_String() + (CStr) "h", -1);
-            ListBoxAddItem(FRMDebugLbWindows, "        Palette handle: 0" + (CStr) StringHex32((long) RebarGetPalette(hWnd))->Get_String() + (CStr) "h", -1);
+            ListBoxAddItem(FRMDebugLbWindows, "        Imagelist handle: 0" + (CStr) StringHex32((int) RebarGetImageList(hWnd))->Get_String() + (CStr) "h", -1);
+            ListBoxAddItem(FRMDebugLbWindows, "        Palette handle: 0" + (CStr) StringHex32((int) RebarGetPalette(hWnd))->Get_String() + (CStr) "h", -1);
             ListBoxAddItem(FRMDebugLbWindows, "        Entries: " + (CStr) RebarGetBandsCount(hWnd), -1);
             ListBoxAddItem(FRMDebugLbWindows, "        Actual height: " + (CStr) RebarGetHeight(hWnd), -1);
             ListBoxAddItem(FRMDebugLbWindows, "        Used background color: 0" + (CStr) StringHex32(RebarGetBackGroundColor(hWnd))->Get_String() + (CStr) "h", -1);
@@ -1729,7 +1729,7 @@ DoneButton:;
             ListBoxAddItem(FRMDebugLbWindows, "        Tooltips handle: 0" + (CStr) StringHex32(ListViewGetToolTips(hWnd))->Get_String() + (CStr) "h", -1);
             ListBoxAddItem(FRMDebugLbWindows, "        Items per page: " + (CStr) ListViewGetCountPerPage(hWnd), -1);
             ListBoxAddItem(FRMDebugLbWindows, "        First visible item: " + (CStr) ListViewGetTopIndex(hWnd), -1);
-            ListBoxAddItem(FRMDebugLbWindows, "        Edit control handle: 0" + (CStr) StringHex32((long) ListViewGetEditControl(hWnd))->Get_String() + (CStr) "h", -1);
+            ListBoxAddItem(FRMDebugLbWindows, "        Edit control handle: 0" + (CStr) StringHex32((int) ListViewGetEditControl(hWnd))->Get_String() + (CStr) "h", -1);
             ListBoxAddItem(FRMDebugLbWindows, "        Extended styles: 0" + (CStr) StringHex32(ListViewGetExStyle(hWnd))->Get_String() + (CStr) "h", -1);
             ListBoxAddItem(FRMDebugLbWindows, "        Hot cursor handle: 0" + (CStr) StringHex32(ListViewGetHotCursor(hWnd))->Get_String() + (CStr) "h", -1);
             ListBoxAddItem(FRMDebugLbWindows, "        Large imagelist handle: 0" + (CStr) StringHex32(ListViewGetImageList(hWnd, LVSIL_NORMAL))->Get_String() + (CStr) "h", -1);
@@ -1746,7 +1746,7 @@ DoneButton:;
             ListBoxAddItem(FRMDebugLbWindows, "        Used lines color: 0" + (CStr) StringHex32(TreeViewGetLineColor(hWnd))->Get_String() + (CStr) "h", -1);
             ListBoxAddItem(FRMDebugLbWindows, "        Used text color: 0" + (CStr) StringHex32(TreeViewGetTextColor(hWnd))->Get_String() + (CStr) "h", -1);
             ListBoxAddItem(FRMDebugLbWindows, "        Tooltips handle: 0" + (CStr) StringHex32(TreeViewGetToolTips(hWnd))->Get_String() + (CStr) "h", -1);
-            ListBoxAddItem(FRMDebugLbWindows, "        Edit control handle: 0" + (CStr) StringHex32((long) TreeViewGetEditControl(hWnd))->Get_String() + (CStr) "h", -1);
+            ListBoxAddItem(FRMDebugLbWindows, "        Edit control handle: 0" + (CStr) StringHex32((int) TreeViewGetEditControl(hWnd))->Get_String() + (CStr) "h", -1);
             ListBoxAddItem(FRMDebugLbWindows, "        Items height: " + (CStr) TreeViewGetItemHeight(hWnd), -1);
             ListBoxAddItem(FRMDebugLbWindows, "        Normal imagelist handle: 0" + (CStr) StringHex32(ListViewGetImageList(hWnd, TVSIL_NORMAL))->Get_String() + (CStr) "h", -1);
             ListBoxAddItem(FRMDebugLbWindows, "        State imagelist handle: 0" + (CStr) StringHex32(ListViewGetImageList(hWnd, TVSIL_STATE))->Get_String() + (CStr) "h", -1);
@@ -1757,7 +1757,7 @@ DoneButton:;
 */
 // -----------------------------------------------------------------------
 // Retrieve the boost state of a process
-long GetProcessBoost(HANDLE hProcess)
+int GetProcessBoost(HANDLE hProcess)
 {
     int ProcBoost = 0;
 
@@ -1780,7 +1780,7 @@ long GetProcessBoost(HANDLE hProcess)
 
 // -----------------------------------------------------------------------
 // Retrieve the boost state of a thread
-long GetThreadBoost(HANDLE hThread)
+int GetThreadBoost(HANDLE hThread)
 {
     int ThBoost = 0;
 
@@ -1802,7 +1802,7 @@ long GetThreadBoost(HANDLE hThread)
 
 // -----------------------------------------------------------------------
 // Retrieve process timing
-long GetProcessTime(HANDLE hProcess)
+int GetProcessTime(HANDLE hProcess)
 {
     FILETIME LocFTime;
     
@@ -1824,7 +1824,7 @@ long GetProcessTime(HANDLE hProcess)
 
 // -----------------------------------------------------------------------
 // Retrieve thread timing
-long GetThreadTime(HANDLE hThread)
+int GetThreadTime(HANDLE hThread)
 {
     FILETIME LocFTime;
     
@@ -1855,7 +1855,7 @@ void CreateSnapTreeView(void)
 
 // -----------------------------------------------------------------------
 // Add a breakpoint
-long SetBreakPoint(CList <LPSNAPBP> *BPList, DWORD BPAddress, int BPType)
+int SetBreakPoint(CList <LPSNAPBP> *BPList, DWORD BPAddress, int BPType)
 {
     int i = 0;
     DWORD cbBytes = 0;
@@ -1893,7 +1893,7 @@ long SetBreakPoint(CList <LPSNAPBP> *BPList, DWORD BPAddress, int BPType)
 
 // -----------------------------------------------------------------------
 // Restore the original code of a breakpoint
-long RestoreBreakPoint(DWORD BPAddress)
+int RestoreBreakPoint(DWORD BPAddress)
 {
     DWORD cbBytes;
     LPSNAPBP BreakPoint;
@@ -1915,7 +1915,7 @@ long RestoreBreakPoint(DWORD BPAddress)
 
 // -----------------------------------------------------------------------
 // Kill a volatile breakpoint (sticky are handled by the user)
-long KillBreakPoint(DWORD BPAddress)
+int KillBreakPoint(DWORD BPAddress)
 {
     DWORD cbBytes;
     LPSNAPBP BreakPoint;
@@ -1988,7 +1988,7 @@ int BreakPointType(DWORD BPAddress)
 
 // -----------------------------------------------------------------------
 // Step back in code
-void DebugStepBack(long dwThreadID)
+void DebugStepBack(int dwThreadID)
 {
     HANDLE hThread = 0;
     int i = 0;
@@ -1999,7 +1999,7 @@ void DebugStepBack(long dwThreadID)
     for(i = 0; i < DebProcesses.Amount(); i++)
     {
         Process = DebProcesses.Get(i)->Content;
-        if((long) Process->dwThreadId == (long) dwThreadID)
+        if((int) Process->dwThreadId == (int) dwThreadID)
         {
             hThread = Process->hThread;
             Context.ContextFlags = CONTEXT_FULL | CONTEXT_FLOATING_POINT | CONTEXT_DEBUG_REGISTERS | CONTEXT_EXTENDED_REGISTERS;
@@ -2013,7 +2013,7 @@ void DebugStepBack(long dwThreadID)
 
 // -----------------------------------------------------------------------
 // Set the current code address
-void DebugSetEIP(long dwThreadID, DWORD Address)
+void DebugSetEIP(int dwThreadID, DWORD Address)
 {
     HANDLE hThread = 0;
     int i = 0;
@@ -2024,7 +2024,7 @@ void DebugSetEIP(long dwThreadID, DWORD Address)
     for(i = 0; i < DebProcesses.Amount(); i++)
     {
         Process = DebProcesses.Get(i)->Content;
-        if((long) Process->dwThreadId == (long) dwThreadID)
+        if((int) Process->dwThreadId == (int) dwThreadID)
         {
             hThread = Process->hThread;
             Context.ContextFlags = CONTEXT_FULL | CONTEXT_FLOATING_POINT | CONTEXT_DEBUG_REGISTERS | CONTEXT_EXTENDED_REGISTERS;
@@ -2038,7 +2038,7 @@ void DebugSetEIP(long dwThreadID, DWORD Address)
 
 // -----------------------------------------------------------------------
 // Retrieve the current process's context
-void GetCurrentContext(long dwThreadID, LPCONTEXT Context)
+void GetCurrentContext(int dwThreadID, LPCONTEXT Context)
 {
     HANDLE hThread = 0;
     int i = 0;
@@ -2048,7 +2048,7 @@ void GetCurrentContext(long dwThreadID, LPCONTEXT Context)
     for(i = 0; i < DebProcesses.Amount(); i++)
     {
         Process = DebProcesses.Get(i)->Content;
-        if((long) Process->dwThreadId == (long) dwThreadID)
+        if((int) Process->dwThreadId == (int) dwThreadID)
         {
             hThread = Process->hThread;
             Context->ContextFlags = CONTEXT_FULL | CONTEXT_FLOATING_POINT | CONTEXT_DEBUG_REGISTERS | CONTEXT_EXTENDED_REGISTERS;
@@ -2061,7 +2061,7 @@ void GetCurrentContext(long dwThreadID, LPCONTEXT Context)
 
 // -----------------------------------------------------------------------
 // Retrieve the last stored process's context
-LPCONTEXT GetLastContext(long dwThreadID)
+LPCONTEXT GetLastContext(int dwThreadID)
 {
     int i = 0;
     LPSNAPPROCESS Process = 0;
@@ -2069,7 +2069,7 @@ LPCONTEXT GetLastContext(long dwThreadID)
     for(i = 0; i < DebProcesses.Amount(); i++)
     {
         Process = DebProcesses.Get(i)->Content;
-        if((long) Process->dwThreadId == (long) dwThreadID)
+        if((int) Process->dwThreadId == (int) dwThreadID)
         {
             return(&Process->LastContext);
         }
@@ -2079,7 +2079,7 @@ LPCONTEXT GetLastContext(long dwThreadID)
 
 // -----------------------------------------------------------------------
 // Store the current process's context
-void SetCurrentContext(long dwThreadID, LPCONTEXT Context)
+void SetCurrentContext(int dwThreadID, LPCONTEXT Context)
 {
     HANDLE hThread = 0;
     int i = 0;
@@ -2088,7 +2088,7 @@ void SetCurrentContext(long dwThreadID, LPCONTEXT Context)
     for(i = 0; i < DebProcesses.Amount(); i++)
     {
         Process = DebProcesses.Get(i)->Content;
-        if((long) Process->dwThreadId == (long) dwThreadID)
+        if((int) Process->dwThreadId == (int) dwThreadID)
         {
             hThread = Process->hThread;
             SetThreadContext(hThread, Context);
@@ -2100,7 +2100,7 @@ void SetCurrentContext(long dwThreadID, LPCONTEXT Context)
 
 // -----------------------------------------------------------------------
 // Retrieve the current code address or 0
-DWORD GetCurrentEIP(long dwThreadID)
+DWORD GetCurrentEIP(int dwThreadID)
 {
     HANDLE hThread = 0;
     int i = 0;
@@ -2112,7 +2112,7 @@ DWORD GetCurrentEIP(long dwThreadID)
     for(i = 0; i < DebProcesses.Amount(); i++)
     {
         Process = DebProcesses.Get(i)->Content;
-        if((long) Process->dwThreadId == (long) dwThreadID)
+        if((int) Process->dwThreadId == (int) dwThreadID)
         {
             hThread = Process->hThread;
             Context.ContextFlags = CONTEXT_FULL | CONTEXT_FLOATING_POINT | CONTEXT_DEBUG_REGISTERS | CONTEXT_EXTENDED_REGISTERS;
@@ -2126,7 +2126,7 @@ DWORD GetCurrentEIP(long dwThreadID)
 
 // -----------------------------------------------------------------------
 // Retrieve the current stack pointer or 0
-DWORD GetCurrentESP(long dwThreadID)
+DWORD GetCurrentESP(int dwThreadID)
 {
     HANDLE hThread = 0;
     int i = 0;
@@ -2138,7 +2138,7 @@ DWORD GetCurrentESP(long dwThreadID)
     for(i = 0; i < DebProcesses.Amount(); i++)
     {
         Process = DebProcesses.Get(i)->Content;
-        if((long) Process->dwThreadId == (long) dwThreadID)
+        if((int) Process->dwThreadId == (int) dwThreadID)
         {
             hThread = Process->hThread;
             Context.ContextFlags = CONTEXT_FULL | CONTEXT_FLOATING_POINT | CONTEXT_DEBUG_REGISTERS | CONTEXT_EXTENDED_REGISTERS;
@@ -2152,7 +2152,7 @@ DWORD GetCurrentESP(long dwThreadID)
 
 // -----------------------------------------------------------------------
 // Return the current word at given address or 0
-DWORD GetCurrentWord(long dwThreadID, DWORD Address)
+DWORD GetCurrentWord(int dwThreadID, DWORD Address)
 {
     int i = 0;
     LPSNAPPROCESS Process = 0;
@@ -2162,7 +2162,7 @@ DWORD GetCurrentWord(long dwThreadID, DWORD Address)
     for(i = 0; i < DebProcesses.Amount(); i++)
     {
         Process = DebProcesses.Get(i)->Content;
-        if((long) Process->dwThreadId == (long) dwThreadID)
+        if((int) Process->dwThreadId == (int) dwThreadID)
         {
             ReadProcessMemory(DebuggedProc.hProcess, (LPCVOID) Address, (LPVOID) &Code, 2, &cbBytes);
             break;
@@ -2173,7 +2173,7 @@ DWORD GetCurrentWord(long dwThreadID, DWORD Address)
 
 // -----------------------------------------------------------------------
 // Return the current dword at given address or 0
-DWORD GetCurrentDWord(long dwThreadID, DWORD Address)
+DWORD GetCurrentDWord(int dwThreadID, DWORD Address)
 {
     int i = 0;
     LPSNAPPROCESS Process = 0;
@@ -2183,7 +2183,7 @@ DWORD GetCurrentDWord(long dwThreadID, DWORD Address)
     for(i = 0; i < DebProcesses.Amount(); i++)
     {
         Process = DebProcesses.Get(i)->Content;
-        if((long) Process->dwThreadId == (long) dwThreadID)
+        if((int) Process->dwThreadId == (int) dwThreadID)
         {
             ReadProcessMemory(DebuggedProc.hProcess, (LPCVOID) Address, (LPVOID) &Code, 4, &cbBytes);
             break;
@@ -2195,7 +2195,7 @@ DWORD GetCurrentDWord(long dwThreadID, DWORD Address)
 // -----------------------------------------------------------------------
 // Retrieve a given number of bytes from a given thread at given address
 // Return the number of bytes read
-long ReadThreadbytes(long dwThreadID, DWORD Address, BYTE *Dest, DWORD Bytes)
+int ReadThreadbytes(int dwThreadID, DWORD Address, BYTE *Dest, DWORD Bytes)
 {
     int i = 0;
     LPSNAPPROCESS Process = 0;
@@ -2204,7 +2204,7 @@ long ReadThreadbytes(long dwThreadID, DWORD Address, BYTE *Dest, DWORD Bytes)
     for(i = 0; i < DebProcesses.Amount(); i++)
     {
         Process = DebProcesses.Get(i)->Content;
-        if ((long) Process->dwThreadId == (long) dwThreadID)
+        if ((int) Process->dwThreadId == (int) dwThreadID)
         {
             ReadProcessMemory(DebuggedProc.hProcess, (LPCVOID) Address, (LPVOID) Dest, Bytes, &cbBytes);
             break;
@@ -2215,19 +2215,19 @@ long ReadThreadbytes(long dwThreadID, DWORD Address, BYTE *Dest, DWORD Bytes)
 
 // -----------------------------------------------------------------------
 // Set thread in single step mode
-void SetSingleStep(long dwThreadID)
+void SetSingleStep(int dwThreadID)
 {
     HANDLE hThread = 0;
     int i = 0;
     CONTEXT Context;
     LPSNAPPROCESS Process = 0;
-    long ThreadID = 0;
+    int ThreadID = 0;
 
     memset(&Context, 0, sizeof(CONTEXT));
     for(i = 0; i < DebProcesses.Amount(); i++)
     {
         Process = DebProcesses.Get(i)->Content;
-        if((long) Process->dwThreadId == (long) dwThreadID)
+        if((int) Process->dwThreadId == (int) dwThreadID)
         {
             hThread = Process->hThread;
             Context.ContextFlags = CONTEXT_FULL | CONTEXT_FLOATING_POINT | CONTEXT_DEBUG_REGISTERS | CONTEXT_EXTENDED_REGISTERS;
@@ -2242,19 +2242,19 @@ void SetSingleStep(long dwThreadID)
 
 // -----------------------------------------------------------------------
 // Set thread in normal mode
-void ClearSingleStep(long dwThreadID)
+void ClearSingleStep(int dwThreadID)
 {
     HANDLE hThread = 0;
     int i = 0;
     CONTEXT Context;
     LPSNAPPROCESS Process = 0;
-    long ThreadID = 0;
+    int ThreadID = 0;
 
     memset(&Context, 0, sizeof(CONTEXT));
     for(i = 0; i < DebProcesses.Amount(); i++)
     {
         Process = DebProcesses.Get(i)->Content;
-        if((long) Process->dwThreadId == (long) dwThreadID)
+        if((int) Process->dwThreadId == (int) dwThreadID)
         {
             hThread = Process->hThread;
             Context.ContextFlags = CONTEXT_FULL | CONTEXT_FLOATING_POINT | CONTEXT_DEBUG_REGISTERS | CONTEXT_EXTENDED_REGISTERS;
@@ -2269,7 +2269,7 @@ void ClearSingleStep(long dwThreadID)
 
 // -----------------------------------------------------------------------
 // Remove a thread from the list
-void RemoveThread(long dwThreadID)
+void RemoveThread(int dwThreadID)
 {
     int i = 0;
     LPSNAPPROCESS Process = 0;
@@ -2277,7 +2277,7 @@ void RemoveThread(long dwThreadID)
     for(i = 0; i < DebProcesses.Amount(); i++)
     {
         Process = DebProcesses.Get(i)->Content;
-        if((long) Process->dwThreadId == (long) dwThreadID)
+        if((int) Process->dwThreadId == (int) dwThreadID)
         {
             CloseHandle(Process->hThread);
             DebProcesses.Del(i);
@@ -2288,7 +2288,7 @@ void RemoveThread(long dwThreadID)
 
 // -----------------------------------------------------------------------
 // Retrieve a thread handle from it's ID
-HANDLE GetThreadHandle(long dwThreadID)
+HANDLE GetThreadHandle(int dwThreadID)
 {
     int i = 0;
     LPSNAPPROCESS Process = 0;
@@ -2296,7 +2296,7 @@ HANDLE GetThreadHandle(long dwThreadID)
     for(i = 0; i < DebProcesses.Amount(); i++)
     {
         Process = DebProcesses.Get(i)->Content;
-        if((long) Process->dwThreadId == (long) dwThreadID)
+        if((int) Process->dwThreadId == (int) dwThreadID)
         {
             return(Process->hThread);
         }
@@ -2306,7 +2306,7 @@ HANDLE GetThreadHandle(long dwThreadID)
 
 // -----------------------------------------------------------------------
 // Retrieve a process handle from it's ID
-HANDLE GetProcessHandle(long dwProcessID)
+HANDLE GetProcessHandle(int dwProcessID)
 {
     int i = 0;
     LPSNAPPROCESS Process = 0;
@@ -2314,7 +2314,7 @@ HANDLE GetProcessHandle(long dwProcessID)
     for(i = 0; i < DebProcesses.Amount(); i++)
     {
         Process = DebProcesses.Get(i)->Content;
-        if((long) Process->dwProcessId == (long) dwProcessID)
+        if((int) Process->dwProcessId == (int) dwProcessID)
         {
             return(Process->hProcess);
         }           
@@ -2368,9 +2368,9 @@ LRESULT CALLBACK TreeviewDebugContainerProc(HWND hWnd, UINT uMsg, WPARAM wParam,
     SIZE MySize;
     PAINTSTRUCT VSplitPs;
     SIZE TBSize;
-    long SpTooltipId = 0;
+    int SpTooltipId = 0;
     HWND hTreeViewFrom = 0;
-    long DockState;
+    int DockState;
     
     switch(uMsg)
     {
@@ -2512,7 +2512,7 @@ LRESULT CALLBACK TreeviewDebugContainerProc(HWND hWnd, UINT uMsg, WPARAM wParam,
 
 // -----------------------------------------------------------------------
 // Show/Hide debug treeview
-void SetDebugDockState(long bShow)
+void SetDebugDockState(int bShow)
 {
     SetDebugDockMenuState(bShow);
     switch(bShow)
@@ -2529,7 +2529,7 @@ void SetDebugDockState(long bShow)
 // -----------------------------------------------------------------------
 // Set debug treeview menu state
 // (MF_BYPOSITION so -1)
-void SetDebugDockMenuState(long bShow)
+void SetDebugDockMenuState(int bShow)
 {
     switch(bShow)
     {
@@ -2547,7 +2547,7 @@ void SetDebugDockMenuState(long bShow)
 LRESULT CALLBACK RegistersContainerProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     PAINTSTRUCT VSplitPs;
-    long DockState;
+    int DockState;
     
     switch(uMsg)
     {
@@ -2580,7 +2580,7 @@ LRESULT CALLBACK RegistersContainerProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
 
 // -----------------------------------------------------------------------
 // Show/Hide registers window
-void SetRegistersDockState(long bShow)
+void SetRegistersDockState(int bShow)
 {
     SetRegistersDockMenuState(bShow);
     switch(bShow)
@@ -2597,7 +2597,7 @@ void SetRegistersDockState(long bShow)
 // -----------------------------------------------------------------------
 // Set registers menu state
 // (MF_BYPOSITION so -1)
-void SetRegistersDockMenuState(long bShow)
+void SetRegistersDockMenuState(int bShow)
 {
     switch(bShow)
     {
@@ -2613,7 +2613,7 @@ void SetRegistersDockMenuState(long bShow)
 // -----------------------------------------------------------------------
 // Goto the relevant source line of an address
 // Return 1 if line found and displayed / 0 otherwise
-int DisplaySourceLine(long ThreadID, DWORD Address)
+int DisplaySourceLine(int ThreadID, DWORD Address)
 {
     DWORD LineDisplacement = 0;
     HWND SourcehWnd;
@@ -2695,7 +2695,7 @@ int GetSourceLineNumber(DWORD Address)
 
 // -----------------------------------------------------------------------
 // Move text to ensure that a line is visible in a codemax control
-void SetTopFromLine(HWND hWnd, long LineNumber)
+void SetTopFromLine(HWND hWnd, int LineNumber)
 {
     if(LineNumber < GetCurrentTopIndex(hWnd))
     {
@@ -2712,6 +2712,12 @@ void SetTopFromLine(HWND hWnd, long LineNumber)
 
 // -----------------------------------------------------------------------
 // Bring any window of the currently debugged thread into foreground
+BOOL CALLBACK EnumThreadWins(HWND hWnd, LPARAM lParam)
+{
+    DbWinH.Add(hWnd);
+    return(1);
+}
+
 void BringThreadToForeGround(void)
 {
     EnumThreadWindows(DebuggedProc.dwThreadId, &EnumThreadWins, 0);
@@ -2724,12 +2730,6 @@ void BringThreadToForeGround(void)
         }
     }
     DbWinH.Erase();
-}
-
-int CALLBACK EnumThreadWins(HWND hWnd, long lParam)
-{
-    DbWinH.Add(hWnd);
-    return(1);
 }
 
 /* ------------------------------------------------------- REPORTER */
@@ -2907,13 +2907,13 @@ void SetNextBreak(int StepType)
                     case 0x7a:      // JP/JPE
                     case 0x78:      // JS
                         Signed_byte = (signed char) Byte_Buffer[1];
-                        CodeDWord = LowerBound + 2 + ((signed long) Signed_byte);
+                        CodeDWord = LowerBound + 2 + ((signed int) Signed_byte);
                         WasCondition = TRUE;
                         break;
 
                     case 0xeb:      // JMP rel8
                         Signed_byte = (signed char) Byte_Buffer[1];
-                        CodeDWord = LowerBound + 2 + ((signed long) Signed_byte);
+                        CodeDWord = LowerBound + 2 + ((signed int) Signed_byte);
                         break;
                     case 0xe9:      // JMP rel16/rel32
                         CodeDWord = LowerBound + 5 + Get_DWORD1;

@@ -64,7 +64,7 @@ int *CreateNewControl(HWND hWnd)
 {
     HWND hTool = 0;
     int *hLink = 0;
-    long NbrProps = 0;
+    int NbrProps = 0;
     HWND hNewObject = NULL;
     HWND hNewObjectChild = NULL;
     HWND hNewObjectChildChild = NULL;
@@ -672,12 +672,12 @@ CStr GetMenusIDs(void)
 
 // -----------------------------------------------------------------------
 // Add an object into the list
-int *AddObjectEntry(long ObjType, long NbrProperties, long LeftR, long LeftRPos, long TopR, long TopRPos,
-                    long WidthR, long WidthRPos, long HeightR, long HeightRPos, HWND hWnd, HWND hWndChild,
+int *AddObjectEntry(int ObjType, int NbrProperties, int LeftR, int LeftRPos, int TopR, int TopRPos,
+                    int WidthR, int WidthRPos, int HeightR, int HeightRPos, HWND hWnd, HWND hWndChild,
                     HWND hWndChildChild, int Flags)
 {
     int *MemHandle = 0;
-    long MemSize = 0;
+    int MemSize = 0;
     
     MemSize = (NbrProperties * (PROPERTY_LEN * 4)) + (OBJECT_LEN * 4);
     // Alloc room for object
@@ -694,9 +694,9 @@ int *AddObjectEntry(long ObjType, long NbrProperties, long LeftR, long LeftRPos,
     MemHandle[OBJECT_DIMROUTINEHEIGHT] = HeightR;
     MemHandle[OBJECT_DIMROUTINEHEIGHTPOS] = HeightRPos;
     // Extra infos
-    MemHandle[OBJECT_HWND] = (long) hWnd;
-    MemHandle[OBJECT_HWNDCHILD] = (long) hWndChild;
-    MemHandle[OBJECT_HWNDCHILDCHILD] = (long) hWndChildChild;
+    MemHandle[OBJECT_HWND] = (int) hWnd;
+    MemHandle[OBJECT_HWNDCHILD] = (int) hWndChild;
+    MemHandle[OBJECT_HWNDCHILDCHILD] = (int) hWndChildChild;
     MemHandle[OBJECT_FLAGS] = Flags;
     MemHandle[OBJECT_PROPNBR] = NbrProperties;
 
@@ -706,17 +706,17 @@ int *AddObjectEntry(long ObjType, long NbrProperties, long LeftR, long LeftRPos,
 
 // -----------------------------------------------------------------------
 // Store a property header
-void StorePropertyHeader(long PropNumber, int *hMem, CStr PropName, long PropType, long PropFlags, long PropExtend,
-                         long PropRoutine, long PropLocked, CStr PropStringStore)
+void StorePropertyHeader(int PropNumber, int *hMem, CStr PropName, int PropType, int PropFlags, int PropExtend,
+                         int PropRoutine, int PropLocked, CStr PropStringStore)
 {
-    long PosDatas = 0;
+    int PosDatas = 0;
 
     PosDatas = OBJECT_LEN + (PropNumber * PROPERTY_LEN);
     // Store name of the property as a new pointer
-    hMem[PosDatas + PROPERTY_NAME] = (long) _strdup(PropName.Get_String());
+    hMem[PosDatas + PROPERTY_NAME] = (int) _strdup(PropName.Get_String());
     hMem[PosDatas + PROPERTY_TYPE] = PropType;
     // Store datas of the property
-    hMem[PosDatas + PROPERTY_STORAGE] = (long) _strdup(PropStringStore.Get_String());
+    hMem[PosDatas + PROPERTY_STORAGE] = (int) _strdup(PropStringStore.Get_String());
     hMem[PosDatas + PROPERTY_FLAGS] = PropFlags;
     hMem[PosDatas + PROPERTY_EXTEND] = PropExtend;
     hMem[PosDatas + PROPERTY_ROUTINE] = PropRoutine;
@@ -725,16 +725,16 @@ void StorePropertyHeader(long PropNumber, int *hMem, CStr PropName, long PropTyp
 
 // -----------------------------------------------------------------------
 // Retrieve a property informations
-long GetObjectDatas(int *hMem, long Index)
+int GetObjectDatas(int *hMem, int Index)
 {
     return(hMem[Index]);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve a property member
-long GetPropertyDatas(int *hMem, long PropNumber, long PropIndex)
+int GetPropertyDatas(int *hMem, int PropNumber, int PropIndex)
 {
-    long PosDatas = 0;
+    int PosDatas = 0;
 
     PosDatas = OBJECT_LEN + (PropNumber * PROPERTY_LEN);
     return(hMem[PosDatas + PropIndex]);
@@ -742,9 +742,9 @@ long GetPropertyDatas(int *hMem, long PropNumber, long PropIndex)
 
 // -----------------------------------------------------------------------
 // Set a property member
-void SetPropertyDatas(int *hMem, long PropNumber, long PropIndex, long Datas)
+void SetPropertyDatas(int *hMem, int PropNumber, int PropIndex, int Datas)
 {
-    long PosDatas = 0;
+    int PosDatas = 0;
 
     PosDatas = OBJECT_LEN + (PropNumber * PROPERTY_LEN);
 
@@ -754,7 +754,7 @@ void SetPropertyDatas(int *hMem, long PropNumber, long PropIndex, long Datas)
         case PROPERTY_STORAGE:
             // These two ones are strings
             free((void *) hMem[PosDatas + PropIndex]);
-            hMem[PosDatas + PropIndex] = (long) _strdup((char *) Datas);
+            hMem[PosDatas + PropIndex] = (int) _strdup((char *) Datas);
             break;
         default:
             hMem[PosDatas + PropIndex] = Datas;
@@ -764,7 +764,7 @@ void SetPropertyDatas(int *hMem, long PropNumber, long PropIndex, long Datas)
 
 // -----------------------------------------------------------------------
 // Retrieve the index of a control from it's handle
-long GetControlIndex(HWND hWnd)
+int GetControlIndex(HWND hWnd)
 {
     int *CurMem = 0;
 
@@ -778,7 +778,7 @@ long GetControlIndex(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Retrieve the datas of a control from it's handle
-long GetControlDatas(HWND hWnd, int Datas_Index)
+int GetControlDatas(HWND hWnd, int Datas_Index)
 {
     int *CurMem = 0;
 
@@ -792,9 +792,9 @@ long GetControlDatas(HWND hWnd, int Datas_Index)
 
 // -----------------------------------------------------------------------
 // Delete a control
-void EraseControl(long ControlIndex)
+void EraseControl(int ControlIndex)
 {
-    long i = 0;
+    int i = 0;
     int *CurMem = 0;
 
     CurMem = ControlsList.Get(ControlIndex)->Content;
@@ -822,7 +822,7 @@ void EraseControlsList(void)
 // Hide the gripbox of a control
 void HideGripSelection(HWND hWnd)
 {
-    long i = 0;
+    int i = 0;
     LPCTRLSELECTION SelControl;
 
     for(i = 0; i < SelectedControls.Amount(); i++)
@@ -841,7 +841,7 @@ void HideGripSelection(HWND hWnd)
 // Show the gripbox of a control
 void ShowGripSelection(HWND hWnd)
 {
-    long i = 0;
+    int i = 0;
     LPCTRLSELECTION SelControl;
 
     for(i = 0; i < SelectedControls.Amount(); i++)
@@ -860,7 +860,7 @@ void ShowGripSelection(HWND hWnd)
 // UnSelect a control
 void UnSelectControl(HWND hWnd)
 {
-    long i = 0;
+    int i = 0;
     LPCTRLSELECTION SelControl;
 
     for(i = 0; i < SelectedControls.Amount(); i++)
@@ -880,7 +880,7 @@ void UnSelectControl(HWND hWnd)
 // UnSelect all controls
 void UnSelectControlsList(void)
 {
-    long i = 0;
+    int i = 0;
     LPCTRLSELECTION SelControl;
 
     for(i = 0; i < SelectedControls.Amount(); i++)
@@ -893,7 +893,7 @@ void UnSelectControlsList(void)
 
 // -----------------------------------------------------------------------
 // Create a control selection
-void SelectControl(HWND hWnd, long Left, long Top, long Width, long Height)
+void SelectControl(HWND hWnd, int Left, int Top, int Width, int Height)
 {
     LPGRIPBOXDAT hGrip;
     LPCTRLSELECTION NewSelection;
@@ -975,7 +975,7 @@ void ResizeGripBoxFromControl(HWND hWnd, LPRECT NewSizeRect)
 // Retrieve the control associated with a gripbox
 HWND GetControlFromGripBox(LPGRIPBOXDAT hGrip)
 {
-    long i = 0;
+    int i = 0;
     LPCTRLSELECTION SelControl;
 
     for(i = 0; i < SelectedControls.Amount(); i++)
@@ -990,7 +990,7 @@ HWND GetControlFromGripBox(LPGRIPBOXDAT hGrip)
 // Retrieve the gripbox associated with a control
 LPGRIPBOXDAT GetGripBoxFromControl(HWND hControl)
 {
-    long i = 0;
+    int i = 0;
     LPCTRLSELECTION SelControl;
 
     for(i = 0; i < SelectedControls.Amount(); i++)
@@ -1005,7 +1005,7 @@ LPGRIPBOXDAT GetGripBoxFromControl(HWND hControl)
 // Retrieve the rect associated with a control
 LPRECT GetRectSelectionFromControl(HWND hControl)
 {
-    long i = 0;
+    int i = 0;
     LPCTRLSELECTION SelControl;
 
     for(i = 0; i < SelectedControls.Amount(); i++)
@@ -1020,7 +1020,7 @@ LPRECT GetRectSelectionFromControl(HWND hControl)
 // Retrieve the capture status of a control
 int *GetCaptureStatusFromControl(HWND hControl)
 {
-    long i = 0;
+    int i = 0;
     LPCTRLSELECTION SelControl;
 
     for(i = 0; i < SelectedControls.Amount(); i++)

@@ -58,20 +58,20 @@ HWND FRMToolbarsCheckB;
 HWND FRMToolbarsLabel1;
 HWND FRMToolbarsListDrop;
 HWND FRMToolbarsListDrag;
-long LVDrag1;
-long LVDrag2;
+int LVDrag1;
+int LVDrag2;
 POINT LVDragPoint;
 HICON DragIcon;
 CStr DragText;
-long DragIndex;
+int DragIndex;
 CList <int> TBArray;
 CList <int> TBArrayBreak;
-long BegDrag;
-long NbrTmp;
+int BegDrag;
+int NbrTmp;
 CList <int> TBIconsArray;
 CList <char *> TBToolsArray;
 CList <char *> TBBtnCommentArray;
-long OldComboIndex;
+int OldComboIndex;
 CStr OldComboItem;
 CStr OldToolbarName;
 
@@ -80,12 +80,12 @@ CStr OldToolbarName;
 int CALLBACK FRMToolbarsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     PAINTSTRUCT HexPs;
-    long CurrentLvItem = 0;
+    int CurrentLvItem = 0;
     CStr ToolbarNName;
-    long ItemToAddDbl = 0;
+    int ItemToAddDbl = 0;
     CStr TmpKey;
     LV_HITTESTINFO MyTest;
-    long TMPToolbar = 0;
+    int TMPToolbar = 0;
     CStr TMPToolbarStr;
     CStr NTBNumber;
     int i = 0;
@@ -219,10 +219,10 @@ int CALLBACK FRMToolbarsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
                     {
                         DragIndex = ListViewGetSelItem(FRMToolbarsListDrag, -1);
                         ItemToAddDbl = ListViewItemCount(FRMToolbarsListDrop);
-                        ListViewAddItem(FRMToolbarsListDrop, ListViewGetSelItemText(FRMToolbarsListDrag, 0), ItemToAddDbl, (long) ListViewGetItemIcon(FRMToolbarsListDrag, DragIndex, 0));
+                        ListViewAddItem(FRMToolbarsListDrop, ListViewGetSelItemText(FRMToolbarsListDrag, 0), ItemToAddDbl, (int) ListViewGetItemIcon(FRMToolbarsListDrag, DragIndex, 0));
                         TmpKey = ComboBoxGetItem(FRMToolbarsCombo, ComboBoxGetIndex(FRMToolbarsCombo));
                         // Add an entry into the temp file
-                        TMPToolbar = IniReadKey(TmpKey, "Number", ToolbarsTMPIniFile).Get_Long();
+                        TMPToolbar = IniReadKey(TmpKey, "Number", ToolbarsTMPIniFile).Get_Int();
                         TMPToolbar++;
                         IniWriteKey(TmpKey, "Number", TMPToolbar, ToolbarsTMPIniFile);
                         IniWriteKey(TmpKey, "Tool" + (CStr) StringNumberComplement(ItemToAddDbl, 3).Get_String(), MenuRealCommandsID.Get(DragIndex)->Content, ToolbarsTMPIniFile);
@@ -237,7 +237,7 @@ int CALLBACK FRMToolbarsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
                             TmpKey = ComboBoxGetItem(FRMToolbarsCombo, ComboBoxGetIndex(FRMToolbarsCombo));
                             // Remove an entry from the temp file
                             IniDeleteKey(TmpKey, "Tool" + (CStr) StringNumberComplement(DragIndex, 3).Get_String(), ToolbarsTMPIniFile);
-                            TMPToolbar = IniReadKey(TmpKey, "Number", ToolbarsTMPIniFile).Get_Long();
+                            TMPToolbar = IniReadKey(TmpKey, "Number", ToolbarsTMPIniFile).Get_Int();
                             TMPToolbar--;
                             IniWriteKey(TmpKey, "Number", TMPToolbar, ToolbarsTMPIniFile);
                             for(j = DragIndex + 1; j <= TMPToolbar; j++)
@@ -276,13 +276,13 @@ int CALLBACK FRMToolbarsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
                     GetCursorPos(&MyTest.pt);
                     MyTest.pt.x = MyTest.pt.x - ControlLeft(FRMToolbarsListDrop);
                     MyTest.pt.y = MyTest.pt.y - ControlTop(FRMToolbarsListDrop);
-                    SendMessage(FRMToolbarsListDrop, LVM_HITTEST, 0, (long) &MyTest);
+                    SendMessage(FRMToolbarsListDrop, LVM_HITTEST, 0, (int) &MyTest);
                     if(MyTest.iItem != -1)
                     {
-                        ListViewAddItem(FRMToolbarsListDrop, DragText, MyTest.iItem, (long) DragIcon);
+                        ListViewAddItem(FRMToolbarsListDrop, DragText, MyTest.iItem, (int) DragIcon);
                         TmpKey = ComboBoxGetItem(FRMToolbarsCombo, ComboBoxGetIndex(FRMToolbarsCombo));
                         // Add an entry into the temp file
-                        TMPToolbar = IniReadKey(TmpKey, "Number", ToolbarsTMPIniFile).Get_Long();
+                        TMPToolbar = IniReadKey(TmpKey, "Number", ToolbarsTMPIniFile).Get_Int();
                         TMPToolbar++;
                         IniWriteKey(TmpKey, "Number", TMPToolbar, ToolbarsTMPIniFile);
                         for(j = TMPToolbar - 1; j >= MyTest.iItem; j--)
@@ -300,10 +300,10 @@ int CALLBACK FRMToolbarsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
                         if((MyTest.flags & LVHT_NOWHERE) != 0)
                         {
                             ItemToAddDbl = ListViewItemCount(FRMToolbarsListDrop);
-                            ListViewAddItem(FRMToolbarsListDrop, DragText, ItemToAddDbl, (long) DragIcon);
+                            ListViewAddItem(FRMToolbarsListDrop, DragText, ItemToAddDbl, (int) DragIcon);
                             TmpKey = ComboBoxGetItem(FRMToolbarsCombo, ComboBoxGetIndex(FRMToolbarsCombo));
                             // Add an entry into the temp file
-                            TMPToolbar = IniReadKey(TmpKey, "Number", ToolbarsTMPIniFile).Get_Long();
+                            TMPToolbar = IniReadKey(TmpKey, "Number", ToolbarsTMPIniFile).Get_Int();
                             TMPToolbar++;
                             IniWriteKey(TmpKey, "Number", TMPToolbar, ToolbarsTMPIniFile);
                             IniWriteKey(TmpKey, "Tool" + (CStr) StringNumberComplement(ItemToAddDbl, 3).Get_String(), MenuRealCommandsID.Get(BegDrag)->Content, ToolbarsTMPIniFile);
@@ -322,10 +322,10 @@ int CALLBACK FRMToolbarsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
                     TmpKey = ComboBoxGetItem(FRMToolbarsCombo, ComboBoxGetIndex(FRMToolbarsCombo));
                     // Remove an entry from the temp file
                     IniDeleteKey(TmpKey, "Tool" + (CStr) StringNumberComplement(DragIndex, 3).Get_String(), ToolbarsTMPIniFile);
-                    TMPToolbar = IniReadKey(TmpKey, "Number", ToolbarsTMPIniFile).Get_Long();
+                    TMPToolbar = IniReadKey(TmpKey, "Number", ToolbarsTMPIniFile).Get_Int();
                     TMPToolbar--;
                     IniWriteKey(TmpKey, "Number", TMPToolbar, ToolbarsTMPIniFile);
-                    for(j = DragIndex + 1; j <= (long) TMPToolbar; j++)
+                    for(j = DragIndex + 1; j <= (int) TMPToolbar; j++)
                     {
                         TMPToolbarStr = IniReadKey(TmpKey, "Tool" + (CStr) StringNumberComplement(j, 3).Get_String(), ToolbarsTMPIniFile);
                         if(TMPToolbarStr.Len() == 0) break;
@@ -466,7 +466,7 @@ void FillToolbarsHeader(void)
 {
     int i = 0;
     CStr TbValue;
-    long TbValueLng = 0;
+    int TbValueLng = 0;
     CStr TBK;
     CStr TBBtnIcon;
     CStr TBBtnTT;
@@ -497,7 +497,7 @@ void FillToolbarsHeader(void)
                 // Get entry index
                 TbValue = IniReadKey(TBK, "Tool" + (CStr) StringNumberComplement(j, 3).Get_String(), ToolbarsTMPIniFile);
                 if(TbValue.Len() == 0) break;
-                TbValueLng = TbValue.Get_Long();
+                TbValueLng = TbValue.Get_Int();
                 switch(TbValueLng)
                 {
                     case 0:
@@ -526,7 +526,7 @@ void FillToolbarsHeader(void)
                         TBBtnTT = TBToolsArray.Get(TbValueLng)->Content;
                         TBBtnComment = TBBtnCommentArray.Get(TbValueLng)->Content;
                         TBBtnMenu = MenuCommandsID.Get(TbValueLng)->Content;
-                        switch(TBBtnMenu.Get_Long())
+                        switch(TBBtnMenu.Get_Int())
                         {
                             case (MENU_FILE_IDBASE + MENU_FILE_OPENFILE_ID):
                                 TbValueLng = 0;
@@ -590,7 +590,7 @@ void FillToolbarsHeader(void)
                                 break;
                         }
                 }
-                switch(TBBtnMenu.Get_Long())
+                switch(TBBtnMenu.Get_Int())
                 {
                     case -3:
                         TBBtnMenu = 10;
@@ -615,7 +615,7 @@ void FillToolbarsHeader(void)
 void AddToolbarEntry(CStr ToolBarName)
 {
     int i = 0;
-    long FoundEntry = 0;
+    int FoundEntry = 0;
     CStr CurEntry;
 
     // Check if entry already exists in file
@@ -647,7 +647,7 @@ void AddToolbarEntry(CStr ToolBarName)
 void RenameToolbarEntry(CStr OldToolbarName, CStr ToolBarName)
 {
     int i = 0;
-    long FoundEntry = 0;
+    int FoundEntry = 0;
     CStr CurEntry;
 
     for(i = 0; i <= 999; i++)
@@ -665,10 +665,10 @@ void RenameToolbarEntry(CStr OldToolbarName, CStr ToolBarName)
 
 // -----------------------------------------------------------------------
 // Change a toolbar break type from the ini file
-void ChangeToolbarBreak(CStr ToolBarName, long TBBreak)
+void ChangeToolbarBreak(CStr ToolBarName, int TBBreak)
 {
     int i = 0;
-    long FoundEntry = 0;
+    int FoundEntry = 0;
     CStr CurEntry;
 
     for(i = 0; i <= 999; i++)
@@ -686,10 +686,10 @@ void ChangeToolbarBreak(CStr ToolBarName, long TBBreak)
 
 // -----------------------------------------------------------------------
 // Change a toolbar visiable on/off in the ini file
-void ChangeToolbarVisible(CStr ToolBarName, long TBVisible)
+void ChangeToolbarVisible(CStr ToolBarName, int TBVisible)
 {
     int i = 0;
-    long FoundEntry = 0;
+    int FoundEntry = 0;
     CStr CurEntry;
 
     for(i = 0; i <= 999; i++)
@@ -710,7 +710,7 @@ void ChangeToolbarVisible(CStr ToolBarName, long TBVisible)
 void RemoveToolbarEntry(CStr ToolBarName)
 {
     int i = 0;
-    long FoundEntry = 0;
+    int FoundEntry = 0;
     CStr CurEntry;
  
     for(i = 0; i <= 999; i++)
@@ -755,12 +755,12 @@ void FillToolbarDatas(void)
     CStr TBBtnToolTip;
     CStr TBBtnComment;
     CStr TBBtnCommand;
-    long TBBtnCommandLng = 0;
+    int TBBtnCommandLng = 0;
     CStr TBToolBarKey;
     CStr TBToolBarModified;
     CStr TBToolBarPrime;
-    long TBToolBarModifiedLng = 0;
-    long TBReload = 0;
+    int TBToolBarModifiedLng = 0;
+    int TBReload = 0;
     CStr TBBreak;
     int i = 0;
     CStr BufString;
@@ -771,7 +771,7 @@ void FillToolbarDatas(void)
         TBBreak = IniReadKey("Toolbars", "TbType" + (CStr) StringNumberComplement(ComboBoxGetIndex(FRMToolbarsCombo), 3).Get_String(),
                                ToolbarsIniFile);
         if(TBBreak.Len() == 0) TBBreak = "0";
-        CheckBoxSetState(FRMToolbarsCheckB, TBBreak.Get_Long());
+        CheckBoxSetState(FRMToolbarsCheckB, TBBreak.Get_Int());
         ListViewClear(FRMToolbarsListDrop);
         TBToolBarModified = IniReadKey(TBToolBarKey, "Tool000", ToolbarsTMPIniFile);
         if(TBToolBarModified.Len() != 0)
@@ -793,7 +793,7 @@ void FillToolbarDatas(void)
             if(TBToolBarModified.Len() != 0)
             {
                 // Created and modified ?
-                TBToolBarModifiedLng = TBToolBarModified.Get_Long();
+                TBToolBarModifiedLng = TBToolBarModified.Get_Int();
                 // Then retrieve the datas from the available commands
                 switch(TBToolBarModifiedLng)
                 {
@@ -822,7 +822,7 @@ void FillToolbarDatas(void)
             TBBtnCommand = IniReadKey(TBToolBarKey, "BtnComd" + (CStr) StringNumberComplement(i, 3).Get_String(), ToolbarsIniFile);
             if(TBBtnIcon.Len() == 0) break;
             if(TBBtnMenu.Len() == 0) break;
-            switch(TBBtnMenu.Get_Long())
+            switch(TBBtnMenu.Get_Int())
             {
                 case -2:
                     // Separators
@@ -839,7 +839,7 @@ void FillToolbarDatas(void)
                 default:
                     // Single commands
                     // and drop down menus
-                    TBBtnCommandLng = TBBtnCommand.Get_Long();
+                    TBBtnCommandLng = TBBtnCommand.Get_Int();
                     // File
                     if(TBBtnCommandLng < MENU_EDIT_IDBASE)
                     {
@@ -879,7 +879,7 @@ void FillToolbarDatas(void)
                     IniWriteKey(TBToolBarKey, "Tool" + (CStr) StringNumberComplement(i, 3).Get_String(), TBBtnCommandLng, ToolbarsTMPIniFile);
             }
 AddModifiedCommandToList:
-            switch(TBBtnMenu.Get_Long())
+            switch(TBBtnMenu.Get_Int())
             {
                 // Separator
                 case -2:
@@ -889,9 +889,9 @@ AddModifiedCommandToList:
                 default:
                     if(TBBtnIcon.Is_Numeric())
                     {
-                        if(TBBtnIcon.Get_Long() != 0)
+                        if(TBBtnIcon.Get_Int() != 0)
                         {
-                            ListViewAddItem(FRMToolbarsListDrop, TBBtnComment, i, TBBtnIcon.Get_Long());
+                            ListViewAddItem(FRMToolbarsListDrop, TBBtnComment, i, TBBtnIcon.Get_Int());
                         }
                         else
                         {
@@ -913,10 +913,10 @@ AddModifiedCommandToList:
 void FillToolbarCommands(void)
 {
     int i = 0;
-    long PosInLV = 0;
+    int PosInLV = 0;
     CStr MenuStr;
-    long UserIcon = 0;
-    long RealPos = 0;
+    int UserIcon = 0;
+    int RealPos = 0;
     CStr BufString;
 
     ListViewClear(FRMToolbarsListDrag);

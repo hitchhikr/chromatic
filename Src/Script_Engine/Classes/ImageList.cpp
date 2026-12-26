@@ -43,7 +43,7 @@ namespace OBJECT_NAME
 int AddIcon(lua_State *L)
 {
     lua_pushinteger(L, ImageListAddIcon((HIMAGELIST) Pop_Class_Object(L),
-                                        (long) luaL_checkint(L, 1)));
+                                        (int) luaL_checkint(L, 1)));
     return(1);
 }
 
@@ -58,8 +58,8 @@ int GetIconsCount(lua_State *L)
 // -----------------------------------------------------------------------
 int GetIcon(lua_State *L)
 {
-    lua_pushinteger(L, (long) ImageListGetIcon((HIMAGELIST) Pop_Class_Object(L),
-                                               (long) luaL_checkint(L, 1)));
+    lua_pushinteger(L, (int) ImageListGetIcon((HIMAGELIST) Pop_Class_Object(L),
+                                               (int) luaL_checkint(L, 1)));
     return(1);
 }
 
@@ -77,9 +77,9 @@ void Read_Value(lua_State *L, int Index)
 int Allocate(lua_State *L)
 {
     int *Value = (int *) lua_newuserdata(L, sizeof(void *));
-    *Value = (int) CreateImageList(luaL_checkinteger(L, 1), // long IconWidth
-                                   luaL_checkinteger(L, 2), // long IconHeight
-                                   luaL_checkinteger(L, 3)  // long MaxIcon
+    *Value = (int) CreateImageList(luaL_checkinteger(L, 1), // int IconWidth
+                                   luaL_checkinteger(L, 2), // int IconHeight
+                                   luaL_checkinteger(L, 3)  // int MaxIcon
                                      );
     luaL_getmetatable(L, CLASS_NAME);
     lua_setmetatable(L, -2);

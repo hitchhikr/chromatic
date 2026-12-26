@@ -40,7 +40,7 @@ extern CStr InitRetVal;
 
 // -----------------------------------------------------------------------
 // Functions declarations
-long ReadIniFile(void);
+int ReadIniFile(void);
 void ReadColorsDefinition(void);
 void UpdateResFiltersIni(void);
 

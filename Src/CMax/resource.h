@@ -82,9 +82,9 @@
 #define IDD_ABORTPRINT                  131
 #define IDD_WINPROPS                    132
 #define IDC_LINENO                      1000
-#define IDC_HOTKEY                      1001
+#define IDC_MACRO_NAME                  1001
 #define IDC_MACROS                      1002
-#define IDC_HOTKEY_ASSIGNMENT           1003
+#define IDC_MACRO_ASSIGNMENT            1003
 #define IDC_FIND_TEXT                   1005
 #define IDC_WHOLE_WORD                  1006
 #define IDC_MATCH_CASE                  1007

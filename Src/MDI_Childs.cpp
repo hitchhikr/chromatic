@@ -67,11 +67,11 @@ CM_RANGE CodeMaxCurRange;
 CStr ChildRetVal;
 CM_MOUSEDATA MyMouseData;
 CM_POSITION MyCRect;
-long APIMode;
-long APIListMode;
-long InvalidAPI;
+int APIMode;
+int APIListMode;
+int InvalidAPI;
 CStr LineToDisplay;
-long LineNumberToDisplay;
+int LineNumberToDisplay;
 POINT Mouse_Coords;
 
 // -----------------------------------------------------------------------
@@ -99,7 +99,7 @@ void CALLBACK MDIChildInitProc(HWND hWnd)
     ChildStruct = NewChildMem;
     StoreLanguage(LanguageToOpen);
     CurrentForm = hWnd;
-    SetWindowLong(hWnd, GWL_USERDATA, (long) NewChildMem);
+    SetWindowLong(hWnd, GWL_USERDATA, (int) NewChildMem);
     NewChildMem->CodeMaxPropertiesHook = &SetCodeMaxProperties;
     SetCodeMaxColors(NewChildMem->hChildCodeMax);
     SetCodeMaxProperties(NewChildMem->hChildCodeMax);
@@ -110,7 +110,7 @@ void CALLBACK MDIChildInitProc(HWND hWnd)
     RefreshSBStat = 1;
     WritePositionInStatus(NewChildMem->hChildCodeMax);
     DragAcceptFiles(NewChildMem->hChildCodeMax, AcceptFiles);
-    NewChildMem->OldCodeMaxHook = SetWindowLong(NewChildMem->hChildCodeMax, GWL_WNDPROC, (long) CurrentCodeMaxProc);
+    NewChildMem->OldCodeMaxHook = SetWindowLong(NewChildMem->hChildCodeMax, GWL_WNDPROC, (int) CurrentCodeMaxProc);
     // Execute possible hooks
     for(i = 0; i < ChildCreateHooks.Amount(); i++)
     {
@@ -120,7 +120,7 @@ void CALLBACK MDIChildInitProc(HWND hWnd)
             LocInitChildHook(hWnd);
         }
     }
-    SendMessage(hMDIform.hClient, CHILD_MSG_CREATED, ICON_WINDOWNORM, (long) hWnd);
+    SendMessage(hMDIform.hClient, CHILD_MSG_CREATED, ICON_WINDOWNORM, (int) hWnd);
 }
 
 // -----------------------------------------------------------------------
@@ -132,7 +132,7 @@ LRESULT CALLBACK MDIChildProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
     CM_REGISTEREDCMDDATA RegCom;
     CStr LineToCorrect;
     PAINTSTRUCT ChildPs;
-    long HaveToDie = 0;
+    int HaveToDie = 0;
     CStr BufString;
     DLGPROC LocChildHook;
     CM_CMDFAILUREDATA *Err_datas;
@@ -149,7 +149,7 @@ LRESULT CALLBACK MDIChildProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
             }
         }
     }
-    if((long) HaveToDie == HOOK_DIE) return(0);
+    if((int) HaveToDie == HOOK_DIE) return(0);
     
     switch(uMsg)
     {
@@ -219,7 +219,7 @@ LRESULT CALLBACK MDIChildProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
                     WritePositionInStatus(ChildStruct->hChildCodeMax);
 //                    // X68IDE: the message of a marked line
   //                  if(ChildStruct->RFile != 0) X68Diag_Caret(ChildStruct->hChildCodeMax, ChildStruct->RFile->Get_String(), CodeMaxCurRange.posStart.nLine);
-                    if(ShowH == 1) if(CodeMaxCurRange.posStart.nLine != (long) CM_GetHighlightedLine(ChildStruct->hChildCodeMax)) CM_SetHighlightedLine(ChildStruct->hChildCodeMax, CodeMaxCurRange.posStart.nLine);
+                    if(ShowH == 1) if(CodeMaxCurRange.posStart.nLine != (int) CM_GetHighlightedLine(ChildStruct->hChildCodeMax)) CM_SetHighlightedLine(ChildStruct->hChildCodeMax, CodeMaxCurRange.posStart.nLine);
                     // Functions/Constants list
                     if(APIListMode == 1)
                     {
@@ -263,7 +263,7 @@ LRESULT CALLBACK MDIChildProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
                                     {
                                         APICurHiglight = -1;
                                     }
-                                    if((long) ChildStruct->oldAPIhighLight != (long) APICurHiglight)
+                                    if((int) ChildStruct->oldAPIhighLight != (int) APICurHiglight)
                                     {
                                         ChildStruct->oldAPIhighLight = APICurHiglight;
                                         APINoRedraw = 1;
@@ -436,11 +436,11 @@ LRESULT CALLBACK MDIChildProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
             delete ChildStruct->Language;
             delete ChildStruct->oldAPIFnc;
             delete ChildStruct->oldAPILineFnc;
-            FreeMem((long) ChildStruct->FileDateOpen);
+            FreeMem((int) ChildStruct->FileDateOpen);
             // Free the child structure
             FreeMem(GetWindowLong(hWnd, GWL_USERDATA));
             // Put a phony structure for following messages
-            SetWindowLong(hWnd, GWL_USERDATA, (long) &ChildStructBack);
+            SetWindowLong(hWnd, GWL_USERDATA, (int) &ChildStructBack);
 //            Else
                 // Just hide the window if it is in project
                 // And no global close
@@ -460,7 +460,7 @@ LRESULT CALLBACK MDIChildProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
             NbForms--;
             if(NbForms == 0) ClearStatusBarParts();
             // Notify the parent
-            SendMessage(hMDIform.hClient, CHILD_MSG_DESTROYED, 0, (long) hWnd);
+            SendMessage(hMDIform.hClient, CHILD_MSG_DESTROYED, 0, (int) hWnd);
             return(0);
     }
     return(DefMDIChildProc(hWnd, uMsg, wParam, lParam));
@@ -642,7 +642,7 @@ void SetCodeMaxColors(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Set the line style of the codemax control
-void SetCodeMaxLineStyle(HWND hWnd, long StyleToUse)
+void SetCodeMaxLineStyle(HWND hWnd, int StyleToUse)
 {
     CM_LINENUMBERING LnStyleStruct;
     
@@ -692,16 +692,16 @@ void SetCodeMaxLineStyle(HWND hWnd, long StyleToUse)
 void WritePositionInStatus(HWND hWnd)
 {
     CStr LnStatText;
-    long LnCount = 0;
-    long LnPercent = 0;
-    long LnSel = 0;
-    long ColSel = 0;
+    int LnCount = 0;
+    int LnPercent = 0;
+    int LnSel = 0;
+    int ColSel = 0;
     CStr LnSelText;
     CStr ColSelText;
     CStr LnToPrint;
     CStr ColToPrint;
-    long RealLine = 0;
-    long RealCol = 0;
+    int RealLine = 0;
+    int RealCol = 0;
 
     if(ControlIsVisible(hStatusBar) != 0)
     {
@@ -750,21 +750,21 @@ void RemCurrentSel(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Retrieve the top index of the current view
-long GetCurrentTopIndex(HWND hWnd)
+int GetCurrentTopIndex(HWND hWnd)
 {
     return(CM_GetTopIndex(hWnd, CM_GetCurrentView(hWnd)));
 }
 
 // -----------------------------------------------------------------------
 // Set the top index of the current view
-void SetCurrentTopIndex(HWND hWnd, long NewTopIndex)
+void SetCurrentTopIndex(HWND hWnd, int NewTopIndex)
 {
     CM_SetTopIndex(hWnd, CM_GetCurrentView(hWnd), NewTopIndex);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve current line number
-long GetCurrentLineNumber(HWND hWnd)
+int GetCurrentLineNumber(HWND hWnd)
 {
     CM_GetSel(hWnd, &CodeMaxCurRange, 1);
     return(CodeMaxCurRange.posStart.nLine);
@@ -772,7 +772,7 @@ long GetCurrentLineNumber(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Retrieve current column number
-long GetCurrentColNumber(HWND hWnd)
+int GetCurrentColNumber(HWND hWnd)
 {
     CM_GetSel(hWnd, &CodeMaxCurRange, 1);
     return(CodeMaxCurRange.posStart.nCol);
@@ -780,11 +780,11 @@ long GetCurrentColNumber(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Retrieve a text line
-CStr CMGetCurrentLine(HWND hWnd, long LineNumber)
+CStr CMGetCurrentLine(HWND hWnd, int LineNumber)
 {
     CStr ReturnValue;
     CStr BufString;
-    long CurrLineN = 0;
+    int CurrLineN = 0;
     
     CurrLineN = CM_GetLineLength(hWnd, LineNumber, 0);
     if(CurrLineN <= 0) return(ReturnValue);
@@ -824,8 +824,8 @@ CStr RetrieveCurrentLine(HWND hWnd)
 {
     CStr ReturnValue;
     CStr BufString;
-    long LineToRetrieve = 0;
-    long LnToRetLen = 0;
+    int LineToRetrieve = 0;
+    int LnToRetLen = 0;
     
     LineToRetrieve = GetCurrentLineNumber(hWnd);
     LnToRetLen = CM_GetLineLength(hWnd, LineToRetrieve, 0);
@@ -840,7 +840,7 @@ CStr RetrieveCurrentLine(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Retrieve logical selection length
-long GetCurrentLogicalSelLen(HWND hWnd)
+int GetCurrentLogicalSelLen(HWND hWnd)
 {
     CM_GetSel(hWnd, &CodeMaxCurRange, 1);
     return(CM_GetTextLength(hWnd, &CodeMaxCurRange, 1));
@@ -852,7 +852,7 @@ CStr GetCurrentLogicalSelText(HWND hWnd)
 {
     CStr ReturnValue;
     CStr BufString;
-    long SelL = 0;
+    int SelL = 0;
 
     SelL = GetCurrentLogicalSelLen(hWnd);
     if(SelL == 0) return(ReturnValue);
@@ -864,7 +864,7 @@ CStr GetCurrentLogicalSelText(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Set the caret at specified position
-void CMSetCaretPos(HWND hWnd, long nLine, long nCol)
+void CMSetCaretPos(HWND hWnd, int nLine, int nCol)
 {
     CM_RANGE NewCaretPos;
 
@@ -877,12 +877,12 @@ void CMSetCaretPos(HWND hWnd, long nLine, long nCol)
 
 // -----------------------------------------------------------------------
 // Select a specified word contained in a line
-void CMSelectWordInLine(HWND hWnd, long nLine, CStr KeyWord)
+void CMSelectWordInLine(HWND hWnd, int nLine, CStr KeyWord)
 {
     CM_RANGE NewCaretPos;
     CStr LineText;
-    long nCol = 0;
-    long nECol = 0;
+    int nCol = 0;
+    int nECol = 0;
 
     LineText = CMGetCurrentLine(hWnd, nLine);
     nCol = LineText.In_Str(1, KeyWord, Text_Compare) - 1;
@@ -917,14 +917,14 @@ void ClearFile(HWND hWnd)
 // -----------------------------------------------------------------------
 // Load a file
 // +++ Check return value
-long LoadFile(HWND hWnd)
+int LoadFile(HWND hWnd)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     CStr DirectUnix;
     CStr FileTitle;
-    long UnixBytesReaded = 0;
-    long UnixFileHandle = 0;
-    //long UnixModified = 0;
+    int UnixBytesReaded = 0;
+    int UnixFileHandle = 0;
+    //int UnixModified = 0;
 
     ChildStruct = LoadStructure(hWnd);
     if(TextLoadUtf8(ChildStruct->hChildCodeMax, CMGetRealFile(ChildStruct->RFile).Get_String())) goto X68Loaded;
@@ -946,7 +946,7 @@ long LoadFile(HWND hWnd)
                         Requesters) == IDYES)
         {
 DirectConvertUnix:
-            UnixFileHandle = (long) MLoadFile(CMGetRealFile(ChildStruct->RFile).Get_String(), &UnixBytesReaded);
+            UnixFileHandle = (int) MLoadFile(CMGetRealFile(ChildStruct->RFile).Get_String(), &UnixBytesReaded);
             CM_SetTextLng(ChildStruct->hChildCodeMax, UnixFileHandle);
             FreeMem(UnixFileHandle);
             //UnixModified = 1;
@@ -995,13 +995,13 @@ X68Loaded:
 // -----------------------------------------------------------------------
 // Include a file
 // +++ Check return value
-long IncludeFile(HWND hWnd, CStr FName)
+int IncludeFile(HWND hWnd, CStr FName)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     CStr DirectUnix;
     CStr FileTitle;
-    long UnixBytesReaded = 0;
-    long UnixFileHandle = 0;
+    int UnixBytesReaded = 0;
+    int UnixFileHandle = 0;
 
     ChildStruct = LoadStructure(hWnd);
     LoadCurrentSel(ChildStruct->hChildCodeMax);
@@ -1021,7 +1021,7 @@ long IncludeFile(HWND hWnd, CStr FName)
                         MB_QUESTION, Requesters) == IDYES)
         {
 DirectConvertUnix:
-            UnixFileHandle = (long) MLoadFile(FName.Get_String(), &UnixBytesReaded);
+            UnixFileHandle = (int) MLoadFile(FName.Get_String(), &UnixBytesReaded);
             CM_InsertTextLng(ChildStruct->hChildCodeMax, UnixFileHandle, &CodeMaxCurRange);
             LoadBookmarks(hWnd, FName, CodeMaxCurRange.posStart.nLine);
             FreeMem(UnixFileHandle);
@@ -1044,11 +1044,11 @@ DirectConvertUnix:
 
 // -----------------------------------------------------------------------
 // Save a file
-long SaveCodeMax(HWND hWnd, CStr FName)
+int SaveCodeMax(HWND hWnd, CStr FName)
 {
     CStr BakDirToSave;
     CStr NameDeco;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     ChildStruct = LoadStructure(hWnd);
     if(CM_SaveFile(ChildStruct->hChildCodeMax, FName.Get_String(), 0) != CME_SUCCESS) goto ErrSave;
@@ -1102,16 +1102,16 @@ ErrSave:
 
 // -----------------------------------------------------------------------
 // Save the bookmarks of a file
-void SaveBookmarks(HWND hWnd, CStr FileName, long BaseLine, long Lines)
+void SaveBookmarks(HWND hWnd, CStr FileName, int BaseLine, int Lines)
 {
     CStr SaveBook;
     CStr BookName;
     HANDLE BookFile = 0;
-    long BkNumber = 0;
-    long BkBlock = 0;
-    long *BkBlockPtr = 0;
-    long BkLineNumber = 0;
-    long BkRealNumber = 0;
+    int BkNumber = 0;
+    int BkBlock = 0;
+    int *BkBlockPtr = 0;
+    int BkLineNumber = 0;
+    int BkRealNumber = 0;
     int i = 0;
     
     if(_strcmpi(FileName.Get_String(), "<untitled document") != 0)
@@ -1143,7 +1143,7 @@ void SaveBookmarks(HWND hWnd, CStr FileName, long BaseLine, long Lines)
                     // Save number of bookmarks
                     BkRealNumber = 0;
                     // Store bookmarks datas
-                    BkBlockPtr = (long *) BkBlock;
+                    BkBlockPtr = (int *) BkBlock;
                     for(i = 0; i <= BkNumber - 1; i++)
                     {
                         BkLineNumber = BkBlockPtr[i] - BaseLine;
@@ -1170,15 +1170,15 @@ NoWriteBookmark:;       }
 
 // -----------------------------------------------------------------------
 // Load the bookmarks of a file
-void LoadBookmarks(HWND hWnd, CStr BkFName, long BaseLine)
+void LoadBookmarks(HWND hWnd, CStr BkFName, int BaseLine)
 {
     CStr LoadBook;
     CStr BkNameToLoad;
     CStr NbBooks;
-    long NbBooksLng = 0;
+    int NbBooksLng = 0;
     CStr BookToStore;
-    long BookToStoreLng = 0;
-    long RealLoadBook = 0;
+    int BookToStoreLng = 0;
+    int RealLoadBook = 0;
     FILETIME RootfileTime;
     FILETIME BookfileTime;
     int i = 0;
@@ -1201,7 +1201,7 @@ void LoadBookmarks(HWND hWnd, CStr BkFName, long BaseLine)
                 {
                     if(NbBooks.Is_Numeric())
                     {
-                        NbBooksLng = NbBooks.Get_Long();
+                        NbBooksLng = NbBooks.Get_Int();
                         RealLoadBook = 0;
                         ChildStruct = LoadStructure(hWnd);
                         for(i = 0; i <= NbBooksLng - 1; i++)
@@ -1211,7 +1211,7 @@ void LoadBookmarks(HWND hWnd, CStr BkFName, long BaseLine)
                             {
                                 if(BookToStore.Is_Numeric())
                                 {
-                                    BookToStoreLng = BookToStore.Get_Long();
+                                    BookToStoreLng = BookToStore.Get_Int();
                                     CM_SetBookmark(ChildStruct->hChildCodeMax, BookToStoreLng + BaseLine, 1);
                                     RealLoadBook = 1;
                                 }
@@ -1253,9 +1253,9 @@ void UpdateLanguage(HWND hWnd, CStr FileName)
 
 // -----------------------------------------------------------------------
 // Print file content
-void PrintFile(HWND hWnd, long Selection)
+void PrintFile(HWND hWnd, int Selection)
 {
-    long PFlags = 0;
+    int PFlags = 0;
     CStr BufString;
 
     if(NbForms == 0) return;
@@ -1541,35 +1541,35 @@ LRESULT CALLBACK CodeMaxProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
     HMENU hPop;
     HMENU hPopSub;
     HMENU hPopSubSub;
-    long NbrDroped = 0;
-    long FNameSize = 0;
+    int NbrDroped = 0;
+    int FNameSize = 0;
     CStr DropedFileName;
     POINT DropPosition;
     CM_POSITION DropInPosition;
     int i = 0;
     CStr SnippetVal;
-    long wParamSelCM = 0;
+    int wParamSelCM = 0;
     CStr LocCurWord;
     CStr CurrentCMLine;
     CStr CompleteCMLine;
-    long PosInvoke = 0;
-    long *InvokeArray = 0;
+    int PosInvoke = 0;
+    int *InvokeArray = 0;
     CStr GetFncWord;
-    long CurFncPos = 0;
+    int CurFncPos = 0;
     CStr CurFncChar;
-    long DroppedFile = 0;
-    long DroppedRead = 0;
-    long LineToDrop = 0;
-    long BracketBalance = 0;
+    int DroppedFile = 0;
+    int DroppedRead = 0;
+    int LineToDrop = 0;
+    int BracketBalance = 0;
     CStr ExprCharToTest;
-    long wParamCMD = 0;
-    long HaveToDie = 0;
-    long *LParamGetSel;
+    int wParamCMD = 0;
+    int HaveToDie = 0;
+    int *LParamGetSel;
     DLGPROC LocCodeMaxHook;
     POINT New_Mouse_Coords;
     CStr Script_FileName;
     int ScriptFile_Size;
-    long ScriptFile_Size_Out;
+    int ScriptFile_Size_Out;
     HGLOBAL Script_File;
     
     // Execute possible hooks
@@ -1584,7 +1584,7 @@ LRESULT CALLBACK CodeMaxProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             }
         }
     }
-    if((long) HaveToDie == HOOK_DIE) return(0);
+    if((int) HaveToDie == HOOK_DIE) return(0);
     
 	
     int c = GetFontSizeKeys(uMsg, wParam, lParam);
@@ -1599,7 +1599,7 @@ LRESULT CALLBACK CodeMaxProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
         // ----------------------- RichTexBox emulation -----------
         case EM_EXGETSEL:
             // lParam should contains CHARRANGE address
-            LParamGetSel = (long *) lParam;
+            LParamGetSel = (int *) lParam;
             LParamGetSel[0] = 0;
             LParamGetSel[1] = GetCurrentLogicalSelLen(hWnd);
             return(0);
@@ -1744,8 +1744,8 @@ LRESULT CALLBACK CodeMaxProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                 MenuAddString(hPopSub, "Source file(s)...\tCtrl+I", MENU_CONTEXT_INCLUDEFILE_ID + MENU_CONTEXT_IDBASE, TRUE);
                 MenuSetDefaultItem(hPopSub, 0);
                 hPopSubSub = CreatePopupMenu();
-                // 0 to avoid global menu registering
-                CreateFiltersMenu(hPopSubSub, 0, MENU_CONTEXT_INCLUDEFILTERS_ID + MENU_CONTEXT_IDBASE, "Laboratory...\tCtrl+Shift+I", 1);
+                // -1 to avoid global menu registering
+                CreateFiltersMenu(hPopSubSub, -1, MENU_CONTEXT_INCLUDEFILTERS_ID + MENU_CONTEXT_IDBASE, "Laboratory...\tCtrl+Shift+I", 1);
                 AppendMenu(hPopSub, MF_POPUP, (UINT) hPopSubSub, "Filters");
                 AppendMenu(hPop, MF_POPUP, (UINT) hPopSub, "Include");
                 
@@ -1774,7 +1774,7 @@ LRESULT CALLBACK CodeMaxProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                         NbrDroped = DragQueryFile((HDROP) wParam, 0xFFFFFFFF, 0, 0);
                         if(NbrDroped != 0)
                         {
-                            for(i = 0; i <= (long) NbrDroped - 1; i++)
+                            for(i = 0; i <= (int) NbrDroped - 1; i++)
                             {
                                 // Retrieve the size to allocate for filename (+1)
                                 FNameSize = DragQueryFile((HDROP) wParam, i, NULL, 0) + 1;
@@ -1816,7 +1816,7 @@ LRESULT CALLBACK CodeMaxProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                                     DragQueryFile((HDROP) wParam, i, DropedFileName.Get_String(), FNameSize);
                                     // Include it in source
                                     DropedFileName = DropedFileName.Trim();
-                                    DroppedFile = (long) MLoadFile(DropedFileName.Get_String(), &DroppedRead);
+                                    DroppedFile = (int) MLoadFile(DropedFileName.Get_String(), &DroppedRead);
                                     ChildStruct = LoadStructure(CurrentForm);
                                     if(DroppedFile != 0)
                                     {
@@ -2204,8 +2204,8 @@ LRESULT CALLBACK CodeMaxProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                 // original checked the French keys): look at the typed character
                 {
                     CStr KeyLine = CMGetCurrentLine(hWnd, GetCurrentLineNumber(hWnd));
-                    long KeyCol = GetCurrentColNumber(hWnd);
-                    if(KeyCol >= 1 && KeyCol <= (long) KeyLine.Len())
+                    int KeyCol = GetCurrentColNumber(hWnd);
+                    if(KeyCol >= 1 && KeyCol <= (int) KeyLine.Len())
                     {
                         CStr KeyCh = KeyLine.Mid(KeyCol, 1);
                         if(strcmp(KeyCh.Get_String(), "(") == 0) wParam = 53;
@@ -2426,9 +2426,9 @@ void SmartInsertLine(HWND hWnd, CStr Txt)
 
 // -----------------------------------------------------------------------
 // Insert or replace a file in a child window
-void SmartInsertFile(HWND hWnd, long File)
+void SmartInsertFile(HWND hWnd, int File)
 {
-    long LnNumberPasted = 0;
+    int LnNumberPasted = 0;
     
     ChildStruct = LoadStructure(hWnd);
     LoadCurrentSel(ChildStruct->hChildCodeMax);
@@ -2514,8 +2514,8 @@ void SetHighLine(HWND hWnd)
 // Make caret always visible
 void ConfineCaret(HWND hWnd)
 {
-    long ViCount = 0;
-    long ViTop = 0;
+    int ViCount = 0;
+    int ViTop = 0;
 
     LoadCurrentSel(hWnd);
     CodeMaxCurRange.posStart.nLine = CodeMaxCurRange.posEnd.nLine;
@@ -2630,7 +2630,7 @@ void CreateTemplateMenu(HMENU hsMenu)
     int i = 0;
     int k = 0;
     CStr RetVal2;
-    long SnippetNumber = 0;
+    int SnippetNumber = 0;
     CStr BufString;
 
     TemplatesArray.Erase();
@@ -2659,8 +2659,8 @@ void CreateTemplateMenu(HMENU hsMenu)
 // Display the generated snippets menu
 void DisplaySubContextMenu(HWND hWnd, HMENU hsMenu)
 {
-    long SMenuTop = 0;
-    long SMenuLeft = 0;
+    int SMenuTop = 0;
+    int SMenuLeft = 0;
     RECT myPopRect;
     RECT ClRect;
     RECT ClRect2;
@@ -2683,14 +2683,14 @@ void DisplaySubContextMenu(HWND hWnd, HMENU hsMenu)
 
 // -----------------------------------------------------------------------
 // Read scripts and fill the menu
-long CreateLangScripts(HMENU hsMenu)
+int CreateLangScripts(HMENU hsMenu)
 {
     int i = 0;
     int k = 0;
     CStr RetVal2;
     CStr LUAFile;
     CStr LUALanguageToOpen;
-    long ReturnValue = FALSE;
+    int ReturnValue = FALSE;
 
     LUAArray.Erase();
     LUALanguageToOpen = GetCMLangFileName(CurrentForm);
@@ -2893,18 +2893,18 @@ void CMFltToHex(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Search and display an API function
-void DispFnc(HWND hWnd, CStr FnctoShow, CStr CompleteLine, long SetHighLight, long CStyle)
+void DispFnc(HWND hWnd, CStr FnctoShow, CStr CompleteLine, int SetHighLight, int CStyle)
 {
-    long APILeft = 0;
-    long APITop = 0;
+    int APILeft = 0;
+    int APITop = 0;
     RECT APIRect;
     RECT APIRect2;
     POINT APIPoint;
     CM_POSITION CurPos;
-    long OldLn = 0;
-    long OldCol = 0;
+    int OldLn = 0;
+    int OldCol = 0;
     CStr TmpAPIName;
-    long TmpAPIMode = 0;
+    int TmpAPIMode = 0;
 
     if(FnctoShow.Len() == 0) return;
     ChildStruct = LoadStructure(GetParent(hWnd));
@@ -2965,9 +2965,9 @@ void SaveAPIName(HWND hwndCM, CStr FncToSave)
 
 // -----------------------------------------------------------------------
 // Return the real position in a codemax control
-long GetRealYposition(HWND hWnd)
+int GetRealYposition(HWND hWnd)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     HFONT PosFont = 0;
     CStr TestString;
     SIZE PosSize;
@@ -2988,9 +2988,9 @@ long GetRealYposition(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Retrieve the number of commas in a string from a position
-long CountComma(CStr Line, long XPos)
+int CountComma(CStr Line, int XPos)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     int i = 0;
 
     if(XPos != 0)
@@ -3010,15 +3010,15 @@ long CountComma(CStr Line, long XPos)
 // Move fnc window in X axis
 void MoveFncX(HWND hWnd, HWND DesthWnd)
 {
-    long APILeft = 0;
+    int APILeft = 0;
     RECT APIRect;
     RECT APIRect2;
     POINT APIPoint;
     CM_POSITION CurPos;
-    long ParLeft = 0;
-    long ParTop = 0;
-    long ParWidth = 0;
-    long ParHeight = 0;
+    int ParLeft = 0;
+    int ParTop = 0;
+    int ParWidth = 0;
+    int ParHeight = 0;
 
     ChildStruct = LoadStructure(hWnd);
     GetWindowRect(ChildStruct->hChildCodeMax, &APIRect);
@@ -3052,16 +3052,16 @@ void MoveFncX(HWND hWnd, HWND DesthWnd)
 // Move fnc window in Y axis
 void MoveFncY(HWND hWnd, HWND DesthWnd)
 {
-    long APITop = 0;
+    int APITop = 0;
     RECT APIRect;
     RECT APIRect2;
     POINT APIPoint;
     CM_POSITION CurPos;
-    long RealY = 0;
-    long ParLeft = 0;
-    long ParTop = 0;
-    long ParWidth = 0;
-    long ParHeight = 0;
+    int RealY = 0;
+    int ParLeft = 0;
+    int ParTop = 0;
+    int ParWidth = 0;
+    int ParHeight = 0;
 
     ChildStruct = LoadStructure(hWnd);
     // Min Y
@@ -3099,17 +3099,17 @@ void MoveFncY(HWND hWnd, HWND DesthWnd)
 // Move fnc window in both XY axises
 void MoveFncXY(HWND hWnd, HWND DesthWnd)
 {
-    long APILeft = 0;
-    long APITop = 0;
+    int APILeft = 0;
+    int APITop = 0;
     RECT APIRect;
     RECT APIRect2;
     POINT APIPoint;
     CM_POSITION CurPos;
-    long RealY = 0;
-    long ParLeft = 0;
-    long ParTop = 0;
-    long ParWidth = 0;
-    long ParHeight = 0;
+    int RealY = 0;
+    int ParLeft = 0;
+    int ParTop = 0;
+    int ParWidth = 0;
+    int ParHeight = 0;
 
     ChildStruct = LoadStructure(hWnd);
     // Min Y
@@ -3159,9 +3159,9 @@ void MoveFncXY(HWND hWnd, HWND DesthWnd)
 
 // -----------------------------------------------------------------------
 // Retrieve the real X position of the caret
-long WAMMGetCaretRealXCoordinate(HWND hWnd)
+int WAMMGetCaretRealXCoordinate(HWND hWnd)
 {
-    long APILeft = 0;
+    int APILeft = 0;
     RECT APIRect;
     CM_POSITION CurPos;
     POINT APIPoint;
@@ -3181,10 +3181,10 @@ long WAMMGetCaretRealXCoordinate(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Retrieve the real Y position of the caret
-long WAMMGetCaretRealYCoordinate(HWND hWnd)
+int WAMMGetCaretRealYCoordinate(HWND hWnd)
 {
-    long RealY = 0;
-    long APITop = 0;
+    int RealY = 0;
+    int APITop = 0;
     RECT APIRect;
     CM_POSITION CurPos;
     POINT APIPoint;
@@ -3208,8 +3208,8 @@ long WAMMGetCaretRealYCoordinate(HWND hWnd)
 CStr GetLeftWord(HWND hWnd, CStr LineToCheck)
 {
     int i = 0;
-    long CurFncPos = 0;
-    long OldCurFncPos = 0;
+    int CurFncPos = 0;
+    int OldCurFncPos = 0;
     CStr CurFncChar;
     CStr ReturnValue;
     CStr BufString;
@@ -3248,8 +3248,8 @@ CStr GetLeftWord(HWND hWnd, CStr LineToCheck)
 CStr SelectLeftWord(HWND hWnd, CStr LineToCheck)
 {
     int i = 0;
-    long CurFncPos = 0;
-    long OldCurFncPos = 0;
+    int CurFncPos = 0;
+    int OldCurFncPos = 0;
     CStr CurFncChar;
     CStr ReturnValue;
 
@@ -3271,11 +3271,11 @@ CStr SelectLeftWord(HWND hWnd, CStr LineToCheck)
 void DisplayAPIList(HWND hWnd)
 {
     RECT APIRect;
-    long APILeft = 0;
-    long APITop = 0;
+    int APILeft = 0;
+    int APITop = 0;
     CM_POSITION CurPos;
-    long OldLn = 0;
-    long OldCol = 0;
+    int OldLn = 0;
+    int OldCol = 0;
     POINT APIPoint;
     RECT APIRect2;
 
@@ -3349,7 +3349,7 @@ void SetCorrectionHook(HWND hWnd)
     ChildStruct = LoadStructure(GetParent(hWnd));
     if(AutoCorrectKey != 0 && (ChildStruct->Language->Len() != 0))
     {
-        CM_SetTokenCallBack(hWnd,(long) &CorrectKeyWordsHook);
+        CM_SetTokenCallBack(hWnd,(int) &CorrectKeyWordsHook);
     }
     else
     {
@@ -3358,7 +3358,7 @@ void SetCorrectionHook(HWND hWnd)
     }
 }
 
-int CALLBACK CorrectKeyWordsHook(LPTSTR Token, long Pos, long PosBefore)
+int CALLBACK CorrectKeyWordsHook(LPTSTR Token, int Pos, int PosBefore)
 {
     char *CurToken;
     CStr CurToken2;
@@ -3393,7 +3393,7 @@ int CALLBACK CorrectKeyWordsHook(LPTSTR Token, long Pos, long PosBefore)
 
 // -----------------------------------------------------------------------
 // Return 1 if the source window is in read-only mode
-long IsChildReadOnly(HWND hWnd)
+int IsChildReadOnly(HWND hWnd)
 {
     if(NbForms == 0) return(0);
     if(hWnd == 0) return(0);

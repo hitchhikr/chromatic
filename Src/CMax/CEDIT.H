@@ -85,6 +85,20 @@ typedef struct
 	int cyFont;
 } FONT_DATA;
 
+typedef struct
+{
+	int nMacro;
+	char sMacroName[21];
+	LPBYTE Buffer;
+} MacroInfo;
+
+typedef struct
+{
+	CEdit *pCtrl;
+	int nMacro;
+	char sMacroName[21];
+} SaveMacroInfo;
+
 #define DECLARE_MESSAGE_HANDLER( fn ) LRESULT fn( WPARAM wParam, LPARAM lParam )
 #define MACRO_SIZE( pMacro ) ( * ( DWORD * ) ( pMacro + 2 ) + 6 )    // + 6 = (1 byte : version) + (1 byte : unicode) + (4 bytes : count)
 #define CMD_SELFTEST	CMD_RESERVED3
@@ -369,7 +383,7 @@ class CEdit
 		static CLanguage **g_pLanguages;
 		static int g_nLanguageCount;
 		static HWND *g_phWnds;
-		static LPBYTE g_Macros[ CM_MAX_MACROS ];
+		static MacroInfo g_Macros[ CM_MAX_MACROS ];
 		static int g_nhWndCount;
 		static HFONT g_hFontDefault;
 		static _defhotkeyrec g_DefHotKeys[];
@@ -405,7 +419,7 @@ class CEdit
 		void AddMacroData( LPBYTE pData, int cbData );
 		void GetMacroData( LPBYTE pData, int cbData );
 		void DisplayRecordMacroDialog( BOOL bShow );
-		BOOL PromptUserToSaveMacro( int &nMacro, CM_HOTKEY &cmHotKey );
+		BOOL PromptUserToSaveMacro( SaveMacroInfo &info, HWND hWnd );
 		enum { MACRO_GROWBY = 50 };
 
 	public:
@@ -430,7 +444,7 @@ class CEdit
 		{
 		    return m_bColorSyntax && m_Buffer.HasLanguage();
 		}
-		HFONT GetTokenFont( CBuffer::LangToken eToken, long &cxExtraSpacing, long &cyDescentShift, FONT_DATA *pFonts ) const;
+		HFONT GetTokenFont( CBuffer::LangToken eToken, int &cxExtraSpacing, int &cyDescentShift, FONT_DATA *pFonts ) const;
 		HFONT GetLineNumberFont() const
 		{
 		    return m_font[ m_FontStyles.byLineNumber ].hFont;
@@ -680,6 +694,8 @@ class CEdit
 		DECLARE_MESSAGE_HANDLER( OnIsGlobalPropsEnabled );
 		DECLARE_MESSAGE_HANDLER( OnIsRecordingMacro );
 		DECLARE_MESSAGE_HANDLER( OnIsPlayingMacro );
+		DECLARE_MESSAGE_HANDLER( OnRecordMacro );
+		DECLARE_MESSAGE_HANDLER( OnPlayMacro );
 		DECLARE_MESSAGE_HANDLER( OnSetDlgParent );
 		DECLARE_MESSAGE_HANDLER( OnEnableSelBounds );
 		DECLARE_MESSAGE_HANDLER( OnIsSelBoundsEnabled );

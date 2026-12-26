@@ -60,8 +60,8 @@
 // -----------------------------------------------------------------------
 // Constants
 #define CHROMATIC_VERSION 1
-#define CHROMATIC_REV_MAJ 3
-#define CHROMATIC_REV_MIN 9
+#define CHROMATIC_REV_MAJ 4
+#define CHROMATIC_REV_MIN 0
 
 // -----------------------------------------------------------------------
 // Variables
@@ -79,7 +79,7 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
     CStr SplashStatus;
     CStr BufString;
     CStr TipsIniKey;
-    long DbRead;
+    int DbRead;
 
     // Save passed arguments
     PassedFile = lpCmdLine;
@@ -96,7 +96,7 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
     StartupRetVal = IniReadKey("Layout", "Multiple", MainIniFile);
     if(StartupRetVal.Len() != 0)
     {
-        if(StartupRetVal.Get_Long() == 0) MultipleCheck = false;
+        if(StartupRetVal.Get_Int() == 0) MultipleCheck = false;
         else MultipleCheck = true;
     }
     if(MultipleCheck == false)
@@ -108,7 +108,7 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
             TempWindowsDir = TempWindowsDir.String(MAX_PATH, 1);
             GetWindowsDirectory(TempWindowsDir.Get_String(), MAX_PATH);
             TempToSave = TempWindowsDir + (CStr) "\\TempOp.CF";
-            MSaveFile(TempToSave.Get_String(), (long) PassedFile.Get_String(), PassedFile.Len());
+            MSaveFile(TempToSave.Get_String(), (int) PassedFile.Get_String(), PassedFile.Len());
             MiscSendBroadCastMsg(BroadCastMessage);
             // Already created so exit
             CloseHandle(BroadCastMutex);
@@ -141,8 +141,8 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
                     FrmSplashSetState("Reading languages definitions...");
                     ReadLangSpec();
                     FrmSplashSetState("Loading databases...");
-                    FncBase = (long) MLoadFile(APIFncFile.Get_String(), &DbRead);
-                    ConstBase = (long) MLoadFile(APIConstFile.Get_String(), &DbRead);
+                    FncBase = (int) MLoadFile(APIFncFile.Get_String(), &DbRead);
+                    ConstBase = (int) MLoadFile(APIConstFile.Get_String(), &DbRead);
                     FrmSplashSetState("Initializing global tables...");
                     InitAppArrays();
                     FrmSplashSetState("Loading resources...");
@@ -361,7 +361,7 @@ void InitAppArrays(void)
 
 // -----------------------------------------------------------------------
 // Exception handler
-long CALLBACK MainFilter(EXCEPTION_POINTERS *Filter)
+int CALLBACK MainFilter(EXCEPTION_POINTERS *Filter)
 {
     CStr ExceptType;
     CStr DumpFile;
@@ -447,7 +447,7 @@ long CALLBACK MainFilter(EXCEPTION_POINTERS *Filter)
     DumpFile = DumpFile + DumpFile.New_Line();
     DumpFile = DumpFile + DumpFile.New_Line();
     DumpFile = DumpFile + (CStr) "Address: 0";
-    DumpFile = DumpFile + StringHexNumberComplement((long) Filter->ExceptionRecord->ExceptionAddress, 8);
+    DumpFile = DumpFile + StringHexNumberComplement((int) Filter->ExceptionRecord->ExceptionAddress, 8);
     DumpFile = DumpFile + (CStr) "h";
     DumpFile = DumpFile + DumpFile.New_Line();
     if(Filter->ExceptionRecord->ExceptionCode == EXCEPTION_ACCESS_VIOLATION)
@@ -574,7 +574,7 @@ long CALLBACK MainFilter(EXCEPTION_POINTERS *Filter)
     DumpFile = DumpFile + (CStr) StringHex8(Filter->ContextRecord->FloatSave.RegisterArea[79]).Get_String() + (CStr) "h" + (CStr) DumpFile.New_Line().Get_String();
     BufString = AppPath;
     BufString = BufString + (CStr) "\\Crash.Txt";
-    MSaveFile(BufString.Get_String(), (long) DumpFile.Get_String(), DumpFile.Len());
+    MSaveFile(BufString.Get_String(), (int) DumpFile.Get_String(), DumpFile.Len());
     MiscMsgBox(NULL, (CStr) "Created dump file: " + (CStr) AppPath + (CStr) "\\Crash.Txt", MB_INFORMATION, Requesters);
     return(EXCEPTION_CONTINUE_SEARCH);
 }

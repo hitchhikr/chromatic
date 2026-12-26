@@ -62,15 +62,15 @@ HWND FRMProcVarSearchRadioVar;
 HWND FRMProcVarSearchFileLabel;
 HWND FRMProcVarSearchhwnd;
 HWND FRMProcVarSearchTBKey;
-long FRMProcSearchInCalc;
-long FRMProcSearchStopCalc;
+int FRMProcSearchInCalc;
+int FRMProcSearchStopCalc;
 CStr FRMProcSearchCommChar;
 CStr FRMProcSearchSearchWord;
 
-long FRMProcVarSearchRadioVPValue;
-long FRMProcVarSearchChkIncludesValue;
-long FRMProcVarSearchChkCaseSensValue;
-long FRMProcVarSearchChkRawValue;
+int FRMProcVarSearchRadioVPValue;
+int FRMProcVarSearchChkIncludesValue;
+int FRMProcVarSearchChkCaseSensValue;
+int FRMProcVarSearchChkRawValue;
 WIN32_FIND_DATA ProcFindIncludeDat;
 
 // -----------------------------------------------------------------------
@@ -223,7 +223,7 @@ int CALLBACK FRMProcVarSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM
                     case FRMProcVarSearchBUTTONKEY:
                         ComboBoxReset(FRMProcVarSearchComboKeyWord);
                         IniDeleteKey("SearchKeys", "", MainIniFile);
-                        ControlSendMessage(hwndDlg, (CBN_EDITCHANGE << 16), (long) FRMProcVarSearchComboKeyWord);
+                        ControlSendMessage(hwndDlg, (CBN_EDITCHANGE << 16), (int) FRMProcVarSearchComboKeyWord);
                         break;
                 }
                 return(0);
@@ -247,44 +247,44 @@ void RunProcSearch(HWND hwnd)
     int k = 0;
     int m = 0;
     int x = 0;
-    long Nested = 0;
-    long PermanentFileLen = 0;
+    int Nested = 0;
+    int PermanentFileLen = 0;
     CStr IncludeFileName;
     HANDLE hFindIncFile = 0;
-    long StrPosit = 0;
-    long StrPositQuote = 0;
-    long MaxCheckIncludes = 0;
-    long TextToSearch = 0;
-    long TextToSearchLen = 0;
-    long InCurText = 0;
-    long InCurTextTab = 0;
-    long SaveCurSearhcPos = 0;
-    long InCurTextLine = 0;
-    long CsSens = 0;
+    int StrPosit = 0;
+    int StrPositQuote = 0;
+    int MaxCheckIncludes = 0;
+    int TextToSearch = 0;
+    int TextToSearchLen = 0;
+    int InCurText = 0;
+    int InCurTextTab = 0;
+    int SaveCurSearhcPos = 0;
+    int InCurTextLine = 0;
+    int CsSens = 0;
     CStr NormalLine;
     CStr CurLine;
     CStr CurLineInc;
     CStr IncludeLine;
-    long PosInc = 0;
-    long PosWord = 0;
+    int PosInc = 0;
+    int PosWord = 0;
     CStr CurrentFileSave;
-    long PosComment = 0;
-    long *IncTab = 0;
-    long FInclude = 0;
+    int PosComment = 0;
+    int *IncTab = 0;
+    int FInclude = 0;
     CStr StrJoinInclude;
-    long CurrentTextLines = 0;
-    long NbFilesPr = 0;
-    long NbLinesPr = 0;
+    int CurrentTextLines = 0;
+    int NbFilesPr = 0;
+    int NbLinesPr = 0;
     CStr Plur;
     CStr Plur2;
-    long ReCheckLn = 0;
-    long MaxCheck = 0;
-    long InCurFile = 0;
-    long InCurFileLine = 0;
+    int ReCheckLn = 0;
+    int MaxCheck = 0;
+    int InCurFile = 0;
+    int InCurFileLine = 0;
     CStr CurLine2;
     CStr IncName;
     CStr IncNameFoot;
-    long IncNameDouble = 0;
+    int IncNameDouble = 0;
     CStr BufString;
 
     LastSearchFiles = 0;
@@ -364,10 +364,10 @@ void RunProcSearch(HWND hwnd)
                 // File not loaded ?
                 if(FilesListhWnd.Get(j)->Content == 0)
                 {
-                    TextToSearch = (long) MLoadFile(FilesList.Get(j)->Content, &TextToSearchLen);
+                    TextToSearch = (int) MLoadFile(FilesList.Get(j)->Content, &TextToSearchLen);
                     IncName = GetCMLangIncludeNameByFile(FilesList.Get(j)->Content);
                     IncNameFoot = GetCMLangIncludeNameFootByFile(FilesList.Get(j)->Content);
-                    IncNameDouble = GetCMLangDoubleslashByFile(FilesList.Get(j)->Content).Get_Long();
+                    IncNameDouble = GetCMLangDoubleslashByFile(FilesList.Get(j)->Content).Get_Int();
                 }
                 else
                 {
@@ -379,7 +379,7 @@ void RunProcSearch(HWND hwnd)
                     CM_GetTextAllLng(FilesListhWnd.Get(j)->Content, TextToSearch);
                     IncName = GetCMLangIncludeNameByFile(FilesList.Get(j)->Content);
                     IncNameFoot = GetCMLangIncludeNameFootByFile(FilesList.Get(j)->Content);
-                    IncNameDouble = GetCMLangDoubleslashByFile(FilesList.Get(j)->Content).Get_Long();
+                    IncNameDouble = GetCMLangDoubleslashByFile(FilesList.Get(j)->Content).Get_Int();
                 }
                 LoCase((char *) TextToSearch);
 

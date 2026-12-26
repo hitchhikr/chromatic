@@ -58,41 +58,41 @@ HWND FRMDiagPropshwnd;
 HWND hDiagToolBar;
 HWND hDiagTools;
 HWND hPropCombobox;
-long DiagEditMode;
-long DiagControlNumber;
+int DiagEditMode;
+int DiagControlNumber;
 HMENU hGridMenu;
-long DiagX1;
-long DiagY1;
-long DiagX2;
-long DiagY2;
-long OldDiagX1;
-long OldDiagY1;
-long OldDiagX2;
-long OldDiagY2;
-long DiagInDrag;
+int DiagX1;
+int DiagY1;
+int DiagX2;
+int DiagY2;
+int OldDiagX1;
+int OldDiagY1;
+int OldDiagX2;
+int OldDiagY2;
+int DiagInDrag;
 RECT DragRect;
 RECT OldDragRect;
 RECT ClipRect;
-long FirstDrawn;
+int FirstDrawn;
 HDC DiaghDC;
 
-long GridMode;
-long GridXLarg;
-long GridYLong;
-long GridAlign;
+int GridMode;
+int GridXLarg;
+int GridYLong;
+int GridAlign;
 
-long ToolbarMode;
-long PropertiesMode;
+int ToolbarMode;
+int PropertiesMode;
 
 // Arrays of pointers of created controls
 
-long ToolbarXPos;
-long ToolbarYPos;
+int ToolbarXPos;
+int ToolbarYPos;
 
-long PropertiesXPos;
-long PropertiesYPos;
-long PropertiesXLarg;
-long PropertiesYLong;
+int PropertiesXPos;
+int PropertiesYPos;
+int PropertiesXLarg;
+int PropertiesYLong;
 
 HDC BackGridDC;
 HGDIOBJ OldGridObject;
@@ -102,21 +102,21 @@ RECT GridRect;
 BITMAPINFO BitmapInfos;
 void *DIBBits;
 
-long DialogBase;
+int DialogBase;
 CStr DialogName;
 HBRUSH hSubEditBrush;
 
-long CurrentLeft;
-long CurrentTop;
-long CurrentWidth;
-long CurrentHeight;
+int CurrentLeft;
+int CurrentTop;
+int CurrentWidth;
+int CurrentHeight;
 
 HFONT CurrentFont;
 
-long ObjectX;
-long ObjectY;
-long ObjectWidth;
-long ObjectHeight;
+int ObjectX;
+int ObjectY;
+int ObjectWidth;
+int ObjectHeight;
 
 HWND hGridOk;
 HWND hGridCancel;
@@ -191,7 +191,7 @@ void ResizeFromToolbar(HWND Dialog, HWND Toolbar, int PosX, int PosY, int NbrCol
 // Create new dialog resource
 void CreateUserDialog(void)
 {
-    long EntryAccCount = 0;
+    int EntryAccCount = 0;
 
     EntryAccCount = TreeViewGetChildItemsCount(hTreeView, hTreeViewDialogs);
     while(TreeViewSearchChildPartialText(hTreeView, hTreeViewDialogs, "DIALOG_" + (CStr) EntryAccCount) != -1)
@@ -212,9 +212,9 @@ void CreateUserDialog(void)
 // Initialize Form
 int CALLBACK FRMUserDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-    long ModWidth = 0;
-    long ModHeight = 0;
-    long SaveCoord = 0;
+    int ModWidth = 0;
+    int ModHeight = 0;
+    int SaveCoord = 0;
     CStr PrimGridMode;
     CStr PrimGridAlign;
     CStr PrimGridWidth;
@@ -268,10 +268,10 @@ int CALLBACK FRMUserDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
             PrimGridAlign = IniReadKey("Layout", "AlignGrid", MainIniFile);
             if(PrimGridAlign.Len() != 0) if(strcmp(PrimGridAlign.Get_String(), "1") == 0) GridAlign = TRUE;
             PrimGridWidth = IniReadKey("Layout", "GridWidth", MainIniFile);
-            if(PrimGridWidth.Get_String() != 0) GridXLarg = PrimGridWidth.Get_Long();
+            if(PrimGridWidth.Get_String() != 0) GridXLarg = PrimGridWidth.Get_Int();
             if(GridXLarg == 0) GridXLarg = 16;
             PrimGridHeight = IniReadKey("Layout", "GridHeight", MainIniFile);
-            if(PrimGridHeight.Len() != 0) GridYLong = PrimGridHeight.Get_Long();
+            if(PrimGridHeight.Len() != 0) GridYLong = PrimGridHeight.Get_Int();
             if(GridYLong == 0) GridYLong = 16;
             PropertiesXPos = 10;
             PropertiesYPos = (ScreenHeight() - ((ScreenHeight() * 70) / 100)) / 2;
@@ -1005,7 +1005,7 @@ LRESULT CALLBACK FrmUserDiagToolsProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 void SetDialogEditModeOn(void)
 {
     DiagEditMode = MOUSE_MODE_EDIT;
-    SetClassLong(FRMDiaghwnd, GCL_HCURSOR, (long) LoadCursor(0, IDC_CROSS));
+    SetClassLong(FRMDiaghwnd, GCL_HCURSOR, (int) LoadCursor(0, IDC_CROSS));
 }
 
 // -----------------------------------------------------------------------
@@ -1013,7 +1013,7 @@ void SetDialogEditModeOn(void)
 void SetDialogEditModeOff(void)
 {
     DiagEditMode = MOUSE_MODE_SELECT;
-    SetClassLong(FRMDiaghwnd, GCL_HCURSOR, (long) LoadCursor(0, IDC_ARROW));
+    SetClassLong(FRMDiaghwnd, GCL_HCURSOR, (int) LoadCursor(0, IDC_ARROW));
 }
 
 // -----------------------------------------------------------------------
@@ -1078,7 +1078,7 @@ void DrawOldSelectRect(HWND hWnd)
 void CreateGrid(HWND hWnd)
 {
     int i = 0;
-    long SysBackCol = 0;
+    int SysBackCol = 0;
 
     if(BackGridDC != 0) DiscardGrid();
     BackGridDC = CreateCompatibleDC(0);
@@ -1162,7 +1162,7 @@ void SetGridOff(void)
 
 // -----------------------------------------------------------------------
 // Create a brush for read only edit boxes
-void CreateSubEditBrush(long Color)
+void CreateSubEditBrush(int Color)
 {
     LOGBRUSH SubEditBrush;
 
@@ -1177,8 +1177,8 @@ void CreateSubEditBrush(long Color)
 int CALLBACK FRMGridDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     PAINTSTRUCT ArgsPs;
-    long TmpGridWidth = 0;
-    long TmpGridHeight = 0;
+    int TmpGridWidth = 0;
+    int TmpGridHeight = 0;
 
     switch(uMsg)
     {
@@ -1212,14 +1212,14 @@ int CALLBACK FRMGridDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
                     SetFocus(hGridHeight);
                     return(0);
                 }
-                TmpGridWidth = ControlGetText(hGridWidth).Get_Long();
+                TmpGridWidth = ControlGetText(hGridWidth).Get_Int();
                 if(TmpGridWidth < 2 || TmpGridWidth > 128)
                 {
                     MiscMsgBox(hwndDlg, "Width value out of bounds (allowed values: 2 to 128).", MB_ERROR, Requesters);
                     SetFocus(hGridWidth);
                     return(0);
                 }
-                TmpGridHeight = ControlGetText(hGridHeight).Get_Long();
+                TmpGridHeight = ControlGetText(hGridHeight).Get_Int();
                 if(TmpGridHeight < 2 || TmpGridHeight > 128)
                 {
                     MiscMsgBox(hwndDlg, "Height value out of bounds (allowed values: 2 to 128).", MB_ERROR, Requesters);

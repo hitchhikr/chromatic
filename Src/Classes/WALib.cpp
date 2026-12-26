@@ -45,10 +45,10 @@ HFONT WACourrierNewFont9;
 HFONT WAMarlettFont9;
 HFONT WAArialFont8;
 HBRUSH WABgBrush;
-long WABgColor;
-long WATxtColor;
-long ToolTipFont;
-long _Btn_StaticEdge = 0;
+int WABgColor;
+int WATxtColor;
+int ToolTipFont;
+int _Btn_StaticEdge = 0;
 HWND LastDialog;
 CAppModule _Module;
 
@@ -58,18 +58,18 @@ WNDCLASSEX WAMyClass;
 void (CALLBACK *WACurrentInitProc)(HWND hwnd);
 void (CALLBACK *WACurrentChildInitProc)(HWND hwnd);
 LPSPLITTERDAT WACurrentSplitterStruct;
-long WADragListMsg;
+int WADragListMsg;
 DLGTEMPLATE2 WAMyTemplate;
-long FirstDraggingIndex = 0;
+int FirstDraggingIndex = 0;
 HCURSOR OldDragCursor = 0;
 HCURSOR OldGripCursor = 0;
 HINSTANCE RichEditDll;
 CStr RichedClass;
 DLGPROC DialogTempProc;
 CStr DialogTempTitle;
-long DialogTempWidth;
-long DialogTempHeight;
-long DialogTempExtra;
+int DialogTempWidth;
+int DialogTempHeight;
+int DialogTempExtra;
 CList <HGLOBAL> Memory_Blocks;
 // Garbage collector
 CList <char *> Garbage_Collector_List;
@@ -80,24 +80,42 @@ CHOOSEFONT MyFont;
 OPENFILENAME MyOpenFName;
 OPENFILENAME MySaveFName;
 HGLOBAL hMemFont;
+HMODULE hUxtheme;
+#ifdef DARK_MODE
+#include <uxtheme.h>
+enum PreferredAppMode
+{
+	Default,
+	AllowDark,
+	ForceDark,
+	ForceLight,
+	Max
+};
+typedef PreferredAppMode (WINAPI* SetPreferredAppMode_t)(PreferredAppMode);
+typedef bool (WINAPI *ShouldAppsUseDarkMode_t)();
+typedef bool (WINAPI* AllowDarkModeForWindowWithParentFallback_t)(HWND, bool bAutoThemeChange);
+SetPreferredAppMode_t SetPreferredAppMode;
+ShouldAppsUseDarkMode_t ShouldAppsUseDarkMode;
+AllowDarkModeForWindowWithParentFallback_t AllowDarkModeForWindowWithParentFallback;
+#endif
 int _OnWindows2K;
 int _OnOlderWindows;
 
 // -----------------------------------------------------------------------
 // Functions
 void CALLBACK StringFlushGarbageCollector(void);
-long CALLBACK WASetDialogClass(HINSTANCE hInst);
-long CALLBACK WASetSplashClass(HINSTANCE hInst);
-long CALLBACK WASetMDIClass(HINSTANCE hInst);
-long CALLBACK WASetMDIChildClass(HINSTANCE hInst);
-long CALLBACK WASetContainerClass(HINSTANCE hInst);
-long CALLBACK WASetSplitterClass(HINSTANCE hInst);
-long CALLBACK WASetVertSplitBarClass(HINSTANCE hInst, long vCursor);
-long CALLBACK WASetHorzSplitBarClass(HINSTANCE hInst, long hCursor);
-long CALLBACK WASetColorBoxClass(HINSTANCE hInst);
-long CALLBACK WASetDumpBoxClass(HINSTANCE hInst);
-long CALLBACK WASetGripBoxClass(HINSTANCE hInst);
-long CALLBACK WASetGripBoxSquareClass(HINSTANCE hInst);
+int CALLBACK WASetDialogClass(HINSTANCE hInst);
+int CALLBACK WASetSplashClass(HINSTANCE hInst);
+int CALLBACK WASetMDIClass(HINSTANCE hInst);
+int CALLBACK WASetMDIChildClass(HINSTANCE hInst);
+int CALLBACK WASetContainerClass(HINSTANCE hInst);
+int CALLBACK WASetSplitterClass(HINSTANCE hInst);
+int CALLBACK WASetVertSplitBarClass(HINSTANCE hInst, int vCursor);
+int CALLBACK WASetHorzSplitBarClass(HINSTANCE hInst, int hCursor);
+int CALLBACK WASetColorBoxClass(HINSTANCE hInst);
+int CALLBACK WASetDumpBoxClass(HINSTANCE hInst);
+int CALLBACK WASetGripBoxClass(HINSTANCE hInst);
+int CALLBACK WASetGripBoxSquareClass(HINSTANCE hInst);
 void CALLBACK DockingBoxReadState(CStr DockName, int &State, RECT &Rect, int &Size, int DefaultState, int DefaultSizeX, int DefaultSizeY, CStr IniFile);
 void CALLBACK DockingBoxSaveState(HWND DockhWnd, CStr DockName, int Visible, CStr IniFile);
 LRESULT CALLBACK WADefWinHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
@@ -118,11 +136,11 @@ int CALLBACK FRMStockModalDlgStdCloseProc(HWND hwndDlg, UINT uMsg, WPARAM wParam
 int CALLBACK FRMStockModalDlgStdOkCancelProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 int CALLBACK FRMStockModalDlgStdWizardProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK DefaultDockingProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
-int CALLBACK EnumDockChilds(HWND hWnd, long lParam);
+int CALLBACK EnumDockChilds(HWND hWnd, int lParam);
 
 // -----------------------------------------------------------------------
 // Init all
-int CALLBACK WidgetInit(HINSTANCE hInst, HICON AppIcon, long vSplitCursor, long hSplitCursor)
+int CALLBACK WidgetInit(HINSTANCE hInst, HICON AppIcon, int vSplitCursor, int hSplitCursor)
 {
     INITCOMMONCONTROLSEX MyCommonStruct;
     int ReturnValue = 0;
@@ -133,6 +151,21 @@ int CALLBACK WidgetInit(HINSTANCE hInst, HICON AppIcon, long vSplitCursor, long 
     if(OSType == 0) _OnOlderWindows = 1;                // 9X/ME
     _Btn_StaticEdge = WS_EX_STATICEDGE; 
     if(OSType & 4) _Btn_StaticEdge = 0;
+
+#ifdef DARK_MODE
+	hUxtheme = LoadLibrary("uxtheme.dll");
+	if(hUxtheme)
+	{
+		SetPreferredAppMode = (SetPreferredAppMode_t) GetProcAddress(hUxtheme, MAKEINTRESOURCEA(135));
+		ShouldAppsUseDarkMode = (ShouldAppsUseDarkMode_t) GetProcAddress(hUxtheme, MAKEINTRESOURCEA(132));
+		AllowDarkModeForWindowWithParentFallback = (AllowDarkModeForWindowWithParentFallback_t) GetProcAddress(hUxtheme, MAKEINTRESOURCEA(145));
+		if(SetPreferredAppMode)
+		{
+			SetPreferredAppMode(AllowDark);
+		}
+		SetThemeAppProperties(STAP_ALLOW_NONCLIENT | STAP_ALLOW_CONTROLS | STAP_ALLOW_WEBCONTENT);
+	}
+#endif
 
     MyCommonStruct.dwSize = sizeof(MyCommonStruct);
     MyCommonStruct.dwICC = ICC_LISTVIEW_CLASSES | ICC_TREEVIEW_CLASSES | ICC_WIN95_CLASSES |
@@ -213,10 +246,25 @@ void CALLBACK WidgetUnInit(HINSTANCE hInst)
     UnregisterClass("WASplashDialogClass", hInst);
     UnregisterClass("DialogClass", hInst);
     UnregisterClass("WAMDIDialogClass", hInst);
+#ifdef DARK_MODE
+	if(hUxtheme) FreeLibrary(hUxtheme);
+#endif
     // Free collected memory and list
     Memory_Blocks.Erase();
     _Module.Term();
  }
+
+// -----------------------------------------------------------------------
+// Set light/dark window mode
+#ifdef DARK_MODE
+void SetWindowMode(HWND hwnd)
+{
+	if(AllowDarkModeForWindowWithParentFallback && hwnd)
+	{
+		AllowDarkModeForWindowWithParentFallback(hwnd, TRUE);
+	}
+}
+#endif
 
 // -----------------------------------------------------------------------
 // Splash controls
@@ -224,9 +272,9 @@ void CALLBACK WidgetUnInit(HINSTANCE hInst)
 
 // -----------------------------------------------------------------------
 // Create a splash form
-HWND CALLBACK CreateSplashDialog(long DLeft, long DTop, long DWidth, long DHeight, CStr DTitle,
+HWND CALLBACK CreateSplashDialog(int DLeft, int DTop, int DWidth, int DHeight, CStr DTitle,
                                  HWND hParent, HMENU hMenu, HICON hIcon, void (CALLBACK *InitProc)(HWND hwnd),
-                                 WNDPROC WindowProc, long WExStyle, long WStyle, long ShowType)
+                                 WNDPROC WindowProc, int WExStyle, int WStyle, int ShowType)
 {
     HWND ReturnValue = 0;
 
@@ -235,6 +283,7 @@ HWND CALLBACK CreateSplashDialog(long DLeft, long DTop, long DWidth, long DHeigh
     WACurrentInitProc = InitProc;
     ReturnValue = CreateWindowEx(WExStyle, "WASplashDialogClass", DTitle.Get_String(), WS_POPUP | WS_CLIPSIBLINGS + WStyle, DLeft, DTop, DWidth, DHeight, hParent, hMenu, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ControlHookWin(ReturnValue, WindowProc);
     ControlBringToBottom(ReturnValue);
     UpdateWindow(ReturnValue);
@@ -247,7 +296,7 @@ HWND CALLBACK CreateSplashDialog(long DLeft, long DTop, long DWidth, long DHeigh
 
 // -----------------------------------------------------------------------
 // Create a modal dialog form from a template
-long CALLBACK CreateStockModalDialog(long TemplateNumber, long DLeft, long DTop, long DWidth, long DHeight, HWND hParent, CStr DTitle, DLGPROC WindowProc, long Centered, long ExtraDatas)
+int CALLBACK CreateStockModalDialog(int TemplateNumber, int DLeft, int DTop, int DWidth, int DHeight, HWND hParent, CStr DTitle, DLGPROC WindowProc, int Centered, int ExtraDatas)
 {
     DialogTempProc = WindowProc;
     DialogTempTitle = DTitle;
@@ -271,10 +320,10 @@ long CALLBACK CreateStockModalDialog(long TemplateNumber, long DLeft, long DTop,
 
 // -----------------------------------------------------------------------
 // Create a modal dialog form
-long CALLBACK CreateModalDialog(long DLeft, long DTop, long DWidth, long DHeight, HWND hParent, DLGPROC WindowProc, long ExtraStyle, long Centered)
+int CALLBACK CreateModalDialog(int DLeft, int DTop, int DWidth, int DHeight, HWND hParent, DLGPROC WindowProc, int ExtraStyle, int Centered)
 {
-    long BaseDialogX = 0;
-    long BaseDialogY = 0;
+    int BaseDialogX = 0;
+    int BaseDialogY = 0;
 
     if(DLeft == -1) DLeft = (GetSystemMetrics(SM_CXSCREEN) - DWidth) / 2;
     if(DTop == -1) DTop = (GetSystemMetrics(SM_CYSCREEN) - DHeight) / 2;
@@ -293,7 +342,7 @@ long CALLBACK CreateModalDialog(long DLeft, long DTop, long DWidth, long DHeight
 
 // -----------------------------------------------------------------------
 // Create a dialog form
-HWND CALLBACK CreateNonModalDialog(long DLeft, long DTop, long DWidth, long DHeight, HWND hParent, HMENU hMenu, HICON hIcon, CStr DTitle, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WindowProc, long WExStyle, long WStyle, long ShowType)
+HWND CALLBACK CreateNonModalDialog(int DLeft, int DTop, int DWidth, int DHeight, HWND hParent, HMENU hMenu, HICON hIcon, CStr DTitle, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WindowProc, int WExStyle, int WStyle, int ShowType)
 {
     HWND ReturnValue = 0;
 
@@ -304,6 +353,7 @@ HWND CALLBACK CreateNonModalDialog(long DLeft, long DTop, long DWidth, long DHei
     DHeight = DHeight + (GetSystemMetrics(SM_CYCAPTION) - 19);
     ReturnValue = CreateWindowEx(WExStyle, "DialogClass", DTitle.Get_String(), WS_CLIPSIBLINGS + WStyle, DLeft, DTop, DWidth, DHeight, hParent, hMenu, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ControlHookWin(ReturnValue, WindowProc);
     DialogSetIcon(ReturnValue, hIcon);
     ShowWindow(ReturnValue, ShowType);
@@ -315,14 +365,14 @@ HWND CALLBACK CreateNonModalDialog(long DLeft, long DTop, long DWidth, long DHei
 // Set a dialog icon
 LRESULT CALLBACK DialogSetIcon(HWND hWnd, HICON hIcon)
 {
-    return(SendMessage(hWnd, WM_SETICON, ICON_SMALL, (long) hIcon));
+    return(SendMessage(hWnd, WM_SETICON, (WPARAM) ICON_SMALL, (LPARAM) hIcon));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve X unit for dialog based resources
-long CALLBACK DialogGetXUnit(void)
+int CALLBACK DialogGetXUnit(void)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     ReturnValue = GetDialogBaseUnits() & 0xFFFF;
     if(ReturnValue == 0) ReturnValue = 1;
@@ -331,9 +381,9 @@ long CALLBACK DialogGetXUnit(void)
 
 // -----------------------------------------------------------------------
 // Retrieve Y unit for dialog based resources
-long CALLBACK DialogGetYUnit(void)
+int CALLBACK DialogGetYUnit(void)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     ReturnValue = (short) ((GetDialogBaseUnits() & 0xFFFF0000) / 0x10000);
     if(ReturnValue == 0) ReturnValue = 1;
@@ -342,9 +392,9 @@ long CALLBACK DialogGetYUnit(void)
     
 // -----------------------------------------------------------------------
 // Convert a resource object coordinate from pixels to dialogs unit on X axis
-long CALLBACK DialogXPixelToUnit(long XCoord, long XUnit)
+int CALLBACK DialogXPixelToUnit(int XCoord, int XUnit)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     if(XUnit != 0) ReturnValue = (XCoord * 4) / XUnit;
     else ReturnValue = (XCoord * 4);
@@ -353,9 +403,9 @@ long CALLBACK DialogXPixelToUnit(long XCoord, long XUnit)
 
 // -----------------------------------------------------------------------
 // Convert a resource object coordinate from pixels to dialogs unit on Y axis
-long CALLBACK DialogYPixelToUnit(long YCoord, long YUnit)
+int CALLBACK DialogYPixelToUnit(int YCoord, int YUnit)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     if(YUnit != 0) ReturnValue = (YCoord * 8) / YUnit;
     else ReturnValue = (YCoord * 8);
@@ -364,14 +414,14 @@ long CALLBACK DialogYPixelToUnit(long YCoord, long YUnit)
 
 // -----------------------------------------------------------------------
 // Convert a resource object coordinate from dialogs unit to pixels on X axis
-long CALLBACK DialogXUnitToPixel(long XCoord, long XUnit)
+int CALLBACK DialogXUnitToPixel(int XCoord, int XUnit)
 {
     return((XCoord * XUnit) / 4);
 }
 
 // -----------------------------------------------------------------------
 // Convert a resource object coordinate from dialogs unit to pixels on Y axis
-long CALLBACK DialogYUnitToPixel(long YCoord, long YUnit)
+int CALLBACK DialogYUnitToPixel(int YCoord, int YUnit)
 {
     return((YCoord * YUnit) / 8);
 }
@@ -382,7 +432,7 @@ long CALLBACK DialogYUnitToPixel(long YCoord, long YUnit)
 
 // -----------------------------------------------------------------------
 // Create a container control
-HWND CALLBACK CreateContainer(long SPLeft, long SPTop, long SPWidth, long SPHeight, long CtrlID,
+HWND CALLBACK CreateContainer(int SPLeft, int SPTop, int SPWidth, int SPHeight, int CtrlID,
                                 HWND hParent, CStr Name, WNDPROC WindowProc)
 {
     HWND ReturnValue = 0;
@@ -390,6 +440,7 @@ HWND CALLBACK CreateContainer(long SPLeft, long SPTop, long SPWidth, long SPHeig
     ControlBound(hParent, SPLeft, SPTop, SPWidth, SPHeight);
     ReturnValue = CreateWindowEx(0, "WAContainerClass", Name.Get_String(), WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_CLIPCHILDREN, SPLeft, SPTop, SPWidth, SPHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ControlHookWin(ReturnValue, WindowProc);
     return(ReturnValue);
 }
@@ -400,12 +451,12 @@ HWND CALLBACK CreateContainer(long SPLeft, long SPTop, long SPWidth, long SPHeig
 
 // -----------------------------------------------------------------------
 // Create a splitter control
-HWND CALLBACK CreateSplitter(long SPLeft, long SPTop, long SPDim, long CtrlID,
+HWND CALLBACK CreateSplitter(int SPLeft, int SPTop, int SPDim, int CtrlID,
                                LPSPLITTERDAT SplitterStruct, WNDPROC WindowProc)
 {
     HWND ReturnValue = 0;
-    long SPWidth = 0;
-    long SPHeight = 0;
+    int SPWidth = 0;
+    int SPHeight = 0;
 
     switch(SplitterStruct->Orientation)
     {
@@ -423,14 +474,15 @@ HWND CALLBACK CreateSplitter(long SPLeft, long SPTop, long SPDim, long CtrlID,
     WACurrentSplitterStruct = SplitterStruct;
     ReturnValue = CreateWindowEx(0, "SplitterClass", "", WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_CLIPCHILDREN, SPLeft, SPTop, SPWidth, SPHeight, SplitterStruct->hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
-    if(WindowProc != 0) SplitterStruct->OldWndProc = SetWindowLong(ReturnValue, GWL_WNDPROC, (long) WindowProc);
+	SetWindowMode(ReturnValue);
+    if(WindowProc != 0) SplitterStruct->OldWndProc = SetWindowLong(ReturnValue, GWL_WNDPROC, (int) WindowProc);
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Create a splitbar control
-HWND CALLBACK CreateSplitBar(long SPLeft, long SPTop, long SPWidth, long SPHeight,
-                               HWND hParent, long CtrlID, LPSPLITTERDAT SplitStruct)
+HWND CALLBACK CreateSplitBar(int SPLeft, int SPTop, int SPWidth, int SPHeight,
+                               HWND hParent, int CtrlID, LPSPLITTERDAT SplitStruct)
 {
     HWND ReturnValue = 0;
     SPLITTERDAT TmpSplitBarDatC;
@@ -447,7 +499,8 @@ HWND CALLBACK CreateSplitBar(long SPLeft, long SPTop, long SPWidth, long SPHeigh
             break;
     }
     if(ReturnValue == 0) return(0);
-    SetWindowLong(ReturnValue, GWL_USERDATA, (long) SplitStruct);
+	SetWindowMode(ReturnValue);
+    SetWindowLong(ReturnValue, GWL_USERDATA, (int) SplitStruct);
     return(ReturnValue);
 }
 
@@ -457,8 +510,8 @@ HWND CALLBACK CreateSplitBar(long SPLeft, long SPTop, long SPWidth, long SPHeigh
 
 // -----------------------------------------------------------------------
 // Create a MDIDialog form
-HWND CALLBACK CreateMDIDialog(long MDILeft, long MDITop, long MDIWidth, long MDIHeight,
-                                HWND hParent, HMENU hMenu, HICON hIcon, CStr MDITitle, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WindowProc, long ExtraStyle, long ShowType)
+HWND CALLBACK CreateMDIDialog(int MDILeft, int MDITop, int MDIWidth, int MDIHeight,
+                                HWND hParent, HMENU hMenu, HICON hIcon, CStr MDITitle, void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WindowProc, int ExtraStyle, int ShowType)
 {
     HWND ReturnValue = 0;
 
@@ -467,6 +520,7 @@ HWND CALLBACK CreateMDIDialog(long MDILeft, long MDITop, long MDIWidth, long MDI
     WACurrentInitProc = InitProc;
     ReturnValue = CreateWindowEx(WS_EX_LEFT, "WAMDIDialogClass", MDITitle.Get_String(), WS_THICKFRAME | WS_SYSMENU | WS_MAXIMIZEBOX | WS_MINIMIZEBOX | WS_CAPTION | ExtraStyle, MDILeft, MDITop, MDIWidth, MDIHeight, 0, (HMENU) hMenu, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ControlHookWin(ReturnValue, WindowProc);
     DialogSetIcon(ReturnValue, hIcon);
     ShowWindow(ReturnValue, ShowType);
@@ -481,7 +535,7 @@ HWND CALLBACK CreateMDIDialog(long MDILeft, long MDITop, long MDIWidth, long MDI
 // -----------------------------------------------------------------------
 // Create a MDI child dialog form
 HWND CALLBACK CreateMDIChildDialog(HWND hParent, CStr CTitle, HICON hIcon,
-                                     void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WindowProc, long ExtraStyle, long ZeroPos, CStr CustomClass)
+                                     void (CALLBACK *InitProc)(HWND hwnd), WNDPROC WindowProc, int ExtraStyle, int ZeroPos, CStr CustomClass)
 {
     HWND ReturnValue = 0;
     MDICREATESTRUCT NewMDIChild;
@@ -512,10 +566,11 @@ HWND CALLBACK CreateMDIChildDialog(HWND hParent, CStr CTitle, HICON hIcon,
     NewMDIChild.cy = CW_USEDEFAULT;
     NewMDIChild.style = ExtraStyle | 1;
     NewMDIChild.lParam = 0;
-    ReturnValue = (HWND) SendMessage(hParent, WM_MDICREATE, 0, (long) &NewMDIChild);
+    ReturnValue = (HWND) SendMessage(hParent, WM_MDICREATE, (WPARAM) 0, (LPARAM) &NewMDIChild);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     // Change default windowproc (no subclass here)
-    if(CustomClass.Len() == 0) SetWindowLong(ReturnValue, GWL_WNDPROC, (long) WindowProc);
+    if(CustomClass.Len() == 0) SetWindowLong(ReturnValue, (WPARAM) GWL_WNDPROC, (LPARAM) WindowProc);
     DialogSetIcon(ReturnValue, hIcon);
     return(ReturnValue);
 }
@@ -526,9 +581,9 @@ HWND CALLBACK CreateMDIChildDialog(HWND hParent, CStr CTitle, HICON hIcon,
 
 // -----------------------------------------------------------------------
 // Create a toolbar control
-HWND CALLBACK CreateToolBar(long TBLeft, long TBTop, long TBWidth, long TBHeight,
-                            HWND hParent, HIMAGELIST hImageList, long CtrlID, long StdBitmapsType,
-                            WNDPROC WindowProc, long ExtraStyle, long ExtendedStyle)
+HWND CALLBACK CreateToolBar(int TBLeft, int TBTop, int TBWidth, int TBHeight,
+                            HWND hParent, HIMAGELIST hImageList, int CtrlID, int StdBitmapsType,
+                            WNDPROC WindowProc, int ExtraStyle, int ExtendedStyle)
 {
     HWND ReturnValue = 0;
     TBADDBITMAP BitmapToAdd;
@@ -537,28 +592,29 @@ HWND CALLBACK CreateToolBar(long TBLeft, long TBTop, long TBWidth, long TBHeight
     ControlBound(hParent, TBLeft, TBTop, TBWidth, TBHeight);
     ReturnValue = CreateWindowEx(0, "ToolBarWindow32", "", WS_CLIPCHILDREN | WS_CLIPSIBLINGS | WS_CHILD | WS_VISIBLE | ExtraStyle, TBLeft, TBTop, TBWidth, TBHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
-    SendMessage(ReturnValue, TB_BUTTONSTRUCTSIZE, sizeof(TBBUTTON), (long) 0);
+	SetWindowMode(ReturnValue);
+    SendMessage(ReturnValue, TB_BUTTONSTRUCTSIZE, (WPARAM) sizeof(TBBUTTON), (LPARAM) 0);
     if(StdBitmapsType != -1)
     {
         BitmapToAdd.hInst = HINST_COMMCTRL;
         BitmapToAdd.nID = StdBitmapsType;
-        SendMessage(ReturnValue, TB_ADDBITMAP, 1, (long) &BitmapToAdd);
+        SendMessage(ReturnValue, TB_ADDBITMAP, (WPARAM) 1, (LPARAM) &BitmapToAdd);
     }
     else if(hImageList != 0)
     {
-        SendMessage(ReturnValue, TB_SETIMAGELIST, 0, (long) hImageList);
+        SendMessage(ReturnValue, TB_SETIMAGELIST, (WPARAM) 0, (LPARAM) hImageList);
     }
-    if(ExtendedStyle != 0) SendMessage(ReturnValue, TB_SETEXTENDEDSTYLE, 0, (long) ExtendedStyle);
+    if(ExtendedStyle != 0) SendMessage(ReturnValue, TB_SETEXTENDEDSTYLE, (WPARAM) 0, (LPARAM) ExtendedStyle);
     ControlHookWin(ReturnValue, WindowProc);
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Add a button to a toolbar control
-long CALLBACK ToolBarAddButton(HWND hToolbar, CStr ButtonText, long TBButtonID, long ImgIndex,
-                                 long ButtonStyle, long ButtonState, long NoImage)
+int CALLBACK ToolBarAddButton(HWND hToolbar, CStr ButtonText, int TBButtonID, int ImgIndex,
+                                 int ButtonStyle, int ButtonState, int NoImage)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     TBADDBITMAP BitmapToAdd;
     TBBUTTON ButtonToAdd;
 
@@ -569,9 +625,9 @@ long CALLBACK ToolBarAddButton(HWND hToolbar, CStr ButtonText, long TBButtonID, 
     ButtonToAdd.fsStyle = (BYTE) ButtonStyle;
     ButtonToAdd.iBitmap = ImgIndex;
     if(ButtonText.Len() == 0) ButtonToAdd.iString = -1;
-    else ButtonToAdd.iString = SendMessage(hToolbar, TB_ADDSTRING, 0, (long) ButtonText.Get_String());
+    else ButtonToAdd.iString = SendMessage(hToolbar, TB_ADDSTRING, (WPARAM) 0, (LPARAM) ButtonText.Get_String());
     ButtonToAdd.dwData = 0;
-    ReturnValue = SendMessage(hToolbar, TB_ADDBUTTONS, 1, (long) &ButtonToAdd);
+    ReturnValue = SendMessage(hToolbar, TB_ADDBUTTONS, (WPARAM) 1, (LPARAM) &ButtonToAdd);
     if(NoImage != 0)
     {
         if(ButtonText.Len() != 0)
@@ -589,49 +645,49 @@ long CALLBACK ToolBarAddButton(HWND hToolbar, CStr ButtonText, long TBButtonID, 
 
 // -----------------------------------------------------------------------
 // Retrieve a button from a toolbar control
-long CALLBACK ToolBarGetButton(HWND hToolbar, long TBButtonID, LPTBBUTTON ButtonStruct)
+int CALLBACK ToolBarGetButton(HWND hToolbar, int TBButtonID, LPTBBUTTON ButtonStruct)
 {
-    return(SendMessage(hToolbar, TB_GETBUTTON, TBButtonID, (long) ButtonStruct));
+    return(SendMessage(hToolbar, TB_GETBUTTON, TBButtonID, (LPARAM) ButtonStruct));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the X size of a button from a toolbar control
-long CALLBACK ToolBarGetButtonXSize(HWND hToolbar)
+int CALLBACK ToolBarGetButtonXSize(HWND hToolbar)
 {
-    return(SendMessage(hToolbar, TB_GETBUTTONSIZE, 0, (long) 0) & 0xFFFF);
+    return(SendMessage(hToolbar, TB_GETBUTTONSIZE, (WPARAM) 0, (LPARAM) 0) & 0xFFFF);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the Y size of a button from a toolbar control
-long CALLBACK ToolBarGetButtonYSize(HWND hToolbar)
+int CALLBACK ToolBarGetButtonYSize(HWND hToolbar)
 {
-    return((short) ((SendMessage(hToolbar, TB_GETBUTTONSIZE, 0, (long) 0) & 0xFFFF0000) / 0x10000));
+    return((short) ((SendMessage(hToolbar, TB_GETBUTTONSIZE, (WPARAM) 0, (LPARAM) 0) & 0xFFFF0000) / 0x10000));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve number of buttons of a toolbar control
-long CALLBACK ToolBarGetButtonsCount(HWND hToolbar)
+int CALLBACK ToolBarGetButtonsCount(HWND hToolbar)
 {
-    return(SendMessage(hToolbar, TB_BUTTONCOUNT, 0, (long) 0));
+    return(SendMessage(hToolbar, TB_BUTTONCOUNT, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve number of rows of a toolbar control
-long CALLBACK ToolBarGetRowsCount(HWND hToolbar)
+int CALLBACK ToolBarGetRowsCount(HWND hToolbar)
 {
-    return(SendMessage(hToolbar, TB_GETROWS, 0, (long) 0));
+    return(SendMessage(hToolbar, TB_GETROWS, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the imagelist of a toolbar control
 HIMAGELIST CALLBACK ToolBarGetImagelist(HWND hToolbar)
 {
-    return((HIMAGELIST) SendMessage(hToolbar, TB_GETIMAGELIST, 0, (long) 0));
+    return((HIMAGELIST) SendMessage(hToolbar, TB_GETIMAGELIST, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Add a separator button to a toolbar control
-long CALLBACK ToolBarAddSeparator(HWND hToolbar, long TBButtonID)
+int CALLBACK ToolBarAddSeparator(HWND hToolbar, int TBButtonID)
 {
     TBBUTTON ButtonToAdd;
 
@@ -641,14 +697,14 @@ long CALLBACK ToolBarAddSeparator(HWND hToolbar, long TBButtonID)
     ButtonToAdd.fsState = 0;
     ButtonToAdd.fsStyle = TBSTYLE_SEP;
     ButtonToAdd.iString = 0;
-    return(SendMessage(hToolbar, TB_ADDBUTTONS, 1, (long) &ButtonToAdd));
+    return(SendMessage(hToolbar, TB_ADDBUTTONS, (WPARAM) 1, (LPARAM) &ButtonToAdd));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve button number on a tooltip demand of a toolbar control
-long CALLBACK ToolBarGetNotifiedToolTip(long lParam)
+int CALLBACK ToolBarGetNotifiedToolTip(int lParam)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     NMHDR HeaderNotify;
 
     ReturnValue = -1;
@@ -659,7 +715,7 @@ long CALLBACK ToolBarGetNotifiedToolTip(long lParam)
 
 // -----------------------------------------------------------------------
 // Retrieve button number on a dropdown demand of a toolbar control
-long CALLBACK ToolBarGetNotifiedDropDownItem(long lParam)
+int CALLBACK ToolBarGetNotifiedDropDownItem(int lParam)
 {
     NMTOOLBAR HeaderNotify;
 
@@ -669,10 +725,10 @@ long CALLBACK ToolBarGetNotifiedDropDownItem(long lParam)
 
 // -----------------------------------------------------------------------
 // Proceed a standard tooltip demand of a toolbar control
-void CALLBACK ToolBarDisplayToolTip(CStr TextToShow, long lParam)
+void CALLBACK ToolBarDisplayToolTip(CStr TextToShow, int lParam)
 {
     TOOLTIPTEXT ToolTipNotify;
-    long TTLen = 0;
+    int TTLen = 0;
 
     RtlMoveMemory(&ToolTipNotify, (void *) lParam, sizeof(ToolTipNotify));
     memset(&ToolTipNotify.szText, 0, 80);
@@ -684,56 +740,56 @@ void CALLBACK ToolBarDisplayToolTip(CStr TextToShow, long lParam)
 
 // -----------------------------------------------------------------------
 // Resize a toolbar according to it's parent control
-long CALLBACK ToolBarResize(HWND hToolbar)
+int CALLBACK ToolBarResize(HWND hToolbar)
 {
-    return(SendMessage(hToolbar, TB_AUTOSIZE, 0, (long) 0));
+    return(SendMessage(hToolbar, TB_AUTOSIZE, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set a toolbar button pressed state
-long CALLBACK ToolBarSetButtonPressed(HWND hToolbar, long TBButtonID, long Pressed)
+int CALLBACK ToolBarSetButtonPressed(HWND hToolbar, int TBButtonID, int Pressed)
 {
     return(SendMessage(hToolbar, TB_PRESSBUTTON, TBButtonID, Pressed));
 }
 
 // -----------------------------------------------------------------------
 // Set a toolbar button checked state
-long CALLBACK ToolBarSetButtonChecked(HWND hToolbar, long TBButtonID, long Checked)
+int CALLBACK ToolBarSetButtonChecked(HWND hToolbar, int TBButtonID, int Checked)
 {
     return(SendMessage(hToolbar, TB_CHECKBUTTON, TBButtonID, Checked));
 }
 
 // -----------------------------------------------------------------------
 // Set a toolbar button enable state
-long CALLBACK ToolBarSetButtonEnabled(HWND hToolbar, long TBButtonID, long EnableState)
+int CALLBACK ToolBarSetButtonEnabled(HWND hToolbar, int TBButtonID, int EnableState)
 {
     return(SendMessage(hToolbar, TB_ENABLEBUTTON, TBButtonID, EnableState));
 }
 
 // -----------------------------------------------------------------------
 // Is a toolbar button pressed ?
-long CALLBACK ToolBarIsButtonPressed(HWND hToolbar, long TBButtonID)
+int CALLBACK ToolBarIsButtonPressed(HWND hToolbar, int TBButtonID)
 {
-    return(SendMessage(hToolbar, TB_ISBUTTONPRESSED, TBButtonID, (long) 0));
+    return(SendMessage(hToolbar, TB_ISBUTTONPRESSED, TBButtonID, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Is a toolbar button checked ?
-long CALLBACK ToolBarIsButtonChecked(HWND hToolbar, long TBButtonID)
+int CALLBACK ToolBarIsButtonChecked(HWND hToolbar, int TBButtonID)
 {
-    return(SendMessage(hToolbar, TB_ISBUTTONCHECKED, TBButtonID, (long) 0));
+    return(SendMessage(hToolbar, TB_ISBUTTONCHECKED, TBButtonID, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Display a menu below a toolbar button
-long CALLBACK ToolBarDisplayPopupMenu(HWND hToolbar, long TBButtonID, HMENU hMenu, HWND hParent)
+int CALLBACK ToolBarDisplayPopupMenu(HWND hToolbar, int TBButtonID, HMENU hMenu, HWND hParent)
 {
     RECT rc;
     TPMPARAMS tpm;
 
     memset(&rc, 0, sizeof(rc));
     memset(&tpm, 0, sizeof(tpm));
-    SendMessage(hToolbar, TB_GETRECT, TBButtonID, (long) &rc);
+    SendMessage(hToolbar, TB_GETRECT, TBButtonID, (LPARAM) &rc);
     MapWindowPoints(hToolbar, HWND_DESKTOP, (LPPOINT) &rc, 2);
     tpm.cbSize = sizeof(tpm);
     rc.left = rc.left - 1;
@@ -748,7 +804,7 @@ long CALLBACK ToolBarDisplayPopupMenu(HWND hToolbar, long TBButtonID, HMENU hMen
 
 // -----------------------------------------------------------------------
 // Retrieve the Y size of a toolbar
-long CALLBACK ToolBarGetYSize(HWND hToolbar)
+int CALLBACK ToolBarGetYSize(HWND hToolbar)
 {
     RECT TBRct;
 
@@ -758,7 +814,7 @@ long CALLBACK ToolBarGetYSize(HWND hToolbar)
 
 // -----------------------------------------------------------------------
 // Retrieve the X size of a toolbar
-long CALLBACK ToolBarGetXSize(HWND hToolbar)
+int CALLBACK ToolBarGetXSize(HWND hToolbar)
 {
     RECT TBRct;
 
@@ -768,26 +824,26 @@ long CALLBACK ToolBarGetXSize(HWND hToolbar)
 
 // -----------------------------------------------------------------------
 // Retrieve the X position of a toolbar button
-long CALLBACK ToolBarGetButtonXPosition(HWND hToolbar, long TBButtonID)
+int CALLBACK ToolBarGetButtonXPosition(HWND hToolbar, int TBButtonID)
 {
     RECT TBRct;
 
-    SendMessage(hToolbar, TB_GETITEMRECT, TBButtonID, (long) &TBRct);
+    SendMessage(hToolbar, TB_GETITEMRECT, TBButtonID, (LPARAM) &TBRct);
     return(TBRct.left);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the X/Y size of a toolbar
-long CALLBACK ToolBarGetXYSize(HWND hToolbar, LPSIZE TBSize)
+int CALLBACK ToolBarGetXYSize(HWND hToolbar, LPSIZE TBSize)
 {
-    return(SendMessage(hToolbar, TB_GETMAXSIZE, 0, (long) TBSize));
+    return(SendMessage(hToolbar, TB_GETMAXSIZE, (WPARAM) 0, (LPARAM) TBSize));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the real position of a toolbar button
-long CALLBACK ToolBarGetRealPos(HWND hToolbar, LPPOINT TBPosition)
+int CALLBACK ToolBarGetRealPos(HWND hToolbar, LPPOINT TBPosition)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     RECT TBRct;
 
     ReturnValue = GetWindowRect(hToolbar, &TBRct);
@@ -798,12 +854,12 @@ long CALLBACK ToolBarGetRealPos(HWND hToolbar, LPPOINT TBPosition)
 
 // -----------------------------------------------------------------------
 // Retrieve the X/Y position of a toolbar button (relative to toolbar)
-long CALLBACK ToolBarGetButtonXYPos(HWND hToolbar, long TBButtonID, LPPOINT TBPosition)
+int CALLBACK ToolBarGetButtonXYPos(HWND hToolbar, int TBButtonID, LPPOINT TBPosition)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     RECT TBRct;
 
-    ReturnValue = SendMessage(hToolbar, TB_GETITEMRECT, TBButtonID, (long) &TBRct);
+    ReturnValue = SendMessage(hToolbar, TB_GETITEMRECT, TBButtonID, (LPARAM) &TBRct);
     TBPosition->x = TBRct.left;
     TBPosition->y = TBRct.top;
     return(ReturnValue);
@@ -811,32 +867,32 @@ long CALLBACK ToolBarGetButtonXYPos(HWND hToolbar, long TBButtonID, LPPOINT TBPo
 
 // -----------------------------------------------------------------------
 // Retrieve the X size of a toolbar button by button id
-long CALLBACK ToolBarGetButtonIndexXSize(HWND hToolbar, long TBButtonID)
+int CALLBACK ToolBarGetButtonIndexXSize(HWND hToolbar, int TBButtonID)
 {
     RECT TBRct;
-    SendMessage(hToolbar, TB_GETRECT, TBButtonID, (long) &TBRct);
+    SendMessage(hToolbar, TB_GETRECT, TBButtonID, (LPARAM) &TBRct);
     return(TBRct.right - TBRct.left);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the X padding of a toolbar
-long CALLBACK ToolBarGetXPadding(HWND hToolbar)
+int CALLBACK ToolBarGetXPadding(HWND hToolbar)
 {
-    return((short) ((SendMessage(hToolbar, TB_GETPADDING, 0, (long) 0) & 0xFFFF0000) / 0x10000));
+    return((short) ((SendMessage(hToolbar, TB_GETPADDING, (WPARAM) 0, (LPARAM) 0) & 0xFFFF0000) / 0x10000));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the Y padding of a toolbar
-long CALLBACK ToolBarGetYPadding(HWND hToolbar)
+int CALLBACK ToolBarGetYPadding(HWND hToolbar)
 {
-    return(SendMessage(hToolbar, TB_GETPADDING, 0, (long) 0) & 0xFFFF);
+    return(SendMessage(hToolbar, TB_GETPADDING, (WPARAM) 0, (LPARAM) 0) & 0xFFFF);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve button number on a dropdown demand of a toolbar control
-long CALLBACK ToolBarGetNotifiedHotItem(long lParam)
+int CALLBACK ToolBarGetNotifiedHotItem(int lParam)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     NMTBHOTITEM HeaderNotify;
 
     ReturnValue = -1;
@@ -847,14 +903,14 @@ long CALLBACK ToolBarGetNotifiedHotItem(long lParam)
 
 // -----------------------------------------------------------------------
 // Remove a button from a toolbar control
-long CALLBACK ToolBarRemoveButton(HWND hToolbar, long ButtonID)
+int CALLBACK ToolBarRemoveButton(HWND hToolbar, int ButtonID)
 {
-    return(SendMessage(hToolbar, TB_DELETEBUTTON, (WPARAM) ButtonID, 0));
+    return(SendMessage(hToolbar, TB_DELETEBUTTON, (WPARAM) ButtonID, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set the bitmap used for a button of a toolbar control
-long CALLBACK ToolBarSetButtonBitmap(HWND hToolbar, long TBButtonID, long BtnIndex)
+int CALLBACK ToolBarSetButtonBitmap(HWND hToolbar, int TBButtonID, int BtnIndex)
 {
     return(SendMessage(hToolbar, TB_CHANGEBITMAP, TBButtonID, BtnIndex));
 }
@@ -865,7 +921,7 @@ long CALLBACK ToolBarSetButtonBitmap(HWND hToolbar, long TBButtonID, long BtnInd
 
 // -----------------------------------------------------------------------
 // Create an imagelist control
-HIMAGELIST CALLBACK CreateImageList(long IconWidth, long IconHeight, long MaxIcon)
+HIMAGELIST CALLBACK CreateImageList(int IconWidth, int IconHeight, int MaxIcon)
 {
     return(ImageList_Create(IconWidth, IconHeight, ILC_MASK | ILC_COLOR16, 0, MaxIcon));
 }
@@ -879,21 +935,21 @@ void CALLBACK ImageListDestroy(HIMAGELIST hImageList)
 
 // -----------------------------------------------------------------------
 // Add an icon to an imagelist control
-long CALLBACK ImageListAddIcon(HIMAGELIST hImageList, long IconNumber)
+int CALLBACK ImageListAddIcon(HIMAGELIST hImageList, int IconNumber)
 {
     return(ImageList_AddIcon(hImageList, LoadIcon(WALocalhInst, MAKEINTRESOURCE(IconNumber))));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the number of icons in an imagelist control
-long CALLBACK ImageListGetIconsCount(HIMAGELIST hImageList)
+int CALLBACK ImageListGetIconsCount(HIMAGELIST hImageList)
 {
     return(ImageList_GetImageCount(hImageList));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve an icon from an imagelist control
-HICON CALLBACK ImageListGetIcon(HIMAGELIST hImageList, long IconIdx)
+HICON CALLBACK ImageListGetIcon(HIMAGELIST hImageList, int IconIdx)
 {
     return(ImageList_GetIcon(hImageList, IconIdx, ILD_NORMAL));
 }
@@ -904,15 +960,16 @@ HICON CALLBACK ImageListGetIcon(HIMAGELIST hImageList, long IconIdx)
 
 // -----------------------------------------------------------------------
 // Create a systab control
-HWND CALLBACK CreateSysTab(long FLeft, long FTop, long FWidth, long FHeight,
-                             HWND hParent, long CtrlID, WNDPROC WindowProc, HIMAGELIST hImageList, long ExtraStyle)
+HWND CALLBACK CreateSysTab(int FLeft, int FTop, int FWidth, int FHeight,
+                             HWND hParent, int CtrlID, WNDPROC WindowProc, HIMAGELIST hImageList, int ExtraStyle)
 {
     HWND ReturnValue = 0;
 
     ControlBound(hParent, FLeft, FTop, FWidth, FHeight);
     ReturnValue = CreateWindowEx(0, "SysTabControl32", "", WS_VISIBLE | WS_CHILD | ExtraStyle, FLeft, FTop, FWidth, FHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
-    if(hImageList != 0) SendMessage(ReturnValue, TCM_SETIMAGELIST, 0, (long) hImageList);
+	SetWindowMode(ReturnValue);
+    if(hImageList != 0) SendMessage(ReturnValue, TCM_SETIMAGELIST, (WPARAM) 0, (LPARAM) hImageList);
     ControlHookWin(ReturnValue, WindowProc);
     ControlSetSerif8(ReturnValue);
     return(ReturnValue);
@@ -920,7 +977,7 @@ HWND CALLBACK CreateSysTab(long FLeft, long FTop, long FWidth, long FHeight,
 
 // -----------------------------------------------------------------------
 // Add a tab to a systab control
-long CALLBACK SysTabAddItem(HWND htab, CStr TabText, long TabIndex, long ImgIndex)
+int CALLBACK SysTabAddItem(HWND htab, CStr TabText, int TabIndex, int ImgIndex)
 {
     TC_ITEM TabItem;
 
@@ -933,92 +990,92 @@ long CALLBACK SysTabAddItem(HWND htab, CStr TabText, long TabIndex, long ImgInde
         TabItem.pszText = TabText.Get_String();
         TabItem.cchTextMax = TabText.Len();
     }
-    return(SendMessage(htab, TCM_INSERTITEM, TabIndex, (long) &TabItem));
+    return(SendMessage(htab, TCM_INSERTITEM, TabIndex, (LPARAM) &TabItem));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the current selection of a tab control
-long CALLBACK SysTabGetCurrentItem(HWND htab)
+int CALLBACK SysTabGetCurrentItem(HWND htab)
 {
-    return(SendMessage(htab, TCM_GETCURSEL, 0, (long) 0));
+    return(SendMessage(htab, TCM_GETCURSEL, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the current imagelist associated of a tab control
 HIMAGELIST CALLBACK SysTabGetImagelist(HWND htab)
 {
-    return((HIMAGELIST) SendMessage(htab, TCM_GETIMAGELIST, 0, (long) 0));
+    return((HIMAGELIST) SendMessage(htab, TCM_GETIMAGELIST, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set the current selection of a tab control
-long CALLBACK SysTabSetCurrentItem(HWND htab, long TabItem)
+int CALLBACK SysTabSetCurrentItem(HWND htab, int TabItem)
 {
-    return(SendMessage(htab, TCM_SETCURSEL, TabItem, (long) 0));
+    return(SendMessage(htab, TCM_SETCURSEL, TabItem, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set the current focus of a tab control
-long CALLBACK SysTabSetFocusItem(HWND htab, long TabItem)
+int CALLBACK SysTabSetFocusItem(HWND htab, int TabItem)
 {
-    return(SendMessage(htab, TCM_SETCURFOCUS, TabItem, (long) 0));
+    return(SendMessage(htab, TCM_SETCURFOCUS, TabItem, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set the current selection of a tab control
-long CALLBACK SysTabHighLightItem(HWND htab, long TabItem, long HighState)
+int CALLBACK SysTabHighLightItem(HWND htab, int TabItem, int HighState)
 {
     return(SendMessage(htab, TCM_HIGHLIGHTITEM, TabItem, HighState));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the number of items of a tab control
-long CALLBACK SysTabItemsCount(HWND htab)
+int CALLBACK SysTabItemsCount(HWND htab)
 {
-    return(SendMessage(htab, TCM_GETITEMCOUNT, 0, (long) 0));
+    return(SendMessage(htab, TCM_GETITEMCOUNT, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the number of rows of a tab control
-long CALLBACK SysTabGetRowsCount(HWND htab)
+int CALLBACK SysTabGetRowsCount(HWND htab)
 {
-    return(SendMessage(htab, TCM_GETROWCOUNT, 0, (long) 0));
+    return(SendMessage(htab, TCM_GETROWCOUNT, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Enable/Disable rows separators of a tab control
-long CALLBACK SysTabSetSeparators(HWND htab, long Enable)
+int CALLBACK SysTabSetSeparators(HWND htab, int Enable)
 {
     if(Enable != 0) return(SendMessage(htab, TCM_SETEXTENDEDSTYLE, TCS_EX_FLATSEPARATORS, TCS_EX_FLATSEPARATORS));
-    else return(SendMessage(htab, TCM_SETEXTENDEDSTYLE, TCS_EX_FLATSEPARATORS, (long) 0));
+    else return(SendMessage(htab, TCM_SETEXTENDEDSTYLE, TCS_EX_FLATSEPARATORS, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set the size of the items of a tab control
-long CALLBACK SysTabSetItemsSize(HWND htab,long Width,long Height)
+int CALLBACK SysTabSetItemsSize(HWND htab,int Width,int Height)
 {
-    return(SendMessage(htab, TCM_SETITEMSIZE, 0, MAKELPARAM(Width,Height)));
+    return(SendMessage(htab, TCM_SETITEMSIZE, (WPARAM) 0, MAKELPARAM(Width,Height)));
 }
 
 // -----------------------------------------------------------------------
 // Delete an item in a tab control
-long CALLBACK SysTabRemoveItem(HWND htab,long ItemIndex)
+int CALLBACK SysTabRemoveItem(HWND htab,int ItemIndex)
 {
-    return(SendMessage(htab, TCM_DELETEITEM, (WPARAM) ItemIndex, 0));
+    return(SendMessage(htab, TCM_DELETEITEM, (WPARAM) ItemIndex, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set the minimum width of items in a tab control
-long CALLBACK SysTabSetMinWidth(HWND htab,long Width)
+int CALLBACK SysTabSetMinWidth(HWND htab,int Width)
 {
-    return(SendMessage(htab, TCM_SETMINTABWIDTH, 0, (LPARAM) Width));
+    return(SendMessage(htab, TCM_SETMINTABWIDTH, (WPARAM) 0, (LPARAM) Width));
 }
 
 // -----------------------------------------------------------------------
 // Set the size of the items of a tab control
-long CALLBACK SysTabSetPadding(HWND htab,long Width,long Height)
+int CALLBACK SysTabSetPadding(HWND htab,int Width,int Height)
 {
-    return(SendMessage(htab, TCM_SETPADDING, 0, MAKELPARAM(Width,Height)));
+    return(SendMessage(htab, TCM_SETPADDING, (WPARAM) 0, MAKELPARAM(Width,Height)));
 }
 
 // -----------------------------------------------------------------------
@@ -1027,14 +1084,15 @@ long CALLBACK SysTabSetPadding(HWND htab,long Width,long Height)
 
 // -----------------------------------------------------------------------
 // Create a trackbar control
-HWND CALLBACK CreateTrackBar(long PBLeft, long PBTop, long PBWidth, long PBHeight, HWND hParent,
-                               long CtrlID, WNDPROC WindowProc, long TBMin, long TBMax, long ExtraStyle)
+HWND CALLBACK CreateTrackBar(int PBLeft, int PBTop, int PBWidth, int PBHeight, HWND hParent,
+                               int CtrlID, WNDPROC WindowProc, int TBMin, int TBMax, int ExtraStyle)
 {
     HWND ReturnValue = 0;
 
     ControlBound(hParent, PBLeft, PBTop, PBWidth, PBHeight);
     ReturnValue = CreateWindowEx(0, "msctls_trackbar32", "", WS_VISIBLE | WS_CHILD | TBS_AUTOTICKS | ExtraStyle, PBLeft, PBTop, PBWidth, PBHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     TrackBarSetRange(ReturnValue, TBMin, TBMax, 1);
     ControlHookWin(ReturnValue, WindowProc);
     return(ReturnValue);
@@ -1042,30 +1100,30 @@ HWND CALLBACK CreateTrackBar(long PBLeft, long PBTop, long PBWidth, long PBHeigh
 
 // -----------------------------------------------------------------------
 // Set a trackbar range
-long CALLBACK TrackBarSetRange(HWND hTrackBar, long TBMin, long TBMax, long Redraw)
+int CALLBACK TrackBarSetRange(HWND hTrackBar, int TBMin, int TBMax, int Redraw)
 {
     return(SendMessage(hTrackBar, TBM_SETRANGE, Redraw, ((TBMax * 0x10000) + TBMin)));
 }
 
 // -----------------------------------------------------------------------
 // Set a new position in a trackbar
-long CALLBACK TrackBarSetPos(HWND hTrackBar, long TBNewPos)
+int CALLBACK TrackBarSetPos(HWND hTrackBar, int TBNewPos)
 {
-    return(SendMessage(hTrackBar, TBM_SETPOS, 1, TBNewPos));
+    return(SendMessage(hTrackBar, TBM_SETPOS, (WPARAM) 1, TBNewPos));
 }
 
 // -----------------------------------------------------------------------
 // Get position in a trackbar
-long CALLBACK TrackBarGetPos(HWND hTrackBar)
+int CALLBACK TrackBarGetPos(HWND hTrackBar)
 {
-    return(SendMessage(hTrackBar, TBM_GETPOS, 0, (long) 0));
+    return(SendMessage(hTrackBar, TBM_GETPOS, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set trackbar's ticks
-long CALLBACK TrackBarSetTicks(HWND hTrackBar, long TicksFreq)
+int CALLBACK TrackBarSetTicks(HWND hTrackBar, int TicksFreq)
 {
-    return(SendMessage(hTrackBar, TBM_SETTICFREQ, TicksFreq, (long) 0));
+    return(SendMessage(hTrackBar, TBM_SETTICFREQ, TicksFreq, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
@@ -1081,19 +1139,20 @@ HWND CALLBACK TrackBarGetToolTips(HWND hTrackBar)
 
 // -----------------------------------------------------------------------
 // Create a tooltip control
-HWND CALLBACK CreateToolTip(HWND hParent, long CtrlID, long ExtraStyle)
+HWND CALLBACK CreateToolTip(HWND hParent, int CtrlID, int ExtraStyle)
 {
     HWND ReturnValue = 0;
 
     ReturnValue = CreateWindowEx(0, TOOLTIPS_CLASS, NULL, WS_VISIBLE | WS_CHILD | TTS_NOPREFIX | TTS_ALWAYSTIP | ExtraStyle, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     SetWindowPos(ReturnValue, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Add a tool to a tooltip control
-long CALLBACK ToolTipAddTool(HWND hToolTip, HWND hWndOwner, long ID, long ExtraStyle)
+int CALLBACK ToolTipAddTool(HWND hToolTip, HWND hWndOwner, int ID, int ExtraStyle)
 {
     TOOLINFO TTip_Info;
     
@@ -1105,7 +1164,7 @@ long CALLBACK ToolTipAddTool(HWND hToolTip, HWND hWndOwner, long ID, long ExtraS
     TTip_Info.lpszText = LPSTR_TEXTCALLBACK;
     // HITTEST Inside the owner window
     GetClientRect(hWndOwner, &TTip_Info.rect);
-    return(SendMessage(hToolTip, TTM_ADDTOOL, 0, (LPARAM) (LPTOOLINFO) &TTip_Info));
+    return(SendMessage(hToolTip, TTM_ADDTOOL, (WPARAM) 0, (LPARAM) (LPTOOLINFO) &TTip_Info));
 }
 
 // -----------------------------------------------------------------------
@@ -1114,14 +1173,15 @@ long CALLBACK ToolTipAddTool(HWND hToolTip, HWND hWndOwner, long ID, long ExtraS
 
 // -----------------------------------------------------------------------
 // Create an updown control
-HWND CALLBACK CreateUpDown(long PBLeft, long PBTop, long PBWidth, long PBHeight,
-                             HWND hParent, long CtrlID, WNDPROC WindowProc, long ExtraStyle)
+HWND CALLBACK CreateUpDown(int PBLeft, int PBTop, int PBWidth, int PBHeight,
+                             HWND hParent, int CtrlID, WNDPROC WindowProc, int ExtraStyle)
 {
     HWND ReturnValue = 0;
 
     ControlBound(hParent, PBLeft, PBTop, PBWidth, PBHeight);
     ReturnValue = CreateWindowEx(0, "msctls_updown32", "", WS_VISIBLE | WS_CHILD | ExtraStyle, PBLeft, PBTop, PBWidth, PBHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ControlHookWin(ReturnValue, WindowProc);
     return(ReturnValue);
 }
@@ -1132,31 +1192,32 @@ HWND CALLBACK CreateUpDown(long PBLeft, long PBTop, long PBWidth, long PBHeight,
 
 // -----------------------------------------------------------------------
 // Create a progressbar control
-HWND CALLBACK CreateProgressBar(long PBLeft, long PBTop, long PBWidth, long PBHeight,
-                                  HWND hParent, long CtrlID, WNDPROC WindowProc, long PBMin, long PBMax, long ExtraStyle)
+HWND CALLBACK CreateProgressBar(int PBLeft, int PBTop, int PBWidth, int PBHeight,
+                                  HWND hParent, int CtrlID, WNDPROC WindowProc, int PBMin, int PBMax, int ExtraStyle)
 {
     HWND ReturnValue = 0;
 
     ControlBound(hParent, PBLeft, PBTop, PBWidth, PBHeight);
     ReturnValue = CreateWindowEx(0, "msctls_progress32", "", WS_VISIBLE | WS_CHILD | ExtraStyle, PBLeft, PBTop, PBWidth, PBHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
-    SendMessage(ReturnValue, PBM_SETRANGE, 0, ((PBMax * 0x10000) + PBMin));
+	SetWindowMode(ReturnValue);
+    SendMessage(ReturnValue, PBM_SETRANGE, (WPARAM) 0, ((PBMax * 0x10000) + PBMin));
     ControlHookWin(ReturnValue, WindowProc);
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Set a progressbar range
-long CALLBACK ProgressBarSetRange(HWND hProgressBar, long PBMin, long PBMax)
+int CALLBACK ProgressBarSetRange(HWND hProgressBar, int PBMin, int PBMax)
 {
-    return(SendMessage(hProgressBar, PBM_SETRANGE, 0, ((PBMax * 0x10000) + PBMin)));
+    return(SendMessage(hProgressBar, PBM_SETRANGE, (WPARAM) 0, ((PBMax * 0x10000) + PBMin)));
 }
 
 // -----------------------------------------------------------------------
 // Set a new position in a progressbar
-long CALLBACK ProgressBarSetRelPos(HWND hProgressBar, long PBNewPos)
+int CALLBACK ProgressBarSetRelPos(HWND hProgressBar, int PBNewPos)
 {
-    return(SendMessage(hProgressBar, PBM_DELTAPOS, PBNewPos, (long) 0));
+    return(SendMessage(hProgressBar, PBM_DELTAPOS, PBNewPos, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
@@ -1165,15 +1226,15 @@ long CALLBACK ProgressBarSetRelPos(HWND hProgressBar, long PBNewPos)
 
 // -----------------------------------------------------------------------
 // Create a statusbar control
-HWND CALLBACK CreateStatusBar(CStr SBText, long RaiseType, HWND hParent, long CtrlID,
-                                WNDPROC WindowProc, long ExtraStyle)
+HWND CALLBACK CreateStatusBar(CStr SBText, int RaiseType, HWND hParent, int CtrlID,
+                                WNDPROC WindowProc, int ExtraStyle)
 {
     HWND ReturnValue = 0;
 
     ReturnValue = CreateStatusWindow(WS_CHILD | WS_VISIBLE | ExtraStyle, "", hParent, CtrlID);
     if(ReturnValue == 0) return(0);
     ControlHookWin(ReturnValue, WindowProc);
-    ToolTipFont = SendMessage(ReturnValue, WM_GETFONT, 0, (long) 0);
+    ToolTipFont = SendMessage(ReturnValue, WM_GETFONT, (WPARAM) 0, (LPARAM) 0);
     ControlSetSerif8(ReturnValue);
     StatusBarSetText(ReturnValue, 0, RaiseType, SBText, 0);
     return(ReturnValue);
@@ -1181,28 +1242,28 @@ HWND CALLBACK CreateStatusBar(CStr SBText, long RaiseType, HWND hParent, long Ct
 
 // -----------------------------------------------------------------------
 // Set the number of parts of a statusbar
-long CALLBACK StatusBarSetParts(HWND hStatusBar, long SBNbParts, long *PartsArray)
+int CALLBACK StatusBarSetParts(HWND hStatusBar, int SBNbParts, int *PartsArray)
 {
-    return(SendMessage(hStatusBar, SB_SETPARTS, SBNbParts, (long) PartsArray));
+    return(SendMessage(hStatusBar, SB_SETPARTS, SBNbParts, (LPARAM) PartsArray));
 }
 
 // -----------------------------------------------------------------------
 // Set the text of a part in a statusbar
-long CALLBACK StatusBarSetText(HWND hStatusBar, long SBPart, long RaiseType, CStr SBText, long OwnerDatas)
+int CALLBACK StatusBarSetText(HWND hStatusBar, int SBPart, int RaiseType, CStr SBText, int OwnerDatas)
 {
-    long RType = 0;
+    int RType = 0;
 
     if((RaiseType & STATUSBAR_PARTSUNKEN) != 0) RType = 0;
     if((RaiseType & STATUSBAR_PARTNORMAL) != 0) RType = RType | SBT_NOBORDERS;
     if((RaiseType & STATUSBAR_PARTRAISED) != 0) RType = RType | SBT_POPOUT;
     if((RaiseType & STATUSBAR_PARTOWNER) != 0) RType = RType | SBT_OWNERDRAW;
     if((RType & SBT_OWNERDRAW) != 0) return(SendMessage(hStatusBar, SB_SETTEXT, SBPart + RType, OwnerDatas));
-    else return(SendMessage(hStatusBar, SB_SETTEXT, SBPart + RType, (long) SBText.Get_String()));
+    else return(SendMessage(hStatusBar, SB_SETTEXT, SBPart + RType, (LPARAM) SBText.Get_String()));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the Y size of a statusbar
-long CALLBACK StatusBarGetYSize(HWND hStatusBar)
+int CALLBACK StatusBarGetYSize(HWND hStatusBar)
 {
     RECT SBRct;
 
@@ -1216,13 +1277,14 @@ long CALLBACK StatusBarGetYSize(HWND hStatusBar)
 
 // -----------------------------------------------------------------------
 // Create a colorbox control
-HWND CALLBACK CreateColorBox(long LLeft, long LTop, long LWidth, long LHeight, HWND hParent, long CtrlID, COLORREF Color, long ExtraStyle)
+HWND CALLBACK CreateColorBox(int LLeft, int LTop, int LWidth, int LHeight, HWND hParent, int CtrlID, COLORREF Color, int ExtraStyle)
 {
     HWND ReturnValue = 0;
 
     ControlBound(hParent, LLeft, LTop, LWidth, LHeight);
     ReturnValue = CreateWindowEx(0, "ColorBoxClass", "", WS_VISIBLE | WS_CHILD | ExtraStyle, LLeft, LTop, LWidth, LHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     SetWindowLong(ReturnValue, GWL_USERDATA, Color);
     ControlSetSerif8(ReturnValue);
     return(ReturnValue);
@@ -1237,7 +1299,7 @@ COLORREF CALLBACK ColorBoxGetColor(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Retrieve color from a colorbox control
-long CALLBACK ColorBoxSetColor(HWND hWnd, COLORREF Color)
+int CALLBACK ColorBoxSetColor(HWND hWnd, COLORREF Color)
 {
     SetWindowLong(hWnd, GWL_USERDATA, Color);
     return(RedrawWindow(hWnd, 0, 0, RDW_ERASE | RDW_INVALIDATE));
@@ -1249,15 +1311,16 @@ long CALLBACK ColorBoxSetColor(HWND hWnd, COLORREF Color)
 
 // -----------------------------------------------------------------------
 // Create a dumpbox control
-HWND CALLBACK CreateDumpBox(long LLeft, long LTop, long LWidth, long LHeight, HWND hParent,
-                              long CtrlID, HFONT hFont, long MaxX, long MaxY, long PageValueX,
-                              long PageValueY, WNDPROC WindowProc, long ExtraStyle, long ExtraExStyle)
+HWND CALLBACK CreateDumpBox(int LLeft, int LTop, int LWidth, int LHeight, HWND hParent,
+                              int CtrlID, HFONT hFont, int MaxX, int MaxY, int PageValueX,
+                              int PageValueY, WNDPROC WindowProc, int ExtraStyle, int ExtraExStyle)
 {
     HWND ReturnValue = 0;
 
     ControlBound(hParent, LLeft, LTop, LWidth, LHeight);
     ReturnValue = CreateWindowEx(ExtraExStyle, "DumpBoxClass", "", WS_VISIBLE | WS_CHILD | ExtraStyle, LLeft, LTop, LWidth, LHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ControlHookWin(ReturnValue, WindowProc);
     ControlSetFont(ReturnValue, hFont);
     ScrollBarSetPageRange(ReturnValue, SB_HORZ, PageValueX);
@@ -1271,17 +1334,17 @@ HWND CALLBACK CreateDumpBox(long LLeft, long LTop, long LWidth, long LHeight, HW
 
 // -----------------------------------------------------------------------
 // Resize a dumpbox
-void CALLBACK DumpBoxResize(HWND hWnd, long left, long top, long Width, long Height)
+void CALLBACK DumpBoxResize(HWND hWnd, int left, int top, int Width, int Height)
 {
     ControlResize(hWnd, left, top, Width, Height);
 }
 
 // -----------------------------------------------------------------------
 // Scroll down a dumpbox
-long CALLBACK DumpBoxScrollDown(HWND hWnd, long Lines, long Factor, long Integral)
+int CALLBACK DumpBoxScrollDown(HWND hWnd, int Lines, int Factor, int Integral)
 {
     RECT DumpRect;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     DumpRect.left = 0;
     DumpRect.top = 0;
@@ -1291,18 +1354,18 @@ long CALLBACK DumpBoxScrollDown(HWND hWnd, long Lines, long Factor, long Integra
     if(DumpRect.bottom != 0)
     {
         DumpRect.bottom = DumpRect.bottom * Factor;
-        ReturnValue = ScrollWindow(hWnd, 0, -(long)(Factor * Lines), 0, &DumpRect);
+        ReturnValue = ScrollWindow(hWnd, 0, -(int)(Factor * Lines), 0, &DumpRect);
     }
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Scroll up a dumpbox
-long CALLBACK DumpBoxScrollUp(HWND hWnd, long Lines, long Factor, long Integral)
+int CALLBACK DumpBoxScrollUp(HWND hWnd, int Lines, int Factor, int Integral)
 {
     RECT DumpRect;
     RECT DumpRectClip;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     DumpRect.left = 0;
     DumpRect.top = 0;
@@ -1316,7 +1379,7 @@ long CALLBACK DumpBoxScrollUp(HWND hWnd, long Lines, long Factor, long Integral)
     {
         DumpRect.bottom = DumpRect.bottom * Factor;
         DumpRectClip.bottom = DumpRect.bottom + Factor;
-        if((long) ControlClientHeight(hWnd) < (long) DumpRectClip.bottom) DumpRectClip.bottom = DumpRect.bottom;
+        if((int) ControlClientHeight(hWnd) < (int) DumpRectClip.bottom) DumpRectClip.bottom = DumpRect.bottom;
         ReturnValue = ScrollWindow(hWnd, 0, (Factor * Lines), 0, &DumpRectClip);
     }
     return(ReturnValue);
@@ -1324,9 +1387,9 @@ long CALLBACK DumpBoxScrollUp(HWND hWnd, long Lines, long Factor, long Integral)
 
 // -----------------------------------------------------------------------
 // Retrieve the number of lines of a dumpbox
-long CALLBACK DumpBoxGetVisibleLines(HWND hWnd, long Factor, long Integral)
+int CALLBACK DumpBoxGetVisibleLines(HWND hWnd, int Factor, int Integral)
 {
-    long Returnvalue = 0;
+    int Returnvalue = 0;
 
     Returnvalue = ControlClientHeight(hWnd) / Factor;
     if(Integral == 1) if((ControlClientHeight(hWnd) % Factor) != 0) Returnvalue = Returnvalue - 1;
@@ -1335,9 +1398,9 @@ long CALLBACK DumpBoxGetVisibleLines(HWND hWnd, long Factor, long Integral)
 
 // -----------------------------------------------------------------------
 // Retrieve the number of columns of a dumpbox
-long CALLBACK DumpBoxGetVisibleColumns(HWND hWnd, long Factor, long Integral)
+int CALLBACK DumpBoxGetVisibleColumns(HWND hWnd, int Factor, int Integral)
 {
-    long Returnvalue = 0;
+    int Returnvalue = 0;
 
     Returnvalue = ControlClientWidth(hWnd) / Factor;
     if(Integral == 1) if((ControlClientWidth(hWnd) % Factor) != 0) Returnvalue--;
@@ -1350,8 +1413,8 @@ long CALLBACK DumpBoxGetVisibleColumns(HWND hWnd, long Factor, long Integral)
 
 // -----------------------------------------------------------------------
 // Create a colorbox control
-LPGRIPBOXDAT CALLBACK CreateGripBox(long LLeft, long LTop, long LWidth, long LHeight, HWND hParent,
-                                      long CtrlID, COLORREF Color, long ExtraStyle)
+LPGRIPBOXDAT CALLBACK CreateGripBox(int LLeft, int LTop, int LWidth, int LHeight, HWND hParent,
+                                      int CtrlID, COLORREF Color, int ExtraStyle)
 {
     LPGRIPBOXDAT NewGripDats;
     LPGRIPBOXSQRBOXDAT NewGripSquare;
@@ -1364,6 +1427,7 @@ LPGRIPBOXDAT CALLBACK CreateGripBox(long LLeft, long LTop, long LWidth, long LHe
 
     // Create the squares
     NewGripDats->TopLeftBox = CreateWindowEx(0, "GripBoxClass", "", WS_VISIBLE | WS_CHILD | ExtraStyle, LLeft, LTop, 8, 8, hParent, 0, WALocalhInst, NULL);
+	SetWindowMode(NewGripDats->TopLeftBox);
     NewGripSquare = (LPGRIPBOXSQRBOXDAT) AllocMem(sizeof(GRIPBOXSQRBOXDAT));
     NewGripSquare->Type = GRIPBOX_TOPLEFT;
     NewGripSquare->State = GRIPBOX_STATE_RESET;
@@ -1372,9 +1436,10 @@ LPGRIPBOXDAT CALLBACK CreateGripBox(long LLeft, long LTop, long LWidth, long LHe
     NewGripSquare->StepY = 1;
     NewGripSquare->Color = Color;
     NewGripSquare->Container = NewGripDats;
-    SetWindowLong(NewGripDats->TopLeftBox, GWL_USERDATA, (long) NewGripSquare);
+    SetWindowLong(NewGripDats->TopLeftBox, GWL_USERDATA, (int) NewGripSquare);
 
     NewGripDats->TopBox = CreateWindowEx(0, "GripBoxClass", "", WS_VISIBLE | WS_CHILD | ExtraStyle, LLeft + ((LWidth >> 1) - 4), LTop, 8, 8, hParent, 0, WALocalhInst, NULL);
+	SetWindowMode(NewGripDats->TopBox);
     NewGripSquare = (LPGRIPBOXSQRBOXDAT) AllocMem(sizeof(GRIPBOXSQRBOXDAT));
     NewGripSquare->Type = GRIPBOX_TOP;
     NewGripSquare->State = GRIPBOX_STATE_RESET;
@@ -1382,9 +1447,10 @@ LPGRIPBOXDAT CALLBACK CreateGripBox(long LLeft, long LTop, long LWidth, long LHe
     NewGripSquare->StepY = 1;
     NewGripSquare->Color = Color;
     NewGripSquare->Container = NewGripDats;
-    SetWindowLong(NewGripDats->TopBox, GWL_USERDATA, (long) NewGripSquare);
+    SetWindowLong(NewGripDats->TopBox, GWL_USERDATA, (int) NewGripSquare);
 
     NewGripDats->TopRightBox = CreateWindowEx(0, "GripBoxClass", "", WS_VISIBLE | WS_CHILD | ExtraStyle, LLeft + (LWidth - 8), LTop, 8, 8, hParent, 0, WALocalhInst, NULL);
+	SetWindowMode(NewGripDats->TopRightBox);
     NewGripSquare = (LPGRIPBOXSQRBOXDAT) AllocMem(sizeof(GRIPBOXSQRBOXDAT));
     NewGripSquare->Type = GRIPBOX_TOPRIGHT;
     NewGripSquare->State = GRIPBOX_STATE_RESET;
@@ -1392,9 +1458,10 @@ LPGRIPBOXDAT CALLBACK CreateGripBox(long LLeft, long LTop, long LWidth, long LHe
     NewGripSquare->StepY = 1;
     NewGripSquare->Color = Color;
     NewGripSquare->Container = NewGripDats;
-    SetWindowLong(NewGripDats->TopRightBox, GWL_USERDATA, (long) NewGripSquare);
+    SetWindowLong(NewGripDats->TopRightBox, GWL_USERDATA, (int) NewGripSquare);
 
     NewGripDats->BottomLeftBox = CreateWindowEx(0, "GripBoxClass", "", WS_VISIBLE | WS_CHILD | ExtraStyle, LLeft, LTop + (LHeight - 8), 8, 8, hParent, 0, WALocalhInst, NULL);
+	SetWindowMode(NewGripDats->BottomLeftBox);
     NewGripSquare = (LPGRIPBOXSQRBOXDAT) AllocMem(sizeof(GRIPBOXSQRBOXDAT));
     NewGripSquare->Type = GRIPBOX_BOTTOMLEFT;
     NewGripSquare->State = GRIPBOX_STATE_RESET;
@@ -1402,9 +1469,10 @@ LPGRIPBOXDAT CALLBACK CreateGripBox(long LLeft, long LTop, long LWidth, long LHe
     NewGripSquare->StepY = 1;
     NewGripSquare->Color = Color;
     NewGripSquare->Container = NewGripDats;
-    SetWindowLong(NewGripDats->BottomLeftBox, GWL_USERDATA, (long) NewGripSquare);
+    SetWindowLong(NewGripDats->BottomLeftBox, GWL_USERDATA, (int) NewGripSquare);
 
     NewGripDats->BottomBox = CreateWindowEx(0, "GripBoxClass", "", WS_VISIBLE | WS_CHILD | ExtraStyle, LLeft + ((LWidth >> 1) - 4), LTop + (LHeight - 8), 8, 8, hParent, 0, WALocalhInst, NULL);
+	SetWindowMode(NewGripDats->BottomBox);
     NewGripSquare = (LPGRIPBOXSQRBOXDAT) AllocMem(sizeof(GRIPBOXSQRBOXDAT));
     NewGripSquare->Type = GRIPBOX_BOTTOM;
     NewGripSquare->State = GRIPBOX_STATE_RESET;
@@ -1412,9 +1480,10 @@ LPGRIPBOXDAT CALLBACK CreateGripBox(long LLeft, long LTop, long LWidth, long LHe
     NewGripSquare->StepY = 1;
     NewGripSquare->Color = Color;
     NewGripSquare->Container = NewGripDats;
-    SetWindowLong(NewGripDats->BottomBox, GWL_USERDATA, (long) NewGripSquare);
+    SetWindowLong(NewGripDats->BottomBox, GWL_USERDATA, (int) NewGripSquare);
 
     NewGripDats->BottomRightBox = CreateWindowEx(0, "GripBoxClass", "", WS_VISIBLE | WS_CHILD | ExtraStyle, LLeft + (LWidth - 8), LTop + (LHeight - 8), 8, 8, hParent, 0, WALocalhInst, NULL);
+	SetWindowMode(NewGripDats->BottomRightBox);
     NewGripSquare = (LPGRIPBOXSQRBOXDAT) AllocMem(sizeof(GRIPBOXSQRBOXDAT));
     NewGripSquare->Type = GRIPBOX_BOTTOMRIGHT;
     NewGripSquare->State = GRIPBOX_STATE_RESET;
@@ -1422,9 +1491,10 @@ LPGRIPBOXDAT CALLBACK CreateGripBox(long LLeft, long LTop, long LWidth, long LHe
     NewGripSquare->StepY = 1;
     NewGripSquare->Color = Color;
     NewGripSquare->Container = NewGripDats;
-    SetWindowLong(NewGripDats->BottomRightBox, GWL_USERDATA, (long) NewGripSquare);
+    SetWindowLong(NewGripDats->BottomRightBox, GWL_USERDATA, (int) NewGripSquare);
 
     NewGripDats->LeftBox = CreateWindowEx(0, "GripBoxClass", "", WS_VISIBLE | WS_CHILD | ExtraStyle, LLeft, LTop + ((LHeight >> 1) - 4), 8, 8, hParent, 0, WALocalhInst, NULL);
+	SetWindowMode(NewGripDats->LeftBox);
     NewGripSquare = (LPGRIPBOXSQRBOXDAT) AllocMem(sizeof(GRIPBOXSQRBOXDAT));
     NewGripSquare->Type = GRIPBOX_LEFT;
     NewGripSquare->State = GRIPBOX_STATE_RESET;
@@ -1432,9 +1502,10 @@ LPGRIPBOXDAT CALLBACK CreateGripBox(long LLeft, long LTop, long LWidth, long LHe
     NewGripSquare->StepY = 1;
     NewGripSquare->Color = Color;
     NewGripSquare->Container = NewGripDats;
-    SetWindowLong(NewGripDats->LeftBox, GWL_USERDATA, (long) NewGripSquare);
+    SetWindowLong(NewGripDats->LeftBox, GWL_USERDATA, (int) NewGripSquare);
 
     NewGripDats->RightBox = CreateWindowEx(0, "GripBoxClass", "", WS_VISIBLE | WS_CHILD | ExtraStyle, LLeft + (LWidth - 8), LTop + ((LHeight >> 1) - 4), 8, 8, hParent, 0, WALocalhInst, NULL);
+	SetWindowMode(NewGripDats->RightBox);
     NewGripSquare = (LPGRIPBOXSQRBOXDAT) AllocMem(sizeof(GRIPBOXSQRBOXDAT));
     NewGripSquare->Type = GRIPBOX_RIGHT;
     NewGripSquare->State = GRIPBOX_STATE_RESET;
@@ -1442,7 +1513,7 @@ LPGRIPBOXDAT CALLBACK CreateGripBox(long LLeft, long LTop, long LWidth, long LHe
     NewGripSquare->StepY = 1;
     NewGripSquare->Color = Color;
     NewGripSquare->Container = NewGripDats;
-    SetWindowLong(NewGripDats->RightBox, GWL_USERDATA, (long) NewGripSquare);
+    SetWindowLong(NewGripDats->RightBox, GWL_USERDATA, (int) NewGripSquare);
 
     // Store the slot in window's user datas
     return(NewGripDats);
@@ -1517,13 +1588,13 @@ void CALLBACK GripBoxClose(LPGRIPBOXDAT GripDats)
         ControlClose(GripDats->BottomBox);
         ControlClose(GripDats->BottomRightBox);
         // Free it now
-        FreeMem((long) GripDats_Container);
+        FreeMem((int) GripDats_Container);
     }
 }
 
 // -----------------------------------------------------------------------
 // Close a gripbox control
-void CALLBACK GripBoxVisible(LPGRIPBOXDAT GripDats, long CState)
+void CALLBACK GripBoxVisible(LPGRIPBOXDAT GripDats, int CState)
 {
     ControlVisible(GripDats->TopLeftBox, CState);
     ControlVisible(GripDats->TopBox, CState);
@@ -1539,10 +1610,10 @@ void CALLBACK GripBoxVisible(LPGRIPBOXDAT GripDats, long CState)
 // Retrieve color from a gripbox control
 void CALLBACK GripBoxResize(LPGRIPBOXDAT GripDats, LPRECT NewSizeRect)
 {
-    long LWidth;
-    long LHeight;
-    long LLeft;
-    long LTop;
+    int LWidth;
+    int LHeight;
+    int LLeft;
+    int LTop;
 
     LLeft = NewSizeRect->left;
     LTop = NewSizeRect->top;
@@ -1564,25 +1635,26 @@ void CALLBACK GripBoxResize(LPGRIPBOXDAT GripDats, LPRECT NewSizeRect)
 
 // -----------------------------------------------------------------------
 // Create a label control
-HWND CALLBACK CreateLabel(long LLeft, long LTop, long LWidth, long LHeight, HWND hParent,
-                            CStr LText, long CtrlID, WNDPROC WindowProc, long ExtraStyle, HFONT hFont)
+HWND CALLBACK CreateLabel(int LLeft, int LTop, int LWidth, int LHeight, HWND hParent,
+                            CStr LText, int CtrlID, WNDPROC WindowProc, int ExtraStyle, HFONT hFont)
 {
     HWND ReturnValue = 0;
 
     ControlBound(hParent, LLeft, LTop, LWidth, LHeight);
     ReturnValue = CreateWindowEx(0, "STATIC", LText.Get_String(), WS_VISIBLE | WS_CHILD | SS_LEFT | ExtraStyle, LLeft, LTop, LWidth, LHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ControlHookWin(ReturnValue, WindowProc);
     if(hFont == 0) ControlSetSerif8(ReturnValue);
-    else SendMessage(ReturnValue, WM_SETFONT, (UINT) hFont, (long) 0);
+    else SendMessage(ReturnValue, WM_SETFONT, (WPARAM) hFont, (LPARAM) 0);
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Get the image associated with a label control
-HGDIOBJ CALLBACK LabelGetImage(HWND hLabel, long ImageType)
+HGDIOBJ CALLBACK LabelGetImage(HWND hLabel, int ImageType)
 {
-    return((HGDIOBJ) SendMessage(hLabel, STM_GETIMAGE, ImageType, (long) 0));
+    return((HGDIOBJ) SendMessage(hLabel, STM_GETIMAGE, ImageType, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
@@ -1591,11 +1663,11 @@ HGDIOBJ CALLBACK LabelGetImage(HWND hLabel, long ImageType)
 
 // -----------------------------------------------------------------------
 // Create an imagebox control
-HWND CALLBACK CreatePictureBox(long LLeft, long LTop, long LWidth, long LHeight, HWND hParent, HGDIOBJ hPicture,
-                                 long PictureType, long CtrlID, WNDPROC WindowProc, long ExtraStyle)
+HWND CALLBACK CreatePictureBox(int LLeft, int LTop, int LWidth, int LHeight, HWND hParent, HGDIOBJ hPicture,
+                                 int PictureType, int CtrlID, WNDPROC WindowProc, int ExtraStyle)
 {
     HWND ReturnValue = 0;
-    long PType = 0;
+    int PType = 0;
 
     ControlBound(hParent, LLeft, LTop, LWidth, LHeight);
     switch(PictureType)
@@ -1609,13 +1681,14 @@ HWND CALLBACK CreatePictureBox(long LLeft, long LTop, long LWidth, long LHeight,
     }
     ReturnValue = CreateWindowEx(0, "STATIC", (char *) 0, WS_VISIBLE | WS_CHILD | PType | ExtraStyle, LLeft, LTop, LWidth, LHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     switch(PictureType)
     {
         case IMAGE_BITMAP:
-            SendMessage(ReturnValue, STM_SETIMAGE, IMAGE_BITMAP, (long) hPicture);
+            SendMessage(ReturnValue, STM_SETIMAGE, IMAGE_BITMAP, (LPARAM) hPicture);
             break;
         case IMAGE_ICON:
-            SendMessage(ReturnValue, STM_SETICON, (UINT) hPicture, (long) 0);
+            SendMessage(ReturnValue, STM_SETICON, (WPARAM) hPicture, (LPARAM) 0);
             break;
     }
     ControlHookWin(ReturnValue, WindowProc);
@@ -1624,18 +1697,18 @@ HWND CALLBACK CreatePictureBox(long LLeft, long LTop, long LWidth, long LHeight,
 
 // -----------------------------------------------------------------------
 // Change the icon associated with a picturebox control
-long CALLBACK PictureBoxChangeIcon(HWND hPictureBox, HICON IconHandle)
+int CALLBACK PictureBoxChangeIcon(HWND hPictureBox, HICON IconHandle)
 {
-    SendMessage(hPictureBox, STM_SETICON, 0, (long) 0);
-    return(SendMessage(hPictureBox, STM_SETICON, (UINT) IconHandle, (long) 0));
+    SendMessage(hPictureBox, STM_SETICON, (WPARAM) 0, (LPARAM) 0);
+    return(SendMessage(hPictureBox, STM_SETICON, (WPARAM) IconHandle, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Change the image associated with a picturebox control
-long CALLBACK PictureBoxChangeImage(HWND hPictureBox, HANDLE ImageHandle)
+int CALLBACK PictureBoxChangeImage(HWND hPictureBox, HANDLE ImageHandle)
 {
-    SendMessage(hPictureBox, STM_SETIMAGE, 0, (long) 0);
-    return(SendMessage(hPictureBox, STM_SETIMAGE, IMAGE_BITMAP, (long) ImageHandle));
+    SendMessage(hPictureBox, STM_SETIMAGE, (WPARAM) 0, (LPARAM) 0);
+    return(SendMessage(hPictureBox, STM_SETIMAGE, IMAGE_BITMAP, (LPARAM) ImageHandle));
 }
 
 // -----------------------------------------------------------------------
@@ -1644,14 +1717,15 @@ long CALLBACK PictureBoxChangeImage(HWND hPictureBox, HANDLE ImageHandle)
 
 // -----------------------------------------------------------------------
 // Create a frame control
-HWND CALLBACK CreateFrame(long BLeft, long BTop, long BWidth, long BHeight, HWND hParent,
-                            CStr BText, long CtrlID, WNDPROC WindowProc, long ExtraStyle)
+HWND CALLBACK CreateFrame(int BLeft, int BTop, int BWidth, int BHeight, HWND hParent,
+                            CStr BText, int CtrlID, WNDPROC WindowProc, int ExtraStyle)
 {
     HWND ReturnValue = 0;
 
     ControlBound(hParent, BLeft, BTop, BWidth, BHeight);
     ReturnValue = CreateWindowEx(WS_EX_CONTROLPARENT, "BUTTON", BText.Get_String(), WS_VISIBLE | WS_CHILD | BS_GROUPBOX | ExtraStyle, BLeft, BTop, BWidth, BHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ControlHookWin(ReturnValue, WindowProc);
     ControlSetSerif8(ReturnValue);
     return(ReturnValue);
@@ -1659,13 +1733,13 @@ HWND CALLBACK CreateFrame(long BLeft, long BTop, long BWidth, long BHeight, HWND
 
 // -----------------------------------------------------------------------
 // Refresh a toolbar included inside a frame
-long CALLBACK FrameRefreshToolbar(HWND hToolbar)
+int CALLBACK FrameRefreshToolbar(HWND hToolbar)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     HDC TbHdc = 0;
 
     TbHdc = GetDC(hToolbar);
-    ReturnValue = SendMessage(hToolbar, WM_PAINT, (UINT) TbHdc, (long) 0);
+    ReturnValue = SendMessage(hToolbar, WM_PAINT, (WPARAM) TbHdc, (LPARAM) 0);
     ReleaseDC(hToolbar, TbHdc);
     return(ReturnValue);
 }
@@ -1676,16 +1750,17 @@ long CALLBACK FrameRefreshToolbar(HWND hToolbar)
 
 // -----------------------------------------------------------------------
 // Create a button control
-HWND CALLBACK CreateButton(long BLeft, long BTop, long BWidth, long BHeight, HWND hParent, CStr BText, long CtrlID, long ImgType, HICON hImage, WNDPROC WindowProc, long ExtraStyle, long ExtraExStyle)
+HWND CALLBACK CreateButton(int BLeft, int BTop, int BWidth, int BHeight, HWND hParent, CStr BText, int CtrlID, int ImgType, HICON hImage, WNDPROC WindowProc, int ExtraStyle, int ExtraExStyle)
 {
     HWND ReturnValue = 0;
-    long BtStyle = 0;
+    int BtStyle = 0;
 
     ControlBound(hParent, BLeft, BTop, BWidth, BHeight);
     BtStyle = WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_PUSHBUTTON | ExtraStyle;
     if(hImage != 0) BtStyle = BtStyle | BS_ICON;
     ReturnValue = CreateWindowEx(ExtraExStyle | WS_EX_NOPARENTNOTIFY, "BUTTON", BText.Get_String(), BtStyle, BLeft, BTop, BWidth, BHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ButtonSetIcon(ReturnValue, ImgType, hImage);
     ControlHookWin(ReturnValue, WindowProc);
     ControlSetSerif8(ReturnValue);
@@ -1694,23 +1769,23 @@ HWND CALLBACK CreateButton(long BLeft, long BTop, long BWidth, long BHeight, HWN
 
 // -----------------------------------------------------------------------
 // Set icon to be displayed in a button control
-long CALLBACK ButtonSetIcon(HWND hbutton, long ImType, HICON hImage)
+int CALLBACK ButtonSetIcon(HWND hbutton, int ImType, HICON hImage)
 {
-    return(SendMessage(hbutton, BM_SETIMAGE, ImType, (long) hImage));
+    return(SendMessage(hbutton, BM_SETIMAGE, ImType, (LPARAM) hImage));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve handle of a bitmap or icon associated with a button control
-HANDLE CALLBACK ButtonGetImage(HWND hbutton, long ImageType)
+HANDLE CALLBACK ButtonGetImage(HWND hbutton, int ImageType)
 {
-    return((HANDLE) SendMessage(hbutton, BM_GETSTATE, ImageType, (long) 0));
+    return((HANDLE) SendMessage(hbutton, BM_GETSTATE, ImageType, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve check state of a button control
-long CALLBACK ButtonGetState(HWND hbutton)
+int CALLBACK ButtonGetState(HWND hbutton)
 {
-    return(SendMessage(hbutton, BM_GETSTATE, 0, (long) 0));
+    return(SendMessage(hbutton, BM_GETSTATE, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
@@ -1719,11 +1794,11 @@ long CALLBACK ButtonGetState(HWND hbutton)
 
 // -----------------------------------------------------------------------
 // Create an IPbox control
-HWND CALLBACK CreateIPBox(long IPBLeft, long IPBTop, long IPBWidth, long IPBHeight, HWND hParent,
-                            long IPAddress, long CtrlID, WNDPROC WindowProc, long ExtraStyle, long SetBorder,
+HWND CALLBACK CreateIPBox(int IPBLeft, int IPBTop, int IPBWidth, int IPBHeight, HWND hParent,
+                            int IPAddress, int CtrlID, WNDPROC WindowProc, int ExtraStyle, int SetBorder,
                             HFONT hFont)
 {
-    long ExStyle = 0;
+    int ExStyle = 0;
     HWND ReturnValue = 0;
 
     ControlBound(hParent, IPBLeft, IPBTop, IPBWidth, IPBHeight);
@@ -1731,6 +1806,7 @@ HWND CALLBACK CreateIPBox(long IPBLeft, long IPBTop, long IPBWidth, long IPBHeig
     if(SetBorder) ExStyle = ExStyle | WS_EX_CLIENTEDGE;
     ReturnValue = CreateWindowEx(ExStyle, "SysIPAddress32", "", WS_VISIBLE | WS_CHILD | ExtraStyle, IPBLeft, IPBTop, IPBWidth, IPBHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     IPBoxSetIP(ReturnValue, IPAddress);
     ControlSetFont(ReturnValue, hFont);
     return(ReturnValue);
@@ -1738,47 +1814,47 @@ HWND CALLBACK CreateIPBox(long IPBLeft, long IPBTop, long IPBWidth, long IPBHeig
 
 // -----------------------------------------------------------------------
 // Clear an IPbox control
-long CALLBACK IPBoxClearIP(HWND hIPBox)
+int CALLBACK IPBoxClearIP(HWND hIPBox)
 {
-    return(SendMessage(hIPBox, IPM_CLEARADDRESS, 0, (long) 0));
+    return(SendMessage(hIPBox, IPM_CLEARADDRESS, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the IP address of an IPbox control
-long CALLBACK IPBoxGetIP(HWND hIPBox)
+int CALLBACK IPBoxGetIP(HWND hIPBox)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
-    SendMessage(hIPBox, IPM_GETADDRESS, 0, (long) &ReturnValue);
+    SendMessage(hIPBox, IPM_GETADDRESS, (WPARAM) 0, (LPARAM) &ReturnValue);
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Set the IP address of an IPbox control
-long CALLBACK IPBoxSetIP(HWND hIPBox, long IPAddress)
+int CALLBACK IPBoxSetIP(HWND hIPBox, int IPAddress)
 {
-    return(SendMessage(hIPBox, IPM_SETADDRESS, 0, IPAddress));
+    return(SendMessage(hIPBox, IPM_SETADDRESS, (WPARAM) 0, IPAddress));
 }
 
 // -----------------------------------------------------------------------
 // Give the keyboard focus to an IPbox control
-long CALLBACK IPBoxSetFocus(HWND hIPBox, long FieldNumber)
+int CALLBACK IPBoxSetFocus(HWND hIPBox, int FieldNumber)
 {
-    return(SendMessage(hIPBox, IPM_SETFOCUS, FieldNumber, (long) 0));
+    return(SendMessage(hIPBox, IPM_SETFOCUS, FieldNumber, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set the min/max range of an IPbox control field
-long CALLBACK IPBoxSetRange(HWND hIPBox, long FieldNumber, long LowValue, long HighValue)
+int CALLBACK IPBoxSetRange(HWND hIPBox, int FieldNumber, int LowValue, int HighValue)
 {
     return(SendMessage(hIPBox, IPM_SETRANGE, FieldNumber, ((HighValue * 0x100) + LowValue)));
 }
 
 // -----------------------------------------------------------------------
 // Check if an IPBox control is blank
-long CALLBACK IPBoxIsBlank(HWND hIPBox)
+int CALLBACK IPBoxIsBlank(HWND hIPBox)
 {
-    return(SendMessage(hIPBox, IPM_ISBLANK, 0, (long) 0));
+    return(SendMessage(hIPBox, IPM_ISBLANK, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
@@ -1787,10 +1863,10 @@ long CALLBACK IPBoxIsBlank(HWND hIPBox)
 
 // -----------------------------------------------------------------------
 // Create a richtextbox control
-HWND CALLBACK CreateRichTextBox(long EDLeft, long EDTop, long EDWidth, long EDHeight, HWND hParent,
-                                  CStr EDText, long CtrlID, WNDPROC WindowProc, long ExtraStyle, long SetBorder)
+HWND CALLBACK CreateRichTextBox(int EDLeft, int EDTop, int EDWidth, int EDHeight, HWND hParent,
+                                  CStr EDText, int CtrlID, WNDPROC WindowProc, int ExtraStyle, int SetBorder)
 {
-    long ExStyle = 0;
+    int ExStyle = 0;
     HWND ReturnValue = 0;
 
     ControlBound(hParent, EDLeft, EDTop, EDWidth, EDHeight);
@@ -1798,6 +1874,7 @@ HWND CALLBACK CreateRichTextBox(long EDLeft, long EDTop, long EDWidth, long EDHe
     if(SetBorder != 0) ExStyle = ExStyle | WS_EX_CLIENTEDGE;
     ReturnValue = CreateWindowEx(ExStyle, RichedClass.Get_String(), EDText.Get_String(), WS_VISIBLE | WS_CHILD | ExtraStyle, EDLeft, EDTop, EDWidth, EDHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ControlHookWin(ReturnValue, WindowProc);
     ControlSetSerif8(ReturnValue);
     return(ReturnValue);
@@ -1809,8 +1886,8 @@ HWND CALLBACK CreateRichTextBox(long EDLeft, long EDTop, long EDWidth, long EDHe
 
 // -----------------------------------------------------------------------
 // Create a textbox control
-HWND CALLBACK CreateTextBox(long EDLeft, long EDTop, long EDWidth, long EDHeight, HWND hParent,
-                              CStr EDText, long CtrlID, WNDPROC WindowProc, long ExtraStyle, long ExtraExStyle)
+HWND CALLBACK CreateTextBox(int EDLeft, int EDTop, int EDWidth, int EDHeight, HWND hParent,
+                              CStr EDText, int CtrlID, WNDPROC WindowProc, int ExtraStyle, int ExtraExStyle)
 {
     HWND ReturnValue = 0;
 
@@ -1822,6 +1899,7 @@ HWND CALLBACK CreateTextBox(long EDLeft, long EDTop, long EDWidth, long EDHeight
     }
     ReturnValue = CreateWindowEx(WS_EX_NOPARENTNOTIFY | ExtraExStyle, "EDIT", EDText.Get_String(), WS_VISIBLE | WS_CHILD | ES_LEFT | ExtraStyle, EDLeft, EDTop, EDWidth, EDHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     if(ExtraStyle & ES_PASSWORD) TextBoxSetPasswordChar(ReturnValue, "*");
     ControlHookWin(ReturnValue, WindowProc);
     ControlSetSerif8(ReturnValue);
@@ -1830,30 +1908,30 @@ HWND CALLBACK CreateTextBox(long EDLeft, long EDTop, long EDWidth, long EDHeight
 
 // -----------------------------------------------------------------------
 // Retrieve the number of chars in a textbox control
-long CALLBACK TextBoxGetLen(HWND hTextBox)
+int CALLBACK TextBoxGetLen(HWND hTextBox)
 {
     return(GetWindowTextLength(hTextBox));
 }
 
 // -----------------------------------------------------------------------
 // Set the chars maximum in a textbox control
-long CALLBACK TextBoxSetMaxLen(HWND hTextBox, long TBMaxLen)
+int CALLBACK TextBoxSetMaxLen(HWND hTextBox, int TBMaxLen)
 {
-    return(SendMessage(hTextBox, EM_LIMITTEXT, TBMaxLen, (long) 0));
+    return(SendMessage(hTextBox, EM_LIMITTEXT, TBMaxLen, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the maximum chars in a textbox control
-long CALLBACK TextBoxGetMaxLen(HWND hTextBox)
+int CALLBACK TextBoxGetMaxLen(HWND hTextBox)
 {
-    return(SendMessage(hTextBox, EM_GETLIMITTEXT, 0, (long) 0));
+    return(SendMessage(hTextBox, EM_GETLIMITTEXT, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the current memory position of the text contained by a textbox
-long CALLBACK TextBoxGetTextHandle(HWND hTextBox)
+int CALLBACK TextBoxGetTextHandle(HWND hTextBox)
 {
-    return(SendMessage(hTextBox, EM_GETHANDLE, 0, (long) 0));
+    return(SendMessage(hTextBox, EM_GETHANDLE, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
@@ -1869,28 +1947,28 @@ void CALLBACK TextBoxAddText(HWND hTextBox, CStr TbText)
 
 // -----------------------------------------------------------------------
 // Select the content of a textbox control
-long CALLBACK TextBoxSelText(HWND hTextBox, long NbrToSel)
+int CALLBACK TextBoxSelText(HWND hTextBox, int NbrToSel)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
-    if(NbrToSel == -1) ReturnValue = SendMessage(hTextBox, EM_SETSEL, 0, ControlGetTextLen(hTextBox));
-    else ReturnValue = SendMessage(hTextBox, EM_SETSEL, 0, NbrToSel);
+    if(NbrToSel == -1) ReturnValue = SendMessage(hTextBox, EM_SETSEL, (WPARAM) 0, ControlGetTextLen(hTextBox));
+    else ReturnValue = SendMessage(hTextBox, EM_SETSEL, (WPARAM) 0, NbrToSel);
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Unselect text in a textbox control
-long CALLBACK TextBoxRemoveSel(HWND hTextBox)
+int CALLBACK TextBoxRemoveSel(HWND hTextBox)
 {
-    return(SendMessage(hTextBox, EM_SETSEL, -1, (long) 0));
+    return(SendMessage(hTextBox, EM_SETSEL, (WPARAM) -1, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set the caret position in a textbox control
-long CALLBACK TextBoxSetCaretPos(HWND hTextBox, long PosToSel)
+int CALLBACK TextBoxSetCaretPos(HWND hTextBox, int PosToSel)
 {
-    long ReturnValue = 0;
-    long NCaretPos = 0;
+    int ReturnValue = 0;
+    int NCaretPos = 0;
 
     if(PosToSel == -1)
     {
@@ -1906,37 +1984,37 @@ long CALLBACK TextBoxSetCaretPos(HWND hTextBox, long PosToSel)
 
 // -----------------------------------------------------------------------
 // Retrieve the number of lines of a textbox control
-long CALLBACK TextBoxLinesCount(HWND hTextBox)
+int CALLBACK TextBoxLinesCount(HWND hTextBox)
 {
-    return(SendMessage(hTextBox, EM_GETLINECOUNT, 0, (long) 0));
+    return(SendMessage(hTextBox, EM_GETLINECOUNT, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the number of lines of a textbox control
-long CALLBACK TextBoxGetMarginWidth(HWND hTextBox)
+int CALLBACK TextBoxGetMarginWidth(HWND hTextBox)
 {
-    return(SendMessage(hTextBox, EM_GETMARGINS, 0, (long) 0));
+    return(SendMessage(hTextBox, EM_GETMARGINS, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the number of the first visible line of a textbox control
-long CALLBACK TextBoxGetFirstVisibleLine(HWND hTextBox)
+int CALLBACK TextBoxGetFirstVisibleLine(HWND hTextBox)
 {
-    return(SendMessage(hTextBox, EM_GETFIRSTVISIBLELINE, 0, (long) 0));
+    return(SendMessage(hTextBox, EM_GETFIRSTVISIBLELINE, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the modified state of a textbox control
-long CALLBACK TextBoxIsModified(HWND hTextBox)
+int CALLBACK TextBoxIsModified(HWND hTextBox)
 {
-    return(SendMessage(hTextBox, EM_GETMODIFY, 0, (long) 0));
+    return(SendMessage(hTextBox, EM_GETMODIFY, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the options of a textbox control
-long CALLBACK TextBoxGetCurrentOptions(HWND hTextBox)
+int CALLBACK TextBoxGetCurrentOptions(HWND hTextBox)
 {
-    return(SendMessage(hTextBox, EM_GETOPTIONS, 0, (long) 0));
+    return(SendMessage(hTextBox, EM_GETOPTIONS, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
@@ -1944,53 +2022,53 @@ long CALLBACK TextBoxGetCurrentOptions(HWND hTextBox)
 CStr CALLBACK TextBoxGetPasswordChar(HWND hTextBox)
 {
     CStr ReturnValue;
-    long Pchar = 0;
+    int Pchar = 0;
 
-    Pchar = SendMessage(hTextBox, EM_GETPASSWORDCHAR, 0, (long) 0);
+    Pchar = SendMessage(hTextBox, EM_GETPASSWORDCHAR, (WPARAM) 0, (LPARAM) 0);
     if(Pchar != 0) ReturnValue = &ReturnValue.Chr(Pchar);
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Set the password char of a textbox control
-long CALLBACK TextBoxSetPasswordChar(HWND hTextBox, CStr PassChar)
+int CALLBACK TextBoxSetPasswordChar(HWND hTextBox, CStr PassChar)
 {
-    return(SendMessage(hTextBox, EM_SETPASSWORDCHAR, (WPARAM) PassChar.Get_String()[0], (long) 0));
+    return(SendMessage(hTextBox, EM_SETPASSWORDCHAR, (WPARAM) PassChar.Get_String()[0], (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the current selection bounds of a textbox control
-long CALLBACK TextBoxGetSelection(HWND hTextBox)
+int CALLBACK TextBoxGetSelection(HWND hTextBox)
 {
-    return(SendMessage(hTextBox, EM_GETSEL, 0, (long) 0));
+    return(SendMessage(hTextBox, EM_GETSEL, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the current scrolling position of a textbox control
-long CALLBACK TextBoxGetScrollPos(HWND hTextBox)
+int CALLBACK TextBoxGetScrollPos(HWND hTextBox)
 {
-    return(SendMessage(hTextBox, EM_GETTHUMB, 0, (long) 0));
+    return(SendMessage(hTextBox, EM_GETTHUMB, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the current selection bounds of a textbox control
-long CALLBACK TextBoxGetBreakProcAddress(HWND hTextBox)
+int CALLBACK TextBoxGetBreakProcAddress(HWND hTextBox)
 {
-    return(SendMessage(hTextBox, EM_GETWORDBREAKPROC, 0, (long) 0));
+    return(SendMessage(hTextBox, EM_GETWORDBREAKPROC, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Check if datas stored in clipboard can be pasted in a textbox control
-long CALLBACK TextBoxCanPaste(HWND hTextBox)
+int CALLBACK TextBoxCanPaste(HWND hTextBox)
 {
-    return(SendMessage(hTextBox, EM_CANPASTE, 0, (long) 0));
+    return(SendMessage(hTextBox, EM_CANPASTE, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Check if current can be undone in a textbox control
-long CALLBACK TextBoxCanUndo(HWND hTextBox)
+int CALLBACK TextBoxCanUndo(HWND hTextBox)
 {
-    return(SendMessage(hTextBox, EM_CANUNDO, 0, (long) 0));
+    return(SendMessage(hTextBox, EM_CANUNDO, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
@@ -1999,8 +2077,8 @@ long CALLBACK TextBoxCanUndo(HWND hTextBox)
 
 // -----------------------------------------------------------------------
 // Create a hexbox control
-HWND CALLBACK CreateHexBox(long EDLeft, long EDTop, long EDWidth, long EDHeight, HWND hParent,
-                             CStr EDText, long CtrlID, long MaxDigits, long ExtraStyle, long ExtraExStyle)
+HWND CALLBACK CreateHexBox(int EDLeft, int EDTop, int EDWidth, int EDHeight, HWND hParent,
+                             CStr EDText, int CtrlID, int MaxDigits, int ExtraStyle, int ExtraExStyle)
 {
     HWND ReturnValue = 0;
 
@@ -2012,10 +2090,11 @@ HWND CALLBACK CreateHexBox(long EDLeft, long EDTop, long EDWidth, long EDHeight,
     }
     ReturnValue = CreateWindowEx(WS_EX_NOPARENTNOTIFY | ExtraExStyle, "EDIT", EDText.Get_String(), WS_VISIBLE | WS_CHILD | ES_LEFT | ExtraStyle, EDLeft, EDTop, EDWidth, EDHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
-    SetWindowLong(ReturnValue, GWL_USERDATA, SetWindowLong(ReturnValue, GWL_WNDPROC, (long) &WAHexHook));
+	SetWindowMode(ReturnValue);
+    SetWindowLong(ReturnValue, GWL_USERDATA, SetWindowLong(ReturnValue, GWL_WNDPROC, (int) &WAHexHook));
     if(MaxDigits == 0) MaxDigits = 1;
-    SendMessage(ReturnValue, EM_LIMITTEXT, MaxDigits, (long) 0);
-    SendMessage(ReturnValue, WM_SETFONT, (UINT) WACourrierNewFont9, (long) 0);
+    SendMessage(ReturnValue, EM_LIMITTEXT, MaxDigits, (LPARAM) 0);
+    SendMessage(ReturnValue, WM_SETFONT, (WPARAM) WACourrierNewFont9, (LPARAM) 0);
     return(ReturnValue);
 }
 
@@ -2025,8 +2104,8 @@ HWND CALLBACK CreateHexBox(long EDLeft, long EDTop, long EDWidth, long EDHeight,
 
 // -----------------------------------------------------------------------
 // Create a checkbox control
-HWND CALLBACK CreateCheckBox(long BLeft, long BTop, long BWidth, long BHeight, HWND hParent,
-                               CStr BText, long CtrlID, WNDPROC WindowProc, long ExtraStyle, long UndefState)
+HWND CALLBACK CreateCheckBox(int BLeft, int BTop, int BWidth, int BHeight, HWND hParent,
+                               CStr BText, int CtrlID, WNDPROC WindowProc, int ExtraStyle, int UndefState)
 {
     HWND ReturnValue = 0;
 
@@ -2034,6 +2113,7 @@ HWND CALLBACK CreateCheckBox(long BLeft, long BTop, long BWidth, long BHeight, H
     if(UndefState == 1) ReturnValue = CreateWindowEx(WS_EX_TRANSPARENT, "BUTTON", BText.Get_String(), WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_LEFT | BS_VCENTER | BS_AUTO3STATE | ExtraStyle, BLeft, BTop, BWidth, BHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     else ReturnValue = CreateWindowEx(WS_EX_TRANSPARENT, "BUTTON", BText.Get_String(), WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_LEFT | BS_VCENTER | BS_AUTOCHECKBOX | ExtraStyle, BLeft, BTop, BWidth, BHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ControlHookWin(ReturnValue, WindowProc);
     ControlSetSerif8(ReturnValue);
     return(ReturnValue);
@@ -2041,16 +2121,16 @@ HWND CALLBACK CreateCheckBox(long BLeft, long BTop, long BWidth, long BHeight, H
 
 // -----------------------------------------------------------------------
 // Retrieve click state of a checkbox
-long CALLBACK CheckBoxGetState(HWND hCB)
+int CALLBACK CheckBoxGetState(HWND hCB)
 {
-    return(SendMessage(hCB, BM_GETCHECK, 0, (long) 0));
+    return(SendMessage(hCB, BM_GETCHECK, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set click state of a checkbox
-long CALLBACK CheckBoxSetState(HWND hCB, long CheckedState)
+int CALLBACK CheckBoxSetState(HWND hCB, int CheckedState)
 {
-    return(SendMessage(hCB, BM_SETCHECK, CheckedState, (long) 0));
+    return(SendMessage(hCB, BM_SETCHECK, CheckedState, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
@@ -2059,25 +2139,26 @@ long CALLBACK CheckBoxSetState(HWND hCB, long CheckedState)
 
 // -----------------------------------------------------------------------
 // Create a Rebar control
-HWND CALLBACK CreateRebar(long BLeft, long BTop, long BWidth, long BHeight, HWND hParent, WNDPROC WindowProc,
-                            long CtrlID, long ExtraStyle)
+HWND CALLBACK CreateRebar(int BLeft, int BTop, int BWidth, int BHeight, HWND hParent, WNDPROC WindowProc,
+                            int CtrlID, int ExtraStyle)
 {
     HWND ReturnValue = 0;
     REBARINFO Rbi;
 
     ReturnValue = CreateWindowEx(0, "ReBarWindow32", "", WS_CLIPSIBLINGS | WS_VISIBLE | WS_CHILD | WS_CLIPCHILDREN | RBS_DBLCLKTOGGLE | RBS_VARHEIGHT | CCS_NODIVIDER | CCS_NOPARENTALIGN | ExtraStyle, 0, 0, 0, 0, hParent, 0, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ControlHookWin(ReturnValue, WindowProc);
     Rbi.cbSize = sizeof(Rbi);
     Rbi.fMask = 0;
     Rbi.himl = 0;
-    SendMessage(ReturnValue, RB_SETBARINFO, 0, (long) &Rbi);
+    SendMessage(ReturnValue, RB_SETBARINFO, (WPARAM) 0, (LPARAM) &Rbi);
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Create a band to a rebar control
-long CALLBACK RebarAddBand(HWND hRebar, HWND hChild, CStr RBText, long RBYSize, long ExtraStyle, long MinSize)
+int CALLBACK RebarAddBand(HWND hRebar, HWND hChild, CStr RBText, int RBYSize, int ExtraStyle, int MinSize)
 {
     REBARBANDINFO RBand;
 
@@ -2098,21 +2179,21 @@ long CALLBACK RebarAddBand(HWND hRebar, HWND hChild, CStr RBText, long RBYSize, 
     RBand.cxHeader = 0;
     RBand.cxIdeal = 0;
     RBand.cx = MinSize;
-    return(SendMessage(hRebar, RB_INSERTBAND, -1, (long) &RBand));
+    return(SendMessage(hRebar, RB_INSERTBAND, (WPARAM) -1, (LPARAM) &RBand));
 }
 
 // -----------------------------------------------------------------------
 // Create a band to a rebar control
-long CALLBACK RebarRemoveBand(HWND hRebar, long BandNumber)
+int CALLBACK RebarRemoveBand(HWND hRebar, int BandNumber)
 {
-    return(SendMessage(hRebar, RB_DELETEBAND, BandNumber, (long) 0));
+    return(SendMessage(hRebar, RB_DELETEBAND, BandNumber, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the X size of a rebar control
-long CALLBACK RebarGetXSize(HWND hRebar)
+int CALLBACK RebarGetXSize(HWND hRebar)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     RECT BBRct;
 
     if(ControlIsVisible(hRebar) != 0)
@@ -2125,9 +2206,9 @@ long CALLBACK RebarGetXSize(HWND hRebar)
 
 // -----------------------------------------------------------------------
 // Retrieve the Y size of a rebar control
-long CALLBACK RebarGetYSize(HWND hRebar)
+int CALLBACK RebarGetYSize(HWND hRebar)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     RECT BBRct;
 
     if(ControlIsVisible(hRebar) != 0)
@@ -2140,12 +2221,12 @@ long CALLBACK RebarGetYSize(HWND hRebar)
 
 // -----------------------------------------------------------------------
 // Resize a rebar control
-long CALLBACK RebarResize(HWND hRebar)
+int CALLBACK RebarResize(HWND hRebar)
 {
     RECT RBRct;
     RECT PRBRct;
     HWND hParent = 0;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     if(ControlIsVisible(hRebar) != 0)
     {
@@ -2159,72 +2240,72 @@ long CALLBACK RebarResize(HWND hRebar)
 
 // -----------------------------------------------------------------------
 // Change the background color of a rebar control
-long CALLBACK RebarSetBackColor(HWND hRebar, COLORREF RBColor)
+int CALLBACK RebarSetBackColor(HWND hRebar, COLORREF RBColor)
 {
-    return(SendMessage(hRebar, RB_SETBKCOLOR, 0, RBColor));
+    return(SendMessage(hRebar, RB_SETBKCOLOR, (WPARAM) 0, RBColor));
 }
 
 // -----------------------------------------------------------------------
 // Change the text color of a rebar control
-long CALLBACK RebarSetTextColor(HWND hRebar, COLORREF RBColor)
+int CALLBACK RebarSetTextColor(HWND hRebar, COLORREF RBColor)
 {
-    return(SendMessage(hRebar, RB_SETTEXTCOLOR, 0, RBColor));
+    return(SendMessage(hRebar, RB_SETTEXTCOLOR, (WPARAM) 0, RBColor));
 }
 
 // -----------------------------------------------------------------------
 // Change the visible state of a rebar band
-long CALLBACK RebarBandVisible(HWND hRebar, long RBBand, long RBVisible)
+int CALLBACK RebarBandVisible(HWND hRebar, int RBBand, int RBVisible)
 {
     return(SendMessage(hRebar, RB_SHOWBAND, RBBand, RBVisible));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the number of bands of a rebar
-long CALLBACK RebarGetBandsCount(HWND hRebar)
+int CALLBACK RebarGetBandsCount(HWND hRebar)
 {
-    return(SendMessage(hRebar, RB_GETBANDCOUNT, 0, (long) 0));
+    return(SendMessage(hRebar, RB_GETBANDCOUNT, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the height of a rebar
-long CALLBACK RebarGetHeight(HWND hRebar)
+int CALLBACK RebarGetHeight(HWND hRebar)
 {
-    return(SendMessage(hRebar, RB_GETBARHEIGHT, 0, (long) 0));
+    return(SendMessage(hRebar, RB_GETBARHEIGHT, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the used default background color of a rebar
 COLORREF CALLBACK RebarGetBackGroundColor(HWND hRebar)
 {
-    return(SendMessage(hRebar, RB_GETBKCOLOR, 0, (long) 0));
+    return(SendMessage(hRebar, RB_GETBKCOLOR, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the number of rows of a rebar
-long CALLBACK RebarGetRowsCount(HWND hRebar)
+int CALLBACK RebarGetRowsCount(HWND hRebar)
 {
-    return(SendMessage(hRebar, RB_GETROWCOUNT, 0, (long) 0));
+    return(SendMessage(hRebar, RB_GETROWCOUNT, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the handle of the tooltips control associated with a rebar
-long CALLBACK RebarGetToolTips(HWND hRebar)
+int CALLBACK RebarGetToolTips(HWND hRebar)
 {
-    return(SendMessage(hRebar, RB_GETTOOLTIPS, 0, (long) 0));
+    return(SendMessage(hRebar, RB_GETTOOLTIPS, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve used text color of a rebar
 COLORREF CALLBACK RebarGetTextColor(HWND hRebar)
 {
-    return(SendMessage(hRebar, RB_GETTEXTCOLOR, 0, (long) 0));
+    return(SendMessage(hRebar, RB_GETTEXTCOLOR, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the handle of the palette used in a rebar
-long CALLBACK RebarGetPalette(HWND hRebar)
+int CALLBACK RebarGetPalette(HWND hRebar)
 {
-    return(SendMessage(hRebar, RB_GETPALETTE, 0, (long) 0));
+    return(SendMessage(hRebar, RB_GETPALETTE, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
@@ -2236,7 +2317,7 @@ HIMAGELIST CALLBACK RebarGetImageList(HWND hRebar)
     memset(&RbInfo, 0, sizeof(RbInfo));
     RbInfo.cbSize = sizeof(RbInfo);
     RbInfo.fMask = RBIM_IMAGELIST;
-    return((HIMAGELIST) SendMessage(hRebar, RB_GETBARINFO, 0, (long) &RbInfo));
+    return((HIMAGELIST) SendMessage(hRebar, RB_GETBARINFO, (WPARAM) 0, (LPARAM) &RbInfo));
 }
 
 // -----------------------------------------------------------------------
@@ -2245,20 +2326,21 @@ HIMAGELIST CALLBACK RebarGetImageList(HWND hRebar)
 
 // -----------------------------------------------------------------------
 // Create a Pager control
-HWND CALLBACK CreatePager(long PLeft, long PTop, long PWidth, long PHeight, HWND hParent, HWND hChild,
-                            long CtrlID, long ExtraStyle)
+HWND CALLBACK CreatePager(int PLeft, int PTop, int PWidth, int PHeight, HWND hParent, HWND hChild,
+                            int CtrlID, int ExtraStyle)
 {
     HWND ReturnValue = 0;
-    long Extra = 0;
+    int Extra = 0;
 
     ControlBound(hParent, PLeft, PTop, PWidth, PHeight);
     if((ExtraStyle & WS_BORDER) != 0) Extra = WS_EX_CLIENTEDGE;
     ReturnValue = CreateWindowEx(Extra, "SysPager", "", WS_CLIPSIBLINGS | WS_CLIPCHILDREN | WS_VISIBLE | WS_CHILD | PGS_VERT | CCS_NORESIZE | ExtraStyle, PLeft, PTop, PWidth, PHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
-    SetWindowLong(ReturnValue, GWL_USERDATA, (long) hChild);
-    SendMessage(ReturnValue, PGM_SETCHILD, 0, (long) hChild);
+	SetWindowMode(ReturnValue);
+    SetWindowLong(ReturnValue, GWL_USERDATA, (int) hChild);
+    SendMessage(ReturnValue, PGM_SETCHILD, (WPARAM) 0, (LPARAM) hChild);
     SetParent(hChild, ReturnValue);
-    SendMessage(ReturnValue, PGM_RECALCSIZE, 0, (long) 0);
+    SendMessage(ReturnValue, PGM_RECALCSIZE, (WPARAM) 0, (LPARAM) 0);
     return(ReturnValue);
 }
 
@@ -2281,7 +2363,7 @@ void CALLBACK PagerDisplaySetSize(LPNMPGCALCSIZE CalcSizeNotify, LPSIZE PGNewSiz
 
 // -----------------------------------------------------------------------
 // Maximize a pager on X axis according to it's parent control
-long CALLBACK PagerMaximizeX(HWND hPager, long ChildYSize)
+int CALLBACK PagerMaximizeX(HWND hPager, int ChildYSize)
 {
     RECT Rct;
     HWND hParent = 0;
@@ -2293,7 +2375,7 @@ long CALLBACK PagerMaximizeX(HWND hPager, long ChildYSize)
 
 // -----------------------------------------------------------------------
 // Maximize a pager on Y axis according to it's parent control
-long CALLBACK PagerMaximizeY(HWND hPager, long ChildXSize)
+int CALLBACK PagerMaximizeY(HWND hPager, int ChildXSize)
 {
     RECT Rct;
     HWND hParent = 0;
@@ -2305,56 +2387,56 @@ long CALLBACK PagerMaximizeY(HWND hPager, long ChildXSize)
 
 // -----------------------------------------------------------------------
 // Retrieve the child of a notified pager
-HWND CALLBACK PagerGetNotifiedChild(long lParam)
+HWND CALLBACK PagerGetNotifiedChild(int lParam)
 {
     return((HWND) GetWindowLong(ControlGetNotifiedhWnd(lParam), GWL_USERDATA));
 }
 
 // -----------------------------------------------------------------------
 // Set the background color of a pager control
-long CALLBACK PagerSetBackColor(HWND hPager, COLORREF Color)
+int CALLBACK PagerSetBackColor(HWND hPager, COLORREF Color)
 {
-    return(SendMessage(hPager, PGM_SETBKCOLOR, 0, Color));
+    return(SendMessage(hPager, PGM_SETBKCOLOR, (WPARAM) 0, Color));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the background color of a pager control
 COLORREF CALLBACK PagerGetBackColor(HWND hPager)
 {
-    return(SendMessage(hPager, PGM_GETBKCOLOR, 0, (long) 0));
+    return(SendMessage(hPager, PGM_GETBKCOLOR, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the used border size of a pager control
-long CALLBACK PagerGetBorderSize(HWND hPager)
+int CALLBACK PagerGetBorderSize(HWND hPager)
 {
-    return(SendMessage(hPager, PGM_GETBORDER, 0, (long) 0));
+    return(SendMessage(hPager, PGM_GETBORDER, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the used button size of a pager control
-long CALLBACK PagerGetButtonSize(HWND hPager)
+int CALLBACK PagerGetButtonSize(HWND hPager)
 {
-    return(SendMessage(hPager, PGM_GETBUTTONSIZE, 0, (long) 0));
+    return(SendMessage(hPager, PGM_GETBUTTONSIZE, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the scroll position in a pager control
-long CALLBACK PagerGetScrollPos(HWND hPager)
+int CALLBACK PagerGetScrollPos(HWND hPager)
 {
-    return(SendMessage(hPager, PGM_GETPOS, 0, (long) 0));
+    return(SendMessage(hPager, PGM_GETPOS, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the orientation of a pager control
-long CALLBACK PagerGetOrientation(HWND hPager)
+int CALLBACK PagerGetOrientation(HWND hPager)
 {
     return(GetWindowLong(hPager, GWL_STYLE) & PGS_HORZ);
 }
 
 // -----------------------------------------------------------------------
 // Set the orientation of a pager control
-long CALLBACK PagerSetOrientation(HWND hPager, long Orientation)
+int CALLBACK PagerSetOrientation(HWND hPager, int Orientation)
 {
     if(Orientation != PGS_HORZ) return(SetWindowLong(hPager, GWL_STYLE, GetWindowLong(hPager, GWL_STYLE) & ~PGS_HORZ));
     else return(SetWindowLong(hPager, GWL_STYLE, GetWindowLong(hPager, GWL_STYLE) | PGS_HORZ));
@@ -2362,10 +2444,10 @@ long CALLBACK PagerSetOrientation(HWND hPager, long Orientation)
 
 // -----------------------------------------------------------------------
 // Set a new orientation for a pager control
-long CALLBACK PagerChangeOrientation(HWND hPager, LPNMPGCALCSIZE CalcSizeNotify,
-                                       long NewOrientation, LPSIZE NewSize)
+int CALLBACK PagerChangeOrientation(HWND hPager, LPNMPGCALCSIZE CalcSizeNotify,
+                                       int NewOrientation, LPSIZE NewSize)
 {
-    long OldOrientation;
+    int OldOrientation;
 
     OldOrientation = PagerGetOrientation(hPager);
     if(NewOrientation == PGS_VERT)
@@ -2403,6 +2485,7 @@ HWND CALLBACK CreateClient(HWND hParent, HMENU hMenuWindowList, HICON hIcon)
     MyClient.idFirstChild = 0;
     ReturnValue = CreateWindowEx(WS_EX_RIGHTSCROLLBAR | WS_EX_CLIENTEDGE | WS_EX_LTRREADING, "MDICLIENT", "", WS_CLIPCHILDREN | WS_CHILD | WS_HSCROLL | WS_VSCROLL, 0, 0, 0, 0, hParent, 0, WALocalhInst, &MyClient);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ControlSetSerif8(ReturnValue);
     DialogSetIcon(ReturnValue, hIcon);
     ShowWindow(ReturnValue, SW_SHOW);
@@ -2411,7 +2494,7 @@ HWND CALLBACK CreateClient(HWND hParent, HMENU hMenuWindowList, HICON hIcon)
 
 // -----------------------------------------------------------------------
 // Resize the client array of a window
-long CALLBACK ClientResize(HWND hClient, long AddX, long AddY, long SubX, long SubY)
+int CALLBACK ClientResize(HWND hClient, int AddX, int AddY, int SubX, int SubY)
 {
     RECT Rct;
     HWND hParent = 0;
@@ -2425,49 +2508,49 @@ long CALLBACK ClientResize(HWND hClient, long AddX, long AddY, long SubX, long S
 // Retrieve active child of a MDI client
 HWND CALLBACK ClientGetActiveChild(HWND hClient)
 {
-    return((HWND) SendMessage(hClient, WM_MDIGETACTIVE, 0, (long) 0));
+    return((HWND) SendMessage(hClient, WM_MDIGETACTIVE, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Focus on next child of a MDI client 
 HWND CALLBACK ClientSetNextChild(HWND hClient)
 {
-    return((HWND) SendMessage(hClient, WM_MDINEXT, 0, (long) 0));
+    return((HWND) SendMessage(hClient, WM_MDINEXT, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Focus on previous child of a MDI client
 HWND CALLBACK ClientSetPreviousChild(HWND hClient)
 {
-    return((HWND) SendMessage(hClient, WM_MDINEXT, 0, (long) 1));
+    return((HWND) SendMessage(hClient, WM_MDINEXT, (WPARAM) 0, (LPARAM) 1));
 }
 
 // -----------------------------------------------------------------------
 // Tile childs windows of a MDI client horizontally
-long CALLBACK ClientTileHorizontal(HWND hClient)
+int CALLBACK ClientTileHorizontal(HWND hClient)
 {
-    return(SendMessage(hClient, WM_MDITILE, MDITILE_HORIZONTAL, (long) 0));
+    return(SendMessage(hClient, WM_MDITILE, MDITILE_HORIZONTAL, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Tile childs windows of a MDI client vertically
-long CALLBACK ClientTileVertical(HWND hClient)
+int CALLBACK ClientTileVertical(HWND hClient)
 {
-    return(SendMessage(hClient, WM_MDITILE, MDITILE_VERTICAL, (long) 0));
+    return(SendMessage(hClient, WM_MDITILE, MDITILE_VERTICAL, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Cascade childs windows of a MDI client
-long CALLBACK ClientTileCascade(HWND hClient)
+int CALLBACK ClientTileCascade(HWND hClient)
 {
-    return(SendMessage(hClient, WM_MDICASCADE, 0, (long) 0));
+    return(SendMessage(hClient, WM_MDICASCADE, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Arrange iconic childs windows of a MDI client
-long CALLBACK ClientTileArrangeIconic(HWND hClient)
+int CALLBACK ClientTileArrangeIconic(HWND hClient)
 {
-    return(SendMessage(hClient, WM_MDIICONARRANGE, 0, (long) 0));
+    return(SendMessage(hClient, WM_MDIICONARRANGE, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
@@ -2476,14 +2559,15 @@ long CALLBACK ClientTileArrangeIconic(HWND hClient)
 
 // -----------------------------------------------------------------------
 // Create a radio button control
-HWND CALLBACK CreateRadioButton(long BLeft, long BTop, long BWidth, long BHeight, HWND hParent,
-                                  CStr BText, long CtrlID, WNDPROC WindowProc, long ExtraStyle)
+HWND CALLBACK CreateRadioButton(int BLeft, int BTop, int BWidth, int BHeight, HWND hParent,
+                                  CStr BText, int CtrlID, WNDPROC WindowProc, int ExtraStyle)
 {
     HWND ReturnValue = 0;
 
     ControlBound(hParent, BLeft, BTop, BWidth, BHeight);
     ReturnValue = CreateWindowEx(WS_EX_TRANSPARENT, "BUTTON", BText.Get_String(), WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_LEFT | BS_VCENTER | BS_AUTORADIOBUTTON | BS_MULTILINE | ExtraStyle, BLeft, BTop, BWidth, BHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ControlHookWin(ReturnValue, WindowProc);
     ControlSetSerif8(ReturnValue);
     return(ReturnValue);
@@ -2491,16 +2575,16 @@ HWND CALLBACK CreateRadioButton(long BLeft, long BTop, long BWidth, long BHeight
 
 // -----------------------------------------------------------------------
 // Retrieve click state of a radio button
-long CALLBACK RadioButtonGetState(HWND hRB)
+int CALLBACK RadioButtonGetState(HWND hRB)
 {
-    return(SendMessage(hRB, BM_GETCHECK, 0, (long) 0));
+    return(SendMessage(hRB, BM_GETCHECK, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set click state of a radio button
-long CALLBACK RadioButtonSetState(HWND hRB, long CheckedState)
+int CALLBACK RadioButtonSetState(HWND hRB, int CheckedState)
 {
-    return(SendMessage(hRB, BM_SETCHECK, CheckedState, (long) 0));
+    return(SendMessage(hRB, BM_SETCHECK, CheckedState, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
@@ -2509,17 +2593,18 @@ long CALLBACK RadioButtonSetState(HWND hRB, long CheckedState)
 
 // -----------------------------------------------------------------------
 // Create a listview control
-HWND CALLBACK CreateListView(long LVLeft, long LVTop, long LVWidth, long LVHeight, HWND hParent,
-                               long CtrlID, HIMAGELIST hImageList, WNDPROC WindowProc, long ExtraStyle,
-                               long WStyle, long ExtraExStyle)
+HWND CALLBACK CreateListView(int LVLeft, int LVTop, int LVWidth, int LVHeight, HWND hParent,
+                               int CtrlID, HIMAGELIST hImageList, WNDPROC WindowProc, int ExtraStyle,
+                               int WStyle, int ExtraExStyle)
 {
     HWND ReturnValue = 0;
 
     ControlBound(hParent, LVLeft, LVTop, LVWidth, LVHeight);
     ReturnValue = CreateWindowEx(WS_EX_NOPARENTNOTIFY | ExtraExStyle, "SysListView32", "", WS_HSCROLL | WS_VSCROLL | WS_VISIBLE | WS_CHILD | LVS_SHOWSELALWAYS | LVS_SHAREIMAGELISTS | WStyle, LVLeft, LVTop, LVWidth, LVHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ControlSetSerif8(ReturnValue);
-    if(hImageList != 0) SendMessage(ReturnValue, LVM_SETIMAGELIST, LVSIL_SMALL, (long) hImageList);
+    if(hImageList != 0) SendMessage(ReturnValue, LVM_SETIMAGELIST, LVSIL_SMALL, (LPARAM) hImageList);
     if(ExtraStyle != 0) SendMessage(ReturnValue, LVM_SETEXTENDEDLISTVIEWSTYLE, ExtraStyle, ExtraStyle);
     ControlHookWin(ReturnValue, WindowProc);
     return(ReturnValue);
@@ -2527,60 +2612,60 @@ HWND CALLBACK CreateListView(long LVLeft, long LVTop, long LVWidth, long LVHeigh
 
 // -----------------------------------------------------------------------
 // Add a column to a listview control
-long CALLBACK ListViewAddCol(HWND hListview, CStr LVColText, long LVWidth, long ColPosition)
+int CALLBACK ListViewAddCol(HWND hListview, CStr LVColText, int LVWidth, int ColPosition)
 {
     RECT CRect;
     LV_COLUMN ListViewColumn;
 
     GetClientRect(hListview, &CRect);
-    if(LVWidth < 0) LVWidth = CRect.right / -(long) LVWidth;
+    if(LVWidth < 0) LVWidth = CRect.right / -(int) LVWidth;
     ListViewColumn.mask = LVCF_FMT | LVCF_TEXT | LVCF_WIDTH | LVCF_SUBITEM;
     ListViewColumn.fmt = LVCFMT_LEFT;
     ListViewColumn.cx = LVWidth;
     ListViewColumn.pszText = LVColText.Get_String();
     ListViewColumn.cchTextMax = LVColText.Len();
     ListViewColumn.iSubItem = ColPosition;
-    return(SendMessage(hListview, LVM_INSERTCOLUMN, 0, (long) &ListViewColumn));
+    return(SendMessage(hListview, LVM_INSERTCOLUMN, (WPARAM) 0, (LPARAM) &ListViewColumn));
 }
 
 // -----------------------------------------------------------------------
 // Set a column width of a listview control
-long CALLBACK ListViewSetColWidth(HWND hListview, long LVColNumber, long LVWidth)
+int CALLBACK ListViewSetColWidth(HWND hListview, int LVColNumber, int LVWidth)
 {
     return(SendMessage(hListview, LVM_SETCOLUMNWIDTH, LVColNumber, LVWidth));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve a column width of a listview control
-long CALLBACK ListViewGetColWidth(HWND hListview, long LVColNumber)
+int CALLBACK ListViewGetColWidth(HWND hListview, int LVColNumber)
 {
-    return(SendMessage(hListview, LVM_GETCOLUMNWIDTH, LVColNumber, (long) 0));
+    return(SendMessage(hListview, LVM_GETCOLUMNWIDTH, LVColNumber, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set a position in a listview
-long CALLBACK ListViewSetScroll(HWND hLV, long DeltaX, long DeltaY)
+int CALLBACK ListViewSetScroll(HWND hLV, int DeltaX, int DeltaY)
 {
     return(SendMessage(hLV, LVM_SCROLL, DeltaX, DeltaY));
 }
 
 // -----------------------------------------------------------------------
 // Clear a listview
-long CALLBACK ListViewClear(HWND hLV)
+int CALLBACK ListViewClear(HWND hLV)
 {
-    return(SendMessage(hLV, LVM_DELETEALLITEMS, 0, (long) 0));
+    return(SendMessage(hLV, LVM_DELETEALLITEMS, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Detach an imagelist from a listview
-long CALLBACK ListViewDetachImageList(HWND hLV)
+int CALLBACK ListViewDetachImageList(HWND hLV)
 {
-    return(SendMessage(hLV, LVM_SETIMAGELIST, LVSIL_SMALL, (long) 0));
+    return(SendMessage(hLV, LVM_SETIMAGELIST, LVSIL_SMALL, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Add an item to a listview control
-long CALLBACK ListViewAddItem(HWND hListview, CStr LVItemText, long LVItemPos, long LVImage)
+int CALLBACK ListViewAddItem(HWND hListview, CStr LVItemText, int LVItemPos, int LVImage)
 {
     LV_ITEM ListViewItem;
 
@@ -2596,19 +2681,19 @@ long CALLBACK ListViewAddItem(HWND hListview, CStr LVItemText, long LVItemPos, l
     ListViewItem.cchTextMax = LVItemText.Len();
     // Stored here for sorting purpose
     ListViewItem.lParam = LVItemPos;
-    return(SendMessage(hListview, LVM_INSERTITEM, 0, (long) &ListViewItem));
+    return(SendMessage(hListview, LVM_INSERTITEM, (WPARAM) 0, (LPARAM) &ListViewItem));
 }
 
 // -----------------------------------------------------------------------
 // Delete an item from a listview control
-long CALLBACK ListViewDeleteItem(HWND hListview, long LVItemPos)
+int CALLBACK ListViewDeleteItem(HWND hListview, int LVItemPos)
 {
-    return(SendMessage(hListview, LVM_DELETEITEM, LVItemPos, (long) 0));
+    return(SendMessage(hListview, LVM_DELETEITEM, LVItemPos, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Add a subitem to a listview control
-long CALLBACK ListViewSetSubItem(HWND hListview, CStr LVItemText, long LVItemPos, long LVSubItemPos)
+int CALLBACK ListViewSetSubItem(HWND hListview, CStr LVItemText, int LVItemPos, int LVSubItemPos)
 {
     LV_ITEM ListViewItem;
 
@@ -2619,12 +2704,12 @@ long CALLBACK ListViewSetSubItem(HWND hListview, CStr LVItemText, long LVItemPos
     ListViewItem.pszText = LVItemText.Get_String();
     ListViewItem.cchTextMax = LVItemText.Len();
     ListViewItem.lParam = LVItemPos;
-    return(SendMessage(hListview, LVM_SETITEM, 0, (long) &ListViewItem));
+    return(SendMessage(hListview, LVM_SETITEM, (WPARAM) 0, (LPARAM) &ListViewItem));
 }
 
 // -----------------------------------------------------------------------
 // Add a subitem icon to a listview control
-long CALLBACK ListViewSetSubItemImage(HWND hListview, long LVItemImage, long LVItemPos, long LVSubItemPos)
+int CALLBACK ListViewSetSubItemImage(HWND hListview, int LVItemImage, int LVItemPos, int LVSubItemPos)
 {
     LV_ITEM ListViewItem;
 
@@ -2633,30 +2718,30 @@ long CALLBACK ListViewSetSubItemImage(HWND hListview, long LVItemImage, long LVI
     ListViewItem.iSubItem = LVSubItemPos;
     ListViewItem.iImage = LVItemImage;
     ListViewItem.lParam = LVItemPos;
-    return(SendMessage(hListview, LVM_SETITEM, 0, (long) &ListViewItem));
+    return(SendMessage(hListview, LVM_SETITEM, (WPARAM) 0, (LPARAM) &ListViewItem));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve subitem icon to a listview control
-long CALLBACK ListViewGetSubItemImage(HWND hListview, long LVItemPos, long LVSubItemPos)
+int CALLBACK ListViewGetSubItemImage(HWND hListview, int LVItemPos, int LVSubItemPos)
 {
     LV_ITEM ListViewItem;
-    long LVItemImage = 0;
+    int LVItemImage = 0;
 
     ListViewItem.mask = LVIF_IMAGE;
     ListViewItem.iItem = LVItemPos;
     ListViewItem.iSubItem = LVSubItemPos;
     ListViewItem.iImage = LVItemImage;
     ListViewItem.lParam = LVItemPos;
-    SendMessage(hListview, LVM_GETITEM, 0, (long) &ListViewItem);
+    SendMessage(hListview, LVM_GETITEM, (WPARAM) 0, (LPARAM) &ListViewItem);
     return(ListViewItem.iImage);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the editing result state of a listview control
-long CALLBACK ListViewEditValidated(long lParam)
+int CALLBACK ListViewEditValidated(int lParam)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     LV_DISPINFO HeaderNotify;
 
     RtlMoveMemory(&HeaderNotify, (void *) lParam, sizeof(HeaderNotify));
@@ -2666,7 +2751,7 @@ long CALLBACK ListViewEditValidated(long lParam)
 
 // -----------------------------------------------------------------------
 // Retrieve the editing result of a listview control
-CStr CALLBACK ListViewGetEditResult(long lParam)
+CStr CALLBACK ListViewGetEditResult(int lParam)
 {
     CStr ReturnValue;
     LV_DISPINFO HeaderNotify;
@@ -2681,43 +2766,43 @@ CStr CALLBACK ListViewGetEditResult(long lParam)
 
 // -----------------------------------------------------------------------
 // Retrieve the number of items of a listview control
-long CALLBACK ListViewItemCount(HWND hListview)
+int CALLBACK ListViewItemCount(HWND hListview)
 {
-    return(SendMessage(hListview, LVM_GETITEMCOUNT, 0, (long) 0));
+    return(SendMessage(hListview, LVM_GETITEMCOUNT, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the number of selected items of a listview control
-long CALLBACK ListViewSelItemCount(HWND hListview)
+int CALLBACK ListViewSelItemCount(HWND hListview)
 {
-    return(SendMessage(hListview, LVM_GETSELECTEDCOUNT, 0, (long) 0));
+    return(SendMessage(hListview, LVM_GETSELECTEDCOUNT, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve first selected item of a listview control
-long CALLBACK ListViewMultiSelFirstItem(HWND hListview)
+int CALLBACK ListViewMultiSelFirstItem(HWND hListview)
 {
-    return(SendMessage(hListview, LVM_GETSELECTIONMARK, 0, (long) 0));
+    return(SendMessage(hListview, LVM_GETSELECTIONMARK, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve selection state of a listview item
-long CALLBACK ListViewGetItemSelState(HWND hListview, long LVItemIndex)
+int CALLBACK ListViewGetItemSelState(HWND hListview, int LVItemIndex)
 {
     return(SendMessage(hListview, LVM_GETITEMSTATE, LVItemIndex, LVIS_FOCUSED));
 }
 
 // -----------------------------------------------------------------------
 // Display the edit control a listview and return the handle of the text control
-HWND CALLBACK ListViewSetEditModeOn(HWND hListview, long LVItemIndex, long ExtraEditStyle)
+HWND CALLBACK ListViewSetEditModeOn(HWND hListview, int LVItemIndex, int ExtraEditStyle)
 {
-    SendMessage(hListview, LVM_EDITLABELA, LVItemIndex, (long) 0);
+    SendMessage(hListview, LVM_EDITLABELA, LVItemIndex, (LPARAM) 0);
     return(ListViewGetEditControl(hListview));
 }
 
 // -----------------------------------------------------------------------
 // Set the selection state of a listview item
-long CALLBACK ListViewSetItemSel(HWND hListview, long LVItemIndex)
+int CALLBACK ListViewSetItemSel(HWND hListview, int LVItemIndex)
 {
     LV_ITEM GetListViewItem;
 
@@ -2728,12 +2813,12 @@ long CALLBACK ListViewSetItemSel(HWND hListview, long LVItemIndex)
     GetListViewItem.iSubItem = 0;
     GetListViewItem.pszText = 0;
     GetListViewItem.cchTextMax = 0;
-    return(SendMessage(hListview, LVM_SETITEMSTATE, LVItemIndex, (long) &GetListViewItem));
+    return(SendMessage(hListview, LVM_SETITEMSTATE, LVItemIndex, (LPARAM) &GetListViewItem));
 }
 
 // -----------------------------------------------------------------------
 // Set the highlight state of a listview item
-long CALLBACK ListViewSetItemHighlight(HWND hListview, long LVItemIndex, long Enable)
+int CALLBACK ListViewSetItemHighlight(HWND hListview, int LVItemIndex, int Enable)
 {
     LV_ITEM GetListViewItem;
 
@@ -2751,12 +2836,12 @@ long CALLBACK ListViewSetItemHighlight(HWND hListview, long LVItemIndex, long En
     GetListViewItem.iSubItem = 0;
     GetListViewItem.pszText = 0;
     GetListViewItem.cchTextMax = 0;
-    return(SendMessage(hListview, LVM_SETITEMSTATE, LVItemIndex, (long) &GetListViewItem));
+    return(SendMessage(hListview, LVM_SETITEMSTATE, LVItemIndex, (LPARAM) &GetListViewItem));
 }
 
 // -----------------------------------------------------------------------
 // Set the focus state of a listview item
-long CALLBACK ListViewSetItemFocus(HWND hListview, long LVItemIndex)
+int CALLBACK ListViewSetItemFocus(HWND hListview, int LVItemIndex)
 {
     LV_ITEM GetListViewItem;
 
@@ -2767,12 +2852,12 @@ long CALLBACK ListViewSetItemFocus(HWND hListview, long LVItemIndex)
     GetListViewItem.iSubItem = 0;
     GetListViewItem.pszText = 0;
     GetListViewItem.cchTextMax = 0;
-    return(SendMessage(hListview, LVM_SETITEMSTATE, LVItemIndex, (long) &GetListViewItem));
+    return(SendMessage(hListview, LVM_SETITEMSTATE, LVItemIndex, (LPARAM) &GetListViewItem));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the item number currently under the cursor
-long CALLBACK ListViewGetItemUnderCursor(HWND hListview)
+int CALLBACK ListViewGetItemUnderCursor(HWND hListview)
 {
     LV_HITTESTINFO MyTest;
 
@@ -2780,43 +2865,43 @@ long CALLBACK ListViewGetItemUnderCursor(HWND hListview)
     GetCursorPos(&MyTest.pt);
     MyTest.pt.x = MyTest.pt.x - ControlLeft(hListview);
     MyTest.pt.y = MyTest.pt.y - ControlTop(hListview);
-    SendMessage(hListview, LVM_HITTEST, 0, (long) &MyTest);
+    SendMessage(hListview, LVM_HITTEST, (WPARAM) 0, (LPARAM) &MyTest);
     return(MyTest.iItem);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve selection state of the first selected item in a listview
-long CALLBACK ListViewGetFirstFocusItem(HWND hListview)
+int CALLBACK ListViewGetFirstFocusItem(HWND hListview)
 {
-    return(SendMessage(hListview, LVM_GETNEXTITEM, -1, LVNI_FOCUSED));
+    return(SendMessage(hListview, LVM_GETNEXTITEM, (WPARAM) -1, LVNI_FOCUSED));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve selection state of the next selected item in a listview
-long CALLBACK ListViewGetSelItem(HWND hListview, long LVIndex)
+int CALLBACK ListViewGetSelItem(HWND hListview, int LVIndex)
 {
     return(SendMessage(hListview, LVM_GETNEXTITEM, LVIndex, LVNI_SELECTED));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve selection state of the listview selected item
-CStr CALLBACK ListViewGetSelItemText(HWND hListview, long LVSubItemNumber)
+CStr CALLBACK ListViewGetSelItemText(HWND hListview, int LVSubItemNumber)
 {
     return(&ListViewGetItemText(hListview, ListViewGetFirstFocusItem(hListview), LVSubItemNumber));
 }
 
 // -----------------------------------------------------------------------
 // Set the text of a selected item
-long CALLBACK ListViewSetSelItemText(HWND hListview, CStr LVItemText, long LVSubItemNumber)
+int CALLBACK ListViewSetSelItemText(HWND hListview, CStr LVItemText, int LVSubItemNumber)
 {
     return(ListViewSetSubItem(hListview, LVItemText, ListViewGetSelItem(hListview, -1), LVSubItemNumber));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve selection state of a listview item
-long CALLBACK ListViewCheckBoxItemDoubleClick(HWND hListview)
+int CALLBACK ListViewCheckBoxItemDoubleClick(HWND hListview)
 {
-    long CurrentLvItem = 0;
+    int CurrentLvItem = 0;
 
     CurrentLvItem = ListViewGetItemUnderCursor(hListview);
     if(CurrentLvItem != -1)
@@ -2837,7 +2922,7 @@ long CALLBACK ListViewCheckBoxItemDoubleClick(HWND hListview)
 
 // -----------------------------------------------------------------------
 // Retrieve selection state of a listview item
-CStr CALLBACK ListViewGetItemText(HWND hListview, long LVItemIndex, long LVSubItemNumber)
+CStr CALLBACK ListViewGetItemText(HWND hListview, int LVItemIndex, int LVSubItemNumber)
 {
     CStr ReturnValue;
     LV_ITEM GetListViewItem;
@@ -2850,14 +2935,14 @@ CStr CALLBACK ListViewGetItemText(HWND hListview, long LVItemIndex, long LVSubIt
     GetListViewItem.iSubItem = LVSubItemNumber;
     GetListViewItem.pszText = LVItemTxt.Get_String();
     GetListViewItem.cchTextMax = 1024;
-    SendMessage(hListview, LVM_GETITEM, 0, (long) &GetListViewItem);
+    SendMessage(hListview, LVM_GETITEM, (WPARAM) 0, (LPARAM) &GetListViewItem);
     ReturnValue = GetListViewItem.pszText;
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the icon associated with an item of a listview item
-HICON CALLBACK ListViewGetItemIcon(HWND hListview, long LVItemIndex, long LVSubItemNumber)
+HICON CALLBACK ListViewGetItemIcon(HWND hListview, int LVItemIndex, int LVSubItemNumber)
 {
     LV_ITEM GetListViewItem;
 
@@ -2867,13 +2952,13 @@ HICON CALLBACK ListViewGetItemIcon(HWND hListview, long LVItemIndex, long LVSubI
     GetListViewItem.pszText = "";
     GetListViewItem.cchTextMax = 0;
     GetListViewItem.iImage = 0;
-    SendMessage(hListview, LVM_GETITEM, 0, (long) &GetListViewItem);
+    SendMessage(hListview, LVM_GETITEM, (WPARAM) 0, (LPARAM) &GetListViewItem);
     return((HICON) GetListViewItem.iImage);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the column number of a notified listview event
-long CALLBACK ListViewGetNotifiedColumnIndex(long lParam)
+int CALLBACK ListViewGetNotifiedColumnIndex(int lParam)
 {
     NM_LISTVIEW SubItemNotify;
 
@@ -2883,18 +2968,18 @@ long CALLBACK ListViewGetNotifiedColumnIndex(long lParam)
 
 // -----------------------------------------------------------------------
 // Sort a listview by item
-long CALLBACK ListViewSort(HWND hListview, long LVSubItemNumber, PFNLVCOMPARE SortProc)
+int CALLBACK ListViewSort(HWND hListview, int LVSubItemNumber, PFNLVCOMPARE SortProc)
 {
-    return(SendMessage(hListview, LVM_SORTITEMS, LVSubItemNumber, (long) SortProc));
+    return(SendMessage(hListview, LVM_SORTITEMS, LVSubItemNumber, (LPARAM) SortProc));
 }
 
 // -----------------------------------------------------------------------
 // Reorder a listview by lparam
-long CALLBACK ListViewReOrder(HWND hListview)
+int CALLBACK ListViewReOrder(HWND hListview)
 {
     LV_ITEM ReordItem;
-    long i;
-    long ReturnValue;
+    int i;
+    int ReturnValue;
 
     ReordItem.mask = LVIF_PARAM;
     ReordItem.iItem = 0;
@@ -2902,7 +2987,7 @@ long CALLBACK ListViewReOrder(HWND hListview)
     for(i = 0; (i <= ListViewItemCount(hListview) - 1) ; i++)
     {
         ReordItem.lParam = ReordItem.iItem;
-        ReturnValue = SendMessage(hListview, LVM_SETITEM, 0, (long) &ReordItem);
+        ReturnValue = SendMessage(hListview, LVM_SETITEM, (WPARAM) 0, (LPARAM) &ReordItem);
         if(ReturnValue == 0) break;
         ReordItem.iItem++;
     }
@@ -2911,7 +2996,7 @@ long CALLBACK ListViewReOrder(HWND hListview)
 
 // -----------------------------------------------------------------------
 // Retrieve listview column label
-CStr CALLBACK ListViewGetHeaderLabel(HWND hListview, long LVColNumber)
+CStr CALLBACK ListViewGetHeaderLabel(HWND hListview, int LVColNumber)
 {
     CStr ReturnValue;
     LV_COLUMN MyColHead;
@@ -2925,14 +3010,14 @@ CStr CALLBACK ListViewGetHeaderLabel(HWND hListview, long LVColNumber)
     MyColHead.pszText = LVItemTxt.Get_String();
     MyColHead.cchTextMax = 1024;
     MyColHead.iSubItem = 0;
-    SendMessage(hListview, LVM_GETCOLUMN, LVColNumber, (long) &MyColHead);
+    SendMessage(hListview, LVM_GETCOLUMN, LVColNumber, (LPARAM) &MyColHead);
     ReturnValue = MyColHead.pszText;
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve listview column position
-long CALLBACK ListViewGetHeaderPosition(HWND hListview, long LVColNumber)
+int CALLBACK ListViewGetHeaderPosition(HWND hListview, int LVColNumber)
 {
     LV_COLUMN MyColHead;
     
@@ -2943,13 +3028,13 @@ long CALLBACK ListViewGetHeaderPosition(HWND hListview, long LVColNumber)
     MyColHead.cchTextMax = 0;
     MyColHead.iSubItem = 0;
     MyColHead.iOrder = 0;
-    SendMessage(hListview, LVM_GETCOLUMN, LVColNumber, (long) &MyColHead);
+    SendMessage(hListview, LVM_GETCOLUMN, LVColNumber, (LPARAM) &MyColHead);
     return(MyColHead.iOrder);
 }
 
 // -----------------------------------------------------------------------
 // Set listview column position
-long CALLBACK ListViewSetHeaderPosition(HWND hListview, long LVColNumber, long NewPosition)
+int CALLBACK ListViewSetHeaderPosition(HWND hListview, int LVColNumber, int NewPosition)
 {
     LV_COLUMN MyColHead;
     
@@ -2960,94 +3045,96 @@ long CALLBACK ListViewSetHeaderPosition(HWND hListview, long LVColNumber, long N
     MyColHead.cchTextMax = 0;
     MyColHead.iSubItem = 0;
     MyColHead.iOrder = NewPosition;
-    return(SendMessage(hListview, LVM_SETCOLUMN, LVColNumber, (long) &MyColHead));
+    return(SendMessage(hListview, LVM_SETCOLUMN, LVColNumber, (LPARAM) &MyColHead));
 }
 
 // -----------------------------------------------------------------------
 // Change the background color of a listview
-long CALLBACK ListViewSetBackColor(HWND hListview, COLORREF LVColor)
+int CALLBACK ListViewSetBackColor(HWND hListview, COLORREF LVColor)
 {
-    return(SendMessage(hListview, LVM_SETBKCOLOR, 0, (long) LVColor));
+    return(SendMessage(hListview, LVM_SETBKCOLOR, (WPARAM) 0, (LPARAM) LVColor));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the background color of a listview
 COLORREF CALLBACK ListViewGetBackColor(HWND hListview)
 {
-    return(SendMessage(hListview, LVM_GETBKCOLOR, 0, (long) 0));
+    return(SendMessage(hListview, LVM_GETBKCOLOR, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the text background color of a listview
 COLORREF CALLBACK ListViewGetTextBackColor(HWND hListview)
 {
-    return(SendMessage(hListview, LVM_GETTEXTBKCOLOR, 0, (long) 0));
+    return(SendMessage(hListview, LVM_GETTEXTBKCOLOR, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the text color of a listview
-COLORREF CALLBACK ListViewGetTextColor(HWND hListview) {
-    return(SendMessage(hListview, LVM_GETTEXTCOLOR, 0, (long) 0));
+COLORREF CALLBACK ListViewGetTextColor(HWND hListview)
+{
+    return(SendMessage(hListview, LVM_GETTEXTCOLOR, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the tooltips control associated with a listview
-long CALLBACK ListViewGetToolTips(HWND hListview)
+int CALLBACK ListViewGetToolTips(HWND hListview)
 {
-    return(SendMessage(hListview, LVM_GETTOOLTIPS, 0, (long) 0));
+    return(SendMessage(hListview, LVM_GETTOOLTIPS, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the top index item of a listview
-long CALLBACK ListViewGetTopIndex(HWND hListview)
+int CALLBACK ListViewGetTopIndex(HWND hListview)
 {
-    return(SendMessage(hListview, LVM_GETTOPINDEX, 0, (long) 0));
+    return(SendMessage(hListview, LVM_GETTOPINDEX, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the number of items that can fit vertically in a listview
-long CALLBACK ListViewGetCountPerPage(HWND hListview) {
-    return(SendMessage(hListview, LVM_GETCOUNTPERPAGE, 0, (long) 0));
+int CALLBACK ListViewGetCountPerPage(HWND hListview)
+{
+    return(SendMessage(hListview, LVM_GETCOUNTPERPAGE, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the handle of the edit control of a listview
 HWND CALLBACK ListViewGetEditControl(HWND hListview)
 {
-    return((HWND) SendMessage(hListview, LVM_GETEDITCONTROL, 0, (long) 0));
+    return((HWND) SendMessage(hListview, LVM_GETEDITCONTROL, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the extended styles of a listview
-long CALLBACK ListViewGetExStyle(HWND hListview)
+int CALLBACK ListViewGetExStyle(HWND hListview)
 {
-    return(SendMessage(hListview, LVM_GETEXTENDEDLISTVIEWSTYLE, 0, (long) 0));
+    return(SendMessage(hListview, LVM_GETEXTENDEDLISTVIEWSTYLE, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the sysheader of a listview
 HWND CALLBACK ListViewGetSysHeader(HWND hListview)
 {
-    return((HWND) SendMessage(hListview, LVM_GETHEADER, 0, (long) 0));
+    return((HWND) SendMessage(hListview, LVM_GETHEADER, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the hot cursor of a listview
-long CALLBACK ListViewGetHotCursor(HWND hListview)
+int CALLBACK ListViewGetHotCursor(HWND hListview)
 {
-    return(SendMessage(hListview, LVM_GETHOTCURSOR, 0, (long) 0));
+    return(SendMessage(hListview, LVM_GETHOTCURSOR, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the imagelist associated with a listview
-HIMAGELIST CALLBACK ListViewGetImageList(HWND hListview, long ListType)
+HIMAGELIST CALLBACK ListViewGetImageList(HWND hListview, int ListType)
 {
-    return((HIMAGELIST) SendMessage(hListview, LVM_GETIMAGELIST, ListType, (long) 0));
+    return((HIMAGELIST) SendMessage(hListview, LVM_GETIMAGELIST, ListType, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set the checkbox state of an item in a listview control
-long CALLBACK ListViewSetItemCheckbox(HWND hListview, long LVItemIndex, long LVCheckState)
+int CALLBACK ListViewSetItemCheckbox(HWND hListview, int LVItemIndex, int LVCheckState)
 {
     LV_ITEM GetListViewItem;
  
@@ -3066,14 +3153,14 @@ long CALLBACK ListViewSetItemCheckbox(HWND hListview, long LVItemIndex, long LVC
     GetListViewItem.iSubItem = 0;
     GetListViewItem.pszText = 0;
     GetListViewItem.cchTextMax = 0;
-    return(SendMessage(hListview, LVM_SETITEMSTATE, LVItemIndex, (long) &GetListViewItem));
+    return(SendMessage(hListview, LVM_SETITEMSTATE, LVItemIndex, (LPARAM) &GetListViewItem));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the checkbox state of an item in a listview control
-long CALLBACK ListViewGetItemCheckbox(HWND hListview, long LVItemIndex)
+int CALLBACK ListViewGetItemCheckbox(HWND hListview, int LVItemIndex)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     switch(SendMessage(hListview, LVM_GETITEMSTATE, LVItemIndex, LVIS_STATEIMAGEMASK))
     {
@@ -3089,9 +3176,9 @@ long CALLBACK ListViewGetItemCheckbox(HWND hListview, long LVItemIndex)
 
 // -----------------------------------------------------------------------
 // Check if the notification message is a checkbox changes
-long CALLBACK ListViewIsCheckboxNotify(HWND hListview, long LVItemIndex)
+int CALLBACK ListViewIsCheckboxNotify(HWND hListview, int LVItemIndex)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     switch(SendMessage(hListview, LVM_GETITEMSTATE, LVItemIndex, LVIS_STATEIMAGEMASK))
     {
@@ -3110,7 +3197,7 @@ long CALLBACK ListViewIsCheckboxNotify(HWND hListview, long LVItemIndex)
 
 // -----------------------------------------------------------------------
 // Search an item in a listview control
-long CALLBACK ListViewFindItem(HWND hListview, CStr LVItemText)
+int CALLBACK ListViewFindItem(HWND hListview, CStr LVItemText)
 {
     LV_FINDINFO ListViewFind;
 
@@ -3120,15 +3207,15 @@ long CALLBACK ListViewFindItem(HWND hListview, CStr LVItemText)
     ListViewFind.pt.x = 0;
     ListViewFind.pt.y = 0;
     ListViewFind.vkDirection = 0;
-    return(SendMessage(hListview, LVM_FINDITEM, -1, (long) &ListViewFind));
+    return(SendMessage(hListview, LVM_FINDITEM, (WPARAM) -1, (LPARAM) &ListViewFind));
 }
 
 // -----------------------------------------------------------------------
 // Search a subitem in a listview control
-long CALLBACK ListViewFindSubItem(HWND hListview, CStr TextToFind, long SubItemNbr, long SearchCase)
+int CALLBACK ListViewFindSubItem(HWND hListview, CStr TextToFind, int SubItemNbr, int SearchCase)
 {
-    long ReturnValue = 0;
-    long i = 0;
+    int ReturnValue = 0;
+    int i = 0;
 
     ReturnValue = -1;
     if(SearchCase == CASE_SENSITIVE)
@@ -3159,16 +3246,16 @@ long CALLBACK ListViewFindSubItem(HWND hListview, CStr TextToFind, long SubItemN
 
 // -----------------------------------------------------------------------
 // Begin a dragging operation in a listview 
-long CALLBACK ListViewBeginDrag(long lParam, HWND hParent, LPPOINT DragRect)
+int CALLBACK ListViewBeginDrag(int lParam, HWND hParent, LPPOINT DragRect)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     NM_LISTVIEW NmList;
     HIMAGELIST LVImageList = 0;
     POINT CursLVPos;
 
     ReturnValue = 0;
     RtlMoveMemory(&NmList, (void *) lParam, sizeof(NmList));
-    LVImageList = (HIMAGELIST) SendMessage(NmList.hdr.hwndFrom, LVM_CREATEDRAGIMAGE, NmList.iItem, (long) &NmList.ptAction);
+    LVImageList = (HIMAGELIST) SendMessage(NmList.hdr.hwndFrom, LVM_CREATEDRAGIMAGE, NmList.iItem, (LPARAM) &NmList.ptAction);
     if(LVImageList != 0)
     {
         SetCapture(hParent);
@@ -3185,7 +3272,7 @@ long CALLBACK ListViewBeginDrag(long lParam, HWND hParent, LPPOINT DragRect)
 
 // -----------------------------------------------------------------------
 // Perform a dragging move operation in a listview
-long CALLBACK ListViewMoveDrag(LPPOINT DragRect)
+int CALLBACK ListViewMoveDrag(LPPOINT DragRect)
 {
     POINT CursLVPos;
 
@@ -3204,13 +3291,13 @@ void CALLBACK ListViewEndDrag(HWND hParent)
 
 // -----------------------------------------------------------------------
 // Create and paste listview edit control
-long CALLBACK ListViewPasteAutoEdit(HWND hListview, long wParam, long ExtraEditStyle)
+int CALLBACK ListViewPasteAutoEdit(HWND hListview, int wParam, int ExtraEditStyle)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     HWND LVEdithwnd = 0;
     CStr ChartoSend;
-    long CurrentSelected = 0;
-    long LV_TextbStyle = 0;
+    int CurrentSelected = 0;
+    int LV_TextbStyle = 0;
 
     switch(wParam)
     {
@@ -3247,15 +3334,16 @@ NumberRestricted:;
 
 // -----------------------------------------------------------------------
 // Create a treeview control 
-HWND CALLBACK CreateTreeView(long TVLeft, long TVTop, long TVWidth, long TVHeight, HWND hParent, long CtrlID,
-                               HIMAGELIST hImageList, WNDPROC WindowProc, long ExtraStyle, long ExtraExStyle)
+HWND CALLBACK CreateTreeView(int TVLeft, int TVTop, int TVWidth, int TVHeight, HWND hParent, int CtrlID,
+                               HIMAGELIST hImageList, WNDPROC WindowProc, int ExtraStyle, int ExtraExStyle)
 {
     HWND ReturnValue = 0;
 
     ControlBound(hParent, TVLeft, TVTop, TVWidth, TVHeight);
     ReturnValue = CreateWindowEx(ExtraExStyle, "SysTreeView32", "", WS_VISIBLE | WS_CHILD | TVS_HASBUTTONS | TVS_HASLINES | TVS_LINESATROOT | ExtraStyle, TVLeft, TVTop, TVWidth, TVHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
-    SendMessage(ReturnValue, TVM_SETIMAGELIST, TVSIL_NORMAL, (long) hImageList);
+	SetWindowMode(ReturnValue);
+    SendMessage(ReturnValue, TVM_SETIMAGELIST, TVSIL_NORMAL, (LPARAM) hImageList);
     ControlHookWin(ReturnValue, WindowProc);
     ControlSetSerif8(ReturnValue);
     return(ReturnValue);
@@ -3264,7 +3352,7 @@ HWND CALLBACK CreateTreeView(long TVLeft, long TVTop, long TVWidth, long TVHeigh
 // -----------------------------------------------------------------------
 // Add an item to a treeview control
 HTREEITEM CALLBACK TreeViewAddItem(HWND hTreeView, CStr TVItemText, HTREEITEM TVParent, HTREEITEM TVChildPos,
-                                   long TVImage, long TVSelImage, long ExtraStyle, long RefreshParentAfterAdd)
+                                   int TVImage, int TVSelImage, int ExtraStyle, int RefreshParentAfterAdd)
 {
     HTREEITEM ReturnValue = 0;
     HTREEITEM ParentToCheck = 0;
@@ -3281,7 +3369,7 @@ HTREEITEM CALLBACK TreeViewAddItem(HWND hTreeView, CStr TVItemText, HTREEITEM TV
     TreeViewItem.item.cChildren = 1;
     TreeViewItem.item.state = ExtraStyle;
     TreeViewItem.item.stateMask = ExtraStyle;
-    ReturnValue = (HTREEITEM) SendMessage(hTreeView, TVM_INSERTITEM, 0, (long) &TreeViewItem);
+    ReturnValue = (HTREEITEM) SendMessage(hTreeView, TVM_INSERTITEM, (WPARAM) 0, (LPARAM) &TreeViewItem);
     if(RefreshParentAfterAdd != 0)
     {
         ParentToCheck = TreeViewGetItemParent(hTreeView, ReturnValue);
@@ -3292,42 +3380,42 @@ HTREEITEM CALLBACK TreeViewAddItem(HWND hTreeView, CStr TVItemText, HTREEITEM TV
 
 // -----------------------------------------------------------------------
 // Set the treeview tooltips
-long CALLBACK TreeViewSetToolTips(HWND hTreeView, long hToolTips)
+int CALLBACK TreeViewSetToolTips(HWND hTreeView, int hToolTips)
 {
-    return(SendMessage(hTreeView, TVM_SETTOOLTIPS, hToolTips, (long) 0));
+    return(SendMessage(hTreeView, TVM_SETTOOLTIPS, hToolTips, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the treeview tooltips
-long CALLBACK TreeViewGetToolTips(HWND hTreeView)
+int CALLBACK TreeViewGetToolTips(HWND hTreeView)
 {
-    return(SendMessage(hTreeView, TVM_GETTOOLTIPS, 0, (long) 0));
+    return(SendMessage(hTreeView, TVM_GETTOOLTIPS, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set the treeview members indentation
-long CALLBACK TreeViewSetIndent(HWND hTreeView, long TVIndent)
+int CALLBACK TreeViewSetIndent(HWND hTreeView, int TVIndent)
 {
-    return(SendMessage(hTreeView, TVM_SETINDENT, TVIndent, (long) 0));
+    return(SendMessage(hTreeView, TVM_SETINDENT, TVIndent, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Remove treeview items
-long CALLBACK TreeViewRemoveItem(HWND hTreeView, HTREEITEM hItem)
+int CALLBACK TreeViewRemoveItem(HWND hTreeView, HTREEITEM hItem)
 {
-    return(SendMessage(hTreeView, TVM_DELETEITEM, 0, (long) hItem));
+    return(SendMessage(hTreeView, TVM_DELETEITEM, (WPARAM) 0, (LPARAM) hItem));
 }
 
 // -----------------------------------------------------------------------
 // Set treeview background color
-long CALLBACK TreeViewSetBackColor(HWND hTreeView, COLORREF TVColor)
+int CALLBACK TreeViewSetBackColor(HWND hTreeView, COLORREF TVColor)
 {
-    return(SendMessage(hTreeView, TVM_SETBKCOLOR, 0, TVColor));
+    return(SendMessage(hTreeView, TVM_SETBKCOLOR, (WPARAM) 0, TVColor));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve treeview expanding node state
-long CALLBACK TreeViewGetExpandingState(long lParam)
+int CALLBACK TreeViewGetExpandingState(int lParam)
 {
     NM_TREEVIEWEXPAND NmTree;
 
@@ -3337,7 +3425,7 @@ long CALLBACK TreeViewGetExpandingState(long lParam)
 
 // -----------------------------------------------------------------------
 // Retrieve treeview expanding node handle
-HTREEITEM CALLBACK TreeViewGetExpandingItem(long lParam)
+HTREEITEM CALLBACK TreeViewGetExpandingItem(int lParam)
 {
     NM_TREEVIEWEXPAND NmTree;
 
@@ -3347,7 +3435,7 @@ HTREEITEM CALLBACK TreeViewGetExpandingItem(long lParam)
 
 // -----------------------------------------------------------------------
 // Retrieve treeview deleted node handle
-HTREEITEM CALLBACK TreeViewGetDeletedItem(long lParam)
+HTREEITEM CALLBACK TreeViewGetDeletedItem(int lParam)
 {
     NM_TREEVIEWEXPAND NmTree;
 
@@ -3357,7 +3445,7 @@ HTREEITEM CALLBACK TreeViewGetDeletedItem(long lParam)
 
 // -----------------------------------------------------------------------
 // Set the image displayed with a treeview entry
-long CALLBACK TreeViewSetItemIcon(HWND hTreeView, HTREEITEM hItem, long IconNumber)
+int CALLBACK TreeViewSetItemIcon(HWND hTreeView, HTREEITEM hItem, int IconNumber)
 {
     TV_ITEM TreeViewItem;
 
@@ -3366,12 +3454,12 @@ long CALLBACK TreeViewSetItemIcon(HWND hTreeView, HTREEITEM hItem, long IconNumb
     TreeViewItem.hItem = hItem;
     TreeViewItem.iImage = IconNumber;
     TreeViewItem.iSelectedImage = IconNumber;
-    return(SendMessage(hTreeView, TVM_SETITEM, 0, (long) &TreeViewItem));
+    return(SendMessage(hTreeView, TVM_SETITEM, (WPARAM) 0, (LPARAM) &TreeViewItem));
 }
 
 // -----------------------------------------------------------------------
 // Set the expanding state of a treeview entry
-long CALLBACK TreeViewSetItemExpandedState(HWND hTreeView, HTREEITEM hItem, long ExpandState)
+int CALLBACK TreeViewSetItemExpandedState(HWND hTreeView, HTREEITEM hItem, int ExpandState)
 {
     TV_ITEM TreeViewItem;
 
@@ -3381,12 +3469,12 @@ long CALLBACK TreeViewSetItemExpandedState(HWND hTreeView, HTREEITEM hItem, long
     TreeViewItem.stateMask = TVIS_EXPANDED;
     TreeViewItem.state = 0;
     if(ExpandState != 0) TreeViewItem.state = TreeViewItem.state | TVIS_EXPANDED;
-    return(SendMessage(hTreeView, TVM_SETITEM, 0, (long) &TreeViewItem));
+    return(SendMessage(hTreeView, TVM_SETITEM, (WPARAM) 0, (LPARAM) &TreeViewItem));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the current expanded state of a treeview entry
-long CALLBACK TreeViewGetItemExpandedState(HWND hTreeView, HTREEITEM hItem)
+int CALLBACK TreeViewGetItemExpandedState(HWND hTreeView, HTREEITEM hItem)
 {
     TV_ITEM TreeViewItem;
 
@@ -3395,13 +3483,13 @@ long CALLBACK TreeViewGetItemExpandedState(HWND hTreeView, HTREEITEM hItem)
     TreeViewItem.mask = TVIF_STATE;
     TreeViewItem.stateMask = TVIS_EXPANDED;
     TreeViewItem.state = 0;
-    SendMessage(hTreeView, TVM_GETITEM, 0, (long) &TreeViewItem);
+    SendMessage(hTreeView, TVM_GETITEM, (WPARAM) 0, (LPARAM) &TreeViewItem);
     return(TreeViewItem.state & TVIS_EXPANDED);
 }
 
 // -----------------------------------------------------------------------
 // Set the expanding type of a treeview control
-long CALLBACK TreeViewSetSingleExpandState(HWND hTreeView, long ExpandState)
+int CALLBACK TreeViewSetSingleExpandState(HWND hTreeView, int ExpandState)
 {
     if(ExpandState != 0) return(SetWindowLong(hTreeView, GWL_STYLE, GetWindowLong(hTreeView, GWL_STYLE) | TVS_SINGLEEXPAND));
     else return(SetWindowLong(hTreeView, GWL_STYLE, GetWindowLong(hTreeView, GWL_STYLE) & (~TVS_SINGLEEXPAND)));
@@ -3411,26 +3499,26 @@ long CALLBACK TreeViewSetSingleExpandState(HWND hTreeView, long ExpandState)
 // Retrieve the handle of a selected treeview entry
 HTREEITEM CALLBACK TreeViewGetSelectedItem(HWND hTreeView)
 {
-    return((HTREEITEM) SendMessage(hTreeView, TVM_GETNEXTITEM, TVGN_CARET, (long) 0));
+    return((HTREEITEM) SendMessage(hTreeView, TVM_GETNEXTITEM, TVGN_CARET, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the handle of a treeview entry under cursor
-HTREEITEM CALLBACK TreeViewGetItemFromPos(HWND hTreeView, long XPos, long YPos)
+HTREEITEM CALLBACK TreeViewGetItemFromPos(HWND hTreeView, int XPos, int YPos)
 {
     TV_HITTESTINFO THit;
 
     memset(&THit, 0, sizeof(THit));
     THit.pt.x = XPos;
     THit.pt.y = YPos;
-    return((HTREEITEM) SendMessage(hTreeView, TVM_HITTEST, 0, (long) &THit));
+    return((HTREEITEM) SendMessage(hTreeView, TVM_HITTEST, (WPARAM) 0, (LPARAM) &THit));
 }
 
 // -----------------------------------------------------------------------
 // Select an item in a treeview control
-long CALLBACK TreeViewSetSelectedItem(HWND hTreeView, HTREEITEM hItem)
+int CALLBACK TreeViewSetSelectedItem(HWND hTreeView, HTREEITEM hItem)
 {
-    return(SendMessage(hTreeView, TVM_SELECTITEM, TVGN_CARET, (long) hItem));
+    return(SendMessage(hTreeView, TVM_SELECTITEM, TVGN_CARET, (LPARAM) hItem));
 }
 
 // -----------------------------------------------------------------------
@@ -3448,14 +3536,14 @@ CStr CALLBACK TreeViewGetItemText(HWND hTreeView, HTREEITEM hItem)
     TreeViewItem.hItem = hItem;
     TreeViewItem.cchTextMax = 1024;
     TreeViewItem.pszText = TVItemTxt.Get_String();
-    SendMessage(hTreeView, TVM_GETITEM, 0, (long) &TreeViewItem);
+    SendMessage(hTreeView, TVM_GETITEM, (WPARAM) 0, (LPARAM) &TreeViewItem);
     ReturnValue = TreeViewItem.pszText;
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Set the text of an item of a treeview control
-long CALLBACK TreeViewSetItemText(HWND hTreeView, HTREEITEM hItem, CStr ItemText)
+int CALLBACK TreeViewSetItemText(HWND hTreeView, HTREEITEM hItem, CStr ItemText)
 {
     CStr ReturnValue;
     TV_ITEM TreeViewItem;
@@ -3465,66 +3553,66 @@ long CALLBACK TreeViewSetItemText(HWND hTreeView, HTREEITEM hItem, CStr ItemText
     TreeViewItem.hItem = hItem;
     TreeViewItem.cchTextMax = ItemText.Len();
     TreeViewItem.pszText = ItemText.Get_String();
-    return(SendMessage(hTreeView, TVM_SETITEM, 0, (long) &TreeViewItem));
+    return(SendMessage(hTreeView, TVM_SETITEM, (WPARAM) 0, (LPARAM) &TreeViewItem));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the parent handle of a treeview entry
 HTREEITEM CALLBACK TreeViewGetItemParent(HWND hTreeView, HTREEITEM hItem)
 {
-    return((HTREEITEM) SendMessage(hTreeView, TVM_GETNEXTITEM, TVGN_PARENT, (long) hItem));
+    return((HTREEITEM) SendMessage(hTreeView, TVM_GETNEXTITEM, TVGN_PARENT, (LPARAM) hItem));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the parent handle of a treeview entry
 HTREEITEM CALLBACK TreeViewGetRoot(HWND hTreeView)
 {
-    return((HTREEITEM) SendMessage(hTreeView, TVM_GETNEXTITEM, TVGN_ROOT, (long) 0));
+    return((HTREEITEM) SendMessage(hTreeView, TVM_GETNEXTITEM, TVGN_ROOT, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the number of treeview entries
-long CALLBACK TreeViewGetItemCount(HWND hTreeView)
+int CALLBACK TreeViewGetItemCount(HWND hTreeView)
 {
-    return(SendMessage(hTreeView, TVM_GETCOUNT, 0, (long) 0));
+    return(SendMessage(hTreeView, TVM_GETCOUNT, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the number visible of treeview entries
-long CALLBACK TreeViewGetVisibleCount(HWND hTreeView)
+int CALLBACK TreeViewGetVisibleCount(HWND hTreeView)
 {
-    return(SendMessage(hTreeView, TVM_GETVISIBLECOUNT, 0, (long) 0));
+    return(SendMessage(hTreeView, TVM_GETVISIBLECOUNT, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the first child handle of a treeview entry
 HTREEITEM CALLBACK TreeViewGetFirstItemChild(HWND hTreeView, HTREEITEM hItem)
 {
-    return((HTREEITEM) SendMessage(hTreeView, TVM_GETNEXTITEM, TVGN_CHILD, (long) hItem));
+    return((HTREEITEM) SendMessage(hTreeView, TVM_GETNEXTITEM, TVGN_CHILD, (LPARAM) hItem));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the next item of a treeview entry
 HTREEITEM CALLBACK TreeViewGetNextItem(HWND hTreeView, HTREEITEM hItem)
 {
-    return((HTREEITEM) SendMessage(hTreeView, TVM_GETNEXTITEM, TVGN_NEXT, (long) hItem));
+    return((HTREEITEM) SendMessage(hTreeView, TVM_GETNEXTITEM, TVGN_NEXT, (LPARAM) hItem));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the previous item of a treeview entry
 HTREEITEM CALLBACK TreeViewGetPreviousItem(HWND hTreeView, HTREEITEM hItem)
 {
-    return((HTREEITEM) SendMessage(hTreeView, TVM_GETNEXTITEM, TVGN_PREVIOUS, (long) hItem));
+    return((HTREEITEM) SendMessage(hTreeView, TVM_GETNEXTITEM, TVGN_PREVIOUS, (LPARAM) hItem));
 }
 
 // -----------------------------------------------------------------------
 // Search an item text in a treeview node
-long CALLBACK TreeViewSearchItemText(HWND hTreeView, HTREEITEM hNode, CStr ItemText)
+int CALLBACK TreeViewSearchItemText(HWND hTreeView, HTREEITEM hNode, CStr ItemText)
 {
-    long ReturnValue = -1;
+    int ReturnValue = -1;
     HTREEITEM TmpChild = 0;
     CStr TmpChildText;
-    long i = 0;
+    int i = 0;
 
     TmpChild = TreeViewGetFirstItemChild(hTreeView, hNode);
     while(TmpChild != 0)
@@ -3543,12 +3631,12 @@ long CALLBACK TreeViewSearchItemText(HWND hTreeView, HTREEITEM hNode, CStr ItemT
 
 // -----------------------------------------------------------------------
 // Search a partial text in a treeview node
-long CALLBACK TreeViewSearchChildPartialText(HWND hTreeView, HTREEITEM hNode, CStr ItemText)
+int CALLBACK TreeViewSearchChildPartialText(HWND hTreeView, HTREEITEM hNode, CStr ItemText)
 {
-    long ReturnValue = -1;
+    int ReturnValue = -1;
     HTREEITEM TmpChild = 0;
     CStr TmpChildText;
-    long i = 0;
+    int i = 0;
 
     TmpChild = TreeViewGetFirstItemChild(hTreeView, hNode);
     while(TmpChild != 0)
@@ -3567,10 +3655,10 @@ long CALLBACK TreeViewSearchChildPartialText(HWND hTreeView, HTREEITEM hNode, CS
 
 // -----------------------------------------------------------------------
 // Return the number of childs of a treeview node
-long CALLBACK TreeViewGetChildItemsCount(HWND hTreeView, HTREEITEM hNode)
+int CALLBACK TreeViewGetChildItemsCount(HWND hTreeView, HTREEITEM hNode)
 {
     HTREEITEM TmpChild = 0;
-    long i = 0;
+    int i = 0;
 
     TmpChild = TreeViewGetFirstItemChild(hTreeView, hNode);
     while(TmpChild != 0)
@@ -3583,10 +3671,10 @@ long CALLBACK TreeViewGetChildItemsCount(HWND hTreeView, HTREEITEM hNode)
 
 // -----------------------------------------------------------------------
 // Return the position of the selected child of a treeview node
-long CALLBACK TreeViewGetSelChildItemPos(HWND hTreeView, HTREEITEM hNode, HTREEITEM hParent)
+int CALLBACK TreeViewGetSelChildItemPos(HWND hTreeView, HTREEITEM hNode, HTREEITEM hParent)
 {
     HTREEITEM TmpChild;
-    long i = 0;
+    int i = 0;
 
     TmpChild = TreeViewGetFirstItemChild(hTreeView, hParent);
     while(TmpChild != 0)
@@ -3600,10 +3688,10 @@ long CALLBACK TreeViewGetSelChildItemPos(HWND hTreeView, HTREEITEM hNode, HTREEI
 
 // -----------------------------------------------------------------------
 // Return the level of a treeview node from the root entry (root=0)
-long CALLBACK TreeViewGetItemLevel(HWND hTreeView, HTREEITEM hNode)
+int CALLBACK TreeViewGetItemLevel(HWND hTreeView, HTREEITEM hNode)
 {
     HTREEITEM TmpChild = 0;
-    long i = 0;
+    int i = 0;
 
     TmpChild = TreeViewGetItemParent(hTreeView, hNode);
     while(TmpChild != 0)
@@ -3618,79 +3706,79 @@ long CALLBACK TreeViewGetItemLevel(HWND hTreeView, HTREEITEM hNode)
 // Get the used backcolor of a treeview
 COLORREF CALLBACK TreeViewGetBackColor(HWND hTreeView)
 {
-    return(SendMessage(hTreeView, TVM_GETBKCOLOR, 0, (long) 0));
+    return(SendMessage(hTreeView, TVM_GETBKCOLOR, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Get the coords of the text of a treeview item
-long CALLBACK TreeViewGetItemTextRect(HWND hTreeView, HTREEITEM hItem, LPRECT ItemRect)
+int CALLBACK TreeViewGetItemTextRect(HWND hTreeView, HTREEITEM hItem, LPRECT ItemRect)
 {
-    ItemRect->left = (long) hItem;
-    return(SendMessage(hTreeView, TVM_GETITEMRECT, 1, (long) ItemRect));
+    ItemRect->left = (int) hItem;
+    return(SendMessage(hTreeView, TVM_GETITEMRECT, (WPARAM) 1, (LPARAM) ItemRect));
 }
 
 // -----------------------------------------------------------------------
 // Get the coords of a complete treeview item
-long CALLBACK TreeViewGetItemRect(HWND hTreeView, HTREEITEM hItem, LPRECT ItemRect)
+int CALLBACK TreeViewGetItemRect(HWND hTreeView, HTREEITEM hItem, LPRECT ItemRect)
 {
-    ItemRect->left = (long) hItem;
-    return(SendMessage(hTreeView, TVM_GETITEMRECT, 0, (long) ItemRect));
+    ItemRect->left = (int) hItem;
+    return(SendMessage(hTreeView, TVM_GETITEMRECT, (WPARAM) 0, (LPARAM) ItemRect));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the handle of the edit control of a treeview
 HWND CALLBACK TreeViewGetEditControl(HWND hTreeView)
 {
-    return((HWND) SendMessage(hTreeView, TVM_GETEDITCONTROL, 0, (long) 0));
+    return((HWND) SendMessage(hTreeView, TVM_GETEDITCONTROL, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the imagelist associated with a treeview
-HIMAGELIST CALLBACK TreeViewGetImageList(HWND hTreeView, long ListType)
+HIMAGELIST CALLBACK TreeViewGetImageList(HWND hTreeView, int ListType)
 {
-    return((HIMAGELIST) SendMessage(hTreeView, TVM_GETIMAGELIST, ListType, (long) 0));
+    return((HIMAGELIST) SendMessage(hTreeView, TVM_GETIMAGELIST, ListType, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve pixels indent of child nodes of a treeview
-long CALLBACK TreeViewGetIndent(HWND hTreeView)
+int CALLBACK TreeViewGetIndent(HWND hTreeView)
 {
-    return(SendMessage(hTreeView, TVM_GETINDENT, 0, (long) 0));
+    return(SendMessage(hTreeView, TVM_GETINDENT, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the color of the insertion mark of a treeview
 COLORREF CALLBACK TreeViewGetInsertMarkColor(HWND hTreeView)
 {
-    return(SendMessage(hTreeView, TVM_GETINSERTMARKCOLOR, 0, (long) 0));
+    return(SendMessage(hTreeView, TVM_GETINSERTMARKCOLOR, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the color of lines of a treeview
 COLORREF CALLBACK TreeViewGetLineColor(HWND hTreeView)
 {
-    return(SendMessage(hTreeView, TVM_GETLINECOLOR, 0, (long) 0));
+    return(SendMessage(hTreeView, TVM_GETLINECOLOR, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the color of the texts of a treeview
 COLORREF CALLBACK TreeViewGetTextColor(HWND hTreeView)
 {
-    return(SendMessage(hTreeView, TVM_GETTEXTCOLOR, 0, (long) 0));
+    return(SendMessage(hTreeView, TVM_GETTEXTCOLOR, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the height of an element of a treeview
-long CALLBACK TreeViewGetItemHeight(HWND hTreeView)
+int CALLBACK TreeViewGetItemHeight(HWND hTreeView)
 {
-    return(SendMessage(hTreeView, TVM_GETITEMHEIGHT, 0, (long) 0));
+    return(SendMessage(hTreeView, TVM_GETITEMHEIGHT, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the scrolltime of a treeview
-long CALLBACK TreeViewGetScrollTime(HWND hTreeView)
+int CALLBACK TreeViewGetScrollTime(HWND hTreeView)
 {
-    return(SendMessage(hTreeView, TVM_GETSCROLLTIME, 0, (long) 0));
+    return(SendMessage(hTreeView, TVM_GETSCROLLTIME, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
@@ -3698,8 +3786,8 @@ long CALLBACK TreeViewGetScrollTime(HWND hTreeView)
 // -----------------------------------------------------------------------
 
 // Create a fictive control
-HWND CALLBACK CreateFictive(long BLeft, long BTop, long BWidth, long BHeight, HWND hParent,
-                              long CtrlID, WNDPROC WindowProc, HICON hImage)
+HWND CALLBACK CreateFictive(int BLeft, int BTop, int BWidth, int BHeight, HWND hParent,
+                              int CtrlID, WNDPROC WindowProc, HICON hImage)
 {
     HWND ReturnValue = 0;
 
@@ -3714,14 +3802,15 @@ HWND CALLBACK CreateFictive(long BLeft, long BTop, long BWidth, long BHeight, HW
 
 // -----------------------------------------------------------------------
 // Create a tooltip control
-HWND CALLBACK CreateToolTip(long BLeft, long BTop, long BWidth, long BHeight, HWND hParent, long CtrlID,
-                              WNDPROC WindowProc, long ExtraStyle)
+HWND CALLBACK CreateToolTip(int BLeft, int BTop, int BWidth, int BHeight, HWND hParent, int CtrlID,
+                              WNDPROC WindowProc, int ExtraStyle)
 {
     HWND ReturnValue = 0;
 
     ControlBound(hParent, BLeft, BTop, BWidth, BHeight);
     ReturnValue = CreateWindowEx(0, "tooltips_class32", "", WS_TABSTOP | WS_VISIBLE | WS_CHILD | TTS_NOPREFIX | TTS_ALWAYSTIP | ExtraStyle, BLeft, BTop, BWidth, BHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ControlHookWin(ReturnValue, WindowProc);
     ControlSetSerif8(ReturnValue);
     SetWindowPos(ReturnValue, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
@@ -3734,14 +3823,15 @@ HWND CALLBACK CreateToolTip(long BLeft, long BTop, long BWidth, long BHeight, HW
 
 // -----------------------------------------------------------------------
 // Create an animation control
-HWND CALLBACK CreateAnimation(long BLeft, long BTop, long BWidth, long BHeight, HWND hParent,
-                                long CtrlID, WNDPROC WindowProc, long ExtraStyle)
+HWND CALLBACK CreateAnimation(int BLeft, int BTop, int BWidth, int BHeight, HWND hParent,
+                                int CtrlID, WNDPROC WindowProc, int ExtraStyle)
 {
     HWND ReturnValue = 0;
 
     ControlBound(hParent, BLeft, BTop, BWidth, BHeight);
     ReturnValue = CreateWindowEx(0, "SysAnimate32", "", WS_TABSTOP | WS_VISIBLE | WS_CHILD | ExtraStyle, BLeft, BTop, BWidth, BHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ControlHookWin(ReturnValue, WindowProc);
     return(ReturnValue);
 }
@@ -3752,15 +3842,16 @@ HWND CALLBACK CreateAnimation(long BLeft, long BTop, long BWidth, long BHeight, 
 
 // -----------------------------------------------------------------------
 // Create a Hotkey control
-HWND CALLBACK CreateHotkey(long BLeft, long BTop, long BWidth, long BHeight, HWND hParent, long CtrlID,
-                             WNDPROC WindowProc, long InvalidCombination, long ValidCombination, long VirtualKey,
-                             long Modifiers, long ExtraStyle)
+HWND CALLBACK CreateHotkey(int BLeft, int BTop, int BWidth, int BHeight, HWND hParent, int CtrlID,
+                             WNDPROC WindowProc, int InvalidCombination, int ValidCombination, int VirtualKey,
+                             int Modifiers, int ExtraStyle)
 {
     HWND ReturnValue = 0;
 
     ControlBound(hParent, BLeft, BTop, BWidth, BHeight);
     ReturnValue = CreateWindowEx(WS_EX_CLIENTEDGE, "msctls_hotkey32", "", WS_TABSTOP | WS_VISIBLE | WS_CHILD | WS_BORDER | ExtraStyle, BLeft, BTop, BWidth, BHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ControlHookWin(ReturnValue, WindowProc);
     ControlSetSerif8(ReturnValue);
     HotkeySetRules(ReturnValue, InvalidCombination, ValidCombination);
@@ -3770,16 +3861,16 @@ HWND CALLBACK CreateHotkey(long BLeft, long BTop, long BWidth, long BHeight, HWN
 
 // -----------------------------------------------------------------------
 // Set the rules of a Hotkey control
-long CALLBACK HotkeySetRules(HWND hHotkey, long InvalidCombination, long ValidCombination)
+int CALLBACK HotkeySetRules(HWND hHotkey, int InvalidCombination, int ValidCombination)
 {
     return(SendMessage(hHotkey, HKM_SETRULES, InvalidCombination, ValidCombination));
 }
 
 // -----------------------------------------------------------------------
 // Set the key combination of a Hotkey control
-long CALLBACK HotkeySetKey(HWND hHotkey, long VirtualKey, long Modifiers)
+int CALLBACK HotkeySetKey(HWND hHotkey, int VirtualKey, int Modifiers)
 {
-    return(SendMessage(hHotkey, HKM_SETHOTKEY, ((VirtualKey * 0x100) + Modifiers), (long) 0));
+    return(SendMessage(hHotkey, HKM_SETHOTKEY, ((VirtualKey * 0x100) + Modifiers), (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
@@ -3787,14 +3878,15 @@ long CALLBACK HotkeySetKey(HWND hHotkey, long VirtualKey, long Modifiers)
 // -----------------------------------------------------------------------
 
 // Create a date/time picker control
-HWND CALLBACK CreateDateTimePicker(long BLeft, long BTop, long BWidth, long BHeight, HWND hParent,
-                                     long CtrlID, WNDPROC WindowProc, long ExtraStyle)
+HWND CALLBACK CreateDateTimePicker(int BLeft, int BTop, int BWidth, int BHeight, HWND hParent,
+                                     int CtrlID, WNDPROC WindowProc, int ExtraStyle)
 {
     HWND ReturnValue = 0;
 
     ControlBound(hParent, BLeft, BTop, BWidth, BHeight);
     ReturnValue = CreateWindowEx(WS_EX_CLIENTEDGE, "SysDateTimePick32", "", WS_TABSTOP | WS_VISIBLE | WS_CHILD | WS_BORDER | ExtraStyle, BLeft, BTop, BWidth, BHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ControlHookWin(ReturnValue, WindowProc);
     ControlSetSerif8(ReturnValue);
     return(ReturnValue);
@@ -3806,14 +3898,15 @@ HWND CALLBACK CreateDateTimePicker(long BLeft, long BTop, long BWidth, long BHei
 
 // -----------------------------------------------------------------------
 // Create a month calendar control
-HWND CALLBACK CreateMonthCalendar(long BLeft, long BTop, long BWidth, long BHeight, HWND hParent, long CtrlID,
-                                    WNDPROC WindowProc, long ExtraStyle)
+HWND CALLBACK CreateMonthCalendar(int BLeft, int BTop, int BWidth, int BHeight, HWND hParent, int CtrlID,
+                                    WNDPROC WindowProc, int ExtraStyle)
 {
     HWND ReturnValue = 0;
 
     ControlBound(hParent, BLeft, BTop, BWidth, BHeight);
     ReturnValue = CreateWindowEx(WS_EX_CLIENTEDGE, "SysMonthCal32", "", WS_TABSTOP | WS_VISIBLE | WS_CHILD | WS_BORDER | ExtraStyle, BLeft, BTop, BWidth, BHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ControlHookWin(ReturnValue, WindowProc);
     ControlSetSerif8(ReturnValue);
     return(ReturnValue);
@@ -3825,14 +3918,15 @@ HWND CALLBACK CreateMonthCalendar(long BLeft, long BTop, long BWidth, long BHeig
 
 // -----------------------------------------------------------------------
 // Create a Header control
-HWND CALLBACK CreateHeader(long BLeft, long BTop, long BWidth, long BHeight, HWND hParent, CStr BText,
-                             long CtrlID, WNDPROC WindowProc, long ExtraStyle)
+HWND CALLBACK CreateHeader(int BLeft, int BTop, int BWidth, int BHeight, HWND hParent, CStr BText,
+                             int CtrlID, WNDPROC WindowProc, int ExtraStyle)
 {
     HWND ReturnValue = 0;
 
     ControlBound(hParent, BLeft, BTop, BWidth, BHeight);
     ReturnValue = CreateWindowEx(0, "SysHeader32", "", WS_TABSTOP | WS_VISIBLE | WS_CHILD | ExtraStyle, BLeft, BTop, BWidth, BHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ControlHookWin(ReturnValue, WindowProc);
     ControlSetSerif8(ReturnValue);
     ControlSetText(ReturnValue, BText);
@@ -3841,7 +3935,7 @@ HWND CALLBACK CreateHeader(long BLeft, long BTop, long BWidth, long BHeight, HWN
 
 // -----------------------------------------------------------------------
 // Add an item to a header control
-long CALLBACK WAHeaderAddItem(HWND hHeader, CStr HeaderText, long Headerwidth, long HeaderPosition, long ExtraStyle)
+int CALLBACK WAHeaderAddItem(HWND hHeader, CStr HeaderText, int Headerwidth, int HeaderPosition, int ExtraStyle)
 {
     HDITEM HeaderItem;
 
@@ -3851,7 +3945,7 @@ long CALLBACK WAHeaderAddItem(HWND hHeader, CStr HeaderText, long Headerwidth, l
     HeaderItem.cxy = Headerwidth;
     HeaderItem.fmt = HDF_LEFT | HDF_STRING;
     HeaderItem.fmt = HeaderItem.fmt | ExtraStyle;
-    return(SendMessage(hHeader, HDM_INSERTITEM, HeaderPosition, (long) &HeaderItem));
+    return(SendMessage(hHeader, HDM_INSERTITEM, HeaderPosition, (LPARAM) &HeaderItem));
 }
 
 // -----------------------------------------------------------------------
@@ -3860,14 +3954,15 @@ long CALLBACK WAHeaderAddItem(HWND hHeader, CStr HeaderText, long Headerwidth, l
 
 // -----------------------------------------------------------------------
 // Create an extended combobox control
-HWND CALLBACK CreateExComboBox(long BLeft, long BTop, long BWidth, long BHeight, HWND hParent, CStr BText,
-                                 long CtrlID, WNDPROC WindowProc, HIMAGELIST hImageList, long ExtraStyle)
+HWND CALLBACK CreateExComboBox(int BLeft, int BTop, int BWidth, int BHeight, HWND hParent, CStr BText,
+                                 int CtrlID, WNDPROC WindowProc, HIMAGELIST hImageList, int ExtraStyle)
 {
     HWND ReturnValue = 0;
 
     ControlBound(hParent, BLeft, BTop, BWidth, BHeight);
     ReturnValue = CreateWindowEx(0, "ComboBoxEx32", "", WS_TABSTOP | WS_VSCROLL | WS_VISIBLE | WS_CHILD | ExtraStyle, BLeft, BTop, BWidth, BHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ControlHookWin(ReturnValue, WindowProc);
     ControlSetSerif8(ReturnValue);
     ControlSetText(ReturnValue, BText);
@@ -3877,9 +3972,9 @@ HWND CALLBACK CreateExComboBox(long BLeft, long BTop, long BWidth, long BHeight,
 
 // -----------------------------------------------------------------------
 // Set the imagelist of an extended combobox
-long CALLBACK WAExCBSetImageList(HWND hExCB, HIMAGELIST hImageList)
+int CALLBACK WAExCBSetImageList(HWND hExCB, HIMAGELIST hImageList)
 {
-    return(SendMessage(hExCB, CBEM_SETIMAGELIST, 0, (long) hImageList));
+    return(SendMessage(hExCB, CBEM_SETIMAGELIST, (WPARAM) 0, (LPARAM) hImageList));
 }
 
 // -----------------------------------------------------------------------
@@ -3888,15 +3983,16 @@ long CALLBACK WAExCBSetImageList(HWND hExCB, HIMAGELIST hImageList)
 
 // -----------------------------------------------------------------------
 // Create a combobox control
-HWND CALLBACK CreateComboBox(long BLeft, long BTop, long BWidth, long BHeight, HWND hParent, CStr BText,
-                               long CtrlID, WNDPROC WindowProc, long ExtraStyle)
+HWND CALLBACK CreateComboBox(int BLeft, int BTop, int BWidth, int BHeight, HWND hParent, CStr BText,
+                               int CtrlID, WNDPROC WindowProc, int ExtraStyle)
 {
     HWND ReturnValue = 0;
-    long Test = 0;
+    int Test = 0;
 
     ControlBound(hParent, BLeft, BTop, BWidth, BHeight);
     ReturnValue = CreateWindowEx(0, "COMBOBOX", "", WS_TABSTOP | WS_VSCROLL | WS_VISIBLE | WS_CHILD | CBS_NOINTEGRALHEIGHT | CBS_AUTOHSCROLL | ExtraStyle, BLeft, BTop, BWidth, BHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     ControlHookWin(ReturnValue, WindowProc);
     ControlSetSerif8(ReturnValue);
     ControlSetText(ReturnValue, BText);
@@ -3911,63 +4007,63 @@ HWND CALLBACK CreateComboBox(long BLeft, long BTop, long BWidth, long BHeight, H
 
 // -----------------------------------------------------------------------
 // Add an item to a combobox control
-long CALLBACK ComboBoxAddItem(HWND hCB, CStr CBItemText, long CBItemIndex)
+int CALLBACK ComboBoxAddItem(HWND hCB, CStr CBItemText, int CBItemIndex)
 {
-    return(SendMessage(hCB, CB_INSERTSTRING, CBItemIndex, (long) CBItemText.Get_String()));
+    return(SendMessage(hCB, CB_INSERTSTRING, CBItemIndex, (LPARAM) CBItemText.Get_String()));
 }
 
 // -----------------------------------------------------------------------
 // Delete an item from a combobox control
-long CALLBACK ComboBoxDeleteItem(HWND hCB, long CBItemIndex)
+int CALLBACK ComboBoxDeleteItem(HWND hCB, int CBItemIndex)
 {
-    return(SendMessage(hCB, CB_DELETESTRING, CBItemIndex, (long) 0));
+    return(SendMessage(hCB, CB_DELETESTRING, CBItemIndex, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Add an item to a combobox control
-long CALLBACK ComboBoxReset(HWND hCB)
+int CALLBACK ComboBoxReset(HWND hCB)
 {
-    return(SendMessage(hCB, CB_RESETCONTENT, 0, (long) 0));
+    return(SendMessage(hCB, CB_RESETCONTENT, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set the chars maximum in a combobox control
-long CALLBACK ComboBoxSetMaxLen(HWND hCB, long TBMaxLen)
+int CALLBACK ComboBoxSetMaxLen(HWND hCB, int TBMaxLen)
 {
-    return(SendMessage(hCB, CB_LIMITTEXT, TBMaxLen, (long) 0));
+    return(SendMessage(hCB, CB_LIMITTEXT, TBMaxLen, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the number of items of a combobox control
-long CALLBACK ComboBoxCount(HWND hCB)
+int CALLBACK ComboBoxCount(HWND hCB)
 {
-    return(SendMessage(hCB, CB_GETCOUNT, 0, (long) 0));
+    return(SendMessage(hCB, CB_GETCOUNT, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the current selected index of a combobox control
-long CALLBACK ComboBoxGetIndex(HWND hCB)
+int CALLBACK ComboBoxGetIndex(HWND hCB)
 {
-    return(SendMessage(hCB, CB_GETCURSEL, 0, (long) 0));
+    return(SendMessage(hCB, CB_GETCURSEL, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set the current selected index of a combobox control
-long CALLBACK ComboBoxSetIndex(HWND hCB, long CBIndex)
+int CALLBACK ComboBoxSetIndex(HWND hCB, int CBIndex)
 {
-    return(SendMessage(hCB, CB_SETCURSEL, CBIndex, (long) 0));
+    return(SendMessage(hCB, CB_SETCURSEL, CBIndex, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve an item from a combobox control
-CStr CALLBACK ComboBoxGetItem(HWND hCB, long CBIndex)
+CStr CALLBACK ComboBoxGetItem(HWND hCB, int CBIndex)
 {
     CStr ReturnValue;
     
     if(CBIndex != -1)
     {
-        ReturnValue = &ReturnValue.String(SendMessage(hCB, CB_GETLBTEXTLEN, CBIndex, (long) 0), 1);
-        SendMessage(hCB, CB_GETLBTEXT, CBIndex, (long) ReturnValue.Get_String());
+        ReturnValue = &ReturnValue.String(SendMessage(hCB, CB_GETLBTEXTLEN, CBIndex, (LPARAM) 0), 1);
+        SendMessage(hCB, CB_GETLBTEXT, CBIndex, (LPARAM) ReturnValue.Get_String());
     }
     return(ReturnValue);
 }
@@ -3977,26 +4073,26 @@ CStr CALLBACK ComboBoxGetItem(HWND hCB, long CBIndex)
 CStr CALLBACK ComboBoxGetCurrentItem(HWND hCB)
 {
     CStr ReturnValue;
-    long CBIdx = 0;
+    int CBIdx = 0;
     
     CBIdx = ComboBoxGetIndex(hCB);
-    ReturnValue = &ReturnValue.String(SendMessage(hCB, CB_GETLBTEXTLEN, CBIdx, (long) 0), 1);
-    SendMessage(hCB, CB_GETLBTEXT, CBIdx, (long) ReturnValue.Get_String());
+    ReturnValue = &ReturnValue.String(SendMessage(hCB, CB_GETLBTEXTLEN, CBIdx, (LPARAM) 0), 1);
+    SendMessage(hCB, CB_GETLBTEXT, CBIdx, (LPARAM) ReturnValue.Get_String());
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Check if an item exists in a combobox control
-long CALLBACK ComboBoxItemExist(HWND hCB, CStr CBItem)
+int CALLBACK ComboBoxItemExist(HWND hCB, CStr CBItem)
 {
-    return(SendMessage(hCB, CB_FINDSTRINGEXACT, -1, (long) CBItem.Get_String()));
+    return(SendMessage(hCB, CB_FINDSTRINGEXACT, (WPARAM) -1, (LPARAM) CBItem.Get_String()));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the associated 32 bits value from an item of a combobox
-long CALLBACK ComboBoxGetItemData(HWND hLB, long CBIndex)
+int CALLBACK ComboBoxGetItemData(HWND hLB, int CBIndex)
 {
-    return(SendMessage(hLB, CB_GETITEMDATA, CBIndex, (long) 0));
+    return(SendMessage(hLB, CB_GETITEMDATA, CBIndex, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
@@ -4005,7 +4101,7 @@ void ComboBoxSaveInIniFile(HWND hCombo, CStr EntryToAdd, CStr IniKey, CStr IniFi
 {
     int i = 0;
     int j = 0;
-    long SearchArg = 0;
+    int SearchArg = 0;
 
     if(EntryToAdd.Len() != 0)
     {
@@ -4048,8 +4144,8 @@ void ComboBoxFillFromIniFile(HWND hCombo, CStr IniKey, CStr IniFile)
 
 // -----------------------------------------------------------------------
 // Create a listbox control
-HWND CALLBACK CreateListBox(long BLeft, long BTop, long BWidth, long BHeight, HWND hParent,
-                            long CtrlID, WNDPROC WindowProc, long DragOn, long ExtraStyle, long ExtraExStyle)
+HWND CALLBACK CreateListBox(int BLeft, int BTop, int BWidth, int BHeight, HWND hParent,
+                            int CtrlID, WNDPROC WindowProc, int DragOn, int ExtraStyle, int ExtraExStyle)
 {
     HWND ReturnValue = 0;
     
@@ -4063,6 +4159,7 @@ HWND CALLBACK CreateListBox(long BLeft, long BTop, long BWidth, long BHeight, HW
     }
     ReturnValue = CreateWindowEx(ExtraExStyle, "LISTBOX", "", WS_TABSTOP | WS_VSCROLL | WS_VISIBLE | WS_CHILD | LBS_NOINTEGRALHEIGHT | LBS_NOTIFY | LBS_HASSTRINGS | ExtraStyle, BLeft, BTop, BWidth, BHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == 0) return(0);
+	SetWindowMode(ReturnValue);
     if(DragOn != 0) MakeDragList(ReturnValue);
     ControlHookWin(ReturnValue, WindowProc);
     ControlSetSerif8(ReturnValue);
@@ -4072,23 +4169,23 @@ HWND CALLBACK CreateListBox(long BLeft, long BTop, long BWidth, long BHeight, HW
 
 // -----------------------------------------------------------------------
 // Add an item to a listbox control
-long CALLBACK ListBoxAddItem(HWND hLB, CStr LBItemText, long LBItemIndex)
+int CALLBACK ListBoxAddItem(HWND hLB, CStr LBItemText, int LBItemIndex)
 {
-    return(SendMessage(hLB, LB_INSERTSTRING, LBItemIndex, (long) LBItemText.Get_String()));
+    return(SendMessage(hLB, LB_INSERTSTRING, LBItemIndex, (LPARAM) LBItemText.Get_String()));
 }
 
 // -----------------------------------------------------------------------
 // Clear the entries of a listbox control
-long CALLBACK ListBoxReset(HWND hLB)
+int CALLBACK ListBoxReset(HWND hLB)
 {
-    return(SendMessage(hLB, LB_RESETCONTENT, 0, (long) 0));
+    return(SendMessage(hLB, LB_RESETCONTENT, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set the horizontal internal width of a listbox control
-long CALLBACK ListBoxSetHorzScrollWidth(HWND hLB, long LBWidth)
+int CALLBACK ListBoxSetHorzScrollWidth(HWND hLB, int LBWidth)
 {
-    long HSize = LBWidth;
+    int HSize = LBWidth;
     if(HSize < ControlClientWidth(hLB)) HSize = 0;
     if(HSize == 0)
     {
@@ -4102,70 +4199,70 @@ long CALLBACK ListBoxSetHorzScrollWidth(HWND hLB, long LBWidth)
             HSize += GetSystemMetrics(SM_CXVSCROLL);
         }
     }
-    return(SendMessage(hLB, LB_SETHORIZONTALEXTENT, HSize, (long) 0));
+    return(SendMessage(hLB, LB_SETHORIZONTALEXTENT, HSize, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set the width of a listbox control column
-long CALLBACK ListBoxSetColumnsWidth(HWND hLB, long LBWidth)
+int CALLBACK ListBoxSetColumnsWidth(HWND hLB, int LBWidth)
 {
-    return(SendMessage(hLB, LB_SETCOLUMNWIDTH, LBWidth, (long) 0));
+    return(SendMessage(hLB, LB_SETCOLUMNWIDTH, LBWidth, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve number of items in a listbox control
-long CALLBACK ListBoxCount(HWND hLB)
+int CALLBACK ListBoxCount(HWND hLB)
 {
-    return(SendMessage(hLB, LB_GETCOUNT, 0, (long) 0));
+    return(SendMessage(hLB, LB_GETCOUNT, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the top index of a listbox
-long CALLBACK ListBoxGetTopIndex(HWND hLB)
+int CALLBACK ListBoxGetTopIndex(HWND hLB)
 {
-    return(SendMessage(hLB, LB_GETTOPINDEX, 0, (long) 0));
+    return(SendMessage(hLB, LB_GETTOPINDEX, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set the top index of a listbox
-long CALLBACK ListBoxSetTopIndex(HWND hLB, long LBIndex)
+int CALLBACK ListBoxSetTopIndex(HWND hLB, int LBIndex)
 {
-    return(SendMessage(hLB, LB_SETTOPINDEX, LBIndex, (long) 0));
+    return(SendMessage(hLB, LB_SETTOPINDEX, LBIndex, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Associate a 32 bits value to an item of a listbox
-long CALLBACK ListBoxSetItemData(HWND hLB, long LBIndex, long LBDat)
+int CALLBACK ListBoxSetItemData(HWND hLB, int LBIndex, int LBDat)
 {
     return(SendMessage(hLB, LB_SETITEMDATA, LBIndex, LBDat));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the associated 32 bits value from an item of a listbox
-long CALLBACK ListBoxGetItemData(HWND hLB, long LBIndex)
+int CALLBACK ListBoxGetItemData(HWND hLB, int LBIndex)
 {
-    return(SendMessage(hLB, LB_GETITEMDATA, LBIndex, (long) 0));
+    return(SendMessage(hLB, LB_GETITEMDATA, LBIndex, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Check if an item is selected of a listbox
-long CALLBACK ListBoxIsItemSelected(HWND hLB, long LBIndex)
+int CALLBACK ListBoxIsItemSelected(HWND hLB, int LBIndex)
 {
-    return(SendMessage(hLB, LB_GETSEL, LBIndex, (long) 0));
+    return(SendMessage(hLB, LB_GETSEL, LBIndex, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the current selected index of a listbox
-long CALLBACK ListBoxGetSelItemIndex(HWND hLB)
+int CALLBACK ListBoxGetSelItemIndex(HWND hLB)
 {
-    return(SendMessage(hLB, LB_GETCURSEL, 0, (long) 0));
+    return(SendMessage(hLB, LB_GETCURSEL, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set the current selected index of a listbox
-long CALLBACK ListBoxSetIndex(HWND hLB, long LBIndex)
+int CALLBACK ListBoxSetIndex(HWND hLB, int LBIndex)
 {
-    return(SendMessage(hLB, LB_SETCURSEL, LBIndex, (long) 0));
+    return(SendMessage(hLB, LB_SETCURSEL, LBIndex, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
@@ -4177,56 +4274,56 @@ CStr CALLBACK ListBoxGetCurrentItem(HWND hLB)
 
 // -----------------------------------------------------------------------
 // Retrieve an item from a listbox
-CStr CALLBACK ListBoxGetItem(HWND hLB, long LBIndex)
+CStr CALLBACK ListBoxGetItem(HWND hLB, int LBIndex)
 {
     CStr ReturnValue;
-    long ItemLen = 0;
+    int ItemLen = 0;
 
-    ItemLen = SendMessage(hLB, LB_GETTEXTLEN, LBIndex, (long) 0);
+    ItemLen = SendMessage(hLB, LB_GETTEXTLEN, LBIndex, (LPARAM) 0);
     if(ItemLen != LB_ERR)
     {
         ReturnValue = &ReturnValue.String(ItemLen, 1);
-        SendMessage(hLB, LB_GETTEXT, LBIndex, (long) ReturnValue.Get_String());
+        SendMessage(hLB, LB_GETTEXT, LBIndex, (LPARAM) ReturnValue.Get_String());
     }
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Delete an item from a listbox
-long CALLBACK ListBoxDeleteItem(HWND hLB, long LBIndex)
+int CALLBACK ListBoxDeleteItem(HWND hLB, int LBIndex)
 {
-    return(SendMessage(hLB, LB_DELETESTRING, LBIndex, (long) 0));
+    return(SendMessage(hLB, LB_DELETESTRING, LBIndex, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Replace an item from a listbox
-long CALLBACK ListBoxReplaceItem(HWND hLB, long LBIndex, CStr LBNewItemText)
+int CALLBACK ListBoxReplaceItem(HWND hLB, int LBIndex, CStr LBNewItemText)
 {
-    SendMessage(hLB, LB_DELETESTRING, LBIndex, (long) 0);
-    return(SendMessage(hLB, LB_INSERTSTRING, LBIndex, (long) LBNewItemText.Get_String()));
+    SendMessage(hLB, LB_DELETESTRING, LBIndex, (LPARAM) 0);
+    return(SendMessage(hLB, LB_INSERTSTRING, LBIndex, (LPARAM) LBNewItemText.Get_String()));
 }
 
 // -----------------------------------------------------------------------
 // Replace current item from a listbox
-long CALLBACK ListBoxReplaceSelItem(HWND hLB, CStr LBNewItemText)
+int CALLBACK ListBoxReplaceSelItem(HWND hLB, CStr LBNewItemText)
 {
-    long LbCurIdx = 0;
+    int LbCurIdx = 0;
 
     LbCurIdx = ListBoxGetSelItemIndex(hLB);
-    SendMessage(hLB, LB_DELETESTRING, LbCurIdx, (long) 0);
-    return(SendMessage(hLB, LB_INSERTSTRING, LbCurIdx, (long) LBNewItemText.Get_String()));
+    SendMessage(hLB, LB_DELETESTRING, LbCurIdx, (LPARAM) 0);
+    return(SendMessage(hLB, LB_INSERTSTRING, LbCurIdx, (LPARAM) LBNewItemText.Get_String()));
 }
 
 // -----------------------------------------------------------------------
 // Process drag listbox message
-void CALLBACK ListBoxProcessDrag(HWND hLB, long Message, long lParam, long DragCursor)
+void CALLBACK ListBoxProcessDrag(HWND hLB, int Message, int lParam, int DragCursor)
 {
     DRAGLISTINFO DragMsg;
-    long NewIdx = 0;
+    int NewIdx = 0;
     CStr OldListEntry;
-    long NbrCopy = 0;
-    long i = 0;
-    long j = 0;
+    int NbrCopy = 0;
+    int i = 0;
+    int j = 0;
     
     if(Message != WADragListMsg) return;
     // Local copy of the message datas
@@ -4276,7 +4373,7 @@ void CALLBACK ListBoxProcessDrag(HWND hLB, long Message, long lParam, long DragC
                     else
                     {
                         // Entry down
-                        NbrCopy = -(long) NbrCopy;
+                        NbrCopy = -(int) NbrCopy;
                         i = FirstDraggingIndex;
                         j = 0;
                         while(j != NbrCopy)
@@ -4298,11 +4395,11 @@ void CALLBACK ListBoxProcessDrag(HWND hLB, long Message, long lParam, long DragC
 
 // -----------------------------------------------------------------------
 // Push an item down in a listbox
-long CALLBACK ListBoxSelItemDown(HWND hLB)
+int CALLBACK ListBoxSelItemDown(HWND hLB)
 {
     CStr OldItem;
-    long CurrentIdx = 0;
-    long ReturnValue = 0;
+    int CurrentIdx = 0;
+    int ReturnValue = 0;
 
     if(ListBoxGetSelItemIndex(hLB) != -1)
     {
@@ -4320,11 +4417,11 @@ long CALLBACK ListBoxSelItemDown(HWND hLB)
 
 // -----------------------------------------------------------------------
 // Push an item up in a listbox
-long CALLBACK ListBoxSelItemUp(HWND hLB)
+int CALLBACK ListBoxSelItemUp(HWND hLB)
 {
     CStr OldItem;
-    long CurrentIdx = 0;
-    long ReturnValue = 0;
+    int CurrentIdx = 0;
+    int ReturnValue = 0;
 
     if(ListBoxGetSelItemIndex(hLB) > 0)
     {
@@ -4342,11 +4439,11 @@ long CALLBACK ListBoxSelItemUp(HWND hLB)
 
 // -----------------------------------------------------------------------
 // Remove an item in a listbox
-long CALLBACK ListBoxSelItemRemove(HWND hLB)
+int CALLBACK ListBoxSelItemRemove(HWND hLB)
 {
-    long CurrentIdx = 0;
-    long NewLBCount = 0;
-    long ReturnValue = 0;
+    int CurrentIdx = 0;
+    int NewLBCount = 0;
+    int ReturnValue = 0;
 
     if(ListBoxGetSelItemIndex(hLB) != -1)
     {
@@ -4367,14 +4464,14 @@ long CALLBACK ListBoxSelItemRemove(HWND hLB)
 
 // -----------------------------------------------------------------------
 // Check if an item exists
-long CALLBACK ListBoxItemExist(HWND hListBox, CStr CBItem)
+int CALLBACK ListBoxItemExist(HWND hListBox, CStr CBItem)
 {
-    return(SendMessage(hListBox, LB_FINDSTRINGEXACT, -1, (long) CBItem.Get_String()));
+    return(SendMessage(hListBox, LB_FINDSTRINGEXACT, (WPARAM) -1, (LPARAM) CBItem.Get_String()));
 }
 
 // -----------------------------------------------------------------------
 // Return the index of the item under the cursor
-long CALLBACK ListBoxItemUnderCursor(HWND hListBox)
+int CALLBACK ListBoxItemUnderCursor(HWND hListBox)
 {
     POINT ItemPoint;
 
@@ -4389,21 +4486,22 @@ long CALLBACK ListBoxItemUnderCursor(HWND hListBox)
 
 // -----------------------------------------------------------------------
 // Create a Scrollbar control
-HWND CALLBACK CreateScrollBar(long BLeft, long BTop, long BWidth, long BHeight, HWND hParent,
-                                long CtrlID, WNDPROC WindowProc, long ExtraStyle)
+HWND CALLBACK CreateScrollBar(int BLeft, int BTop, int BWidth, int BHeight, HWND hParent,
+                                int CtrlID, WNDPROC WindowProc, int ExtraStyle)
 {
     HWND ReturnValue = 0;
 
     ControlBound(hParent, BLeft, BTop, BWidth, BHeight);
     ReturnValue = CreateWindowEx(0, "SCROLLBAR", "", WS_TABSTOP | WS_VISIBLE | WS_CHILD | ExtraStyle, BLeft, BTop, BWidth, BHeight, hParent, (HMENU) CtrlID, WALocalhInst, NULL);
     if(ReturnValue == NULL) return(0);
+	SetWindowMode(ReturnValue);
     ControlHookWin(ReturnValue, WindowProc);
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the maximum value of a scrollbar
-long CALLBACK ScrollBarGetMinRange(HWND hWnd, long ScrollBarType)
+int CALLBACK ScrollBarGetMinRange(HWND hWnd, int ScrollBarType)
 {
     SCROLLINFO ScrollInf;
 
@@ -4415,7 +4513,7 @@ long CALLBACK ScrollBarGetMinRange(HWND hWnd, long ScrollBarType)
 
 // -----------------------------------------------------------------------
 // Retrieve the maximum value of a scrollbar
-long CALLBACK ScrollBarGetMaxRange(HWND hWnd, long ScrollBarType) {
+int CALLBACK ScrollBarGetMaxRange(HWND hWnd, int ScrollBarType) {
     SCROLLINFO ScrollInf;
 
     ScrollInf.cbSize = sizeof(ScrollInf);
@@ -4426,7 +4524,7 @@ long CALLBACK ScrollBarGetMaxRange(HWND hWnd, long ScrollBarType) {
 
 // -----------------------------------------------------------------------
 // Retrieve the value of page scrolling in a scrollbar
-long CALLBACK ScrollBarGetPageRange(HWND hWnd, long ScrollBarType)
+int CALLBACK ScrollBarGetPageRange(HWND hWnd, int ScrollBarType)
 {
     SCROLLINFO ScrollInf;
 
@@ -4438,7 +4536,7 @@ long CALLBACK ScrollBarGetPageRange(HWND hWnd, long ScrollBarType)
 
 // -----------------------------------------------------------------------
 // Set the value of page scrolling in a scrollbar
-long CALLBACK ScrollBarSetPageRange(HWND hWnd, long ScrollBarType, long PageValue)
+int CALLBACK ScrollBarSetPageRange(HWND hWnd, int ScrollBarType, int PageValue)
 {
     SCROLLINFO ScrollInf;
 
@@ -4450,7 +4548,7 @@ long CALLBACK ScrollBarSetPageRange(HWND hWnd, long ScrollBarType, long PageValu
 
 // -----------------------------------------------------------------------
 // Set the minimun and maximum values of a scrollbar
-long CALLBACK ScrollBarSetMinMaxRange(HWND hWnd, long ScrollBarType, long nMin, long nMax)
+int CALLBACK ScrollBarSetMinMaxRange(HWND hWnd, int ScrollBarType, int nMin, int nMax)
 {
     if(nMax == nMin) nMax = nMin + 1;
     return(SetScrollRange(hWnd, ScrollBarType, nMin, nMax, 1));
@@ -4458,10 +4556,10 @@ long CALLBACK ScrollBarSetMinMaxRange(HWND hWnd, long ScrollBarType, long nMin, 
 
 // -----------------------------------------------------------------------
 // Show or hide scrollbars
-void CALLBACK ScrollBarShowHide(HWND hWnd, long ObjWidth, long ObjHeight, long Useclient)
+void CALLBACK ScrollBarShowHide(HWND hWnd, int ObjWidth, int ObjHeight, int Useclient)
 {
-    long XLarg = 0;
-    long YLong = 0;
+    int XLarg = 0;
+    int YLong = 0;
     RECT ScrollRect;
     SCROLLINFO ScrollInf;
 
@@ -4515,15 +4613,15 @@ HWND CALLBACK CreateDockingBox(CStr Title, WNDPROC WindowProc, HWND hRoot, char 
     ReturnValue = CreateContainer(0, 0, 1, 1, 1, hRoot, Title, &DefaultDockingProc);
     if(ReturnValue == NULL) return(NULL);
     // Set it in allocated extra bytes (defined in the class)
-    SetWindowLong(ReturnValue, 0, (long) WindowProc);
+    SetWindowLong(ReturnValue, 0, (int) WindowProc);
     // Another extra
-    SetWindowLong(ReturnValue, 4, (long) IniFile);
+    SetWindowLong(ReturnValue, 4, (int) IniFile);
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Return the current docking state of a docking box
-long CALLBACK DockingBoxGetState(HWND hDock)
+int CALLBACK DockingBoxGetState(HWND hDock)
 {
     return(cDock->GetWindowState(hDock));
 }
@@ -4567,27 +4665,27 @@ void CALLBACK DockingBoxShow(HWND hDock, int MaxXSize, int MaxYSize,
 
 // -----------------------------------------------------------------------
 // Read the latest visible state of a docking window
-long CALLBACK DockingBoxWasVisible(CStr DockName, CStr IniFile)
+int CALLBACK DockingBoxWasVisible(CStr DockName, CStr IniFile)
 {
     CStr InitValue;
 
     InitValue = &IniReadKey("Layout", "Dock" + DockName + (CStr) "Visible", IniFile);
     if(InitValue.Len() == 0) return(FALSE);
-    else return(InitValue.Get_Long());
+    else return(InitValue.Get_Int());
 }
 
 // -----------------------------------------------------------------------
 // Repaint a docking box and all it's childs
+BOOL CALLBACK EnumDockChilds(HWND hWnd, LPARAM lParam)
+{
+    ControlRefreshLocal(hWnd);
+    return(TRUE);
+}
+
 void CALLBACK DockingBoxRepaint(HWND hWnd)
 {
     ControlRefreshLocal(hWnd);
     EnumChildWindows(hWnd, &EnumDockChilds, 0);
-}
-                    
-int CALLBACK EnumDockChilds(HWND hWnd, long lParam)
-{
-    ControlRefreshLocal(hWnd);
-    return(TRUE);
 }
 
 // -----------------------------------------------------------------------
@@ -4602,7 +4700,7 @@ void CALLBACK DockingBoxReadState(CStr DockName, int &State, RECT &Rect, int &Si
 
     InitValue = &IniReadKey("Layout", "Dock" + DockName + (CStr) "State", IniFile);
     if(InitValue.Len() == 0) State = DefaultState;
-    else State = InitValue.Get_Long();
+    else State = InitValue.Get_Int();
 
     InitValue = &IniReadKey("Layout", "Dock" + DockName + (CStr) "Left", IniFile);
     if(InitValue.Len() == 0)
@@ -4612,7 +4710,7 @@ void CALLBACK DockingBoxReadState(CStr DockName, int &State, RECT &Rect, int &Si
     }
     else
     {
-        Rect.left = InitValue.Get_Long();
+        Rect.left = InitValue.Get_Int();
     }
     if(Rect.left < 0) Rect.left = 0;
 
@@ -4624,7 +4722,7 @@ void CALLBACK DockingBoxReadState(CStr DockName, int &State, RECT &Rect, int &Si
     }
     else
     {
-        Rect.top = InitValue.Get_Long();
+        Rect.top = InitValue.Get_Int();
     }
     if(Rect.top < 0) Rect.top = 0;
 
@@ -4637,7 +4735,7 @@ void CALLBACK DockingBoxReadState(CStr DockName, int &State, RECT &Rect, int &Si
     }
     else
     {
-        Rect.right = Rect.left + InitValue.Get_Long();
+        Rect.right = Rect.left + InitValue.Get_Int();
     }
     if(Rect.right < 0) Rect.right = 0;
 
@@ -4650,7 +4748,7 @@ void CALLBACK DockingBoxReadState(CStr DockName, int &State, RECT &Rect, int &Si
     }
     else
     {
-        Rect.bottom = Rect.top + InitValue.Get_Long();
+        Rect.bottom = Rect.top + InitValue.Get_Int();
     }
     if(Rect.bottom < 0) Rect.bottom = 0;
 
@@ -4714,11 +4812,11 @@ LRESULT CALLBACK DefaultDockingProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM 
             {
                 if(IsBadCodePtr((FARPROC) UserHook) == 0) CallWindowProc(UserHook, hWnd, uMsg, wParam, lParam);
             }
-            DockingBoxSaveState(hWnd, &ControlGetText(hWnd), SendMessage(hWnd, DOCKINGBOX_MSG_QUERY_STATE, 0, 0), (char *) GetWindowLong(hWnd, 4));
+            DockingBoxSaveState(hWnd, &ControlGetText(hWnd), SendMessage(hWnd, DOCKINGBOX_MSG_QUERY_STATE, (WPARAM) 0, (LPARAM) 0), (char *) GetWindowLong(hWnd, 4));
             return(CallWindowProc((WNDPROC) GetWindowLong(hWnd, GWL_USERDATA), hWnd, uMsg, wParam, lParam));
         case WM_DESTROY:
             // Note: send a message DOCKINGBOX_MSG_QUERY_STATE to ourself
-            DockingBoxSaveState(hWnd, &ControlGetText(hWnd), SendMessage(hWnd, DOCKINGBOX_MSG_QUERY_STATE, 0, 0), (char *) GetWindowLong(hWnd, 4));
+            DockingBoxSaveState(hWnd, &ControlGetText(hWnd), SendMessage(hWnd, DOCKINGBOX_MSG_QUERY_STATE, (WPARAM) 0, (LPARAM) 0), (char *) GetWindowLong(hWnd, 4));
             return(CallWindowProc((WNDPROC) GetWindowLong(hWnd, GWL_USERDATA), hWnd, uMsg, wParam, lParam));
     }
     UserHook = (WNDPROC) GetWindowLong(hWnd, 0);
@@ -4736,10 +4834,10 @@ LRESULT CALLBACK DefaultDockingProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM 
 
 // -----------------------------------------------------------------------
 // Retrieve menu text
-CStr CALLBACK MenuGetString(HMENU hMenu, long ItemID)
+CStr CALLBACK MenuGetString(HMENU hMenu, int ItemID)
 {
     CStr ReturnValue;
-    long MenuTxtLen = 0;
+    int MenuTxtLen = 0;
 
     MenuTxtLen = GetMenuString(hMenu, ItemID, "", 0, MF_BYCOMMAND);
     if(MenuTxtLen != 0) MenuTxtLen++;
@@ -4750,7 +4848,7 @@ CStr CALLBACK MenuGetString(HMENU hMenu, long ItemID)
 
 // -----------------------------------------------------------------------
 // Enable/Disable a menu or menu item
-long CALLBACK MenuEnable(HMENU hMenu, long ItemPosition, long Enable)
+int CALLBACK MenuEnable(HMENU hMenu, int ItemPosition, int Enable)
 {
     if(Enable == 0) return(EnableMenuItem(hMenu, ItemPosition, MF_BYPOSITION | MF_DISABLED | MF_GRAYED));
     else return(EnableMenuItem(hMenu, ItemPosition, MF_BYPOSITION | MF_ENABLED));
@@ -4758,7 +4856,7 @@ long CALLBACK MenuEnable(HMENU hMenu, long ItemPosition, long Enable)
 
 // -----------------------------------------------------------------------
 // Set a menu item to bold (default)
-long CALLBACK MenuSetDefaultItem(HMENU hMenu, long ItemPosition)
+int CALLBACK MenuSetDefaultItem(HMENU hMenu, int ItemPosition)
 {
     MENUITEMINFO InfosToChange;
 
@@ -4771,7 +4869,7 @@ long CALLBACK MenuSetDefaultItem(HMENU hMenu, long ItemPosition)
 
 // -----------------------------------------------------------------------
 // Set a menu item state
-long CALLBACK MenuSetItemState(HMENU hMenu, long ItemState, long ItemID)
+int CALLBACK MenuSetItemState(HMENU hMenu, int ItemState, int ItemID)
 {
     MENUITEMINFO InfosToChange;
 
@@ -4784,7 +4882,7 @@ long CALLBACK MenuSetItemState(HMENU hMenu, long ItemState, long ItemID)
 
 // -----------------------------------------------------------------------
 // Set a menu item type
-long CALLBACK MenuSetItemType(HMENU hMenu, long ItemType, long ItemID)
+int CALLBACK MenuSetItemType(HMENU hMenu, int ItemType, int ItemID)
 {
     MENUITEMINFO InfosToChange;
 
@@ -4797,7 +4895,7 @@ long CALLBACK MenuSetItemType(HMENU hMenu, long ItemType, long ItemID)
 
 // -----------------------------------------------------------------------
 // Set a menu item text
-long CALLBACK MenuSetItemText(HMENU hMenu, CStr ItemText, long ItemID)
+int CALLBACK MenuSetItemText(HMENU hMenu, CStr ItemText, int ItemID)
 {
     MENUITEMINFO InfosToChange;
 
@@ -4811,14 +4909,14 @@ long CALLBACK MenuSetItemText(HMENU hMenu, CStr ItemText, long ItemID)
 
 // -----------------------------------------------------------------------
 // Add a separator entry into a menu bar
-long CALLBACK MenuAddSeparator(HMENU hMenu)
+int CALLBACK MenuAddSeparator(HMENU hMenu)
 {
     return(AppendMenu(hMenu, MF_SEPARATOR, -1, "-"));
 }
 
 // -----------------------------------------------------------------------
 // Add a string entry into a menu bar
-long CALLBACK MenuAddString(HMENU hMenu, CStr ItemText, long ItemID, long Enabled)
+int CALLBACK MenuAddString(HMENU hMenu, CStr ItemText, int ItemID, int Enabled)
 {
     return(AppendMenu(hMenu, MF_STRING | (Enabled ? 0 : MF_GRAYED), ItemID, ItemText.Get_String()));
 }
@@ -4829,14 +4927,14 @@ long CALLBACK MenuAddString(HMENU hMenu, CStr ItemText, long ItemID, long Enable
 
 // -----------------------------------------------------------------------
 // Get screen width
-long CALLBACK ScreenWidth(void)
+int CALLBACK ScreenWidth(void)
 {
     return(GetSystemMetrics(SM_CXSCREEN));
 }
 
 // -----------------------------------------------------------------------
 // Get screen height
-long CALLBACK ScreenHeight(void)
+int CALLBACK ScreenHeight(void)
 {
     return(GetSystemMetrics(SM_CYSCREEN));
 }
@@ -4894,16 +4992,16 @@ HCURSOR CALLBACK CursorSetNormal(void)
 
 // -----------------------------------------------------------------------
 // Set mouse pointer off
-long CALLBACK CursorDisable(void)
+int CALLBACK CursorDisable(void)
 {
-    return((long) SetCursor(0));
+    return((int) SetCursor(0));
 }
 
 // -----------------------------------------------------------------------
 // Set mouse pointer on
-long CALLBACK CursorEnable(long OldCursorState)
+int CALLBACK CursorEnable(int OldCursorState)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     ReturnValue = OldCursorState;
     if(OldCursorState != 0)
@@ -4923,7 +5021,7 @@ long CALLBACK CursorEnable(long OldCursorState)
 CStr CALLBACK IniReadKey(CStr Section, CStr Key, CStr File)
 {
     CStr RetSec;
-    long CheckNull = 0;
+    int CheckNull = 0;
 
     RetSec = &RetSec.Space(4096);
     GetPrivateProfileString(Section.Get_String(), Key.Get_String(), "", RetSec.Get_String(), 4096, File.Get_String());
@@ -4934,7 +5032,7 @@ CStr CALLBACK IniReadKey(CStr Section, CStr Key, CStr File)
 
 // -----------------------------------------------------------------------
 // Read a boolean .ini value
-long CALLBACK IniReadBoolKey(CStr Section, CStr Key, CStr File)
+int CALLBACK IniReadBoolKey(CStr Section, CStr Key, CStr File)
 {
     CStr BufString;
 
@@ -4947,14 +5045,14 @@ long CALLBACK IniReadBoolKey(CStr Section, CStr Key, CStr File)
 
 // -----------------------------------------------------------------------
 // Write .ini section
-long CALLBACK IniWriteSection(CStr Section, CStr Key, CStr File)
+int CALLBACK IniWriteSection(CStr Section, CStr Key, CStr File)
 {
     return(WritePrivateProfileSection(Section.Get_String(), Key.Get_String(), File.Get_String()));
 }
 
 // -----------------------------------------------------------------------
 // Delete .ini value
-long CALLBACK IniDeleteKey(CStr Section, CStr Key, CStr File)
+int CALLBACK IniDeleteKey(CStr Section, CStr Key, CStr File)
 {
     if(Key.Len() == 0) return(WritePrivateProfileStruct(Section.Get_String(), (char *) 0, 0, 0, File.Get_String()));
     else return(WritePrivateProfileStruct(Section.Get_String(), Key.Get_String(), 0, 0, File.Get_String()));
@@ -4962,7 +5060,7 @@ long CALLBACK IniDeleteKey(CStr Section, CStr Key, CStr File)
 
 // -----------------------------------------------------------------------
 // Write .ini value
-long CALLBACK IniWriteKey(CStr Section, CStr Key, CStr Value, CStr File)
+int CALLBACK IniWriteKey(CStr Section, CStr Key, CStr Value, CStr File)
 {
     return(WritePrivateProfileString(Section.Get_String(), Key.Get_String(), Value.Get_String(), File.Get_String()));
 }
@@ -4973,7 +5071,7 @@ long CALLBACK IniWriteKey(CStr Section, CStr Key, CStr Value, CStr File)
 
 // -----------------------------------------------------------------------
 // Return a random generated number
-long CALLBACK MathGenerateRandomNumber(long MaxNumber)
+int CALLBACK MathGenerateRandomNumber(int MaxNumber)
 {
     time_t CurTime;
 
@@ -4988,11 +5086,11 @@ long CALLBACK MathGenerateRandomNumber(long MaxNumber)
 
 // -----------------------------------------------------------------------
 // Copy a text into the clipboard
-long CALLBACK MiscClipBoardCopyText(CStr Txt)
+int CALLBACK MiscClipBoardCopyText(CStr Txt)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     HANDLE hClip = 0;
-    long hClipLen = 0;
+    int hClipLen = 0;
 
     if(OpenClipboard(0) != 0)
     {
@@ -5020,7 +5118,7 @@ CStr CALLBACK MiscClipBoardPasteText(void)
     CStr ReturnValue;
     HANDLE hClip = 0;
     HANDLE hClipOwned = 0;
-    long hClipLen = 0;
+    int hClipLen = 0;
 
     if(OpenClipboard(0) != 0)
     {
@@ -5040,11 +5138,11 @@ CStr CALLBACK MiscClipBoardPasteText(void)
 
 // -----------------------------------------------------------------------
 // Check if the clipboard is empty or not
-long CALLBACK MiscClipBoardIsEmpty(void)
+int CALLBACK MiscClipBoardIsEmpty(void)
 {
-    long ReturnValue =1;
+    int ReturnValue =1;
     HANDLE hClip = 0;
-    long hClipLen = 0;
+    int hClipLen = 0;
 
     if(OpenClipboard(0) != 0)
     {
@@ -5073,7 +5171,7 @@ int (*WAPreTranslateHook)(MSG *) = 0;
 
 // -----------------------------------------------------------------------
 // Wait for events
-long CALLBACK MiscWaitEvents(HWND hClient, HACCEL hAccelerator, HWND hWndAccelerators)
+int CALLBACK MiscWaitEvents(HWND hClient, HACCEL hAccelerator, HWND hWndAccelerators)
 {
     MSG WAMsg;
 
@@ -5135,7 +5233,7 @@ long CALLBACK MiscWaitEvents(HWND hClient, HACCEL hAccelerator, HWND hWndAcceler
 
 // -----------------------------------------------------------------------
 // Display a standard messagebox
-long CALLBACK MiscMsgBox(HWND hParent, CStr MBText, long MBType, CStr MBTitle)
+int CALLBACK MiscMsgBox(HWND hParent, CStr MBText, int MBType, CStr MBTitle)
 {
     if(hParent == 0) hParent = GetActiveWindow();
     return(MessageBox(hParent, MBText.Get_String(), MBTitle.Get_String(), MBType));
@@ -5143,9 +5241,9 @@ long CALLBACK MiscMsgBox(HWND hParent, CStr MBText, long MBType, CStr MBTitle)
 
 // -----------------------------------------------------------------------
 // Send a broadcasted message
-long CALLBACK MiscSendBroadCastMsg(long BDMessage)
+int CALLBACK MiscSendBroadCastMsg(int BDMessage)
 {
-    return(SendMessage(HWND_BROADCAST, BDMessage, 0, (long) 0));
+    return(SendMessage(HWND_BROADCAST, BDMessage, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
@@ -5219,7 +5317,7 @@ HRESULT CALLBACK MiscObtainGUID(LPGUID GUIDToObtain)
 // -----------------------------------------------------------------------
 // Obtain a block of memory from the system
 // + garbage collector
-HGLOBAL CALLBACK MiscAllocMem(long Amount)
+HGLOBAL CALLBACK MiscAllocMem(int Amount)
 {
     HGLOBAL Allocated_Mem;
 
@@ -5235,7 +5333,7 @@ HGLOBAL CALLBACK MiscAllocMem(long Amount)
 // -----------------------------------------------------------------------
 // Frees a block of memory from the system
 // + garbage collector
-long CALLBACK MiscFreeMem(void *MemHandle)
+int CALLBACK MiscFreeMem(void *MemHandle)
 {
     int i;
 
@@ -5256,21 +5354,21 @@ long CALLBACK MiscFreeMem(void *MemHandle)
 
 // -----------------------------------------------------------------------
 // Copy a memory block several times
-void CALLBACK MiscCopyMemLoop(void *MemSource, void *MemDest, long Length, long MemLeftOffset, long RepeatCount)
+void CALLBACK MiscCopyMemLoop(void *MemSource, void *MemDest, int Length, int MemLeftOffset, int RepeatCount)
 {
     CopyMem((char *) MemSource, (char *) MemDest, Length, MemLeftOffset, RepeatCount);
 }
 
 // -----------------------------------------------------------------------
 // Copy a memory block several times
-void CALLBACK MiscCopyMemWithOffsets(void *MemSource, void *MemDest, long Length, long SourceOffset, long DestOffset)
+void CALLBACK MiscCopyMemWithOffsets(void *MemSource, void *MemDest, int Length, int SourceOffset, int DestOffset)
 {
     CopyMem2((char *) MemSource,(char *)  MemDest, Length, SourceOffset, DestOffset);
 }
 
 // -----------------------------------------------------------------------
 // Return the class of the operating system
-long CALLBACK MiscGetOSClass(void)
+int CALLBACK MiscGetOSClass(void)
 {
     int Cl = 0;         // Default is Windows 9x
     OSVERSIONINFO MyOsVersion;
@@ -5318,16 +5416,16 @@ long CALLBACK MiscGetOSClass(void)
 
 // -----------------------------------------------------------------------
 // Get current date
-CStr CALLBACK DateGetNow(long ReportsSeconds)
+CStr CALLBACK DateGetNow(int ReportsSeconds)
 {
     CStr ReturnedDate;
     CStr ReturnedTime;
     CStr TempReturnValue;
     CStr ReturnValue;
     SYSTEMTIME DtNow;
-    long DateLen = 0;
-    long DateMem = 0;
-    long TmFormat = 0;
+    int DateLen = 0;
+    int DateMem = 0;
+    int TmFormat = 0;
 
     GetLocalTime(&DtNow);
     // Retrieve the needed length
@@ -5411,8 +5509,8 @@ CStr CALLBACK DateGetFormat(CStr DateFormat)
     CStr ReturnedDate;
     CStr ReturnValue;
     SYSTEMTIME DtNow;
-    long DateLen = 0;
-    long DateMem = 0;
+    int DateLen = 0;
+    int DateMem = 0;
     
     GetLocalTime(&DtNow);
     // Retrieve the needed length
@@ -5438,8 +5536,8 @@ CStr CALLBACK DateGetTimeFormat(CStr DateFormat)
     CStr ReturnedDate;
     CStr ReturnValue;
     SYSTEMTIME DtNow;
-    long DateLen = 0;
-    long DateMem = 0;
+    int DateLen = 0;
+    int DateMem = 0;
     
     GetLocalTime(&DtNow);
     // Retrieve the needed length
@@ -5460,7 +5558,7 @@ CStr CALLBACK DateGetTimeFormat(CStr DateFormat)
 
 // -----------------------------------------------------------------------
 // Retrieve a date from a string
-long CALLBACK DateStringToDate(CStr StrDate, FILETIME *DestDate)
+int CALLBACK DateStringToDate(CStr StrDate, FILETIME *DestDate)
 {
     char *DateToConvert;
     char ReadChar;
@@ -5578,7 +5676,7 @@ long CALLBACK DateStringToDate(CStr StrDate, FILETIME *DestDate)
 
 // -----------------------------------------------------------------------
 // Check if a char is printable or not and return CorrectChar if necessary
-long CALLBACK StringFilterNonPrintableChars(long ASCIIChar, long CorrectChar)
+int CALLBACK StringFilterNonPrintableChars(int ASCIIChar, int CorrectChar)
 {
     if(ASCIIChar == 0 ||
        ASCIIChar == 7 ||
@@ -5591,7 +5689,7 @@ long CALLBACK StringFilterNonPrintableChars(long ASCIIChar, long CorrectChar)
 
 // -----------------------------------------------------------------------
 // Check the validity of an asm label (wih or wihtout space chars)
-long CALLBACK StringIsLabel(CStr AsmText, int Allow_Space)
+int CALLBACK StringIsLabel(CStr AsmText, int Allow_Space)
 {
     int i = 0;
     CStr CharToTest;
@@ -5602,7 +5700,7 @@ long CALLBACK StringIsLabel(CStr AsmText, int Allow_Space)
         if(StringIsDigitChar(&AsmText.Mid(1, 1))) return(0);
     }
     // Check first char
-    for(i = 1 ; i <= (long) AsmText.Len(); i++)
+    for(i = 1 ; i <= (int) AsmText.Len(); i++)
     {
         CharToTest = &AsmText.Mid(i, 1);
         CharToTest = &CharToTest.Upper_Case();
@@ -5629,7 +5727,7 @@ long CALLBACK StringIsLabel(CStr AsmText, int Allow_Space)
 
 // -----------------------------------------------------------------------
 // Check the validity of an hexadecimal number
-long CALLBACK StringIsHexaDecimal(CStr HexaText)
+int CALLBACK StringIsHexaDecimal(CStr HexaText)
 {
     int i = 1;
     int Max_Len = 8;
@@ -5649,7 +5747,7 @@ long CALLBACK StringIsHexaDecimal(CStr HexaText)
     // Look for real chars number (either 8 or 10)
     if(HexaText.Len() > Max_Len) return(0);
     // Check if content is valid
-    for(; i <= (long) HexaText.Len(); i++)
+    for(; i <= (int) HexaText.Len(); i++)
     {
         CharToTest = &HexaText.Mid(i, 1);
         if(StringIsDigitChar(CharToTest) == 0)
@@ -5665,16 +5763,16 @@ long CALLBACK StringIsHexaDecimal(CStr HexaText)
 
 // -----------------------------------------------------------------------
 // Check the validity of a decimal number
-long CALLBACK StringIsDecimal(CStr DecText, long MaxLen)
+int CALLBACK StringIsDecimal(CStr DecText, int MaxLen)
 {
-    long ReturnValue = 1;
+    int ReturnValue = 1;
     int i = 0;
     CStr CharToTest;
 
     // Check first char
-    for(i = 1; i <= (long) DecText.Len() ; i++)
+    for(i = 1; i <= (int) DecText.Len() ; i++)
     {
-        if(i > (long) MaxLen) goto OverRideDecimal;
+        if(i > (int) MaxLen) goto OverRideDecimal;
         CharToTest = &DecText.Mid(i, 1);
         CharToTest = &CharToTest.Upper_Case();
         if(StringIsDigitChar(CharToTest) == 0)
@@ -5689,7 +5787,7 @@ OverRideDecimal:;
 
 // -----------------------------------------------------------------------
 // Check if letter is valid for an asm label name
-long CALLBACK StringIsLabelChar(CStr Letter)
+int CALLBACK StringIsLabelChar(CStr Letter)
 {
     if(StringIsAlphaChar(Letter) || StringIsUnderLineChar(Letter) || StringIsDigitChar(Letter)) return(1);
     return(0);
@@ -5697,7 +5795,7 @@ long CALLBACK StringIsLabelChar(CStr Letter)
 
 // -----------------------------------------------------------------------
 // Check if letter is a digit
-long CALLBACK StringIsDigitChar(CStr Letter)
+int CALLBACK StringIsDigitChar(CStr Letter)
 {
     if(Letter.Len() != 0) if((Letter.Asc() >= '0') && (Letter.Asc() <= '9')) return(1);
     return(0);
@@ -5705,7 +5803,7 @@ long CALLBACK StringIsDigitChar(CStr Letter)
 
 // -----------------------------------------------------------------------
 // Check if letter is hexadecimal
-long CALLBACK StringIsHexaChar(CStr Letter)
+int CALLBACK StringIsHexaChar(CStr Letter)
 {
     CStr LetterUpper_Case;
     
@@ -5722,7 +5820,7 @@ long CALLBACK StringIsHexaChar(CStr Letter)
 
 // -----------------------------------------------------------------------
 // Check if letter is alpha
-long CALLBACK StringIsAlphaChar(CStr Letter)
+int CALLBACK StringIsAlphaChar(CStr Letter)
 {
     CStr LetterUpper_Case;
     
@@ -5739,7 +5837,7 @@ long CALLBACK StringIsAlphaChar(CStr Letter)
 
 // -----------------------------------------------------------------------
 // Check if letter is a space
-long CALLBACK StringIsBlankChar(CStr Letter)
+int CALLBACK StringIsBlankChar(CStr Letter)
 {
     if(Letter.Len() != 0) if(Letter.Asc() == 32 || Letter.Asc() == 9) return(1);
     return(0);
@@ -5747,7 +5845,7 @@ long CALLBACK StringIsBlankChar(CStr Letter)
 
 // -----------------------------------------------------------------------
 // Check if letter is an open bracket
-long CALLBACK StringIsOpenBracketChar(CStr Letter)
+int CALLBACK StringIsOpenBracketChar(CStr Letter)
 {
     if(Letter.Len() != 0) if(Letter.Asc() == '(') return(1);
     return(0);
@@ -5755,7 +5853,7 @@ long CALLBACK StringIsOpenBracketChar(CStr Letter)
 
 // -----------------------------------------------------------------------
 // Check if letter is a close bracket
-long CALLBACK StringIsCloseBracketChar(CStr Letter)
+int CALLBACK StringIsCloseBracketChar(CStr Letter)
 {
     if(Letter.Len() != 0) if(Letter.Asc() == ')') return(1);
     return(0);
@@ -5763,7 +5861,7 @@ long CALLBACK StringIsCloseBracketChar(CStr Letter)
 
 // -----------------------------------------------------------------------
 // Check if letter is an underline char
-long CALLBACK StringIsUnderLineChar(CStr Letter)
+int CALLBACK StringIsUnderLineChar(CStr Letter)
 {
     if(Letter.Len() != 0) if(Letter.Asc() == '_') return(1);
     return(0);
@@ -5771,7 +5869,7 @@ long CALLBACK StringIsUnderLineChar(CStr Letter)
 
 // -----------------------------------------------------------------------
 // Check if letter is a dot char
-long CALLBACK StringIsDotChar(CStr Letter)
+int CALLBACK StringIsDotChar(CStr Letter)
 {
     if(Letter.Len() != 0) if(Letter.Asc() == '.') return(1);
     return(0);
@@ -5779,7 +5877,7 @@ long CALLBACK StringIsDotChar(CStr Letter)
 
 // -----------------------------------------------------------------------
 // Check if letter is a quote char
-long CALLBACK StringIsQuoteChar(CStr Letter)
+int CALLBACK StringIsQuoteChar(CStr Letter)
 {
     if(Letter.Len() != 0) if(Letter.Asc() == '"') return(1);
     return(0);
@@ -5787,7 +5885,7 @@ long CALLBACK StringIsQuoteChar(CStr Letter)
 
 // -----------------------------------------------------------------------
 // Check if letter is a comma char
-long CALLBACK StringIsCommaChar(CStr Letter)
+int CALLBACK StringIsCommaChar(CStr Letter)
 {
     if(Letter.Len() != 0) if(Letter.Asc() == ',') return(1);
     return(0);
@@ -5795,14 +5893,14 @@ long CALLBACK StringIsCommaChar(CStr Letter)
 
 // -----------------------------------------------------------------------
 // Check if letter is an arobas char
-long CALLBACK StringIsArobasChar(CStr Letter)
+int CALLBACK StringIsArobasChar(CStr Letter)
 {
     if(Letter.Len() != 0) if(Letter.Asc() == '@') return(1);
     return(0);
 }
 // -----------------------------------------------------------------------
 // Check if letter is a space char
-long CALLBACK StringIsSpaceChar(CStr Letter)
+int CALLBACK StringIsSpaceChar(CStr Letter)
 {
     if(Letter.Len() != 0) if(Letter.Asc() == ' ') return(1);
     return(0);
@@ -5810,7 +5908,7 @@ long CALLBACK StringIsSpaceChar(CStr Letter)
 
 // -----------------------------------------------------------------------
 // Check if letter is an end of line marker
-long CALLBACK StringIsEOL(CStr Letter)
+int CALLBACK StringIsEOL(CStr Letter)
 {
     if(Letter.Len() == 0) return(1);
     if(Letter.Asc() == 13 || Letter.Asc() == 10 || Letter.Asc() == 0) return(1);
@@ -5819,7 +5917,7 @@ long CALLBACK StringIsEOL(CStr Letter)
 
 // -----------------------------------------------------------------------
 // Complement a decimal number
-CStr CALLBACK StringNumberComplement(long Nbr, long Complement)
+CStr CALLBACK StringNumberComplement(int Nbr, int Complement)
 {
     CStr ReturnValue;
     CStr BufString;
@@ -5839,7 +5937,7 @@ CStr CALLBACK StringNumberComplement(long Nbr, long Complement)
 
 // -----------------------------------------------------------------------
 // Complement a hexadecimal number
-CStr CALLBACK StringHexNumberComplement(long Nbr, long Complement)
+CStr CALLBACK StringHexNumberComplement(int Nbr, int Complement)
 {
     CStr ReturnValue;
     CStr BufString;
@@ -5859,7 +5957,7 @@ CStr CALLBACK StringHexNumberComplement(long Nbr, long Complement)
 
 // -----------------------------------------------------------------------
 // Complement an octal number
-CStr CALLBACK StringOctNumberComplement(long Nbr, long Complement)
+CStr CALLBACK StringOctNumberComplement(int Nbr, int Complement)
 {
     CStr ReturnValue;
     CStr BufString;
@@ -5879,13 +5977,13 @@ CStr CALLBACK StringOctNumberComplement(long Nbr, long Complement)
 
 // -----------------------------------------------------------------------
 // Complement a binary number
-CStr CALLBACK StringBinNumberComplement(long Nbr, long Complement)
+CStr CALLBACK StringBinNumberComplement(int Nbr, int Complement)
 {
     CStr ReturnValue;
     CStr BufString;
     CStr BufStringBin;
     CStr BufStringMid;
-    long BinMask = 1;
+    int BinMask = 1;
     int i = 0;
     
     if(Complement > 32) Complement = 32;
@@ -5904,13 +6002,13 @@ CStr CALLBACK StringBinNumberComplement(long Nbr, long Complement)
         }
         BinMask = BinMask << 1;
     }
-    for(i = 1; i <= (long) BufString.Len(); i++)
+    for(i = 1; i <= (int) BufString.Len(); i++)
     {
         BufStringMid = &BufString.Mid(i, 1);
         if(strcmp(BufStringMid.Get_String(), "0") != 0) break;
     }
     BufString = &BufString.Mid(i);
-    if(BufString.Len() < (long) Complement)
+    if(BufString.Len() < (int) Complement)
     {
         BufStringMid = &BufString.String(Complement - BufString.Len(), '0');
         BufStringMid += BufString;
@@ -5922,14 +6020,14 @@ CStr CALLBACK StringBinNumberComplement(long Nbr, long Complement)
 
 // -----------------------------------------------------------------------
 // Free a VB string
-void CALLBACK StringFree(long StringToFree)
+void CALLBACK StringFree(int StringToFree)
 {
     if(StringToFree != 0) free((void *) StringToFree);
 }
 
 // -----------------------------------------------------------------------
 // Return the length of a string
-long CALLBACK StringLen(long StringToCalc)
+int CALLBACK StringLen(int StringToCalc)
 {
     if(StringToCalc != 0) return(strlen((char *) StringToCalc));
     return(0);
@@ -5952,7 +6050,7 @@ CStr CALLBACK StringCat(CStr String1, CStr String2)
 
 // -----------------------------------------------------------------------
 // Convert a decimal into a string
-CStr CALLBACK StringDecToString(long DecimalNbr)
+CStr CALLBACK StringDecToString(int DecimalNbr)
 {
     //CStr ReturnValue;
     //CStr BufString1;
@@ -5964,25 +6062,25 @@ CStr CALLBACK StringDecToString(long DecimalNbr)
 
 // -----------------------------------------------------------------------
 // Convert a decimal string into a decimal
-long CALLBACK StringStringToDec(CStr DecString)
+int CALLBACK StringStringToDec(CStr DecString)
 {
-    return(DecString.Get_Long());
+    return(DecString.Get_Int());
 }
 
 // -----------------------------------------------------------------------
 // Convert a hexadecimal string into a decimal
-long CALLBACK StringStringToHex(CStr HexString)
+int CALLBACK StringStringToHex(CStr HexString)
 {
     return(HexString.Get_Hex());
 }
 
 // -----------------------------------------------------------------------
 // Count strings occurences
-long CALLBACK StringCount(CStr MaIn_String, CStr StringToCount, long CountStart, long CompareType)
+int CALLBACK StringCount(CStr MaIn_String, CStr StringToCount, int CountStart, int CompareType)
 {
-    long PosIn_String = 0;
-    long LenToFind = 0;
-    long FoundCount = 0;
+    int PosIn_String = 0;
+    int LenToFind = 0;
+    int FoundCount = 0;
     CStr SunMaIn_String;
 
     // Search sub string
@@ -6007,7 +6105,7 @@ CountAll:;
 // -----------------------------------------------------------------------
 // Replace strings occurences
 CStr CALLBACK StringReplace(CStr MaIn_String, CStr StringToFind, CStr StringToReplace,
-                            long ReplaceStart, long RepCount, long CompareType)
+                            int ReplaceStart, int RepCount, int CompareType)
 {
     CStr ReturnValue;
 
@@ -6016,8 +6114,8 @@ CStr CALLBACK StringReplace(CStr MaIn_String, CStr StringToFind, CStr StringToRe
 }
 
 // -----------------------------------------------------------------------
-// Convert a long to hex with at least 8 chars
-CStr CALLBACK StringHex32(long Number)
+// Convert a int to hex with at least 8 chars
+CStr CALLBACK StringHex32(int Number)
 {
     CStr ReturnValue;
     CStr BufString;
@@ -6033,8 +6131,8 @@ CStr CALLBACK StringHex32(long Number)
 }
 
 // -----------------------------------------------------------------------
-// Convert a long to hex with at least 4 chars
-CStr CALLBACK StringHex16(long Number)
+// Convert a int to hex with at least 4 chars
+CStr CALLBACK StringHex16(int Number)
 {
     CStr ReturnValue;
     CStr BufString;
@@ -6050,8 +6148,8 @@ CStr CALLBACK StringHex16(long Number)
 }
 
 // -----------------------------------------------------------------------
-// Convert a long to hex with at least 4 chars
-CStr CALLBACK StringHex8(long Number)
+// Convert a int to hex with at least 4 chars
+CStr CALLBACK StringHex8(int Number)
 {
     CStr ReturnValue;
     CStr BufString;
@@ -6068,7 +6166,7 @@ CStr CALLBACK StringHex8(long Number)
 
 // -----------------------------------------------------------------------
 // Copy a string
-CStr CALLBACK StringCopy(CStr DestString, CStr SourceString, long SourceStringLen, long DestStringLen)
+CStr CALLBACK StringCopy(CStr DestString, CStr SourceString, int SourceStringLen, int DestStringLen)
 {
     switch(SourceStringLen)
     {
@@ -6090,7 +6188,7 @@ CStr CALLBACK StringCopy(CStr DestString, CStr SourceString, long SourceStringLe
 // Copy a string by calculating source len and append a null terminating char
 CStr CALLBACK StringCopyAppendZero(CStr DestString, CStr SourceString)
 {
-    long StLen = 0;
+    int StLen = 0;
 
     StLen = SourceString.Len();
     DestString = &DestString.String(StLen, 1);
@@ -6108,7 +6206,7 @@ CStr CALLBACK StringCopyFixed(CStr DestString, CStr SourceString)
 
 // -----------------------------------------------------------------------
 // Clear a string
-CStr CALLBACK StringClear(CStr DestString, long DestStringLen)
+CStr CALLBACK StringClear(CStr DestString, int DestStringLen)
 {
     RtlZeroMemory(DestString.Get_String(), DestStringLen);
     return(DestString);
@@ -6127,15 +6225,15 @@ CStr CALLBACK StringAppend(CStr DestString, CStr SourceString)
 
 // -----------------------------------------------------------------------
 // Split a string
-long * CALLBACK StringSplit(CStr StrToSplit, CStr StrSplitter)
+int * CALLBACK StringSplit(CStr StrToSplit, CStr StrSplitter)
 {
-    long OldPosSplitter = 0;
-    long PosSplitter = 0;
-    long * MemSplitter = 0;
-    long LngSplitter = 0;
+    int OldPosSplitter = 0;
+    int PosSplitter = 0;
+    int * MemSplitter = 0;
+    int LngSplitter = 0;
     CStr GlobaltoSplit;
-    long LenSplitter = 0;
-    long LenElements = 0;
+    int LenSplitter = 0;
+    int LenElements = 0;
 
     OldPosSplitter = 1;
     if(StrToSplit.Len() == 0) return(0);
@@ -6153,7 +6251,7 @@ CountSplits:
         goto CountSplits;
     }
     if(LenElements == 0) return(0);
-    MemSplitter = (long *) AllocMem(LngSplitter + 4);
+    MemSplitter = (int *) AllocMem(LngSplitter + 4);
     if(MemSplitter == 0) return(0);
     OldPosSplitter = 1;
     // Store number of elements
@@ -6175,7 +6273,7 @@ StoreSplits:;
 
 // -----------------------------------------------------------------------
 // Retrieve number of element of a splitted string
-long CALLBACK StringGetSplitUBound(long *SplitMem)
+int CALLBACK StringGetSplitUBound(int *SplitMem)
 {
     if(SplitMem == 0) return(-1);
     else return(SplitMem[0] - 1);
@@ -6183,10 +6281,10 @@ long CALLBACK StringGetSplitUBound(long *SplitMem)
 
 // -----------------------------------------------------------------------
 // Retrieve an element of a splitted string
-CStr CALLBACK StringGetSplitElement(CStr StrFromSplit, long *SplitMem, long Element)
+CStr CALLBACK StringGetSplitElement(CStr StrFromSplit, int *SplitMem, int Element)
 {
-    long ElementAddr = 0;
-    long ElementLen = 0;
+    int ElementAddr = 0;
+    int ElementLen = 0;
 
     CStr ReturnValue;
     if(SplitMem == 0) return(ReturnValue);
@@ -6200,19 +6298,19 @@ CStr CALLBACK StringGetSplitElement(CStr StrFromSplit, long *SplitMem, long Elem
 
 // -----------------------------------------------------------------------
 // Free a splitted string
-void CALLBACK StringReleaseSplit(long *SplitMem)
+void CALLBACK StringReleaseSplit(int *SplitMem)
 {
-    if(SplitMem != 0) FreeMem((long) SplitMem);
+    if(SplitMem != 0) FreeMem((int) SplitMem);
 }
 
 // -----------------------------------------------------------------------
 // Join a string
-CStr CALLBACK StringJoin(CStr StrFromSplit, long *SplitMem, CStr JoIn_String, long FirstElement, long ElementLimit)
+CStr CALLBACK StringJoin(CStr StrFromSplit, int *SplitMem, CStr JoIn_String, int FirstElement, int ElementLimit)
 {
     CStr ReturnValue;
     CStr BufString;
-    long JoinLimit = 0;
-    long i = 0;
+    int JoinLimit = 0;
+    int i = 0;
 
     if(SplitMem != 0)
     {
@@ -6259,22 +6357,22 @@ void CALLBACK StringFlushGarbageCollector(void)
 
 // -----------------------------------------------------------------------
 // Retrieve the number of lines of a text
-long CALLBACK StringCountLines(CStr StringToCount, long Length)
+int CALLBACK StringCountLines(CStr StringToCount, int Length)
 {
     return(CountFileLines(StringToCount.Get_String(), Length));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the offsets of lines of a text
-long CALLBACK StringGetLinesOffsets(CStr StringToCount)
+int CALLBACK StringGetLinesOffsets(CStr StringToCount)
 {
     return(GetLinesOffsets(StringToCount.Get_String()));
 }
 
 // -----------------------------------------------------------------------
 // Fill an ascii tab with hexadecimal bytes
-void CALLBACK StringFillHexBytes(long Source, char *Dest, long Length, long Offset, 
-                                 long LineOffset, long NbrLines, long ElementsOffset)
+void CALLBACK StringFillHexBytes(int Source, char *Dest, int Length, int Offset, 
+                                 int LineOffset, int NbrLines, int ElementsOffset)
 {
     FillHexBytes(Source, Dest, Length, Offset, LineOffset, NbrLines, ElementsOffset);
     return;
@@ -6282,8 +6380,8 @@ void CALLBACK StringFillHexBytes(long Source, char *Dest, long Length, long Offs
 
 // -----------------------------------------------------------------------
 // Fill an ascii tab with hexadecimal words
-void CALLBACK StringFillHexWords(long Source, char *Dest, long Length, long Offset,
-                                 long LineOffset, long NbrLines, long ElementsOffset)
+void CALLBACK StringFillHexWords(int Source, char *Dest, int Length, int Offset,
+                                 int LineOffset, int NbrLines, int ElementsOffset)
 {
     FillHexWords(Source, Dest, Length, Offset, LineOffset, NbrLines, ElementsOffset);
     return;
@@ -6291,8 +6389,8 @@ void CALLBACK StringFillHexWords(long Source, char *Dest, long Length, long Offs
 
 // -----------------------------------------------------------------------
 // Fill an ascii tab with hexadecimal dwords
-void CALLBACK StringFillHexDWords(long Source, char *Dest, long Length, long Offset,
-                                  long LineOffset, long NbrLines, long ElementsOffset)
+void CALLBACK StringFillHexDWords(int Source, char *Dest, int Length, int Offset,
+                                  int LineOffset, int NbrLines, int ElementsOffset)
 {
     FillHexDWords(Source, Dest, Length, Offset, LineOffset, NbrLines, ElementsOffset);
     return;
@@ -6316,12 +6414,12 @@ void CALLBACK StringFileNameToLabel(char *FileName)
 
 // -----------------------------------------------------------------------
 // Retrieve last write date of a file
-long CALLBACK FileGetWriteTime(CStr FileName, LPFILETIME FileWriteTime)
+int CALLBACK FileGetWriteTime(CStr FileName, LPFILETIME FileWriteTime)
 {
     FILETIME FileCTime;
     FILETIME FileATime;
     HANDLE FileHandle = 0;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     FileHandle = CreateFile(FileName.Get_String(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
     if(FileHandle != INVALID_HANDLE_VALUE)
@@ -6334,12 +6432,12 @@ long CALLBACK FileGetWriteTime(CStr FileName, LPFILETIME FileWriteTime)
 
 // -----------------------------------------------------------------------
 // Retrieve creation date of a file
-long CALLBACK FileGetCreationTime(CStr FileName, LPFILETIME FileCreationTime)
+int CALLBACK FileGetCreationTime(CStr FileName, LPFILETIME FileCreationTime)
 {
     FILETIME FileATime;
     FILETIME FileWTime;
     HANDLE FileHandle = 0;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     FileHandle = CreateFile(FileName.Get_String(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
     if(FileHandle != INVALID_HANDLE_VALUE)
@@ -6352,12 +6450,12 @@ long CALLBACK FileGetCreationTime(CStr FileName, LPFILETIME FileCreationTime)
 
 // -----------------------------------------------------------------------
 // Retrieve last accessed time of a file
-long CALLBACK FileGetAccessedTime(CStr FileName, LPFILETIME FileAccessedTime)
+int CALLBACK FileGetAccessedTime(CStr FileName, LPFILETIME FileAccessedTime)
 {
     FILETIME FileCTime; 
     FILETIME FileWTime;
     HANDLE FileHandle = 0;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     FileHandle = CreateFile(FileName.Get_String(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
     if(FileHandle != INVALID_HANDLE_VALUE)
@@ -6427,7 +6525,7 @@ HANDLE CALLBACK FileOpenR(CStr FileName)
 
 // -----------------------------------------------------------------------
 // Open a file for writing
-HANDLE CALLBACK FileOpenW(CStr FileName, long FilePos)
+HANDLE CALLBACK FileOpenW(CStr FileName, int FilePos)
 {
     HANDLE ReturnValue = 0;
 
@@ -6449,9 +6547,9 @@ HANDLE CALLBACK FileOpenWAppend(CStr FileName)
 
 // -----------------------------------------------------------------------
 // Close an opened file
-long CALLBACK FileClose(HANDLE hFile)
+int CALLBACK FileClose(HANDLE hFile)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     if(hFile != 0) ReturnValue = CloseHandle(hFile);
     return(ReturnValue);
@@ -6459,7 +6557,7 @@ long CALLBACK FileClose(HANDLE hFile)
 
 // -----------------------------------------------------------------------
 // Create a new file
-HANDLE CALLBACK FileCreateEmpty(CStr FileName, long Security)
+HANDLE CALLBACK FileCreateEmpty(CStr FileName, int Security)
 {
     HANDLE ReturnValue = 0;
     SECURITY_ATTRIBUTES SecAt;
@@ -6482,9 +6580,9 @@ HANDLE CALLBACK FileCreateEmpty(CStr FileName, long Security)
 
 // -----------------------------------------------------------------------
 // Write a buffer into a file
-long CALLBACK FileWriteBuffer(HANDLE FileHandle, LPCVOID BufferToWrite, long LenToWrite)
+int CALLBACK FileWriteBuffer(HANDLE FileHandle, LPCVOID BufferToWrite, int LenToWrite)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     DWORD BytesWritten = 0;
 
     ReturnValue = WriteFile(FileHandle, BufferToWrite, LenToWrite, &BytesWritten, 0);
@@ -6494,9 +6592,9 @@ long CALLBACK FileWriteBuffer(HANDLE FileHandle, LPCVOID BufferToWrite, long Len
 
 // -----------------------------------------------------------------------
 // Write a buffer into a file (String version)
-long CALLBACK FileWriteBufferVB(HANDLE FileHandle, CStr BufferToWrite, long LenToWrite)
+int CALLBACK FileWriteBufferVB(HANDLE FileHandle, CStr BufferToWrite, int LenToWrite)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     DWORD BytesWritten = 0;
 
     ReturnValue = WriteFile(FileHandle, BufferToWrite.Get_String(), LenToWrite, &BytesWritten, 0);
@@ -6506,9 +6604,9 @@ long CALLBACK FileWriteBufferVB(HANDLE FileHandle, CStr BufferToWrite, long LenT
 
 // -----------------------------------------------------------------------
 // Write a string line into a file
-long CALLBACK FileWriteLine(HANDLE FileHandle, CStr LineToWrite)
+int CALLBACK FileWriteLine(HANDLE FileHandle, CStr LineToWrite)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     CStr RealLineToWrite;
     DWORD BytesWritten = 0;
 
@@ -6521,9 +6619,9 @@ long CALLBACK FileWriteLine(HANDLE FileHandle, CStr LineToWrite)
 
 // -----------------------------------------------------------------------
 // Check if a filename is only a directory
-long CALLBACK FileIsDirectory(CStr FileToSearch)
+int CALLBACK FileIsDirectory(CStr FileToSearch)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     WIN32_FIND_DATA FindDat;
     HANDLE hFindFile = 0;
     CStr RealFileToSearch;
@@ -6542,10 +6640,10 @@ long CALLBACK FileIsDirectory(CStr FileToSearch)
 
 // -----------------------------------------------------------------------
 // Return the length of a file
-long CALLBACK FileGetSize(CStr FileName)
+int CALLBACK FileGetSize(CStr FileName)
 {
     HANDLE hFileSize = 0;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     SECURITY_ATTRIBUTES SecAt;
 
     memset(&SecAt, 0, sizeof(SecAt));
@@ -6563,9 +6661,9 @@ long CALLBACK FileGetSize(CStr FileName)
 
 // -----------------------------------------------------------------------
 // Search a given file or directory
-long CALLBACK FileExist(CStr FileToSearch)
+int CALLBACK FileExist(CStr FileToSearch)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     WIN32_FIND_DATA FindDat;
     HANDLE hFindFile = 0;
     CStr RealFileToSearch;
@@ -6584,24 +6682,24 @@ long CALLBACK FileExist(CStr FileToSearch)
 // -----------------------------------------------------------------------
 // Return writing state of a file
 // Return FILE_ATTRIBUTE_READONLY or 0
-long CALLBACK FileIsReadOnly(CStr FileToCheck)
+int CALLBACK FileIsReadOnly(CStr FileToCheck)
 {
     CStr RealFileToCheck;
 
     RealFileToCheck = FileToCheck;
     if(strcmp(FileToCheck.Right(1).Get_String(), "\\") == 0) RealFileToCheck = &FileToCheck.Mid(1, FileToCheck.Len() - 1);
-    return((long) GetFileAttributes(RealFileToCheck.Get_String()) & FILE_ATTRIBUTE_READONLY);
+    return((int) GetFileAttributes(RealFileToCheck.Get_String()) & FILE_ATTRIBUTE_READONLY);
 }
 
 // -----------------------------------------------------------------------
 // Check if a file is a possible unix file or not
-long CALLBACK FileIsUnix(CStr FileToCheck)
+int CALLBACK FileIsUnix(CStr FileToCheck)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     HANDLE hUnixFile = 0;
     HANDLE hUnixMem = 0;
     DWORD UnixFileRead = 0;
-    long PosInFile = 0;
+    int PosInFile = 0;
     CStr BufString;
     BYTE *hUnixMemPtr;
 
@@ -6627,7 +6725,7 @@ NextCheck:
             hUnixMemPtr = (BYTE *) hUnixMem;
             if(hUnixMemPtr[PosInFile - 2] != 13) ReturnValue = 1;
         }
-        FreeMem((long) hUnixMem);
+        FreeMem((int) hUnixMem);
         FileClose(hUnixFile);
     }
     return(ReturnValue);
@@ -6635,14 +6733,14 @@ NextCheck:
 
 // -----------------------------------------------------------------------
 // Load a file into memory
-HGLOBAL CALLBACK FileLoadIntoMem(CStr FileName, long *BytesRead)
+HGLOBAL CALLBACK FileLoadIntoMem(CStr FileName, int *BytesRead)
 {
     return((HGLOBAL) MLoadFile(FileName.Get_String(), BytesRead));
 }
 
 // -----------------------------------------------------------------------
 // Save a file from memory
-long CALLBACK FileSaveFromMem(CStr FileName, long MemToSave, long LenToSave)
+int CALLBACK FileSaveFromMem(CStr FileName, int MemToSave, int LenToSave)
 {
     return(MSaveFile(FileName.Get_String(), MemToSave, LenToSave));
 }
@@ -6707,19 +6805,19 @@ CantFoundFirst:
 
 // -----------------------------------------------------------------------
 // Update a registry key
-long CALLBACK RegistryUpdateKey(HKEY KeyRoot, CStr KeyName, CStr SubKeyName, CStr SubKeyValue, long KeyType)
+int CALLBACK RegistryUpdateKey(HKEY KeyRoot, CStr KeyName, CStr SubKeyName, CStr SubKeyValue, int KeyType)
 {
-    long rc = 0;
+    int rc = 0;
     HKEY hKey = 0;
     DWORD hDepth = 0;
     CStr BinValBase;
-    long BinLen = 0;
+    int BinLen = 0;
     CStr BinChar;
     CStr BinChar2;
     CStr BIn_String;
     CStr SubKeyBuf;
     int i = 0;
-    long HexTab[16];
+    int HexTab[16];
     SECURITY_ATTRIBUTES lpAttr;
     CStr BufString;
     
@@ -6759,7 +6857,7 @@ long CALLBACK RegistryUpdateKey(HKEY KeyRoot, CStr KeyName, CStr SubKeyName, CSt
             {
                 BinValBase += "0";
             }
-            for(i = 1; i <= (long) BinValBase.Len() ; i = i + 2)
+            for(i = 1; i <= (int) BinValBase.Len() ; i = i + 2)
             {
                 BinChar = &BinValBase.Mid(i, 1);
                 BinChar = &BinChar.Upper_Case();
@@ -6784,9 +6882,9 @@ CreateKeyError:
 
 // -----------------------------------------------------------------------
 // Delete a registry key
-long CALLBACK RegistryDeleteKey(HKEY KeyRoot, CStr KeyName, CStr SubKeyName, long KeyType)
+int CALLBACK RegistryDeleteKey(HKEY KeyRoot, CStr KeyName, CStr SubKeyName, int KeyType)
 {
-    long rc = 0;
+    int rc = 0;
     HKEY hKey = 0;
     DWORD hDepth = 0;
     SECURITY_ATTRIBUTES lpAttr;
@@ -6813,22 +6911,22 @@ DeleteKeyError:
 // Retrieve a registry key
 CStr CALLBACK RegistryGetKeyValue(HKEY KeyRoot, CStr KeyName, CStr SubKeyRef)
 {
-    long i = 0;
-    long rc = 0;
+    int i = 0;
+    int rc = 0;
     HKEY hKey = 0;
     CStr sKeyVal;
     CStr ReturnValue;
     DWORD lKeyValType = 0;
     CStr tmpVal;
     CStr tmpVal2;
-    unsigned long KeyValSize = 0;
-    long KeyValLen = 0;
+    unsigned int KeyValSize = 0;
+    int KeyValLen = 0;
     
     rc = RegOpenKeyEx(KeyRoot, KeyName.Get_String(), 0, KEY_ALL_ACCESS, &hKey);
     if(rc != ERROR_SUCCESS) goto GetKeyError;
     tmpVal = &tmpVal.String(1024, 1);
     KeyValSize = 1024;
-    rc = RegQueryValueEx(hKey, SubKeyRef.Get_String(), 0, &lKeyValType, (BYTE *) tmpVal.Get_String(), &KeyValSize);
+    rc = RegQueryValueEx(hKey, SubKeyRef.Get_String(), 0, &lKeyValType, (BYTE *) tmpVal.Get_String(), (LPDWORD) &KeyValSize);
     if(rc != ERROR_SUCCESS) goto GetKeyError;
     KeyValLen = tmpVal.Len();
     switch(lKeyValType)
@@ -6920,7 +7018,7 @@ HBRUSH CALLBACK GDICreateColorBrush(COLORREF Color)
 
 // -----------------------------------------------------------------------
 // Create a font
-HFONT CALLBACK GDIObtainFont(CStr FontNameToObtain, long FontSizeToObtain, HWND hWnd, long Bold, long Italic)
+HFONT CALLBACK GDIObtainFont(CStr FontNameToObtain, int FontSizeToObtain, HWND hWnd, int Bold, int Italic)
 {
     HFONT ReturnValue = 0;
     LOGFONT WACMFont;
@@ -6929,7 +7027,7 @@ HFONT CALLBACK GDIObtainFont(CStr FontNameToObtain, long FontSizeToObtain, HWND 
     HDC WAFhDC = 0;
 
     WAFhDC = GetDC(hWnd);
-    WACMFont.lfHeight = -(long)((FontSizeToObtain * GetDeviceCaps(WAFhDC, LOGPIXELSY)) / 72);
+    WACMFont.lfHeight = -(int)((FontSizeToObtain * GetDeviceCaps(WAFhDC, LOGPIXELSY)) / 72);
     WACMFont.lfWidth = 0;
     WACMFont.lfEscapement = 0;
     WACMFont.lfOrientation = 0;
@@ -6945,7 +7043,7 @@ HFONT CALLBACK GDIObtainFont(CStr FontNameToObtain, long FontSizeToObtain, HWND 
     WACMFont.lfPitchAndFamily = FIXED_PITCH | FF_MODERN;
     for(i = 0 ; i <= LF_FACESIZE - 1; i++)
     {
-        if(i == (long) FontNameToObtain.Len()) break;
+        if(i == (int) FontNameToObtain.Len()) break;
         BufString = &FontNameToObtain.Mid(i + 1, 1);
         WACMFont.lfFaceName[i] = BufString.Asc();
     }
@@ -6957,7 +7055,7 @@ HFONT CALLBACK GDIObtainFont(CStr FontNameToObtain, long FontSizeToObtain, HWND 
 
 // -----------------------------------------------------------------------
 // Retrieve the width of a font
-long CALLBACK GDIGetFontWidth(HWND hWnd, HFONT hFont)
+int CALLBACK GDIGetFontWidth(HWND hWnd, HFONT hFont)
 {
     HDC FonthDC = 0;
     HGDIOBJ hOldFont = 0;
@@ -6973,7 +7071,7 @@ long CALLBACK GDIGetFontWidth(HWND hWnd, HFONT hFont)
 
 // -----------------------------------------------------------------------
 // Retrieve the height of a font
-long CALLBACK GDIGetFontHeight(HWND hWnd, HFONT hFont)
+int CALLBACK GDIGetFontHeight(HWND hWnd, HFONT hFont)
 {
     HDC FonthDC = 0;
     HGDIOBJ hOldFont = 0;
@@ -6989,7 +7087,7 @@ long CALLBACK GDIGetFontHeight(HWND hWnd, HFONT hFont)
 
 // -----------------------------------------------------------------------
 // Draw a horizontal separation
-void CALLBACK GDIDrawHorzSep(HWND hWnd, long X, long Y, long Width)
+void CALLBACK GDIDrawHorzSep(HWND hWnd, int X, int Y, int Width)
 {
     GDIDrawLine(hWnd, X, Y, X + Width, Y, GetSysColor(COLOR_BTNSHADOW));
     GDIDrawLine(hWnd, X, Y + 1, X + Width, Y + 1, GetSysColor(COLOR_BTNHILIGHT));
@@ -6997,7 +7095,7 @@ void CALLBACK GDIDrawHorzSep(HWND hWnd, long X, long Y, long Width)
 
 // -----------------------------------------------------------------------
 // Draw a vertical separation
-void CALLBACK GDIDrawVertSep(HWND hWnd, long X, long Y, long Height)
+void CALLBACK GDIDrawVertSep(HWND hWnd, int X, int Y, int Height)
 {
     GDIDrawLine(hWnd, X, Y, X, Y + Height, GetSysColor(COLOR_BTNSHADOW));
     GDIDrawLine(hWnd, X + 1, Y, X + 1, Y + Height, GetSysColor(COLOR_BTNHILIGHT));
@@ -7005,7 +7103,7 @@ void CALLBACK GDIDrawVertSep(HWND hWnd, long X, long Y, long Height)
 
 // -----------------------------------------------------------------------
 // Draw a line
-void CALLBACK GDIDrawLine(HWND hWnd, long X1, long Y1, long X2, long Y2, COLORREF LineColor)
+void CALLBACK GDIDrawLine(HWND hWnd, int X1, int Y1, int X2, int Y2, COLORREF LineColor)
 {
     POINT WALinePT;
     HPEN WAhPen = 0;
@@ -7024,13 +7122,13 @@ void CALLBACK GDIDrawLine(HWND hWnd, long X1, long Y1, long X2, long Y2, COLORRE
 
 // -----------------------------------------------------------------------
 // Draw a line with XOR combination
-void CALLBACK GDIDrawLineXOR(HWND hWnd, long X1, long Y1, long X2, long Y2, COLORREF LineColor)
+void CALLBACK GDIDrawLineXOR(HWND hWnd, int X1, int Y1, int X2, int Y2, COLORREF LineColor)
 {
     POINT WALinePT;
     HPEN WAhPen = 0;
     HGDIOBJ WAOldhPen = 0;
     HDC WALineHDC = 0;
-    long OldROPMode = 0;
+    int OldROPMode = 0;
 
     WALineHDC = GetDC(hWnd);
     WAhPen = CreatePen(PS_SOLID, 0, LineColor);
@@ -7046,10 +7144,10 @@ void CALLBACK GDIDrawLineXOR(HWND hWnd, long X1, long Y1, long X2, long Y2, COLO
 
 // -----------------------------------------------------------------------
 // Draw a pixel
-long CALLBACK GDIDrawPixel(HWND hWnd, long X, long Y, long PixelColor)
+int CALLBACK GDIDrawPixel(HWND hWnd, int X, int Y, int PixelColor)
 {
     HDC hDC = 0;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     hDC = GetDC(hWnd);
     ReturnValue = SetPixel(hDC, X, Y, PixelColor);
@@ -7059,13 +7157,13 @@ long CALLBACK GDIDrawPixel(HWND hWnd, long X, long Y, long PixelColor)
 
 // -----------------------------------------------------------------------
 // Draw a text on screen
-void CALLBACK GDIWriteText(HDC hDC, long X, long Y, CStr Text, long TextColor,
-                             HFONT hTextFont, long TextTransparent, long BackGroundColor)
+void CALLBACK GDIWriteText(HDC hDC, int X, int Y, CStr Text, int TextColor,
+                             HFONT hTextFont, int TextTransparent, int BackGroundColor)
 {
     HGDIOBJ OldhObj = 0;
-    long OldBkMode = 0;
-    long OldTextColor = 0;
-    long OldBkColor = 0;
+    int OldBkMode = 0;
+    int OldTextColor = 0;
+    int OldBkColor = 0;
 
     OldhObj = SelectObject(hDC, hTextFont);
     OldTextColor = SetTextColor(hDC, TextColor);
@@ -7087,14 +7185,14 @@ void CALLBACK GDIWriteText(HDC hDC, long X, long Y, CStr Text, long TextColor,
 
 // -----------------------------------------------------------------------
 // Draw a clipped text on screen
-void CALLBACK GDIWriteClippedText(HDC hDC, long X, long Y, long Width, long Height, CStr Text,
-                                    long TextColor, HFONT hTextFont, long TextTransparent, long BackGroundColor)
+void CALLBACK GDIWriteClippedText(HDC hDC, int X, int Y, int Width, int Height, CStr Text,
+                                    int TextColor, HFONT hTextFont, int TextTransparent, int BackGroundColor)
 {
     RECT ClipRect;
     HGDIOBJ OldhObj = 0;
-    long OldBkMode = 0;
-    long OldTextColor = 0;
-    long OldBkColor = 0;
+    int OldBkMode = 0;
+    int OldTextColor = 0;
+    int OldBkColor = 0;
 
     OldhObj = SelectObject(hDC, hTextFont);
     OldTextColor = SetTextColor(hDC, TextColor);
@@ -7121,9 +7219,9 @@ void CALLBACK GDIWriteClippedText(HDC hDC, long X, long Y, long Width, long Heig
 
 // -----------------------------------------------------------------------
 // Retrieve text width
-long CALLBACK GDIGetTextWidth(HWND hWnd, HFONT hFont, CStr Txt)
+int CALLBACK GDIGetTextWidth(HWND hWnd, HFONT hFont, CStr Txt)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     HDC TWHdc = 0;
     HGDIOBJ OldFont = 0;
     SIZE FontSize;
@@ -7140,9 +7238,9 @@ long CALLBACK GDIGetTextWidth(HWND hWnd, HFONT hFont, CStr Txt)
 
 // -----------------------------------------------------------------------
 // Retrieve text height
-long CALLBACK GDIGetTextHeight(HWND hWnd, HFONT hFont, CStr Txt)
+int CALLBACK GDIGetTextHeight(HWND hWnd, HFONT hFont, CStr Txt)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     HDC TWHdc = 0;
     HGDIOBJ OldFont = 0;
     SIZE FontSize;
@@ -7217,9 +7315,9 @@ void CALLBACK GDIDestroyBackDC(LPBACKDC BackStruct)
 
 // -----------------------------------------------------------------------
 // Display a back DC
-long CALLBACK GDIBlitBackDC(LPRECT Dimensions, LPBACKDC BackStruct)
+int CALLBACK GDIBlitBackDC(LPRECT Dimensions, LPBACKDC BackStruct)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     HDC DesthDC = 0;
 
     DesthDC = GetDC(BackStruct->hWnd);
@@ -7231,7 +7329,7 @@ long CALLBACK GDIBlitBackDC(LPRECT Dimensions, LPBACKDC BackStruct)
 // -----------------------------------------------------------------------
 // Calc the luminosity of a color
 // 0 <= LuminosityFactor <= x
-long CALLBACK GDIColorCalcLuminosity(COLORREF Color, long LuminosityFactor)
+int CALLBACK GDIColorCalcLuminosity(COLORREF Color, int LuminosityFactor)
 {
     COLORREF Light_Color;
     COLORREF Light_ColorR;
@@ -7245,12 +7343,12 @@ long CALLBACK GDIColorCalcLuminosity(COLORREF Color, long LuminosityFactor)
     Light_ColorR = Light_ColorR * LuminosityFactor / 100;
     Light_ColorG = Light_ColorG * LuminosityFactor / 100;
     Light_ColorB = Light_ColorB * LuminosityFactor / 100;
-    if((long) Light_ColorR > (long) 0xFF) Light_ColorR = 0xFF;
-    if((long) Light_ColorG > (long) 0xFF) Light_ColorG = 0xFF;
-    if((long) Light_ColorB > (long) 0xFF) Light_ColorB = 0xFF;
-    if((long) Light_ColorR < (long) 0) Light_ColorR = 0;
-    if((long) Light_ColorG < (long) 0) Light_ColorG = 0;
-    if((long) Light_ColorB < (long) 0) Light_ColorB = 0;
+    if((int) Light_ColorR > (int) 0xFF) Light_ColorR = 0xFF;
+    if((int) Light_ColorG > (int) 0xFF) Light_ColorG = 0xFF;
+    if((int) Light_ColorB > (int) 0xFF) Light_ColorB = 0xFF;
+    if((int) Light_ColorR < (int) 0) Light_ColorR = 0;
+    if((int) Light_ColorG < (int) 0) Light_ColorG = 0;
+    if((int) Light_ColorB < (int) 0) Light_ColorB = 0;
     Light_Color = (Light_ColorR << 16) | (Light_ColorG << 8) | Light_ColorB;
     return(Light_Color);
 }
@@ -7278,23 +7376,23 @@ HFONT CALLBACK GDIGetCourierNew9(void)
 
 // -----------------------------------------------------------------------
 // Terminate a window hook
-long CALLBACK ControlNextHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK ControlNextHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     return(CallWindowProc((WNDPROC) GetWindowLong(hWnd, GWL_USERDATA), hWnd, uMsg, wParam, lParam));
 }
 
 // -----------------------------------------------------------------------
 // Send a command to a control
-long CALLBACK ControlSendMessage(HWND hWnd, long Command, long lParam)
+int CALLBACK ControlSendMessage(HWND hWnd, int Command, int lParam)
 {
-    return(SendMessage(hWnd, WM_COMMAND, Command, lParam));
+    return(SendMessage(hWnd, WM_COMMAND, (WPARAM) Command, (LPARAM) lParam));
 }
 
 // -----------------------------------------------------------------------
 // Get control height
-long CALLBACK ControlHeight(HWND hWnd)
+int CALLBACK ControlHeight(HWND hWnd)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     RECT CRct;
     
     GetWindowRect(hWnd, &CRct);
@@ -7305,9 +7403,9 @@ long CALLBACK ControlHeight(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Get control client top
-long CALLBACK ControlClientTop(HWND hWnd)
+int CALLBACK ControlClientTop(HWND hWnd)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     RECT CRct;
 
     GetClientRect(hWnd, &CRct);
@@ -7318,9 +7416,9 @@ long CALLBACK ControlClientTop(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Get control client left
-long CALLBACK ControlClientLeft(HWND hWnd)
+int CALLBACK ControlClientLeft(HWND hWnd)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     RECT CRct;
 
     GetClientRect(hWnd, &CRct);
@@ -7331,9 +7429,9 @@ long CALLBACK ControlClientLeft(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Get control client width
-long CALLBACK ControlClientWidth(HWND hWnd)
+int CALLBACK ControlClientWidth(HWND hWnd)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     RECT CRct;
 
     GetClientRect(hWnd, &CRct);
@@ -7344,9 +7442,9 @@ long CALLBACK ControlClientWidth(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Get control client height
-long CALLBACK ControlClientHeight(HWND hWnd)
+int CALLBACK ControlClientHeight(HWND hWnd)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     RECT CRct;
 
     GetClientRect(hWnd, &CRct);
@@ -7357,28 +7455,28 @@ long CALLBACK ControlClientHeight(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Bring a control to top
-long CALLBACK ControlBringToTop(HWND hWnd)
+int CALLBACK ControlBringToTop(HWND hWnd)
 {
     return(SetWindowPos(hWnd, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_DEFERERASE | SWP_SHOWWINDOW));
 }
 
 // -----------------------------------------------------------------------
 // Bring a control to bottom
-long CALLBACK ControlBringToBottom(HWND hWnd)
+int CALLBACK ControlBringToBottom(HWND hWnd)
 {
     return(SetWindowPos(hWnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_DEFERERASE | SWP_SHOWWINDOW));
 }
 
 // -----------------------------------------------------------------------
 // Set a control on top of all others
-long CALLBACK ControlSetTopMost(HWND hWnd)
+int CALLBACK ControlSetTopMost(HWND hWnd)
 {
     return(SetWindowPos(hWnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_SHOWWINDOW | SWP_NOMOVE | SWP_NOSIZE));
 }
 
 // -----------------------------------------------------------------------
 // Remove TOPMOST status of a control
-long CALLBACK ControlRemTopMost(HWND hWnd)
+int CALLBACK ControlRemTopMost(HWND hWnd)
 {
     return(SetWindowPos(hWnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_SHOWWINDOW | SWP_NOMOVE | SWP_NOSIZE));
 }
@@ -7426,7 +7524,7 @@ void CALLBACK ControlRepaint(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Resize a control
-long CALLBACK ControlResize(HWND hControl, long CtlLeft, long CtlTop, long CtlWidth, long CtlHeight)
+int CALLBACK ControlResize(HWND hControl, int CtlLeft, int CtlTop, int CtlWidth, int CtlHeight)
 {
     ControlBound(GetParent(hControl), CtlLeft, CtlTop, CtlWidth, CtlHeight);
     return(MoveWindow(hControl, CtlLeft, CtlTop, CtlWidth, CtlHeight, 1));
@@ -7434,17 +7532,17 @@ long CALLBACK ControlResize(HWND hControl, long CtlLeft, long CtlTop, long CtlWi
 
 // -----------------------------------------------------------------------
 // Bound the dimensions of a control
-long CALLBACK ControlFreeze(HWND hControl, long FreezeState)
+int CALLBACK ControlFreeze(HWND hControl, int FreezeState)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     
     switch(FreezeState)
     {
         case 0:
-            ReturnValue = SendMessage(hControl, WM_SETREDRAW, 1, (long) 0);
+            ReturnValue = SendMessage(hControl, WM_SETREDRAW, (WPARAM) 1, (LPARAM) 0);
             break;
         default:
-            ReturnValue = SendMessage(hControl, WM_SETREDRAW, 0, (long) 0);
+            ReturnValue = SendMessage(hControl, WM_SETREDRAW, (WPARAM) 0, (LPARAM) 0);
             break;
     }
     return(ReturnValue);
@@ -7452,7 +7550,7 @@ long CALLBACK ControlFreeze(HWND hControl, long FreezeState)
 
 // -----------------------------------------------------------------------
 // Bound the dimensions of a control
-void CALLBACK ControlBound(HWND hParentControl, long &CtlLeft, long &CtlTop, long &CtlWidth, long &CtlHeight)
+void CALLBACK ControlBound(HWND hParentControl, int &CtlLeft, int &CtlTop, int &CtlWidth, int &CtlHeight)
 {
     RECT WRect;
 
@@ -7465,16 +7563,16 @@ void CALLBACK ControlBound(HWND hParentControl, long &CtlLeft, long &CtlTop, lon
 
 // -----------------------------------------------------------------------
 // Enable/Disable a control
-long CALLBACK ControlEnable(HWND hWnd, long CState)
+int CALLBACK ControlEnable(HWND hWnd, int CState)
 {
     return(EnableWindow(hWnd, CState));
 }
 
 // -----------------------------------------------------------------------
 // Show/Hide a control
-long CALLBACK ControlVisible(HWND hWnd, long CState)
+int CALLBACK ControlVisible(HWND hWnd, int CState)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     
     switch(CState)
     {
@@ -7490,14 +7588,14 @@ long CALLBACK ControlVisible(HWND hWnd, long CState)
 
 // -----------------------------------------------------------------------
 // Retrieve visible state of a control
-long CALLBACK ControlIsVisible(HWND hWnd)
+int CALLBACK ControlIsVisible(HWND hWnd)
 {
     return(IsWindowVisible(hWnd));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve enable state of a control
-long CALLBACK ControlIsEnabled(HWND hWnd)
+int CALLBACK ControlIsEnabled(HWND hWnd)
 {
     return(IsWindowEnabled(hWnd));
 }
@@ -7507,41 +7605,41 @@ long CALLBACK ControlIsEnabled(HWND hWnd)
 CStr CALLBACK ControlGetText(HWND hWnd)
 {
     CStr ReturnValue;
-    long TxtSize = 0;
+    int TxtSize = 0;
 
-    TxtSize = SendMessage(hWnd, WM_GETTEXTLENGTH, 0, (long) 0);
+    TxtSize = SendMessage(hWnd, WM_GETTEXTLENGTH, (WPARAM) 0, (LPARAM) 0);
     if(TxtSize > 0)
     {
         ReturnValue = &ReturnValue.String(TxtSize, 1);
-        SendMessage(hWnd, WM_GETTEXT, TxtSize + 1, (long) ReturnValue.Get_String());
+        SendMessage(hWnd, WM_GETTEXT, TxtSize + 1, (LPARAM) ReturnValue.Get_String());
     }
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the length of a text control
-long CALLBACK ControlGetTextLen(HWND hWnd)
+int CALLBACK ControlGetTextLen(HWND hWnd)
 {
-    return(SendMessage(hWnd, WM_GETTEXTLENGTH, 0, (long) 0));
+    return(SendMessage(hWnd, WM_GETTEXTLENGTH, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set the text of a control
-long CALLBACK ControlSetText(HWND hWnd, CStr TextToSet)
+int CALLBACK ControlSetText(HWND hWnd, CStr TextToSet)
 {
-    return(SendMessage(hWnd, WM_SETTEXT, 0, (long) TextToSet.Get_String()));
+    return(SendMessage(hWnd, WM_SETTEXT, (WPARAM) 0, (LPARAM) TextToSet.Get_String()));
 }
 
 // -----------------------------------------------------------------------
 // Set a text to a control by passing it's address
-long CALLBACK ControlSetTextByAddr(HWND hWnd, long TextToSet)
+int CALLBACK ControlSetTextByAddr(HWND hWnd, int TextToSet)
 {
-    return(SendMessage(hWnd, WM_SETTEXT, 0, TextToSet));
+    return(SendMessage(hWnd, WM_SETTEXT, (WPARAM) 0, TextToSet));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve type of a notified message
-long CALLBACK ControlGetNotifiedMsg(long lParam)
+int CALLBACK ControlGetNotifiedMsg(int lParam)
 {
     NMHDR HeaderNotify;
 
@@ -7551,7 +7649,7 @@ long CALLBACK ControlGetNotifiedMsg(long lParam)
 
 // -----------------------------------------------------------------------
 // Retrieve window handle of a notified message
-HWND CALLBACK ControlGetNotifiedhWnd(long lParam)
+HWND CALLBACK ControlGetNotifiedhWnd(int lParam)
 {
     NMHDR HeaderNotify;
     
@@ -7561,7 +7659,7 @@ HWND CALLBACK ControlGetNotifiedhWnd(long lParam)
 
 // -----------------------------------------------------------------------
 // Retrieve window handle of a notified message
-long CALLBACK ControlGetNotifiedID(long lParam)
+int CALLBACK ControlGetNotifiedID(int lParam)
 {
     NMHDR HeaderNotify;
 
@@ -7571,9 +7669,9 @@ long CALLBACK ControlGetNotifiedID(long lParam)
 
 // -----------------------------------------------------------------------
 // Get control top
-long CALLBACK ControlTop(HWND hWnd)
+int CALLBACK ControlTop(HWND hWnd)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     RECT CRct;
     
     GetWindowRect(hWnd, &CRct);
@@ -7584,9 +7682,9 @@ long CALLBACK ControlTop(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Get control left
-long CALLBACK ControlLeft(HWND hWnd)
+int CALLBACK ControlLeft(HWND hWnd)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     RECT CRct;
 
     GetWindowRect(hWnd, &CRct);
@@ -7597,9 +7695,9 @@ long CALLBACK ControlLeft(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Get control width
-long CALLBACK ControlWidth(HWND hWnd)
+int CALLBACK ControlWidth(HWND hWnd)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     RECT CRct;
 
     GetWindowRect(hWnd, &CRct);
@@ -7620,16 +7718,16 @@ HWND CALLBACK ControlGetHwndFromPoint(void)
 
 // -----------------------------------------------------------------------
 // Retrieve the notified command of a control
-long CALLBACK ControlGetNotifiedCommand(long wParam)
+int CALLBACK ControlGetNotifiedCommand(int wParam)
 {
     return((short) ((wParam & 0xFFF0000) / 0x10000));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve the X position of a passed mouse position
-long CALLBACK ControlGetXMousePos(long lParam)
+int CALLBACK ControlGetXMousePos(int lParam)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     ReturnValue = (lParam & 0xFFFF);
     if(ReturnValue & 0x8000) ReturnValue = 0;
@@ -7638,9 +7736,9 @@ long CALLBACK ControlGetXMousePos(long lParam)
 
 // -----------------------------------------------------------------------
 // Retrieve the Y position of a passed mouse position
-long CALLBACK ControlGetYMousePos(long lParam)
+int CALLBACK ControlGetYMousePos(int lParam)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     ReturnValue = (short) ((lParam & 0xFFFF0000) / 0x10000);
     if(ReturnValue < 0) ReturnValue = 0;
@@ -7649,51 +7747,51 @@ long CALLBACK ControlGetYMousePos(long lParam)
 
 // -----------------------------------------------------------------------
 // Set MS Sans Serif size 8 font for a control
-long CALLBACK ControlSetSerif8(HWND hWnd)
+int CALLBACK ControlSetSerif8(HWND hWnd)
 {
-    return(SendMessage(hWnd, WM_SETFONT, (UINT) WASerifFont, (long) 0));
+    return(SendMessage(hWnd, WM_SETFONT, (WPARAM) WASerifFont, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retieve the font used by a control
 HFONT CALLBACK ControlGetFont(HWND hWnd)
 {
-    return((HFONT) SendMessage(hWnd, WM_GETFONT, 0, (long) 0));
+    return((HFONT) SendMessage(hWnd, WM_GETFONT, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retieve an icon associated with a control
-HICON CALLBACK ControlGetIcon(HWND hWnd, long IconType)
+HICON CALLBACK ControlGetIcon(HWND hWnd, int IconType)
 {
-    return((HICON) SendMessage(hWnd, WM_GETICON, IconType, (long) 0));
+    return((HICON) SendMessage(hWnd, WM_GETICON, IconType, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Retieve the hotkey used by a control
-long CALLBACK ControlGetHotKey(HWND hWnd)
+int CALLBACK ControlGetHotKey(HWND hWnd)
 {
-    return(SendMessage(hWnd, WM_GETHOTKEY, 0, (long) 0));
+    return(SendMessage(hWnd, WM_GETHOTKEY, (WPARAM) 0, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Set a font for a control
-long CALLBACK ControlSetFont(HWND hWnd, HFONT hFont)
+int CALLBACK ControlSetFont(HWND hWnd, HFONT hFont)
 {
-    return(SendMessage(hWnd, WM_SETFONT, (long) hFont, (long) 1));
+    return(SendMessage(hWnd, WM_SETFONT, (WPARAM) hFont, (LPARAM) 1));
 }
 
 // -----------------------------------------------------------------------
 // Set a font for a control without redrawing it
-long CALLBACK ControlSetFontNoRedraw(HWND hWnd, HFONT hFont)
+int CALLBACK ControlSetFontNoRedraw(HWND hWnd, HFONT hFont)
 {
-    return(SendMessage(hWnd, WM_SETFONT, (long) hFont, (long) 0));
+    return(SendMessage(hWnd, WM_SETFONT, (WPARAM) hFont, (LPARAM) 0));
 }
 
 // -----------------------------------------------------------------------
 // Check if window is a correct child window
-long CALLBACK ControlIsWindowChild(HWND hWnd)
+int CALLBACK ControlIsWindowChild(HWND hWnd)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     CStr ClassNameToRetrieve;
 
     ClassNameToRetrieve = &ClassNameToRetrieve.String(22, 1);
@@ -7715,28 +7813,28 @@ CStr CALLBACK ControlGetClassName(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Set mouse pointer of a control class
-long CALLBACK ControlSetClassCursor(HWND hWnd, HCURSOR hCursor)
+int CALLBACK ControlSetClassCursor(HWND hWnd, HCURSOR hCursor)
 {
-    return(SetClassLong(hWnd, GCL_HCURSOR, (long) hCursor));
+    return(SetClassLong(hWnd, GCL_HCURSOR, (int) hCursor));
 }
 
 // -----------------------------------------------------------------------
 // Hook a window
-long CALLBACK ControlHookWin(HWND hWnd, WNDPROC WindowProc)
+int CALLBACK ControlHookWin(HWND hWnd, WNDPROC WindowProc)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
-    switch((long) WindowProc)
+    switch((int) WindowProc)
     {
         case 0:
-            ReturnValue = SetWindowLong(hWnd, GWL_USERDATA, SetWindowLong(hWnd, GWL_WNDPROC, (long) &WADefWinHook));
+            ReturnValue = SetWindowLong(hWnd, GWL_USERDATA, SetWindowLong(hWnd, GWL_WNDPROC, (int) &WADefWinHook));
             break;
         case -1:
             // Default class hook
-            ReturnValue = SetWindowLong(hWnd, GWL_WNDPROC, (long) 0);
+            ReturnValue = SetWindowLong(hWnd, GWL_WNDPROC, (int) 0);
             break;
         default:
-            ReturnValue = SetWindowLong(hWnd, GWL_USERDATA, SetWindowLong(hWnd, GWL_WNDPROC, (long) WindowProc));
+            ReturnValue = SetWindowLong(hWnd, GWL_USERDATA, SetWindowLong(hWnd, GWL_WNDPROC, (int) WindowProc));
             break;
     }
     return(ReturnValue);
@@ -7744,14 +7842,14 @@ long CALLBACK ControlHookWin(HWND hWnd, WNDPROC WindowProc)
 
 // -----------------------------------------------------------------------
 // UnHook a window
-long CALLBACK ControlUnHookWin(HWND hWnd)
+int CALLBACK ControlUnHookWin(HWND hWnd)
 {
     return(SetWindowLong(hWnd, GWL_WNDPROC, GetWindowLong(hWnd, GWL_USERDATA)));
 }
 
 // -----------------------------------------------------------------------
 // Retrieve window show state
-long CALLBACK ControlGetWindowState(HWND hWnd)
+int CALLBACK ControlGetWindowState(HWND hWnd)
 {
     WINDOWPLACEMENT GetWinPlacement;
 
@@ -7762,11 +7860,11 @@ long CALLBACK ControlGetWindowState(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Close a windows object
-long CALLBACK ControlClose(HWND hWnd)
+int CALLBACK ControlClose(HWND hWnd)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
-    if(hWnd != 0) ReturnValue = SendMessage(hWnd, WM_CLOSE, 0, (long) 0);
+    if(hWnd != 0) ReturnValue = SendMessage(hWnd, WM_CLOSE, (WPARAM) 0, (LPARAM) 0);
     return(ReturnValue);
 }
 
@@ -7783,7 +7881,7 @@ LRESULT CALLBACK ControlCallwindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPAR
 
 // -----------------------------------------------------------------------
 // Choose a color from the palette
-long ComDlgChooseColor(HWND hWnd, long DefaultCol)
+int ComDlgChooseColor(HWND hWnd, int DefaultCol)
 {
     memset(&MyColor, 0, sizeof(MyColor));
     MyColor.hInstance = (HWND) ApphInstance;
@@ -7799,7 +7897,7 @@ long ComDlgChooseColor(HWND hWnd, long DefaultCol)
 
 // -----------------------------------------------------------------------
 // Choose a file to open
-CStr ComDlgGetOpenFileName(HWND hWnd, CStr OFilters, CStr InitDir, long MultiSelect, CStr DefaultDir)
+CStr ComDlgGetOpenFileName(HWND hWnd, CStr OFilters, CStr InitDir, int MultiSelect, CStr DefaultDir)
 {
     CStr TmpOp;
     CStr ReturnValue;
@@ -7808,7 +7906,7 @@ CStr ComDlgGetOpenFileName(HWND hWnd, CStr OFilters, CStr InitDir, long MultiSel
     char *BufStringString = 0;
     int i = 0;
     int LenOpenFile = 0;
-    long *SplitArray = 0;
+    int *SplitArray = 0;
     CStr SelectedFilesConcat;
     CStr FirstElement;
 
@@ -7851,7 +7949,7 @@ CStr ComDlgGetOpenFileName(HWND hWnd, CStr OFilters, CStr InitDir, long MultiSel
         {
             // The results will be separated with 0s
             // Replace them with char 2
-            for(i = 1; i <= (long) MyOpenFName.nMaxFile; i++)
+            for(i = 1; i <= (int) MyOpenFName.nMaxFile; i++)
             {
                 if(MyOpenFName.lpstrFile[i - 1] == 1)
                 {
@@ -7956,16 +8054,16 @@ CStr ComDlgGetSaveFileName(HWND hWnd, CStr OFilters, CStr InitDir, CStr DefaultD
 
 // -----------------------------------------------------------------------
 // Choose a font
-long ComDlgChooseFont(HWND hWnd, CStr FntName, long FntSize, long FixedOnly)
+int ComDlgChooseFont(HWND hWnd, CStr FntName, int FntSize, int FixedOnly)
 {
     int i = 0;
     HDC FhDC = 0;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     FhDC = GetDC(hWnd);
     memset(&MyLogFont, 0, sizeof(MyLogFont));
     memset(&MyFont, 0, sizeof(MyFont));
-    MyLogFont.lfHeight = -((long) (FntSize * GetDeviceCaps(FhDC, LOGPIXELSY)) / 72);
+    MyLogFont.lfHeight = -((int) (FntSize * GetDeviceCaps(FhDC, LOGPIXELSY)) / 72);
     MyLogFont.lfWidth = 0;
     MyLogFont.lfEscapement = 0;
     MyLogFont.lfOrientation = 0;
@@ -8049,11 +8147,11 @@ CStr ComDlgBrowseForFolder(HWND hWnd, CStr Title)
 // -----------------------------------------------------------------------
 // Parse a multi files selection
 // Return directory of selected files (if any)
-CStr ComDlgParseMultiFilesSelection(CStr SelectedFiles, long (CALLBACK *EnumProc)(char *, long), long EnumDirection, long UserValue)
+CStr ComDlgParseMultiFilesSelection(CStr SelectedFiles, int (CALLBACK *EnumProc)(char *, int), int EnumDirection, int UserValue)
 {
     CStr BufString;
     CStr ReturnValue;
-    long *SelArray;
+    int *SelArray;
     int i;
 
     if(SelectedFiles.Len() == 0) return(ReturnValue);
@@ -8098,7 +8196,7 @@ CStr ComDlgParseMultiFilesSelection(CStr SelectedFiles, long (CALLBACK *EnumProc
 
 // -----------------------------------------------------------------------
 // Register a standard window class
-long CALLBACK WASetDialogClass(HINSTANCE hInst)
+int CALLBACK WASetDialogClass(HINSTANCE hInst)
 {
     memset(&WAMyClass, 0, sizeof(WAMyClass));
     WAMyClass.cbSize = sizeof(WAMyClass);
@@ -8118,7 +8216,7 @@ long CALLBACK WASetDialogClass(HINSTANCE hInst)
 
 // -----------------------------------------------------------------------
 // Register a standard splash class
-long CALLBACK WASetSplashClass(HINSTANCE hInst)
+int CALLBACK WASetSplashClass(HINSTANCE hInst)
 {
     memset(&WAMyClass, 0, sizeof(WAMyClass));
     WAMyClass.cbSize = sizeof(WAMyClass);
@@ -8138,7 +8236,7 @@ long CALLBACK WASetSplashClass(HINSTANCE hInst)
 
 // -----------------------------------------------------------------------
 // Register a MDI window class
-long CALLBACK WASetMDIClass(HINSTANCE hInst)
+int CALLBACK WASetMDIClass(HINSTANCE hInst)
 {
     memset(&WAMyClass, 0, sizeof(WAMyClass));
     WAMyClass.cbSize = sizeof(WAMyClass);
@@ -8157,7 +8255,7 @@ long CALLBACK WASetMDIClass(HINSTANCE hInst)
 
 // -----------------------------------------------------------------------
 // Register a MDIChild window class
-long CALLBACK WASetMDIChildClass(HINSTANCE hInst)
+int CALLBACK WASetMDIChildClass(HINSTANCE hInst)
 {
     memset(&WAMyClass, 0, sizeof(WAMyClass));
     WAMyClass.cbSize = sizeof(WAMyClass);
@@ -8177,7 +8275,7 @@ long CALLBACK WASetMDIChildClass(HINSTANCE hInst)
 
 // -----------------------------------------------------------------------
 // Register a standard container class
-long CALLBACK WASetContainerClass(HINSTANCE hInst)
+int CALLBACK WASetContainerClass(HINSTANCE hInst)
 {
     memset(&WAMyClass, 0, sizeof(WAMyClass));
     WAMyClass.cbSize = sizeof(WAMyClass);
@@ -8197,7 +8295,7 @@ long CALLBACK WASetContainerClass(HINSTANCE hInst)
 
 // -----------------------------------------------------------------------
 // Register a standard splitter class
-long CALLBACK WASetSplitterClass(HINSTANCE hInst)
+int CALLBACK WASetSplitterClass(HINSTANCE hInst)
 {
     memset(&WAMyClass, 0, sizeof(WAMyClass));
     WAMyClass.cbSize = sizeof(WAMyClass);
@@ -8217,7 +8315,7 @@ long CALLBACK WASetSplitterClass(HINSTANCE hInst)
 
 // -----------------------------------------------------------------------
 // Register a standard vertical splitbar class
-long CALLBACK WASetVertSplitBarClass(HINSTANCE hInst, long vCursor)
+int CALLBACK WASetVertSplitBarClass(HINSTANCE hInst, int vCursor)
 {
     memset(&WAMyClass, 0, sizeof(WAMyClass));
     WAMyClass.cbSize = sizeof(WAMyClass);
@@ -8237,7 +8335,7 @@ long CALLBACK WASetVertSplitBarClass(HINSTANCE hInst, long vCursor)
 
 // -----------------------------------------------------------------------
 // Register a standard vertical splitbar class
-long CALLBACK WASetHorzSplitBarClass(HINSTANCE hInst, long hCursor)
+int CALLBACK WASetHorzSplitBarClass(HINSTANCE hInst, int hCursor)
 {
     memset(&WAMyClass, 0, sizeof(WAMyClass));
     WAMyClass.cbSize = sizeof(WAMyClass);
@@ -8257,7 +8355,7 @@ long CALLBACK WASetHorzSplitBarClass(HINSTANCE hInst, long hCursor)
 
 // -----------------------------------------------------------------------
 // Register a standard colorbox class
-long CALLBACK WASetColorBoxClass(HINSTANCE hInst)
+int CALLBACK WASetColorBoxClass(HINSTANCE hInst)
 {
     memset(&WAMyClass, 0, sizeof(WAMyClass));
     WAMyClass.cbSize = sizeof(WAMyClass);
@@ -8277,7 +8375,7 @@ long CALLBACK WASetColorBoxClass(HINSTANCE hInst)
 
 // -----------------------------------------------------------------------
 // Register a standard dumpbox class
-long CALLBACK WASetDumpBoxClass(HINSTANCE hInst)
+int CALLBACK WASetDumpBoxClass(HINSTANCE hInst)
 {
     memset(&WAMyClass, 0, sizeof(WAMyClass));
     WAMyClass.cbSize = sizeof(WAMyClass);
@@ -8297,7 +8395,7 @@ long CALLBACK WASetDumpBoxClass(HINSTANCE hInst)
 
 // -----------------------------------------------------------------------
 // Register a standard Gripbox square (element) class
-long CALLBACK WASetGripBoxClass(HINSTANCE hInst)
+int CALLBACK WASetGripBoxClass(HINSTANCE hInst)
 {
     memset(&WAMyClass, 0, sizeof(WAMyClass));
     WAMyClass.cbSize = sizeof(WAMyClass);
@@ -8419,8 +8517,8 @@ LRESULT CALLBACK WADefSplitterClassHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
         case WM_CREATE:
             // Create a splitbar and store the new handle
             CopyMemory(&TmpSplitterDat, &WACurrentSplitterStruct, sizeof(TmpSplitterDat));
-            if(TmpSplitterDat.Orientation == SPLITTER_HORZ) SetWindowLong(hWnd, GWL_USERDATA, (long) CreateSplitBar(0, 0, -1, TmpSplitterDat.SplitBarSize, hWnd, 0, WACurrentSplitterStruct));
-            else SetWindowLong(hWnd, GWL_USERDATA, (long) CreateSplitBar(ControlWidth(hWnd) - TmpSplitterDat.SplitBarSize, -1, TmpSplitterDat.SplitBarSize, -1, hWnd, 0, WACurrentSplitterStruct));
+            if(TmpSplitterDat.Orientation == SPLITTER_HORZ) SetWindowLong(hWnd, GWL_USERDATA, (int) CreateSplitBar(0, 0, -1, TmpSplitterDat.SplitBarSize, hWnd, 0, WACurrentSplitterStruct));
+            else SetWindowLong(hWnd, GWL_USERDATA, (int) CreateSplitBar(ControlWidth(hWnd) - TmpSplitterDat.SplitBarSize, -1, TmpSplitterDat.SplitBarSize, -1, hWnd, 0, WACurrentSplitterStruct));
             return(0);
         case WM_SIZE:
             hChild = (HWND) GetWindowLong(hWnd, GWL_USERDATA);
@@ -8452,9 +8550,9 @@ LRESULT CALLBACK WADefVertSplitBarClassHook(HWND hWnd, UINT uMsg, WPARAM wParam,
     RECT MaxRect;
     RECT PosRect;
     POINT CursScrPos;
-    long ParentLeft = 0;
-    long ParentWidth = 0;
-    long RealLeft = 0;
+    int ParentLeft = 0;
+    int ParentWidth = 0;
+    int RealLeft = 0;
 
     switch(uMsg)
     {
@@ -8562,7 +8660,7 @@ LRESULT CALLBACK WADefVertSplitBarClassHook(HWND hWnd, UINT uMsg, WPARAM wParam,
                 RtlCopyMemory((void *) GetWindowLong(hWnd, GWL_USERDATA), &TmpSplitBarDat, sizeof(TmpSplitBarDat));
                 ReleaseCapture();
                 // Notify Resize
-                if(TmpSplitBarDat.OldXPos != -1) if(CursScrPos.x != TmpSplitBarDat.StartDragX) SendMessage(TmpSplitBarDat.hParent, MSG_SPLITTER_RESIZED, (UINT) GetParent(hWnd), TmpSplitBarDat.OldXPos);
+                if(TmpSplitBarDat.OldXPos != -1) if(CursScrPos.x != TmpSplitBarDat.StartDragX) SendMessage(TmpSplitBarDat.hParent, MSG_SPLITTER_RESIZED, (WPARAM) GetParent(hWnd), TmpSplitBarDat.OldXPos);
                 return(0);
             }
             ReleaseCapture();
@@ -8585,11 +8683,11 @@ LRESULT CALLBACK WADefHorzSplitBarClassHook(HWND hWnd, UINT uMsg, WPARAM wParam,
     RECT MaxRect;
     RECT PosRect;
     POINT CursScrPos;
-    long ParentLeft = 0;
-    long ParentTop = 0;
-    long ParentHeight = 0;
-    long ParentWidth = 0;
-    long RealTop = 0;
+    int ParentLeft = 0;
+    int ParentTop = 0;
+    int ParentHeight = 0;
+    int ParentWidth = 0;
+    int RealTop = 0;
 
     switch(uMsg)
     {
@@ -8703,7 +8801,7 @@ LRESULT CALLBACK WADefHorzSplitBarClassHook(HWND hWnd, UINT uMsg, WPARAM wParam,
                 RtlCopyMemory((void *) GetWindowLong(hWnd, GWL_USERDATA), &TmpSplitBarDat, sizeof(TmpSplitBarDat));
                 ReleaseCapture();
                 // Notify Resize
-                if(TmpSplitBarDat.OldYPos != -1) if(CursScrPos.y != TmpSplitBarDat.StartDragY) SendMessage(TmpSplitBarDat.hParent, MSG_SPLITTER_RESIZED,(UINT) GetParent(hWnd), TmpSplitBarDat.OldYPos);
+                if(TmpSplitBarDat.OldYPos != -1) if(CursScrPos.y != TmpSplitBarDat.StartDragY) SendMessage(TmpSplitBarDat.hParent, MSG_SPLITTER_RESIZED, (WPARAM) GetParent(hWnd), TmpSplitBarDat.OldYPos);
                 return(0);
             }
             ReleaseCapture();
@@ -8736,7 +8834,7 @@ LRESULT CALLBACK WADefColorBoxClassHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
     switch(uMsg)
     {
         case WM_LBUTTONDOWN:
-            SendMessage(GetParent(hWnd), MSG_COLORBOX_CLICKED, (UINT) hWnd, (long) 0);
+            SendMessage(GetParent(hWnd), MSG_COLORBOX_CLICKED, (WPARAM) hWnd, (LPARAM) 0);
             return(0);
         case WM_ERASEBKGND:
             GetClientRect(hWnd, &PaintRect);
@@ -8755,12 +8853,12 @@ LRESULT CALLBACK WADefColorBoxClassHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
             HicolorR = HicolorR + 64;
             HicolorG = HicolorG + 64;
             HicolorB = HicolorB + 64;
-            if((long) HicolorR > (long) 0xFF) HicolorR = 0xFF;
-            if((long) HicolorG > (long) 0xFF) HicolorG = 0xFF;
-            if((long) HicolorB > (long) 0xFF) HicolorB = 0xFF;
-            if((long) LoColorR < (long) 0) LoColorR = 0;
-            if((long) LoColorG < (long) 0) LoColorG = 0;
-            if((long) LoColorB < (long) 0) LoColorB = 0;
+            if((int) HicolorR > (int) 0xFF) HicolorR = 0xFF;
+            if((int) HicolorG > (int) 0xFF) HicolorG = 0xFF;
+            if((int) HicolorB > (int) 0xFF) HicolorB = 0xFF;
+            if((int) LoColorR < (int) 0) LoColorR = 0;
+            if((int) LoColorG < (int) 0) LoColorG = 0;
+            if((int) LoColorB < (int) 0) LoColorB = 0;
             Hicolor = (HicolorR << 16) | (HicolorG << 8) | HicolorB;
             LoColor = (LoColorR << 16) | (LoColorG << 8) | LoColorB;
             GDIDrawLine(hWnd, 0, 0, 0, (PaintRect.bottom - PaintRect.top) - 1, Hicolor);
@@ -8780,7 +8878,7 @@ LRESULT CALLBACK WADefColorBoxClassHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
 // Default class hook for dumpbox controls
 LRESULT CALLBACK WADefDumpBoxClassHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-    long ReturnScrollValue = 0;
+    int ReturnScrollValue = 0;
 
     switch(uMsg)
     {
@@ -8791,11 +8889,11 @@ LRESULT CALLBACK WADefDumpBoxClassHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPAR
             switch(wParam & 0xFFFF)
             {
                 case SB_LINELEFT:
-                    ReturnScrollValue = SendMessage(GetParent(hWnd), DUMPBOX_LINELEFT, GetScrollPos(hWnd, SB_HORZ), (long) 1);
+                    ReturnScrollValue = SendMessage(GetParent(hWnd), DUMPBOX_LINELEFT, GetScrollPos(hWnd, SB_HORZ), (LPARAM) 1);
                     SetScrollPos(hWnd, SB_HORZ, ReturnScrollValue, 1);
                     break;
                 case SB_LINERIGHT:
-                    ReturnScrollValue = SendMessage(GetParent(hWnd), DUMPBOX_LINERIGHT, GetScrollPos(hWnd, SB_HORZ), (long) -1);
+                    ReturnScrollValue = SendMessage(GetParent(hWnd), DUMPBOX_LINERIGHT, GetScrollPos(hWnd, SB_HORZ), (LPARAM) -1);
                     SetScrollPos(hWnd, SB_HORZ, ReturnScrollValue, 1);
                     break;
                 case SB_PAGELEFT:
@@ -8815,11 +8913,11 @@ LRESULT CALLBACK WADefDumpBoxClassHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPAR
                     SetScrollPos(hWnd, SB_HORZ, ReturnScrollValue, 1);
                     break;
                 case SB_TOP:
-                    ReturnScrollValue = SendMessage(GetParent(hWnd), DUMPBOX_LEFT, GetScrollPos(hWnd, SB_HORZ), 0);
+                    ReturnScrollValue = SendMessage(GetParent(hWnd), DUMPBOX_LEFT, GetScrollPos(hWnd, SB_HORZ), (LPARAM) 0);
                     SetScrollPos(hWnd, SB_HORZ, ReturnScrollValue, 1);
                     break;
                 case SB_BOTTOM:
-                    ReturnScrollValue = SendMessage(GetParent(hWnd), DUMPBOX_RIGHT, GetScrollPos(hWnd, SB_HORZ), 0);
+                    ReturnScrollValue = SendMessage(GetParent(hWnd), DUMPBOX_RIGHT, GetScrollPos(hWnd, SB_HORZ), (LPARAM) 0);
                     SetScrollPos(hWnd, SB_HORZ, ReturnScrollValue, 1);
                     break;
             }
@@ -8828,11 +8926,11 @@ LRESULT CALLBACK WADefDumpBoxClassHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPAR
             switch(wParam & 0xFFFF)
             {
                 case SB_LINEUP:
-                    ReturnScrollValue = SendMessage(GetParent(hWnd), DUMPBOX_LINEUP, GetScrollPos(hWnd, SB_VERT), 1);
+                    ReturnScrollValue = SendMessage(GetParent(hWnd), DUMPBOX_LINEUP, GetScrollPos(hWnd, SB_VERT), (LPARAM) 1);
                     SetScrollPos(hWnd, SB_VERT, ReturnScrollValue, 1);
                     break;
                 case SB_LINEDOWN:
-                    ReturnScrollValue = SendMessage(GetParent(hWnd), DUMPBOX_LINEDOWN, GetScrollPos(hWnd, SB_VERT), -1);
+                    ReturnScrollValue = SendMessage(GetParent(hWnd), DUMPBOX_LINEDOWN, GetScrollPos(hWnd, SB_VERT), (LPARAM) -1);
                     SetScrollPos(hWnd, SB_VERT, ReturnScrollValue, 1);
                     break;
                 case SB_PAGEUP:
@@ -8852,11 +8950,11 @@ LRESULT CALLBACK WADefDumpBoxClassHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPAR
                     SetScrollPos(hWnd, SB_VERT, ReturnScrollValue, 1);
                     break;
                 case SB_TOP:
-                    ReturnScrollValue = SendMessage(GetParent(hWnd), DUMPBOX_TOP, GetScrollPos(hWnd, SB_VERT), 0);
+                    ReturnScrollValue = SendMessage(GetParent(hWnd), DUMPBOX_TOP, GetScrollPos(hWnd, SB_VERT), (LPARAM) 0);
                     SetScrollPos(hWnd, SB_VERT, ReturnScrollValue, 1);
                     break;
                 case SB_BOTTOM:
-                    ReturnScrollValue = SendMessage(GetParent(hWnd), DUMPBOX_BOTTOM, GetScrollPos(hWnd, SB_VERT), 0);
+                    ReturnScrollValue = SendMessage(GetParent(hWnd), DUMPBOX_BOTTOM, GetScrollPos(hWnd, SB_VERT), (LPARAM) 0);
                     SetScrollPos(hWnd, SB_VERT, ReturnScrollValue, 1);
                     break;
             }
@@ -8879,8 +8977,8 @@ LRESULT CALLBACK WADefGripBoxClassHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPAR
     RECT ParentRect;
     HWND ParentParent;
     HDC Size_HDC;
-    long DragX;
-    long DragY;
+    int DragX;
+    int DragY;
     POINT DragPos;
 
     switch(uMsg)
@@ -9112,7 +9210,7 @@ LRESULT CALLBACK WADefSplashClassHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
             GetClientRect(hWnd, &SplashRect);
             SplashBrush.lbStyle = BS_SOLID;
             SplashBrush.lbHatch = 0;
-            SplashBrush.lbColor = SendMessage(hWnd, MSG_SPLASH_PAINT, 0, 0);
+            SplashBrush.lbColor = SendMessage(hWnd, MSG_SPLASH_PAINT, (WPARAM) 0, (LPARAM) 0);
             hSplashBrush = CreateBrushIndirect(&SplashBrush);
             FillRect((HDC) wParam, &SplashRect, hSplashBrush);
             DeleteObject(hSplashBrush);
@@ -9199,7 +9297,7 @@ HexOk:
 // Initialize Stock Form (Empty model)
 int CALLBACK FRMStockModalDlgEmptyProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     PAINTSTRUCT Ps;
 
     switch(uMsg)
@@ -9225,7 +9323,7 @@ int CALLBACK FRMStockModalDlgEmptyProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, L
 // Initialize Stock Form (Standard close)
 int CALLBACK FRMStockModalDlgStdCloseProc(HWND hwndDlg, UINT uMsg, WPARAM wParam , LPARAM lParam)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     PAINTSTRUCT Ps;
 
     switch(uMsg)
@@ -9253,7 +9351,7 @@ int CALLBACK FRMStockModalDlgStdCloseProc(HWND hwndDlg, UINT uMsg, WPARAM wParam
 // Initialize Stock Form (Standard ok/cancel)
 int CALLBACK FRMStockModalDlgStdOkCancelProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     PAINTSTRUCT Ps;
 
     switch(uMsg)
@@ -9282,7 +9380,7 @@ int CALLBACK FRMStockModalDlgStdOkCancelProc(HWND hwndDlg, UINT uMsg, WPARAM wPa
 // Initialize Stock Form (Standard wizard)
 int CALLBACK FRMStockModalDlgStdWizardProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     CStr BufString;
     PAINTSTRUCT Ps;
 
@@ -9316,16 +9414,16 @@ int CALLBACK FRMStockModalDlgStdWizardProc(HWND hwndDlg, UINT uMsg, WPARAM wPara
 // -----------------------------------------------------------------------
 // Allocate block in global memory (private)
 extern "C"
-long CALLBACK AllocMem(long MemSize)
+int CALLBACK AllocMem(int MemSize)
 {
-    if(MemSize) return((long) calloc(MemSize + 1, 1));
+    if(MemSize) return((int) calloc(MemSize + 1, 1));
     return(0);
 }
 
 // -----------------------------------------------------------------------
 // Free a block allocated in global memory (private)
 extern "C"
-void CALLBACK FreeMem(long MemHandle)
+void CALLBACK FreeMem(int MemHandle)
 {
     if(MemHandle) free((void *) MemHandle);
 }

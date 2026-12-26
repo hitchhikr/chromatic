@@ -177,7 +177,7 @@ void MCMD_OpenFile(void)
     LastLoadDir = &ComDlgParseMultiFilesSelection(LdFile, &EnumOpenFiles, MULTIFILESENUM_FORWARD, 0);
 }
 
-long CALLBACK EnumOpenFiles(char *FileToAdd, long UserValue)
+int CALLBACK EnumOpenFiles(char *FileToAdd, int UserValue)
 {
     OpenFileNorm(FileToAdd, 0, 0, 0, 0);
     return(1);
@@ -226,7 +226,7 @@ void OpenFileAsDB(void)
     Chosen_Filters.Erase();
 }
 
-long CALLBACK EnumOpenAsDBFiles(char *FileToAdd, long UserValue)
+int CALLBACK EnumOpenAsDBFiles(char *FileToAdd, int UserValue)
 {
     FILTERFILE File_Struct;
     FILTERFILE File_Struct_Bak;
@@ -258,7 +258,7 @@ long CALLBACK EnumOpenAsDBFiles(char *FileToAdd, long UserValue)
             if(FilterProc == NULL)
             {
                 WriteToStatus("File '" + (CStr) + Chosen_Filters.Get(i)->Content + (CStr) "' is an invalid Chromatic filter");
-                if(File_Struct.FileMem != NULL) FreeMem((long) File_Struct.FileMem);
+                if(File_Struct.FileMem != NULL) FreeMem((int) File_Struct.FileMem);
                 // Close the filter
                 FreeLibrary(FilterLib);
                 // Dlg_Filters.cpp for more infos
@@ -281,7 +281,7 @@ long CALLBACK EnumOpenAsDBFiles(char *FileToAdd, long UserValue)
                 Flushed = 1;
                 if(Flush_Filter(FileToAdd, &File_Struct) == 0)
                 {
-                    if(File_Struct_Bak.FileMem != NULL) FreeMem((long) File_Struct_Bak.FileMem);
+                    if(File_Struct_Bak.FileMem != NULL) FreeMem((int) File_Struct_Bak.FileMem);
                     FreeLibrary(FilterLib);
                     #ifndef _DEBUG
                         CloseHandle(FilterLib);
@@ -290,7 +290,7 @@ long CALLBACK EnumOpenAsDBFiles(char *FileToAdd, long UserValue)
                 }
                 // Free old file then reload a clean copy
                 // for further processing
-                if(File_Struct_Bak.FileMem != NULL) FreeMem((long) File_Struct_Bak.FileMem);
+                if(File_Struct_Bak.FileMem != NULL) FreeMem((int) File_Struct_Bak.FileMem);
                 File_Struct.FileMem = FileLoadIntoMem(FileToAdd, &File_Struct.FileLength);
             }
             else
@@ -300,7 +300,7 @@ long CALLBACK EnumOpenAsDBFiles(char *FileToAdd, long UserValue)
                 // If both are identical then proceed with next filter
                 if(Return_File_Struct != &File_Struct_Bak)
                 {
-                    if(File_Struct_Bak.FileMem != NULL) FreeMem((long) File_Struct_Bak.FileMem);
+                    if(File_Struct_Bak.FileMem != NULL) FreeMem((int) File_Struct_Bak.FileMem);
                     File_Struct.FileMem = Return_File_Struct->FileMem;
                     File_Struct.FileLength = Return_File_Struct->FileLength;
                 }
@@ -312,7 +312,7 @@ long CALLBACK EnumOpenAsDBFiles(char *FileToAdd, long UserValue)
         }
         else
         {
-            if(File_Struct.FileMem != NULL) FreeMem((long) File_Struct.FileMem);
+            if(File_Struct.FileMem != NULL) FreeMem((int) File_Struct.FileMem);
             WriteToStatus("Can't open filter '" + (CStr) + Chosen_Filters.Get(i)->Content + (CStr) "'");
             // Abort process
             return(0);
@@ -324,7 +324,7 @@ long CALLBACK EnumOpenAsDBFiles(char *FileToAdd, long UserValue)
     {
         if(Flush_Filter(FileToAdd, &File_Struct) == 0)
         {
-            if(File_Struct.FileMem != NULL) FreeMem((long) File_Struct.FileMem);
+            if(File_Struct.FileMem != NULL) FreeMem((int) File_Struct.FileMem);
             return(0);
         }
     }
@@ -429,7 +429,7 @@ int Flush_Filter(char *FileName, LPFILTERFILE File_Struct)
                     // Save directory
                     LastLoadAsDBDir = &FileGetDirectory(FileName);
                     // And save the file (file by file)
-                    FileSaveFromMem(LdFile.Get_String(), (long) File_Struct->FileMem, File_Struct->FileLength);
+                    FileSaveFromMem(LdFile.Get_String(), (int) File_Struct->FileMem, File_Struct->FileLength);
                     WriteToStatus("Output written to file '" + (CStr) LdFile + (CStr) "'.");
                     break;
                 // Include mode
@@ -595,7 +595,7 @@ void MCMD_IncludeFile(void)
     LastIncludeDir = &ComDlgParseMultiFilesSelection(LdFile, EnumIncludeFiles, MULTIFILESENUM_BACKWARD, 0);
 }
 
-long CALLBACK EnumIncludeFiles(char *FileToAdd, long UserValue)
+int CALLBACK EnumIncludeFiles(char *FileToAdd, int UserValue)
 {
     if(IncludeFile(CurrentForm, FileToAdd) == 0)
     {
@@ -654,7 +654,7 @@ void IncludeFileAsDB(void)
 void MCMD_FTPManager(void)
 {
     int i = 0;
-    long FoundFtpAccounts = 0;
+    int FoundFtpAccounts = 0;
     CStr BufString;
 
     for(i = 0; i <= 999; i++)
@@ -749,8 +749,8 @@ void MCMD_RegSnippet(void)
     CStr FileToSnippet;
     CStr FileToSnippet2;
     CStr RetVal2;
-    long FoundOcc = 0;
-    long FoundOcc2 = 0;
+    int FoundOcc = 0;
+    int FoundOcc2 = 0;
     CStr TempSnippetname;
     int i = 0;
     int j = 0;
@@ -845,8 +845,8 @@ void MCMD_RegTemplate(void)
     CStr FileToSnippet;
     CStr FileToSnippet2;
     CStr RetVal2;
-    long FoundOcc = 0;
-    long FoundOcc2 = 0;
+    int FoundOcc = 0;
+    int FoundOcc2 = 0;
     CStr TempTemplateName;
     int i = 0;
     int j = 0;
@@ -1350,7 +1350,7 @@ void MCMD_SelectProcCollapse(void)
         TempString += ".";
         TempString += CollapsedExtension;
         CollapsedFile = TempString;
-        if(MSaveFile(CollapsedFile.Get_String(), (long) SelToSave.Get_String(), SelToSave.Len()) == 0)
+        if(MSaveFile(CollapsedFile.Get_String(), (int) SelToSave.Get_String(), SelToSave.Len()) == 0)
         {
             MiscMsgBox(hMDIform.hWnd, "Error while saving procedure\rCan't collapse.", MB_ERROR, Requesters);
             return;
@@ -1706,14 +1706,14 @@ void MCMD_PreviousProc(void)
 {
     int i = 0;
     int j = 0;
-    long PosCommentLine = 0;
+    int PosCommentLine = 0;
     CStr CurLine;
-    long CurLinePos = 0;
-    long EndpPos = 0;
+    int CurLinePos = 0;
+    int EndpPos = 0;
     CM_RANGE ProcRange;
     CStr CurLangComment;
     CStr CurLangProc;
-    long *CurLangProcArray = 0;
+    int *CurLangProcArray = 0;
 
     if(NbForms == 0) return;
     ChildStruct = LoadStructure(CurrentForm);
@@ -1789,14 +1789,14 @@ void MCMD_NextProc(void)
 {
     int i = 0;
     int j = 0;
-    long PosCommentLine = 0;
+    int PosCommentLine = 0;
     CStr CurLine;
-    long CurLinePos = 0;
-    long EndpPos = 0;
+    int CurLinePos = 0;
+    int EndpPos = 0;
     CM_RANGE ProcRange;
     CStr CurLangComment;
     CStr CurLangProc;
-    long *CurLangProcArray = 0;
+    int *CurLangProcArray = 0;
 
     if(NbForms == 0) return;
     ChildStruct = LoadStructure(CurrentForm);
@@ -1809,7 +1809,7 @@ void MCMD_NextProc(void)
     if(StringGetSplitUBound(CurLangProcArray) != -1)
     {
         // Check text to the end
-        for(i = CurLinePos; i <= (long) (CM_GetLineCount(ChildStruct->hChildCodeMax) - 1); i++)
+        for(i = CurLinePos; i <= (int) (CM_GetLineCount(ChildStruct->hChildCodeMax) - 1); i++)
         {
             CurLinePos = i + 1;
             CurLine = CMGetCurrentLine(ChildStruct->hChildCodeMax, i).Trim();
@@ -2076,8 +2076,8 @@ void MCMD_BlockLowerCase(void)
 // Edit/Block/Toggle case
 void MCMD_BlockToggleCase(void)
 {
-    long SelToggleText = 0;
-    long SelToggleTextLen = 0;
+    int SelToggleText = 0;
+    int SelToggleTextLen = 0;
     
     if(NbForms == 0) return;
     if(IsChildReadOnly(CurrentForm) == 1) return;
@@ -2100,9 +2100,9 @@ void MCMD_BlockComment(void)
 {
     CStr TxtComment;
     CStr TxtCommentDest;
-    long *CommentArray = 0;
+    int *CommentArray = 0;
     int i = 0;
-    long AddedEnter = 0;
+    int AddedEnter = 0;
     CStr CurLangComment;
 
     if(NbForms == 0) return;
@@ -2145,9 +2145,9 @@ void MCMD_BlockUnComment(void)
 {
     CStr TxtUnComment;
     CStr TxtUnCommentDest;
-    long *CommentArray = 0;
+    int *CommentArray = 0;
     int i = 0;
-    long AddedEnter = 0;
+    int AddedEnter = 0;
     CStr CurLangComment;
     CStr BufString;
 
@@ -2212,8 +2212,8 @@ void MCMD_BlockUnTabify(void)
 // Edit/Block/Spaces to tabs
 void MCMD_BlockSpacesToTabs(void)
 {
-    long SelToggleText = 0;
-    long SelToggleTextLen = 0;
+    int SelToggleText = 0;
+    int SelToggleTextLen = 0;
 
     if(NbForms == 0) return;
     if(IsChildReadOnly(CurrentForm) == 1) return;
@@ -2235,23 +2235,23 @@ void MCMD_BlockSpacesToTabs(void)
 void MCMD_Registers(void)
 {
     CStr LangRegisters;
-    long LnToStart = 0;
+    int LnToStart = 0;
     CStr CurComment = 0;
     int i = 0;
     int j = 0;
-    long FoundAny = 0;
+    int FoundAny = 0;
     CStr LineToCheck;
     CStr CheckInLine;
-    long ValidReg = 0;
-    long *RegsArray = 0;
-    long *SelLines = 0;
+    int ValidReg = 0;
+    int *RegsArray = 0;
+    int *SelLines = 0;
     char *LeftValidChars[5 + 1];
     char *RightValidChars[7 + 1];
-    long PosRegister = 0;
+    int PosRegister = 0;
     CStr LineToCheckTrim;
     CM_RANGE NormRange;
-    long FoundPosI;
-    long FoundPosJ;
+    int FoundPosI;
+    int FoundPosJ;
 
     if(NbForms == 0) return;
     ChildStruct = LoadStructure(CurrentForm);
@@ -2500,9 +2500,9 @@ void MCMD_CustomBlockComment(void)
 {
     CStr TxtComment;
     CStr TxtCommentDest;
-    long *CommentArray = 0;
+    int *CommentArray = 0;
     int i = 0;
-    long AddedEnter = 0;
+    int AddedEnter = 0;
     CStr CurLangComment;
 
     if(NbForms == 0) return;
@@ -2533,7 +2533,7 @@ void MCMD_CustomBlockComment(void)
         AddedEnter = 1;
     }
     CommentArray = StringSplit(TxtComment, "\r\n");
-    for(i = 0; i <= (long) StringGetSplitUBound(CommentArray) - 1; i++)
+    for(i = 0; i <= (int) StringGetSplitUBound(CommentArray) - 1; i++)
     {
         TxtCommentDest = TxtCommentDest + (CStr) CurLangComment + (CStr) StringGetSplitElement(TxtComment, CommentArray, i).Get_String() + (CStr) "\r\n";
     }
@@ -2548,9 +2548,9 @@ void MCMD_BlockTrimSpaces(void)
 {
     CStr TxtComment;
     CStr TxtCommentDest;
-    long *CommentArray = 0;
+    int *CommentArray = 0;
     int i = 0;
-    long AddedEnter = 0;
+    int AddedEnter = 0;
     
     if(NbForms == 0) return;
     if(IsChildReadOnly(CurrentForm) == 1) return;
@@ -2630,7 +2630,7 @@ void MCMD_BlockConvertToInclude(void)
     IncludeSkew = StringReplace(IncludeSkew, "%1", FNameBlock, 1, -1, Binary_Compare);
     SelToSave = SelToSave.String(CM_GetTextLength(ChildStruct->hChildCodeMax, &CodeMaxCurRange, 1), 1);
     CM_GetText(ChildStruct->hChildCodeMax, SelToSave.Get_String(), &CodeMaxCurRange);
-    if(MSaveFile(FNameBlock.Get_String(), (long) SelToSave.Get_String(), (long) SelToSave.Len()) == 0)
+    if(MSaveFile(FNameBlock.Get_String(), (int) SelToSave.Get_String(), (int) SelToSave.Len()) == 0)
     {
         MiscMsgBox(hMDIform.hWnd, "Can't save selection.", MB_ERROR, Requesters);
     }
@@ -2682,7 +2682,7 @@ void MCMD_BlockSave(void)
     DeleteFile(FNameBlock.Get_String());
     SelToSave = SelToSave.String(CM_GetTextLength(ChildStruct->hChildCodeMax, &CodeMaxCurRange, 1), 1);
     CM_GetText(ChildStruct->hChildCodeMax, SelToSave.Get_String(), &CodeMaxCurRange);
-    if(MSaveFile(FNameBlock.Get_String(), (long) SelToSave.Get_String(), SelToSave.Len()) == 0)
+    if(MSaveFile(FNameBlock.Get_String(), (int) SelToSave.Get_String(), SelToSave.Len()) == 0)
     {
         MiscMsgBox(hMDIform.hWnd, "Can't save selection.", MB_ERROR, Requesters);
     }
@@ -2696,7 +2696,82 @@ void MCMD_BlockSave(void)
 // Edit/Block/Print
 void MCMD_BlockPrint(void)
 {
-    if(NbForms != 0) PrintFile(CurrentForm, 1);
+    if(NbForms != 0)
+	{
+		PrintFile(CurrentForm, 1);
+	}
+}
+
+// -----------------------------------------------------------------------
+// Start/Stop macro recorder
+void MCMD_RecordMacro(void)
+{
+    if(NbForms != 0)
+	{
+		ChildStruct = LoadStructure(CurrentForm);
+		if(CM_IsRecordingMacro(ChildStruct->hChildCodeMax))
+		{
+			CM_RecordMacro(ChildStruct->hChildCodeMax, FALSE);
+		}
+		else
+		{
+			CM_RecordMacro(ChildStruct->hChildCodeMax, TRUE);
+		}
+	}
+}
+
+// -----------------------------------------------------------------------
+// Play a macro
+void MCMD_PlayMacro(int MacroNumber)
+{
+    if(NbForms != 0)
+	{
+		ChildStruct = LoadStructure(CurrentForm);
+		if(!CM_IsRecordingMacro(ChildStruct->hChildCodeMax) && !CM_IsPlayingMacro(ChildStruct->hChildCodeMax))
+		{
+			CM_PlayMacro(ChildStruct->hChildCodeMax, MacroNumber);
+		}
+	}
+}
+void MCMD_PlayMacro1(void) 
+{
+    MCMD_PlayMacro(0);
+}
+void MCMD_PlayMacro2(void)
+{
+    MCMD_PlayMacro(1);
+}
+void MCMD_PlayMacro3(void)
+{
+    MCMD_PlayMacro(2);
+}
+void MCMD_PlayMacro4(void)
+{
+    MCMD_PlayMacro(3);
+}
+void MCMD_PlayMacro5(void)
+{
+    MCMD_PlayMacro(4);
+}
+void MCMD_PlayMacro6(void)
+{
+    MCMD_PlayMacro(5);
+}
+void MCMD_PlayMacro7(void)
+{
+    MCMD_PlayMacro(6);
+}
+void MCMD_PlayMacro8(void)
+{
+    MCMD_PlayMacro(7);
+}
+void MCMD_PlayMacro9(void)
+{
+    MCMD_PlayMacro(8);
+}
+void MCMD_PlayMacro10(void)
+{
+    MCMD_PlayMacro(9);
 }
 
 // -----------------------------------------------------------------------
@@ -2757,7 +2832,7 @@ void MCMD_FullScreen(void)
 
 void SetFullScreenMode(void)
 {
-    long CurrentWindowStyle = 0;
+    int CurrentWindowStyle = 0;
     
     if(FullScreenMode == 0)
     {
@@ -2893,7 +2968,7 @@ void MCMD_AddInclude(void)
     }
 }
 
-long CALLBACK EnumAddInclude(char *FileToAdd, long UserValue)
+int CALLBACK EnumAddInclude(char *FileToAdd, int UserValue)
 {
     CStr LbFile;
     CStr LbFileExt;
@@ -2992,7 +3067,7 @@ void MCMD_AddLibrary(void)
     ComDlgParseMultiFilesSelection(LdFile, &EnumAddLibrary, MULTIFILESENUM_FORWARD, 0);
 }
 
-long CALLBACK EnumAddLibrary(char *FileToAdd, long UserValue)
+int CALLBACK EnumAddLibrary(char *FileToAdd, int UserValue)
 {
     // Add it to the treeview
     if(TreeViewSearchItemText(hTreeView, hTreeViewLibs, FileGetFileName(FileToAdd).Get_String() + (CStr) " (" + (CStr) FileToAdd + (CStr) ")") != -1)
@@ -3019,7 +3094,7 @@ void MCMD_AddModule(void)
     ComDlgParseMultiFilesSelection(LdFile, &EnumAddModule, MULTIFILESENUM_FORWARD, 0);
 }
 
-long CALLBACK EnumAddModule(char *FileToAdd, long UserValue)
+int CALLBACK EnumAddModule(char *FileToAdd, int UserValue)
 {
     // Add it to the treeview
     if(TreeViewSearchItemText(hTreeView, hTreeViewModules, FileGetFileName(FileToAdd).Get_String() + (CStr) " (" + (CStr) FileToAdd + (CStr) ")") != -1)
@@ -3071,7 +3146,7 @@ void MCMD_AddObject(void)
     ComDlgParseMultiFilesSelection(LdFile, &EnumAddObject, MULTIFILESENUM_FORWARD, 0);
 }
 
-long CALLBACK EnumAddObject(char *FileToAdd, long UserValue)
+int CALLBACK EnumAddObject(char *FileToAdd, int UserValue)
 {
     // Add it to the treeview
     if(TreeViewSearchItemText(hTreeView, hTreeViewObjects, FileGetFileName(FileToAdd).Get_String() + (CStr) " (" + (CStr) FileToAdd + (CStr) ")") != -1)
@@ -3098,7 +3173,7 @@ void MCMD_AddResource(void)
     ComDlgParseMultiFilesSelection(LdFile, &EnumAddResource, MULTIFILESENUM_FORWARD, 0);
 }
 
-long CALLBACK EnumAddResource(char *FileToAdd, long UserValue)
+int CALLBACK EnumAddResource(char *FileToAdd, int UserValue)
 {
     // Add it to the treeview
     if(TreeViewSearchItemText(hTreeView, hTreeViewResources, FileGetFileName(FileToAdd).Get_String() + (CStr) " (" + (CStr) FileToAdd + (CStr) ")") != -1)
@@ -3145,7 +3220,7 @@ void MCMD_AddText(void)
     ComDlgParseMultiFilesSelection(LdFile, &EnumAddText, MULTIFILESENUM_FORWARD, 0);
 }
 
-long CALLBACK EnumAddText(char *FileToAdd, long UserValue)
+int CALLBACK EnumAddText(char *FileToAdd, int UserValue)
 {
     // Add it to the treeview
     if(TreeViewSearchItemText(hTreeView, hTreeViewTexts, FileGetFileName(FileToAdd).Get_String() + (CStr) " (" + (CStr) FileToAdd + (CStr) ")") != -1)
@@ -3192,9 +3267,9 @@ void MCMD_AddIcon(void)
     LastIconsDir = ComDlgParseMultiFilesSelection(LdFile, &EnumAddIcon, MULTIFILESENUM_FORWARD, 0);
 }
 
-long CALLBACK EnumAddIcon(char *FileToAdd, long UserValue)
+int CALLBACK EnumAddIcon(char *FileToAdd, int UserValue)
 {
-    long EntryCount = 0;
+    int EntryCount = 0;
 
     // Add it to the treeview
     if(TreeViewSearchChildPartialText(hTreeView, hTreeViewIcons, "(" + (CStr) FileToAdd + (CStr) ")") != -1)
@@ -3226,9 +3301,9 @@ void MCMD_AddCursor(void)
     LastCursorsDir = ComDlgParseMultiFilesSelection(LdFile, &EnumAddCursor, MULTIFILESENUM_FORWARD, 0);
 }
 
-long CALLBACK EnumAddCursor(char *FileToAdd, long UserValue)
+int CALLBACK EnumAddCursor(char *FileToAdd, int UserValue)
 {
-    long EntryCount = 0;
+    int EntryCount = 0;
 
     // Add it to the treeview
     if(TreeViewSearchChildPartialText(hTreeView, hTreeViewCursors, "(" + (CStr) FileToAdd + (CStr) ")") != -1)
@@ -3260,9 +3335,9 @@ void MCMD_AddBitmap(void)
     LastBitmapsDir = ComDlgParseMultiFilesSelection(LdFile, &EnumAddBitmap, MULTIFILESENUM_FORWARD, 0);
 }
 
-long CALLBACK EnumAddBitmap(char *FileToAdd, long UserValue)
+int CALLBACK EnumAddBitmap(char *FileToAdd, int UserValue)
 {
-    long EntryCount = 0;
+    int EntryCount = 0;
 
     // Add it to the treeview
     if(TreeViewSearchChildPartialText(hTreeView, hTreeViewBitmaps, "(" + (CStr) FileToAdd + (CStr) ")") != -1)
@@ -3287,7 +3362,7 @@ void MCMD_AddStrings(void)
 {
     CStr LdFile;
     CStr OpFilters;
-    long EntryCount = 0;
+    int EntryCount = 0;
 
     if(ProjectOn == 0) return;
     OpFilters = "String resource files|*.str";
@@ -3295,9 +3370,9 @@ void MCMD_AddStrings(void)
     LastStringsDir = ComDlgParseMultiFilesSelection(LdFile, &EnumAddStrings, MULTIFILESENUM_FORWARD, 0);
 }
 
-long CALLBACK EnumAddStrings(char *FileToAdd, long UserValue)
+int CALLBACK EnumAddStrings(char *FileToAdd, int UserValue)
 {
-    long EntryCount = 0;
+    int EntryCount = 0;
 
     // Add it to the treeview
     if(TreeViewSearchChildPartialText(hTreeView, hTreeViewStrings, "(" + (CStr) FileToAdd + (CStr) ")") != -1)
@@ -3329,9 +3404,9 @@ void MCMD_AddAccelerators(void)
     LastAcceleratorsDir = ComDlgParseMultiFilesSelection(LdFile, &EnumAddAccelerators, MULTIFILESENUM_FORWARD, 0);
 }
 
-long CALLBACK EnumAddAccelerators(char *FileToAdd, long UserValue)
+int CALLBACK EnumAddAccelerators(char *FileToAdd, int UserValue)
 {
-    long EntryCount = 0;
+    int EntryCount = 0;
 
     // Add it to the treeview
     if(TreeViewSearchChildPartialText(hTreeView, hTreeViewAccelerators, "(" + (CStr) FileToAdd + (CStr) ")") != -1)
@@ -3363,9 +3438,9 @@ void MCMD_AddMenus(void)
     LastMenusDir = ComDlgParseMultiFilesSelection(LdFile, &EnumAddMenus, MULTIFILESENUM_FORWARD, 0);
 }
 
-long CALLBACK EnumAddMenus(char *FileToAdd, long UserValue)
+int CALLBACK EnumAddMenus(char *FileToAdd, int UserValue)
 {
-    long EntryCount = 0;
+    int EntryCount = 0;
 
     // Add it to the treeview
     if(TreeViewSearchChildPartialText(hTreeView, hTreeViewMenus, "(" + (CStr) FileToAdd + (CStr) ")") != -1)
@@ -3397,9 +3472,9 @@ void MCMD_AddDialog(void)
     LastDialogsDir = ComDlgParseMultiFilesSelection(LdFile, &EnumAddDialog, MULTIFILESENUM_FORWARD, 0);
 }
 
-long CALLBACK EnumAddDialog(char *FileToAdd, long UserValue)
+int CALLBACK EnumAddDialog(char *FileToAdd, int UserValue)
 {
-    long EntryCount = 0;
+    int EntryCount = 0;
 
     // Add it to the treeview
     if(TreeViewSearchChildPartialText(hTreeView, hTreeViewDialogs, "(" + (CStr) FileToAdd + (CStr) ")") != -1)
@@ -3424,7 +3499,7 @@ void MCMD_AddRawDatas(void)
 {
     CStr LdFile;
     CStr OpFilters;
-    long EntryCount = 0;
+    int EntryCount = 0;
 
     if(ProjectOn == 0) return;
     OpFilters = IniReadKey("ExtrasExt", "AddRawDatas", MainIniFile);
@@ -3515,9 +3590,9 @@ void MCMD_ContextHelp(void)
 {
     CStr TmpHelp;
     CStr CurWord = "";
-    long UserCmdNbr = 0;
+    int UserCmdNbr = 0;
     CStr HelpLanguage;
-    long HelpOffset = 0;
+    int HelpOffset = 0;
     CStr BufString;
 
     UserCmdNbr = -1;

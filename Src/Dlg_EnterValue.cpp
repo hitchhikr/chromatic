@@ -52,21 +52,21 @@ HWND hFRMEnterValueOk;
 HWND hFRMEnterValueCancel;
 HWND FRMEnterhwnd;
 
-long EnterValueLen;
-long EnterValueType;
-long EnterValueAllowEmpty;
+int EnterValueLen;
+int EnterValueType;
+int EnterValueAllowEmpty;
 CStr EnterValueKey;
 CStr EnterValueTxt;
 CStr PassEdValue;
 CStr PassValue;
-long ValidValue;
+int ValidValue;
 
 HICON EnterValueIcon;
 
 // -----------------------------------------------------------------------
 // Private functions declarations
 int CALLBACK FRMEnterValueProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-long CheckEnteredValue(void);
+int CheckEnteredValue(void);
 
 // -----------------------------------------------------------------------
 // Initialize form
@@ -93,18 +93,18 @@ int CALLBACK FRMEnterValueProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
                     hFRMEnterValueTextBox = CreateTextBox(48, 30, 252, 20, hwndDlg, PassValue, 3, 0, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
                     TextBoxSetMaxLen(hFRMEnterValueTextBox, EnterValueLen);
                     TextBoxSelText(hFRMEnterValueTextBox, -1);
-                    ControlSendMessage(hwndDlg, (EN_CHANGE << 16), (long) hFRMEnterValueTextBox);
+                    ControlSendMessage(hwndDlg, (EN_CHANGE << 16), (int) hFRMEnterValueTextBox);
                     break;
                 case INPUTBOX_PASSWORD:
                     hFRMEnterValueTextBox = CreateTextBox(48, 30, 252, 20, hwndDlg, PassValue, 3, 0, WS_TABSTOP | ES_AUTOHSCROLL | ES_PASSWORD, WS_EX_STATICEDGE);
                     TextBoxSetMaxLen(hFRMEnterValueTextBox, EnterValueLen);
                     TextBoxSelText(hFRMEnterValueTextBox, -1);
-                    ControlSendMessage(hwndDlg, (EN_CHANGE << 16), (long) hFRMEnterValueTextBox);
+                    ControlSendMessage(hwndDlg, (EN_CHANGE << 16), (int) hFRMEnterValueTextBox);
                     break;
                 case INPUTBOX_HEXA:
                     hFRMEnterValueTextBox = CreateHexBox(48, 30, 252, 20, hwndDlg, PassValue, 3, EnterValueLen, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
                     TextBoxSelText(hFRMEnterValueTextBox, -1);
-                    ControlSendMessage(hwndDlg, (EN_CHANGE << 16), (long) hFRMEnterValueTextBox);
+                    ControlSendMessage(hwndDlg, (EN_CHANGE << 16), (int) hFRMEnterValueTextBox);
                     break;
                 case INPUTBOX_COMBO:
                     hFRMEnterValueTextBox = CreateComboBox(48, 30, 227, 150, hwndDlg, PassValue, 3, 0, WS_TABSTOP | CBS_DROPDOWN);
@@ -113,7 +113,7 @@ int CALLBACK FRMEnterValueProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
                     ComboBoxSetMaxLen(hFRMEnterValueTextBox, EnterValueLen);
                     TextBoxSelText(hFRMEnterValueTextBox, -1);
                     if(EnterValueKey.Len() != 0) ComboBoxFillFromIniFile(hFRMEnterValueTextBox, EnterValueKey, MainIniFile);
-                    ControlSendMessage(hwndDlg, (CBN_EDITCHANGE << 16), (long) hFRMEnterValueTextBox);
+                    ControlSendMessage(hwndDlg, (CBN_EDITCHANGE << 16), (int) hFRMEnterValueTextBox);
                     break;
             }
             ValidValue = 0;
@@ -222,7 +222,7 @@ int CALLBACK FRMEnterValueProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
                         case ENTERVALUE_TB_CLEAR:
                             ComboBoxReset(hFRMEnterValueTextBox);
                             IniDeleteKey(EnterValueKey, "", MainIniFile);
-                            ControlSendMessage(hwndDlg, (CBN_EDITCHANGE << 16), (long) hFRMEnterValueTextBox);
+                            ControlSendMessage(hwndDlg, (CBN_EDITCHANGE << 16), (int) hFRMEnterValueTextBox);
                             return(0);
                     }
                 }
@@ -238,7 +238,7 @@ int CALLBACK FRMEnterValueProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 
 // -----------------------------------------------------------------------
 // Validate entered value
-long CheckEnteredValue(void)
+int CheckEnteredValue(void)
 {
     // Retrieve user's input
     PassValue = ControlGetText(hFRMEnterValueTextBox);
@@ -290,7 +290,7 @@ long CheckEnteredValue(void)
 
 // -----------------------------------------------------------------------
 // Prompt user for new datas
-CStr MiscInputBox(HWND hParent, CStr NameTitle, long Icon, CStr ValueToPass, long PromptLen, long PromptType, CStr PromptIniKey)
+CStr MiscInputBox(HWND hParent, CStr NameTitle, int Icon, CStr ValueToPass, int PromptLen, int PromptType, CStr PromptIniKey)
 {
     CStr ReturnValue;
  

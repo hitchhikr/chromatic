@@ -43,13 +43,13 @@
 // -----------------------------------------------------------------------
 // Variables
 extern HWND FRMAcceleratorshwnd;
-extern long EditAccelerators;
-extern long AccelBase;
+extern int EditAccelerators;
+extern int AccelBase;
 extern CStr AcceleratorsTitle;
 extern CStr AcceleratorsFileToEdit;
 extern CStr AcceleratorsBaseToEdit;
 extern HWND FRMAcceleratorsListview;
-extern long LVAcceleratorsInEdit;
+extern int LVAcceleratorsInEdit;
 extern HWND FRMAcceleratorsOk;
 extern HWND FRMAcceleratorsCancel;
 extern HWND FRMAcceleratorsToolbar;
@@ -66,8 +66,8 @@ void CreateAccelerators(void);
 void EditAcceleratorsTable(CStr AcceleratorsEditBase, CStr AcceleratorsFile);
 int CALLBACK FRMAcceleratorsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK LVAcceleratorsHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
-long CheckAcceleratorValidity(CStr AccelToCheck);
-long CheckAcceCList(void);
+int CheckAcceleratorValidity(CStr AccelToCheck);
+int CheckAcceCList(void);
 void CreateNewAcceleratorsFile(void);
 void SaveAcceleratorsFile(void);
 

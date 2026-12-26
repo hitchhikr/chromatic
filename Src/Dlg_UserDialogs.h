@@ -145,40 +145,40 @@ extern HWND FRMDiagPropshwnd;
 extern HWND hDiagToolBar;
 extern HWND hDiagTools;
 extern HWND hPropCombobox;
-extern long DiagEditMode;
-extern long DiagControlNumber;
+extern int DiagEditMode;
+extern int DiagControlNumber;
 extern HMENU hGridMenu;
-extern long DiagX1;
-extern long DiagY1;
-extern long DiagX2;
-extern long DiagY2;
-extern long OldDiagX1;
-extern long OldDiagY1;
-extern long OldDiagX2;
-extern long OldDiagY2;
-extern long DiagInDrag;
+extern int DiagX1;
+extern int DiagY1;
+extern int DiagX2;
+extern int DiagY2;
+extern int OldDiagX1;
+extern int OldDiagY1;
+extern int OldDiagX2;
+extern int OldDiagY2;
+extern int DiagInDrag;
 extern RECT DragRect;
 extern RECT OldDragRect;
 extern RECT ClipRect;
-extern long FirstDrawn;
+extern int FirstDrawn;
 extern HDC DiaghDC;
 
-extern long GridMode;
-extern long GridXLarg;
-extern long GridYLong;
-extern long GridAlign;
+extern int GridMode;
+extern int GridXLarg;
+extern int GridYLong;
+extern int GridAlign;
 
-extern long ToolbarMode;
-extern long PropertiesMode;
+extern int ToolbarMode;
+extern int PropertiesMode;
 extern HWND hPropListbox;
 
-extern long ToolbarXPos;
-extern long ToolbarYPos;
+extern int ToolbarXPos;
+extern int ToolbarYPos;
 
-extern long PropertiesXPos;
-extern long PropertiesYPos;
-extern long PropertiesXLarg;
-extern long PropertiesYLong;
+extern int PropertiesXPos;
+extern int PropertiesYPos;
+extern int PropertiesXLarg;
+extern int PropertiesYLong;
 
 extern HDC BackGridDC;
 extern HGDIOBJ OldGridObject;
@@ -188,20 +188,20 @@ extern RECT GridRect;
 extern BITMAPINFO BitmapInfos;
 extern void *DIBBits;
 
-extern long DialogBase;
+extern int DialogBase;
 extern CStr DialogName;
 extern HBRUSH hSubEditBrush;
 
-extern long CurrentLeft;
-extern long CurrentTop;
-extern long CurrentWidth;
-extern long CurrentHeight;
+extern int CurrentLeft;
+extern int CurrentTop;
+extern int CurrentWidth;
+extern int CurrentHeight;
 extern HFONT CurrentFont;
 
-extern long ObjectX;
-extern long ObjectY;
-extern long ObjectWidth;
-extern long ObjectHeight;
+extern int ObjectX;
+extern int ObjectY;
+extern int ObjectWidth;
+extern int ObjectHeight;
 
 extern HWND hGridOk;
 extern HWND hGridCancel;
@@ -233,7 +233,7 @@ void SetGridOn(void);
 void SetGridOff(void);
 int *CreateNewControl(HWND hWnd);
 void PropSelectFont(void);
-void CreateSubEditBrush(long Color);
+void CreateSubEditBrush(int Color);
 CStr GetMenusIDs(void);
 int CALLBACK FRMGridDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 

@@ -86,7 +86,7 @@ CList <int> ClearMenusArrayBeg;
 CList <int> ClearMenusArrayEnd;
 HMENU hUsrMenu;
 CStr CurrentMenusFileName;
-long TempNbrCmds;
+int TempNbrCmds;
 //CList TempMenusCmdsLbl;
 //CList TempMenusCmdsComments;
 
@@ -98,13 +98,13 @@ void FRMUserMenusListboxReplace(void);
 void FRMUserMenusListboxAddCmd(void);
 void FRMUserMenusListboxAddMenu(void);
 void FRMUserMenusSelFile(void);
-long FRMUserMenusValidate(void);
+int FRMUserMenusValidate(void);
 void SetTempUserArray(void);
-long UpdateToolbars(void);
-void DeleteToolbarEntry(CStr ToolBarName, long PrimIndex);
+int UpdateToolbars(void);
+void DeleteToolbarEntry(CStr ToolBarName, int PrimIndex);
 int CALLBACK FRMMenusClearProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-long FillMenusArray(void);
-long FillMenusList(HDC hDC);
+int FillMenusArray(void);
+int FillMenusList(HDC hDC);
 void ClearSelectedMenus(void);
 void LoadMenusFile(CStr MenusFileName);
 void SetCurrentMenusWinTitle(CStr FileToUse);
@@ -114,9 +114,9 @@ void SaveUserMenus(CStr FileToSave);
 // Initialize Form
 int CALLBACK FRMUserMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-    long PosEMName = 0;
+    int PosEMName = 0;
     CStr Entry;
-    long *ArEntry = 0;
+    int *ArEntry = 0;
     PAINTSTRUCT EnterValuePs;
     CStr OpFilters;
     CStr LdFile;
@@ -422,7 +422,7 @@ int CALLBACK FRMUserMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 LRESULT CALLBACK FRMUserMenusLsbProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     POINT PopMenuCoords;
-    long ItemToSelect = 0;
+    int ItemToSelect = 0;
 
     switch(uMsg)
     {
@@ -484,14 +484,14 @@ void FRMUserMenusListboxReplace(void)
     int i = 0;
     CStr CmdToRep;
     CStr CmdToReplace;
-    long OldIdx = 0;
+    int OldIdx = 0;
     CStr BufString;
     
     if(ListBoxCount(FRMUserMenusListbox) == 0) return;
     // Replace menu name
     if(strcmp(ListBoxGetCurrentItem(FRMUserMenusListbox).Left(1).Get_String(), "[") == 0)
     {
-        for(i = 0; i <= (long) ListBoxCount(FRMUserMenusListbox) - 1; i++)
+        for(i = 0; i <= (int) ListBoxCount(FRMUserMenusListbox) - 1; i++)
         {
             BufString = "[" + (CStr) ControlGetText(FRMUserMenusTxtDescription) + (CStr) "]";
             if(_strcmpi(ListBoxGetItem(FRMUserMenusListbox, i).Get_String(), BufString.Get_String()) == 0)
@@ -568,7 +568,7 @@ void FRMUserMenusListboxReplace(void)
 void FRMUserMenusListboxAddCmd(void)
 {
     CStr CmdToReplace;
-    long OldIdx = 0;
+    int OldIdx = 0;
     CStr BufString;
 
     if(ControlGetText(FRMUserMenusTxtDescription).Len() == 0)
@@ -634,7 +634,7 @@ void FRMUserMenusListboxAddCmd(void)
 void FRMUserMenusListboxAddMenu(void)
 {
     int i = 0;
-    long OldIdx = 0;
+    int OldIdx = 0;
     CStr BufString;
 
     if(ControlGetText(FRMUserMenusTxtDescription).Len() == 0)
@@ -649,7 +649,7 @@ void FRMUserMenusListboxAddMenu(void)
         SetFocus(FRMUserMenusTxtDescription);
         return;
     }
-    for(i = 0; i <= (long) ListBoxCount(FRMUserMenusListbox) - 1; i++)
+    for(i = 0; i <= (int) ListBoxCount(FRMUserMenusListbox) - 1; i++)
     {
         BufString = "[" + (CStr) ControlGetText(FRMUserMenusTxtDescription).Get_String() + (CStr) "]";
         if(_strcmpi(ListBoxGetItem(FRMUserMenusListbox, i).Get_String(), BufString.Get_String()) == 0)
@@ -686,20 +686,20 @@ void FRMUserMenusSelFile(void)
 
 // -----------------------------------------------------------------------
 // Validate changes
-long FRMUserMenusValidate(void)
+int FRMUserMenusValidate(void)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     CStr CurEntr;
     CStr CurEntr2;
-    long *ArCur = 0;
+    int *ArCur = 0;
     CStr DemEntr2;
-    long NbMenus = 0;
-    long NbCmd = 0;
-    long NbCmd2 = 0;
+    int NbMenus = 0;
+    int NbCmd = 0;
+    int NbCmd2 = 0;
     int i = 0;
     int j = 0;
     CStr MName;
-    long PosJ = 0;
+    int PosJ = 0;
     CList <char *> TempOldMenus;
     CStr BufString;
 
@@ -725,7 +725,7 @@ long FRMUserMenusValidate(void)
         NbMenus = 0;
         NbCmd = 0;
         NbCmd2 = 0;
-        for(i = 0; i <= (long) ListBoxCount(FRMUserMenusListbox) - 1; i++)
+        for(i = 0; i <= (int) ListBoxCount(FRMUserMenusListbox) - 1; i++)
         {
             CurEntr = ListBoxGetItem(FRMUserMenusListbox, i);
             // Menu entry
@@ -791,7 +791,7 @@ long FRMUserMenusValidate(void)
         for(i = 0; i < NewMenus.Amount(); i++)
         {
             IniWriteKey("Menus", "Menu" + (CStr) StringNumberComplement(i, 3).Get_String(), NewMenus.Get(i)->Content, UserMenusIniFile);
-            for(j = 0; j <= (long) NewMenusNbr.Get(i)->Content - 1; j++)
+            for(j = 0; j <= (int) NewMenusNbr.Get(i)->Content - 1; j++)
             {
                 IniWriteKey(NewMenus.Get(i)->Content, "Menu" + (CStr) StringNumberComplement(j, 3).Get_String(), NewMenusDetails.Get(PosJ)->Content, UserMenusIniFile);
                 PosJ++;
@@ -823,16 +823,16 @@ void SetTempUserArray(void)
 
 // -----------------------------------------------------------------------
 // Check modified user commands and update toolbars file
-long UpdateToolbars(void)
+int UpdateToolbars(void)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     int i = 0;
     int j = 0;
     int k = 0;
     CStr CurTBName;
     CStr CurTbEntry;
-    long CurTbEntryLng = 0;
-    long FoundSimilar = 0;
+    int CurTbEntryLng = 0;
+    int FoundSimilar = 0;
 
     for(i = 0; i < 999; i++)
     {
@@ -846,15 +846,15 @@ long UpdateToolbars(void)
         {
             CurTbEntry = IniReadKey(CurTBName, "BtnMenu" + (CStr) StringNumberComplement(j, 3).Get_String(), ToolbarsIniFile);
             if(CurTbEntry.Len() == 0) break;
-            CurTbEntryLng = CurTbEntry.Get_Long();
+            CurTbEntryLng = CurTbEntry.Get_Int();
             // Pass spaces
             if(CurTbEntryLng != -2)
             {
                 CurTbEntry = IniReadKey(CurTBName, "BtnComd" + (CStr) StringNumberComplement(j, 3).Get_String(), ToolbarsIniFile);
                 if(CurTbEntry.Len() == 0) break;
-                CurTbEntryLng = CurTbEntry.Get_Long();
+                CurTbEntryLng = CurTbEntry.Get_Int();
                 // Check if it's an user command
-                if((long) CurTbEntryLng >= MENU_USER_IDBASE)
+                if((int) CurTbEntryLng >= MENU_USER_IDBASE)
                 {
                     // Store the number of the command
                     TempToolbarsCommands.Add(CurTbEntryLng);
@@ -873,7 +873,7 @@ long UpdateToolbars(void)
                     // Command -> Index
                     CurTbEntryLng = TempToolbarsCommands.Get(j)->Content - MENU_USER_IDBASE;
                     // Check if command had been suppressed
-                    if((long) MenusCmdsComments.Amount() < (long) CurTbEntryLng - 1)
+                    if((int) MenusCmdsComments.Amount() < (int) CurTbEntryLng - 1)
                     {
                         // Mark as modified
                         ReturnValue = 1;
@@ -929,14 +929,14 @@ ForceTBRefresh:             FoundSimilar = 0;
 
 // -----------------------------------------------------------------------
 // Delete a toolbar entry and move list down
-void DeleteToolbarEntry(CStr ToolBarName, long PrimIndex)
+void DeleteToolbarEntry(CStr ToolBarName, int PrimIndex)
 {
     CStr EntrIcon;
     CStr EntrMenu;
     CStr EntrTool;
     CStr EntrHelp;
     CStr EntrComd;
-    long PrimIndex2 = 0;
+    int PrimIndex2 = 0;
 
     IniDeleteKey(ToolBarName, "BtnIcon" + (CStr) StringNumberComplement(PrimIndex, 3).Get_String(), ToolbarsIniFile);
     IniDeleteKey(ToolBarName, "BtnMenu" + (CStr) StringNumberComplement(PrimIndex, 3).Get_String(), ToolbarsIniFile);
@@ -975,7 +975,7 @@ void DeleteToolbarEntry(CStr ToolBarName, long PrimIndex)
 int CALLBACK FRMMenusClearProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     int i = 0;
-    long LngCol = 0;
+    int LngCol = 0;
 
     switch(uMsg)
     {
@@ -1012,7 +1012,7 @@ int CALLBACK FRMMenusClearProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
         case WM_COMMAND:
             if((HWND) lParam == FRMMenusClCmdSelAll)
             {
-                for(i = 0; i <= (long) ListViewItemCount(FRMMenusListview) - 1; i++)
+                for(i = 0; i <= (int) ListViewItemCount(FRMMenusListview) - 1; i++)
                 {
                     ListViewSetItemCheckbox(FRMMenusListview, i, 1);
                 }
@@ -1020,7 +1020,7 @@ int CALLBACK FRMMenusClearProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
             }
             else if((HWND) lParam == FRMMenusClCmdUnSelAll)
             {
-                for(i = 0; i <= (long) ListViewItemCount(FRMMenusListview) - 1; i++)
+                for(i = 0; i <= (int) ListViewItemCount(FRMMenusListview) - 1; i++)
                 {
                     ListViewSetItemCheckbox(FRMMenusListview, i, 0);
                 }
@@ -1038,7 +1038,7 @@ int CALLBACK FRMMenusClearProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
                 else
                 {
                     ListBoxSetIndex(FRMUserMenusListbox, 0);
-                    ControlSendMessage(FRMUserMenushwnd, 0x10000, (long) FRMUserMenusListbox);
+                    ControlSendMessage(FRMUserMenushwnd, 0x10000, (int) FRMUserMenusListbox);
                     SetFocus(FRMUserMenusListbox);
                 }
                 return(0);
@@ -1057,17 +1057,17 @@ int CALLBACK FRMMenusClearProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 
 // -----------------------------------------------------------------------
 // Fill the menus arrays with names
-long FillMenusArray(void)
+int FillMenusArray(void)
 {
     int i = 0;
     CStr CurEntr;
     CStr BufString;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
     ClearMenusArray.Erase();
     ClearMenusArrayBeg.Erase();
     ClearMenusArrayEnd.Erase();
-    for(i = 0; i <= (long) ListBoxCount(FRMUserMenusListbox) - 1; i++)
+    for(i = 0; i <= (int) ListBoxCount(FRMUserMenusListbox) - 1; i++)
     {
         CurEntr = ListBoxGetItem(FRMUserMenusListbox, i);
         if(strcmp(CurEntr.Left(1).Get_String(), "[") == 0)
@@ -1085,10 +1085,10 @@ long FillMenusArray(void)
 
 // -----------------------------------------------------------------------
 // Fill the listview with menus names
-long FillMenusList(HDC hDC)
+int FillMenusList(HDC hDC)
 {
     int i = 0;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     CStr MenuName;
     SIZE MenuNameSize;
     HGDIOBJ OldFontObj = 0;
@@ -1101,7 +1101,7 @@ long FillMenusList(HDC hDC)
         OldFontObj = SelectObject(hDC, WASerifFont);
         GetTextExtentPoint32(hDC, MenuName.Get_String(), MenuName.Len(), &MenuNameSize);
         SelectObject(hDC, OldFontObj);
-        if((long) ReturnValue < (MenuNameSize.cx + 30)) ReturnValue = (MenuNameSize.cx + 30);
+        if((int) ReturnValue < (MenuNameSize.cx + 30)) ReturnValue = (MenuNameSize.cx + 30);
     }
     return(ReturnValue);
 }
@@ -1112,7 +1112,7 @@ void ClearSelectedMenus(void)
 {
     int i = 0;
     int j = 0;
-    long LastEntry = 0;
+    int LastEntry = 0;
 
     // Clear them in reverse order
     for(i = (ClearMenusArray.Amount() - 1); i >= 0; i--)
@@ -1154,7 +1154,7 @@ void LoadMenusFile(CStr MenusFileName)
     if(ListBoxCount(FRMUserMenusListbox) != 0)
     {
         ListBoxSetIndex(FRMUserMenusListbox, 0);
-        ControlSendMessage(FRMUserMenushwnd, 0x1000C, (long) FRMUserMenusListbox);
+        ControlSendMessage(FRMUserMenushwnd, 0x1000C, (int) FRMUserMenusListbox);
     }
     SetCurrentMenusWinTitle(MenusFileName);
     CurrentMenusFileName = MenusFileName;
@@ -1175,14 +1175,14 @@ void SaveUserMenus(CStr FileToSave)
 {
     CStr CurEntr;
     CStr CurEntr2;
-    long *ArCur = 0;
+    int *ArCur = 0;
     CStr DemEntr2;
-    long NbMenus = 0;
-    long NbCmd = 0;
-    long NbCmd2 = 0;
+    int NbMenus = 0;
+    int NbCmd = 0;
+    int NbCmd2 = 0;
     int i = 0;
     int j = 0;
-    long PosJ = 0;
+    int PosJ = 0;
     CList <char *> SaveNewMenus;
     CList <int> SaveNewMenusNbr;
     CList <char *> SaveNewMenusDetails;
@@ -1210,7 +1210,7 @@ void SaveUserMenus(CStr FileToSave)
         NbMenus = 0;
         NbCmd = 0;
         NbCmd2 = 0;
-        for(i = 0; i <= (long) ListBoxCount(FRMUserMenusListbox) - 1; i++)
+        for(i = 0; i <= (int) ListBoxCount(FRMUserMenusListbox) - 1; i++)
         {
             CurEntr = ListBoxGetItem(FRMUserMenusListbox, i);
             // Menu entry

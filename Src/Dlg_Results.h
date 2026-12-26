@@ -42,8 +42,8 @@ extern HWND FrmResultsCmdSave;
 extern HWND FrmResultsCmdView;
 extern HWND FrmResultsCmdOpen;
 extern HWND FrmResultsListView;
-extern long FrmResultsWidth;
-extern long FrmResultsHeight;
+extern int FrmResultsWidth;
+extern int FrmResultsHeight;
 extern CStr FRMResultStr;
 
 // -----------------------------------------------------------------------

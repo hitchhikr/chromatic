@@ -52,10 +52,10 @@ HWND FRMCreateProjectCmdOk;
 HWND FRMCreateProjectCmdCancel;
 HWND FRMCreateProjectStartup;
 HWND FRMCreateProjectRecent;
-long *PrjDats;
+int *PrjDats;
 CStr FRMCreateProjectRetVal;
 CStr FRMCreateProjectSelRecent;
-long FRMCreateProjectRecentTabNbr;
+int FRMCreateProjectRecentTabNbr;
 CList <char *> FRMCreateProjectTabs;
 CList <int> FRMCreateProjectTabsNbr;
 
@@ -67,7 +67,7 @@ int CALLBACK FRMCreateProjectProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM
     int i = 0;
     CStr ShowAtStartup;
     CStr GatherFiles;
-    long SelectedItem = 0;
+    int SelectedItem = 0;
 
     switch(uMsg)
     {
@@ -126,7 +126,7 @@ int CALLBACK FRMCreateProjectProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM
             {
                 ControlVisible(FRMCreateProjectRecent, 0);
                 ListViewSetItemSel(FRMCreateProjectListView, 0);
-                ControlSendMessage(hwndDlg, EN_CHANGE << 16, (long) FRMCreateProjectTextBox);
+                ControlSendMessage(hwndDlg, EN_CHANGE << 16, (int) FRMCreateProjectTextBox);
                 SetFocus(FRMCreateProjectTextBox);
             }
             FreezeTimer = 1;
@@ -272,7 +272,7 @@ void FRMCreateProjectChangeCurrentTab(HWND hwndDlg)
         ControlVisible(FRMCreateProjectTextBox, 1);
         ControlVisible(FRMCreateProjectCombo, 1);
         ControlVisible(FRMCreateProjectLabel, 1);
-        ControlSendMessage(hwndDlg, EN_CHANGE << 16, (long) FRMCreateProjectTextBox);
+        ControlSendMessage(hwndDlg, EN_CHANGE << 16, (int) FRMCreateProjectTextBox);
         SetFocus(FRMCreateProjectTextBox);
         ControlBringToTop(FRMCreateProjectListView);
         if(ControlIsVisible(FRMCreateProjectListView) == 0) ControlVisible(FRMCreateProjectListView, 1);
@@ -284,7 +284,7 @@ void FRMCreateProjectChangeCurrentTab(HWND hwndDlg)
 
 // -----------------------------------------------------------------------
 // Load the list with availables templates
-void FRMCreateProjectFilCListView(long CurrentTab)
+void FRMCreateProjectFilCListView(int CurrentTab)
 {
     CStr SavePrjDats;
     CStr Credits;
@@ -315,7 +315,7 @@ void FRMCreateProjectFilCListView(long CurrentTab)
         SavePrjDats = StringGetSplitElement(FRMCreateProjectRetVal, PrjDats, 5);
         if(CurrentTab == GetTabNumber(SavePrjDats))
         {
-            ListViewAddItem(FRMCreateProjectListView, StringGetSplitElement(FRMCreateProjectRetVal, PrjDats, 1), i, StringGetSplitElement(FRMCreateProjectRetVal, PrjDats, 2).Get_Long());
+            ListViewAddItem(FRMCreateProjectListView, StringGetSplitElement(FRMCreateProjectRetVal, PrjDats, 1), i, StringGetSplitElement(FRMCreateProjectRetVal, PrjDats, 2).Get_Int());
             ListViewSetSubItem(FRMCreateProjectListView, Credits, k, 1);
             Wizard = StringGetSplitElement(FRMCreateProjectRetVal, PrjDats, 7);
             if(Wizard.Len() == 0) ListViewSetSubItem(FRMCreateProjectListView, "No", k, 2);
@@ -328,7 +328,7 @@ void FRMCreateProjectFilCListView(long CurrentTab)
 
 // -----------------------------------------------------------------------
 // Load the project types
-void FRMCreateProjectFillProjectsTabs(long CurrentTab)
+void FRMCreateProjectFillProjectsTabs(int CurrentTab)
 {
     CStr SavePrjDats;
     int i = 0;
@@ -361,7 +361,7 @@ void FRMCreateProjectFillProjectsTabs(long CurrentTab)
 
 // -----------------------------------------------------------------------
 // Retrieve the tab number associated with the name
-long GetTabNumber(CStr TabNameToSearch)
+int GetTabNumber(CStr TabNameToSearch)
 {
     int i = 0;
 
@@ -374,11 +374,11 @@ long GetTabNumber(CStr TabNameToSearch)
 
 // -----------------------------------------------------------------------
 // Store the selected project infos
-long RetrieveProjectDatas(void)
+int RetrieveProjectDatas(void)
 {
-    long ReturnValue = 0;
-    long EntryNumber = 0;
-    long EntryAdd = 0;
+    int ReturnValue = 0;
+    int EntryNumber = 0;
+    int EntryAdd = 0;
     int i = 0;
 
     if(ControlGetText(FRMCreateProjectTextBox).Len() == 0)
@@ -426,14 +426,14 @@ long RetrieveProjectDatas(void)
 
 // -----------------------------------------------------------------------
 // Fill the recents projects listview
-long FillProjectsRecents(void)
+int FillProjectsRecents(void)
 {
     int i = 0;
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     CStr ProjectRetVal;
     CStr ProjectRetType;
     CStr RealProjectName;
-    long RealIcon = 0;
+    int RealIcon = 0;
     CStr BufString;
 
     ListViewClear(FRMCreateProjectRecent);
@@ -485,7 +485,7 @@ CStr RetrieveSelRecentPrj(void)
 {
     CStr ReturnValue;
     CStr PrjName;
-    long SelectedItem;
+    int SelectedItem;
 
     SelectedItem = ListViewGetSelItem(FRMCreateProjectRecent, -1);
     if(SelectedItem == -1)

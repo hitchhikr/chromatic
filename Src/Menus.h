@@ -41,7 +41,30 @@
 
 // -----------------------------------------------------------------------
 // Constants
-#define MAXSUBMENUS 21 - 1
+#define SUBMENU_FILEMENUOPEN 0
+#define SUBMENU_FILEMENUSAVE 1
+#define SUBMENU_EDITMENUCOPY 2
+#define SUBMENU_EDITMENUDELETE 3
+#define SUBMENU_FILEMENUCONSOLE 4
+#define SUBMENU_EDITMENUBOOKMARK 5
+#define SUBMENU_EDITMENUPROC 6
+#define SUBMENU_EDITMENUGOTO 7
+#define SUBMENU_EDITMENUBLOCK 8
+#define SUBMENU_MENURECENT 9
+#define SUBMENU_MENURECENTPRJ 10
+#define SUBMENU_PROJECTADDTOMENU 11
+#define SUBMENU_FILEMENUINCLUDE 12
+#define SUBMENU_FILEMENUNEW 13
+#define SUBMENU_EDITMENUPASTE 14
+#define SUBMENU_FILEMENURUNPROG 15
+#define SUBMENU_FILEMENUFAVORITES 16
+#define SUBMENU_FILEMENUFILTERS 17
+#define SUBMENU_FILEMENUINCLUDEFILTERS 18
+#define SUBMENU_EDITMENUBREAKPOINTS 19
+#define SUBMENU_VIEWMENUDISPLAY 20
+#define SUBMENU_EDITMENUMACROS 21
+
+#define MAXSUBMENUS 22 - 1
 
 // -----------------------------------------------------------------------
 // Variables
@@ -64,6 +87,7 @@ extern HMENU hEditMenuBookmark;
 extern HMENU hEditMenuProc;
 extern HMENU hEditMenuGoto;
 extern HMENU hEditMenuBlock;
+extern HMENU hEditMenuMacros;
 extern HMENU hMenuRecent;
 extern HMENU hMenuRecentPrj;
 extern HMENU hViewMenuDisplay;
@@ -77,7 +101,7 @@ extern HMENU hProjectAddResToMenu;
 extern HMENU hWindowMenu;
 extern HMENU hEditAddInsMenu;
 
-extern long EntryInRecent;
+extern int EntryInRecent;
 extern char *MenuFileComments[MENU_FILE_LAST_ID + 1];
 extern char *MenuEditComments[MENU_EDIT_LAST_ID + 1];
 extern char *MenuViewComments[MENU_VIEW_LAST_ID + 1];
@@ -100,28 +124,28 @@ extern CM_HOTKEY CHotKey;
 // -----------------------------------------------------------------------
 // Functions declarations
 void CreateMenuBar(HWND hParent);
-void CreateFileMenu(HMENU hParent, CStr MenuName, long BaseID);
+void CreateFileMenu(HMENU hParent, CStr MenuName, int BaseID);
 void RefreshNewMenu(void);
-void CreateNewMenu(long BaseID);
-void CreateEditMenu(HMENU hParent, CStr MenuName, long BaseID);
-void CreateViewMenu(HMENU hParent, CStr MenuName, long BaseID);
-void CreateProjectMenu(HMENU hParent, CStr MenuName, long BaseID);
-void CreateAddInsMenu(HMENU hParent, CStr MenuName, long BaseID);
-void CreateWindowMenu(HMENU hParent, CStr MenuName, long BaseID);
+void CreateNewMenu(int BaseID);
+void CreateEditMenu(HMENU hParent, CStr MenuName, int BaseID);
+void CreateViewMenu(HMENU hParent, CStr MenuName, int BaseID);
+void CreateProjectMenu(HMENU hParent, CStr MenuName, int BaseID);
+void CreateAddInsMenu(HMENU hParent, CStr MenuName, int BaseID);
+void CreateWindowMenu(HMENU hParent, CStr MenuName, int BaseID);
 void SetRecentFiles(HMENU hParent);
 void SetRecentProjects(HMENU hParent);
-void AddRecentFile(CStr FName, long AddFile, long ForceRemove);
-void AddRecentPrj(CStr FName, long AddFile, long ForceRemove);
+void AddRecentFile(CStr FName, int AddFile, int ForceRemove);
+void AddRecentPrj(CStr FName, int AddFile, int ForceRemove);
 void SetMenus(void);
 void CreateMenuEntry(CStr MName);
 void ClearMenus(void);
 void InitMenuToolTips(void);
 void InitMenuComments(void);
 void RegCodeMaxLocalCommands(void);
-void RegCMCom(CStr CmdName, CStr CmdComment, long CmdNumber, long CmdModif, long CmdKey);
+void RegCMCom(CStr CmdName, CStr CmdComment, int CmdNumber, int CmdModif, int CmdKey);
 void AddInWinRecent(CStr FName);
 void CreateRunProgMenu(void);
-void AddRecentRunProg(CStr FName, long AddFile, long ForceRemove);
+void AddRecentRunProg(CStr FName, int AddFile, int ForceRemove);
 void CreateFavoritesMenu(void);
 void CreateFiltersMenu(HMENU Dest_Menu, int Index, int Lab_Index, CStr Label, int Include_Menu);
 

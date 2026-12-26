@@ -66,7 +66,7 @@ static int FontExists(const char *Face)
 
 // -----------------------------------------------------------------------
 // The font of the editors
-HFONT TextEditorFont(CStr Name, long Size)
+HFONT TextEditorFont(CStr Name, int Size)
 {
     LOGFONT Lf;
     HDC hDC;
@@ -83,7 +83,7 @@ HFONT TextEditorFont(CStr Name, long Size)
 	}
     hDC = GetDC(hMDIform.hWnd);
     memset(&Lf, 0, sizeof(Lf));
-    Lf.lfHeight = -(long) ((Size * GetDeviceCaps(hDC, LOGPIXELSY)) / 72);
+    Lf.lfHeight = -(int) ((Size * GetDeviceCaps(hDC, LOGPIXELSY)) / 72);
     ReleaseDC(hMDIform.hWnd, hDC);
     Lf.lfWeight = FW_NORMAL;
     Lf.lfCharSet = SHIFTJIS_CHARSET;

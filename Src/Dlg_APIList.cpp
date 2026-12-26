@@ -45,8 +45,8 @@
 // Variables
 HWND FRMAPIListhWnd;
 HDC APIListhDC;
-long APIListWidth;
-long APIListHeight;
+int APIListWidth;
+int APIListHeight;
 HFONT APIListhFont;
 
 // -----------------------------------------------------------------------

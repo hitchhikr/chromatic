@@ -44,23 +44,23 @@
 // -----------------------------------------------------------------------
 // Variables
 HWND hPropListbox;
-long PropScrollUp;
-long MaxPropXSize;
+int PropScrollUp;
+int MaxPropXSize;
 HANDLE hPropComboPoints;
 
 HWND CurrentEditControl;
 HWND CurrentEditControlSubEdit;
-long CurrentEditControlType;
-long CurrentEditControlIndex;
-long PropCurrentTop;
-long PropCurrentLeft;
-long PropCurrentWidth;
-long PropCurrentHeight;
+int CurrentEditControlType;
+int CurrentEditControlIndex;
+int PropCurrentTop;
+int PropCurrentLeft;
+int PropCurrentWidth;
+int PropCurrentHeight;
 HWND hListBoolean;
-long PropEditCancel;
+int PropEditCancel;
 HWND PropEdithwnd;
 
-long SelectedInList;
+int SelectedInList;
 CStr SelectedInListText;
 int *hCurrentObject;
 
@@ -104,16 +104,16 @@ void CALLBACK FrmUserDiagPropsInitProc(HWND hWnd)
 // Properties form hook
 LRESULT CALLBACK FrmUserDiagPropsProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-    long CurrentControlTop = 0;
-    long CurrentControlLeft = 0;
-    long CurrentControlWidth = 0;
-    long CurrentControlHeight = 0;
+    int CurrentControlTop = 0;
+    int CurrentControlLeft = 0;
+    int CurrentControlWidth = 0;
+    int CurrentControlHeight = 0;
     DRAWITEMSTRUCT LocalDraw;
-    long XLargItem = 0;
-    long LinesColor = 0;
+    int XLargItem = 0;
+    int LinesColor = 0;
     RECT FocusRect;
     RECT DatRect;
-    long TextColor = 0;
+    int TextColor = 0;
 
     switch(uMsg)
     {
@@ -396,47 +396,47 @@ void FillPropertiesStrings(void)
     ControlsList.Erase();
 
     // Create a primary entry for the main dialog
-    hDialogEntry = AddObjectEntry(CONTROL_DIALOG, 22, 0, 0, 0, 0, (long) &Prop_DialogDimWidth, 21, (long) &Prop_DialogDimHeight, 9, FRMDiaghwnd, NULL, NULL, 0);
+    hDialogEntry = AddObjectEntry(CONTROL_DIALOG, 22, 0, 0, 0, 0, (int) &Prop_DialogDimWidth, 21, (int) &Prop_DialogDimHeight, 9, FRMDiaghwnd, NULL, NULL, 0);
     hCurrentObject = hDialogEntry;
     // Fill it's properties
     StorePropertyHeader(0, hDialogEntry, "(ID)", PROP_STRING, PROPFLAG_NONE, 0, 0, 1, "DIALOG_0");
     StorePropertyHeader(1, hDialogEntry, "Border", PROP_COMBO, PROPFLAG_BORDER, AllocSubListBox("(None)|Fixed Single|Sizable|Fixed Dialog|Fixed ToolWindow|Sizable ToolWindow"), 0, 0, "Sizable");
-    StorePropertyHeader(2, hDialogEntry, "Caption", PROP_STRING, PROPFLAG_CAPTION, 0, (long) &Prop_DialogCaption, 0, ControlGetText(FRMDiaghwnd));
+    StorePropertyHeader(2, hDialogEntry, "Caption", PROP_STRING, PROPFLAG_CAPTION, 0, (int) &Prop_DialogCaption, 0, ControlGetText(FRMDiaghwnd));
     StorePropertyHeader(3, hDialogEntry, "Child", PROP_BOOLEAN, PROPFLAG_NONE, 0, 0, 0, "False");
     StorePropertyHeader(4, hDialogEntry, "ClassName", PROP_STRING, PROPFLAG_NONE, 0, 0, 0, "");
     StorePropertyHeader(5, hDialogEntry, "Clipping", PROP_BOOLEAN, PROPFLAG_NONE, 0, 0, 0, "False");
     StorePropertyHeader(6, hDialogEntry, "Enabled", PROP_BOOLEAN, PROPFLAG_NONE, 0, 0, 0, "True");
-    StorePropertyHeader(7, hDialogEntry, "FontName", PROP_FONTSELECT, PROPFLAG_NONE, 0, (long) &Prop_DialogFontName, 0, "MS Sans Serif");
-    StorePropertyHeader(8, hDialogEntry, "FontSize", PROP_INTEGER, PROPFLAG_NONE, 0, (long) &Prop_DialogFontSize, 0, "8");
-    StorePropertyHeader(9, hDialogEntry, "Height", PROP_INTEGER, PROPFLAG_HEIGHT, 0, (long) &Prop_DialogHeight, 0, CurrentHeight);
-    StorePropertyHeader(10, hDialogEntry, "Left", PROP_INTEGER, PROPFLAG_LEFT, 0, (long) &Prop_DialogLeft, 0, ControlLeft(FRMDiaghwnd));
-    StorePropertyHeader(11, hDialogEntry, "MaxButton", PROP_BOOLEAN, PROPFLAG_MAXIMIZE, 0, (long) &Prop_DialogMaxButton, 0, "True");
+    StorePropertyHeader(7, hDialogEntry, "FontName", PROP_FONTSELECT, PROPFLAG_NONE, 0, (int) &Prop_DialogFontName, 0, "MS Sans Serif");
+    StorePropertyHeader(8, hDialogEntry, "FontSize", PROP_INTEGER, PROPFLAG_NONE, 0, (int) &Prop_DialogFontSize, 0, "8");
+    StorePropertyHeader(9, hDialogEntry, "Height", PROP_INTEGER, PROPFLAG_HEIGHT, 0, (int) &Prop_DialogHeight, 0, CurrentHeight);
+    StorePropertyHeader(10, hDialogEntry, "Left", PROP_INTEGER, PROPFLAG_LEFT, 0, (int) &Prop_DialogLeft, 0, ControlLeft(FRMDiaghwnd));
+    StorePropertyHeader(11, hDialogEntry, "MaxButton", PROP_BOOLEAN, PROPFLAG_MAXIMIZE, 0, (int) &Prop_DialogMaxButton, 0, "True");
     StorePropertyHeader(12, hDialogEntry, "MenuID", PROP_COMBO, PROPFLAG_NONE, AllocSubListBox(GetMenusIDs()), 0, 0, "(None)");
-    StorePropertyHeader(13, hDialogEntry, "MinButton", PROP_BOOLEAN, PROPFLAG_MINIMIZE, 0, (long) &Prop_DialogMinButton, 0, "True");
-    StorePropertyHeader(14, hDialogEntry, "ScrollBars", PROP_COMBO, PROPFLAG_SCROLLBARS, AllocSubListBox("(None)|Horizontal|Vertical|Both"), (long) &Prop_DialogScrollBars, 0, "(None)");
+    StorePropertyHeader(13, hDialogEntry, "MinButton", PROP_BOOLEAN, PROPFLAG_MINIMIZE, 0, (int) &Prop_DialogMinButton, 0, "True");
+    StorePropertyHeader(14, hDialogEntry, "ScrollBars", PROP_COMBO, PROPFLAG_SCROLLBARS, AllocSubListBox("(None)|Horizontal|Vertical|Both"), (int) &Prop_DialogScrollBars, 0, "(None)");
     StorePropertyHeader(15, hDialogEntry, "StartupPos", PROP_COMBO, PROPFLAG_NONE, AllocSubListBox("(Manual)|Centered|On Mouse"), 0, 0, "(Manual)");
     StorePropertyHeader(16, hDialogEntry, "SysMenu", PROP_BOOLEAN, PROPFLAG_SYSMENU, 0, 0, 0, "True");
-    StorePropertyHeader(17, hDialogEntry, "Top", PROP_INTEGER, PROPFLAG_TOP, 0, (long) &Prop_DialogTop, 0, ControlTop(FRMDiaghwnd));
+    StorePropertyHeader(17, hDialogEntry, "Top", PROP_INTEGER, PROPFLAG_TOP, 0, (int) &Prop_DialogTop, 0, ControlTop(FRMDiaghwnd));
     StorePropertyHeader(18, hDialogEntry, "TopMost", PROP_BOOLEAN, PROPFLAG_NONE, 0, 0, 0, "False");
     StorePropertyHeader(19, hDialogEntry, "Visible", PROP_BOOLEAN, PROPFLAG_NONE, 0, 0, 0, "True");
-    StorePropertyHeader(20, hDialogEntry, "Width", PROP_INTEGER, PROPFLAG_WIDTH, 0, (long) &Prop_DialogWidth, 0, CurrentWidth);
+    StorePropertyHeader(20, hDialogEntry, "Width", PROP_INTEGER, PROPFLAG_WIDTH, 0, (int) &Prop_DialogWidth, 0, CurrentWidth);
     StorePropertyHeader(21, hDialogEntry, "WindowState", PROP_COMBO, PROPFLAG_NONE, AllocSubListBox("(Normal)|Minimized|Maximized"), 0, 0, "(Normal)");
 }
 
 // -----------------------------------------------------------------------
 // Create a memory block for sub listbox entries
-long AllocSubListBox(CStr StringToStore)
+int AllocSubListBox(CStr StringToStore)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
 
-    ReturnValue = (long) calloc(StringToStore.Len() + 1, 1);
+    ReturnValue = (int) calloc(StringToStore.Len() + 1, 1);
     RtlCopyMemory((void *) ReturnValue, StringToStore.Get_String(), StringToStore.Len());
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Create empty listbox entries for forms
-void FillPropertiesListbox(long Entries)
+void FillPropertiesListbox(int Entries)
 {
     int i = 0;
 
@@ -546,7 +546,7 @@ LRESULT CALLBACK PropEditHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
             PropEdithwnd = hWnd;
             if(PropEditCancel == 0)
             {
-                SetPropertyDatas(hCurrentObject, CurrentEditControlIndex, PROPERTY_STORAGE, (long) ControlGetText(hWnd).Get_String());
+                SetPropertyDatas(hCurrentObject, CurrentEditControlIndex, PROPERTY_STORAGE, (int) ControlGetText(hWnd).Get_String());
                 SelectedInList = -1;
                 SelectedInListText = (char *) GetPropertyDatas(hCurrentObject, CurrentEditControlIndex, PROPERTY_STORAGE);
                 // Execute property hook
@@ -569,7 +569,7 @@ LRESULT CALLBACK PropEditHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
 LRESULT CALLBACK PropListboxHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     CStr StrSubListBox;
-    long *ArraySub = 0;
+    int *ArraySub = 0;
     int i = 0;
     char *ComboSubList;
 
@@ -677,7 +677,7 @@ LRESULT CALLBACK PropSubListboxHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM 
                     SelectedInList = ListBoxGetSelItemIndex(hListBoolean);
                     SelectedInListText = ListBoxGetCurrentItem(hListBoolean);
                     ControlClose(hListBoolean);
-                    SetPropertyDatas(hCurrentObject, CurrentEditControlIndex, PROPERTY_STORAGE, (long) SelectedInListText.Get_String());
+                    SetPropertyDatas(hCurrentObject, CurrentEditControlIndex, PROPERTY_STORAGE, (int) SelectedInListText.Get_String());
                     ControlSetText(CurrentEditControlSubEdit, SelectedInListText);
                     // Jump to associated routine (if any)
                     if(GetPropertyDatas(hCurrentObject, CurrentEditControlIndex, PROPERTY_ROUTINE) != 0) JumpToAddr((FARPROC) GetPropertyDatas(hCurrentObject, CurrentEditControlIndex, PROPERTY_ROUTINE));
@@ -696,7 +696,7 @@ LRESULT CALLBACK PropSubListboxHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM 
             SelectedInList = ListBoxGetSelItemIndex(hListBoolean);
             SelectedInListText = ListBoxGetCurrentItem(hListBoolean);
             ControlClose(hListBoolean);
-            SetPropertyDatas(hCurrentObject, CurrentEditControlIndex, PROPERTY_STORAGE, (long) SelectedInListText.Get_String());
+            SetPropertyDatas(hCurrentObject, CurrentEditControlIndex, PROPERTY_STORAGE, (int) SelectedInListText.Get_String());
             ControlSetText(CurrentEditControlSubEdit, SelectedInListText);
             // Jump to associated routine (if any)
             if(GetPropertyDatas(hCurrentObject, CurrentEditControlIndex, PROPERTY_ROUTINE) != 0) JumpToAddr((FARPROC) GetPropertyDatas(hCurrentObject, CurrentEditControlIndex, PROPERTY_ROUTINE));
@@ -712,7 +712,7 @@ void PropSelectFont(void)
 {
     CStr FName;
     CStr BufString;
-    long FSize = 0;
+    int FSize = 0;
     HDC NextDC = 0;
     int i = 0;
 
@@ -734,8 +734,8 @@ void PropSelectFont(void)
         if(FName.Len() != 0)
         {
             BufString = MyFont.iPointSize / 10;
-            SetPropertyDatas(hCurrentObject, CurrentEditControlIndex + 1, PROPERTY_STORAGE, (long) BufString.Get_String());
-            SetPropertyDatas(hCurrentObject, CurrentEditControlIndex, PROPERTY_STORAGE, (long) FName.Get_String());
+            SetPropertyDatas(hCurrentObject, CurrentEditControlIndex + 1, PROPERTY_STORAGE, (int) BufString.Get_String());
+            SetPropertyDatas(hCurrentObject, CurrentEditControlIndex, PROPERTY_STORAGE, (int) FName.Get_String());
             ControlSetText(CurrentEditControlSubEdit, FName);
             // Set size
             NextDC = GetDC(hPropListbox);
@@ -751,9 +751,9 @@ void PropSelectFont(void)
 
 // -----------------------------------------------------------------------
 // Refresh properties list
-void RefreshProperty(long Position, long Value)
+void RefreshProperty(int Position, int Value)
 {
-    long PropTopIndex = 0;
+    int PropTopIndex = 0;
 
     PropTopIndex = ListBoxGetTopIndex(hPropListbox);
 }
@@ -860,7 +860,7 @@ void Prop_DialogFontSize(void)
     if(CurrentFont != 0) DeleteObject(CurrentFont);
     if(SelectedInListText.Len() != 0)
     {
-//        CurrentFont = GDIObtainFont(DiagLabelsFormStorage.Get(CurrentEditControlIndex - 1)->Content, SelectedInListText.Get_Long(), FRMDiaghwnd, 0, 0);
+//        CurrentFont = GDIObtainFont(DiagLabelsFormStorage.Get(CurrentEditControlIndex - 1)->Content, SelectedInListText.Get_Int(), FRMDiaghwnd, 0, 0);
 //        ControlSetFont(FRMDiaghwnd, CurrentFont);
     }
 }

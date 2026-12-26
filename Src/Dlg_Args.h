@@ -47,7 +47,7 @@ extern HWND hFRMArgsCombo;
 extern HWND FRMArgshWnd;
 extern HWND FRMArgshTB;
 extern CStr FRMArgsRetVal;
-extern long FRMArgsEntered;
+extern int FRMArgsEntered;
 
 // -----------------------------------------------------------------------
 // Functions declarations

@@ -36,12 +36,12 @@
 
 // -----------------------------------------------------------------------
 // Variables
-extern long FrmRegsOn;
+extern int FrmRegsOn;
 extern HWND FrmRegshWnd;
 extern CStr FrmRegsFoundFile;
 extern CStr FrmRegsPrimLinesTxt;
-extern long *FrmRegsFoundLinesTxt;
-extern long FrmRegsSelFirstLine;
+extern int *FrmRegsFoundLinesTxt;
+extern int FrmRegsSelFirstLine;
 
 extern CStr FrmRegsCmTextReg;
 
@@ -52,14 +52,14 @@ extern HWND FrmRegsCmdSave;
 extern HWND FrmRegsCmdView;
 extern HWND FrmRegsCmdToDoc;
 
-extern long FrmRegsWidth;
-extern long FrmRegsHeight;
+extern int FrmRegsWidth;
+extern int FrmRegsHeight;
 
 extern CList <int> FoundLines;
 extern CList <int> FoundPos;
 extern CList <char *> FoundReg;
 extern CList <char *> TabLines;
-extern long ResultMem;
+extern int ResultMem;
 extern CStr ResultStr;
 
 // -----------------------------------------------------------------------

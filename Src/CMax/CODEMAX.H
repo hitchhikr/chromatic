@@ -36,7 +36,7 @@
 // required buffer size for pszMRUList argument CMSetFindReplaceMRUList() and CMGetFindReplaceMRUList() 
 #define CM_FIND_REPLACE_MRU_BUFF_SIZE  ( ( CM_MAX_FINDREPL_TEXT + 1 ) * CM_FIND_REPLACE_MRU_MAX )
 // maximum number of keystroke macros supported by CodeMax
-#define CM_MAX_MACROS                  20
+#define CM_MAX_MACROS                  10
 // maximum size of command string returned in pszBuff param of CMGetCommandString() if bDescription is FALSE
 #define CM_MAX_CMD_STRING              50
 // maximum size of command string returned in pszBuff param of CMGetCommandString() if bDescription is TRUE
@@ -152,6 +152,8 @@
 #define CMM_ISSPLITTERENABLED          ( WM_USER + 3730 )
 #define CMM_ISRECORDINGMACRO           ( WM_USER + 3731 )
 #define CMM_ISPLAYINGMACRO             ( WM_USER + 3732 )
+#define CMM_RECORDMACRO				   ( WM_USER + 3733 )
+#define CMM_PLAYMACRO				   ( WM_USER + 3734 )
 #define CMM_ENABLEGLOBALPROPS          ( WM_USER + 3740 )
 #define CMM_ISGLOBALPROPSENABLED       ( WM_USER + 3741 )
 #define CMM_SETDLGPARENT               ( WM_USER + 3750 )
@@ -204,6 +206,7 @@
 #define CMM_REPLACELINE                ( WM_USER + 4220 )
 #define CMM_SETTOKENCALLBACK           ( WM_USER + 4230 )
 #define CMM_ENABLEALLOPENED            ( WM_USER + 4240 )
+
 
 /////////////////////////////////////////////////////////////
 //
@@ -783,7 +786,7 @@ EXTERN_C CME_CODE CMUnregisterCommand( WORD wCmd );
 
 // XX
 EXTERN_C int CMRegExpStrCmp( LPCTSTR pszSearchText ,LPCTSTR pszExpr);
-EXTERN_C int CMTokenCallBack( long CallBackRoutine );
+EXTERN_C int CMTokenCallBack( int CallBackRoutine );
 
 ///////////////////////////////////////////////////////////////////
 //
@@ -848,6 +851,8 @@ EXTERN_C int CMTokenCallBack( long CallBackRoutine );
 #define CM_Paste( hWnd ) ( ( CME_CODE ) ::SendMessage( hWnd, CMM_PASTE, 0, 0 ) )
 #define CM_IsRecordingMacro( hWnd ) ( ( CME_CODE ) ::SendMessage( hWnd, CMM_ISRECORDINGMACRO, 0, 0 ) )
 #define CM_IsPlayingMacro( hWnd ) ( ( CME_CODE ) ::SendMessage( hWnd, CMM_ISPLAYINGMACRO, 0, 0 ) )
+#define CM_RecordMacro( hWnd, bEnable ) ( ( CME_CODE ) ::SendMessage( hWnd, CMM_RECORDMACRO, ( WPARAM ) ( bEnable ), 0 ) )
+#define CM_PlayMacro( hWnd, nMacro ) ( ( CME_CODE ) ::SendMessage( hWnd, CMM_RECORDMACRO, ( WPARAM ) ( nMacro ), 0 ) )
 #define CM_SetUndoLimit( hWnd, nLimit ) ( ( CME_CODE ) ::SendMessage( hWnd, CMM_SETUNDOLIMIT, ( WPARAM ) ( nLimit ), 0 ) )
 #define CM_GetUndoLimit( hWnd ) ( ( int ) ::SendMessage( hWnd, CMM_GETUNDOLIMIT, 0, 0 ) )
 #define CM_IsModified( hWnd ) ( ( BOOL ) ::SendMessage( hWnd, CMM_ISMODIFIED, 0, 0 ) )

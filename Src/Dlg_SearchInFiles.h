@@ -62,15 +62,15 @@ extern CStr FRMFileSearchSearchDir;
 extern CList <char *> Directories;
 extern CStr FRMFileSearchCommChar;
 extern CStr FRMFileSearchSearchWord;
-extern long FRMFileSearchInCalc;
-extern long FRMFileSearchStopCalc;
+extern int FRMFileSearchInCalc;
+extern int FRMFileSearchStopCalc;
 extern WIN32_FIND_DATA FindIncludeDat;
 
-extern long FRMFileSearchChkVariablesValue;
-extern long FRMFileSearchChkCaseSensValue;
-extern long FRMFileSearchChkIncludesValue;
-extern long FRMFileSearchChkSubDirsValue;
-extern long FRMFileSearchChkRawValue;
+extern int FRMFileSearchChkVariablesValue;
+extern int FRMFileSearchChkCaseSensValue;
+extern int FRMFileSearchChkIncludesValue;
+extern int FRMFileSearchChkSubDirsValue;
+extern int FRMFileSearchChkRawValue;
 
 // -----------------------------------------------------------------------
 // Functions declarations

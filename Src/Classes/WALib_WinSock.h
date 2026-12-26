@@ -38,25 +38,25 @@
 
 // -----------------------------------------------------------------------
 // Functions declarations
-long CALLBACK WinsockInit(LPWSADATA WSADats, long Version);
-long CALLBACK WinsockUnInit(void);
+int CALLBACK WinsockInit(LPWSADATA WSADats, int Version);
+int CALLBACK WinsockUnInit(void);
 SOCKET CALLBACK SocketCreate(void);
-long CALLBACK SocketDestroy(SOCKET hSock, HWND hWnd);
-long CALLBACK SocketConnect(SOCKET hSock, LPSOCKADDR_IN SockStruct, long Message, HWND hWnd, CStr IP, long Port, long TimeOut);
-long CALLBACK SocketGetPort(SOCKET hSock, LPSOCKADDR_IN SockStruct);
-long CALLBACK SocketListen(SOCKET hSock, HWND hWnd, long Message, long MaxConnections);
+int CALLBACK SocketDestroy(SOCKET hSock, HWND hWnd);
+int CALLBACK SocketConnect(SOCKET hSock, LPSOCKADDR_IN SockStruct, int Message, HWND hWnd, CStr IP, int Port, int TimeOut);
+int CALLBACK SocketGetPort(SOCKET hSock, LPSOCKADDR_IN SockStruct);
+int CALLBACK SocketListen(SOCKET hSock, HWND hWnd, int Message, int MaxConnections);
 SOCKET CALLBACK SocketAcceptConnection(SOCKET hSock, LPSOCKADDR_IN SockStruct);
-long CALLBACK SocketSendASCIIDatasCR(SOCKET hSock, CStr Buffer);
-long CALLBACK SocketSendUnknownDatas(SOCKET hSock, long Buffer, long BufLen);
-long CALLBACK SocketGetRevcLen(SOCKET hSock);
+int CALLBACK SocketSendASCIIDatasCR(SOCKET hSock, CStr Buffer);
+int CALLBACK SocketSendUnknownDatas(SOCKET hSock, int Buffer, int BufLen);
+int CALLBACK SocketGetRevcLen(SOCKET hSock);
 CStr CALLBACK SocketReceiveASCIIDatas(SOCKET hSock);
-long CALLBACK SocketReceiveUnknownDatas(SOCKET hSock, long *RecvBuffer, long LenBuffer);
-SOCKET CALLBACK FTPInitiatePort(SOCKET hSock, LPSOCKADDR_IN SockStruct, HWND hWnd, long Message);
+int CALLBACK SocketReceiveUnknownDatas(SOCKET hSock, int *RecvBuffer, int LenBuffer);
+SOCKET CALLBACK FTPInitiatePort(SOCKET hSock, LPSOCKADDR_IN SockStruct, HWND hWnd, int Message);
 CStr CALLBACK FTPGetEntryDate(CStr DirEntry);
 CStr CALLBACK FTPGetEntryFileName(CStr DirEntry);
 CStr CALLBACK FTPGetEntryFileAttributes(CStr DirEntry);
 CStr CALLBACK FTPGetEntryFileSize(CStr DirEntry);
-long CALLBACK FTPIsEntryDir(CStr DirEntry);
+int CALLBACK FTPIsEntryDir(CStr DirEntry);
 CStr CALLBACK FTPCutEntry(CStr FTPEntry);
 
 #endif

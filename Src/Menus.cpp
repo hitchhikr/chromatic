@@ -63,6 +63,7 @@ HMENU hEditMenuBreakpoint;
 HMENU hEditMenuProc;
 HMENU hEditMenuGoto;
 HMENU hEditMenuBlock;
+HMENU hEditMenuMacros;
 HMENU hMenuRecent = 0;
 HMENU hMenuRecentPrj = 0;
 HMENU hViewMenuDisplay;
@@ -76,7 +77,7 @@ HMENU hProjectAddResToMenu;
 HMENU hWindowMenu;
 HMENU hEditAddInsMenu;
 
-long EntryInRecent;
+int EntryInRecent;
 char *MenuFileComments[MENU_FILE_LAST_ID + 1];
 char *MenuEditComments[MENU_EDIT_LAST_ID + 1];
 char *MenuViewComments[MENU_VIEW_LAST_ID + 1];
@@ -111,27 +112,30 @@ void CreateMenuBar(HWND hParent)
     SetRecentFiles(hFileMenu);
     SetRecentProjects(hFileMenu);
     SetMenus();
-    SubMenusArray[0] = hFileMenuOpen;
-    SubMenusArray[1] = hFileMenuSave;
-    SubMenusArray[2] = hEditMenuCopy;
-    SubMenusArray[3] = hEditMenuDelete;
-    SubMenusArray[4] = hFileMenuConsole;
-    SubMenusArray[5] = hEditMenuBookmark;
-    SubMenusArray[6] = hEditMenuProc;
-    SubMenusArray[7] = hEditMenuGoto;
-    SubMenusArray[8] = hEditMenuBlock;
-    SubMenusArray[9] = hMenuRecent;
-    SubMenusArray[10] = hMenuRecentPrj;
-    SubMenusArray[11] = hProjectAddToMenu;
-    SubMenusArray[12] = hFileMenuInclude;
-    SubMenusArray[13] = hFileMenuNew;
-    SubMenusArray[14] = hEditMenuPaste;
-    SubMenusArray[15] = hFileMenuRunProg;
-    SubMenusArray[16] = hFileMenuFavorites;
-    SubMenusArray[17] = hFileMenuFilters;
-    SubMenusArray[18] = hFileMenuIncludeFilters;
-    SubMenusArray[19] = hEditMenuBreakpoint;
-    SubMenusArray[20] = hViewMenuDisplay;
+
+    SubMenusArray[SUBMENU_FILEMENUOPEN] = hFileMenuOpen;
+    SubMenusArray[SUBMENU_FILEMENUSAVE] = hFileMenuSave;
+    SubMenusArray[SUBMENU_EDITMENUCOPY] = hEditMenuCopy;
+    SubMenusArray[SUBMENU_EDITMENUDELETE] = hEditMenuDelete;
+    SubMenusArray[SUBMENU_FILEMENUCONSOLE] = hFileMenuConsole;
+    SubMenusArray[SUBMENU_EDITMENUBOOKMARK] = hEditMenuBookmark;
+    SubMenusArray[SUBMENU_EDITMENUPROC] = hEditMenuProc;
+    SubMenusArray[SUBMENU_EDITMENUGOTO] = hEditMenuGoto;
+    SubMenusArray[SUBMENU_EDITMENUBLOCK] = hEditMenuBlock;
+    SubMenusArray[SUBMENU_MENURECENT] = hMenuRecent;
+    SubMenusArray[SUBMENU_MENURECENTPRJ] = hMenuRecentPrj;
+    SubMenusArray[SUBMENU_PROJECTADDTOMENU] = hProjectAddToMenu;
+    SubMenusArray[SUBMENU_FILEMENUINCLUDE] = hFileMenuInclude;
+    SubMenusArray[SUBMENU_FILEMENUNEW] = hFileMenuNew;
+    SubMenusArray[SUBMENU_EDITMENUPASTE] = hEditMenuPaste;
+    SubMenusArray[SUBMENU_FILEMENURUNPROG] = hFileMenuRunProg;
+    SubMenusArray[SUBMENU_FILEMENUFAVORITES] = hFileMenuFavorites;
+    SubMenusArray[SUBMENU_FILEMENUFILTERS] = hFileMenuFilters;
+    SubMenusArray[SUBMENU_FILEMENUINCLUDEFILTERS] = hFileMenuIncludeFilters;
+    SubMenusArray[SUBMENU_EDITMENUBREAKPOINTS] = hEditMenuBreakpoint;
+    SubMenusArray[SUBMENU_VIEWMENUDISPLAY] = hViewMenuDisplay;
+    SubMenusArray[SUBMENU_EDITMENUMACROS] = hEditMenuMacros;
+
     // make the frame reserve the (possibly multi-row) menu height right away
     SetWindowPos(hParent, NULL, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
     DrawMenuBar(hParent);
@@ -139,7 +143,7 @@ void CreateMenuBar(HWND hParent)
 
 // -----------------------------------------------------------------------
 // Create the "File" menu
-void CreateFileMenu(HMENU hParent, CStr MenuName, long BaseID)
+void CreateFileMenu(HMENU hParent, CStr MenuName, int BaseID)
 {
     hFileMenu = CreatePopupMenu();
     CreateNewMenu(BaseID);
@@ -153,8 +157,9 @@ void CreateFileMenu(HMENU hParent, CStr MenuName, long BaseID)
     hFileMenuOpen = CreatePopupMenu();
     MenuAddString(hFileMenuOpen, "Source file(s)...\tCtrl+O", BaseID + MENU_FILE_OPENFILE_ID, TRUE);
     MenuSetDefaultItem(hFileMenuOpen, 0);
+
     hFileMenuFilters = CreatePopupMenu();
-    CreateFiltersMenu(hFileMenuFilters, 17, BaseID + MENU_FILE_FILTERS_ID, "Laboratory...\tCtrl+Shift+O", 0);
+    CreateFiltersMenu(hFileMenuFilters, SUBMENU_FILEMENUFILTERS, BaseID + MENU_FILE_FILTERS_ID, "Laboratory...\tCtrl+Shift+O", 0);
     AppendMenu(hFileMenuOpen, MF_POPUP, (UINT) hFileMenuFilters, "Filters");
     MenuAddString(hFileMenuOpen, "Workspace...", BaseID + MENU_FILE_OPENWORKSPACE_ID, TRUE);
     AppendMenu(hFileMenu, MF_POPUP, (UINT) hFileMenuOpen, "Open");
@@ -163,8 +168,9 @@ void CreateFileMenu(HMENU hParent, CStr MenuName, long BaseID)
     hFileMenuInclude = CreatePopupMenu();
     MenuAddString(hFileMenuInclude, "Source file(s)...\tCtrl+I", BaseID + MENU_FILE_INCLUDEFILE_ID, TRUE);
     MenuSetDefaultItem(hFileMenuInclude, 0);
+
     hFileMenuIncludeFilters = CreatePopupMenu();
-    CreateFiltersMenu(hFileMenuIncludeFilters, 18, BaseID + MENU_FILE_INCLUDEFILTERS_ID, "Laboratory...\tCtrl+Shift+I", 1);
+    CreateFiltersMenu(hFileMenuIncludeFilters, SUBMENU_FILEMENUINCLUDEFILTERS, BaseID + MENU_FILE_INCLUDEFILTERS_ID, "Laboratory...\tCtrl+Shift+I", 1);
     AppendMenu(hFileMenuInclude, MF_POPUP, (UINT) hFileMenuIncludeFilters, "Filters");
     AppendMenu(hFileMenu, MF_POPUP, (UINT) hFileMenuInclude, "Include");
     // ------
@@ -175,6 +181,7 @@ void CreateFileMenu(HMENU hParent, CStr MenuName, long BaseID)
     MenuAddString(hFileMenu, "Close\tCtrl+F4", BaseID + MENU_FILE_CLOSE_ID, TRUE);
     MenuAddString(hFileMenu, "Close all", BaseID + MENU_FILE_CLOSEALL_ID, TRUE);
     MenuAddSeparator(hFileMenu);
+
     hFileMenuSave = CreatePopupMenu();
     MenuAddString(hFileMenuSave, "Current file\tCtrl+S", BaseID + MENU_FILE_SAVE_ID, TRUE);
     MenuSetDefaultItem(hFileMenuSave, 0);
@@ -187,15 +194,18 @@ void CreateFileMenu(HMENU hParent, CStr MenuName, long BaseID)
     MenuAddSeparator(hFileMenu);
     MenuAddString(hFileMenu, "Print file...\tCtrl+P", BaseID + MENU_FILE_PRINTFILE_ID, TRUE);
     MenuAddSeparator(hFileMenu);
+
     hFileMenuConsole = CreatePopupMenu();
     MenuAddString(hFileMenuConsole, "Run\tF5", BaseID + MENU_FILE_CONSOLE_RUN_ID, TRUE);
     MenuSetDefaultItem(hFileMenuConsole, 0);
     MenuAddString(hFileMenuConsole, "Change...", BaseID + MENU_FILE_CONSOLE_CHANGE_ID, TRUE);
     AppendMenu(hFileMenu, MF_POPUP, (UINT) hFileMenuConsole, "Console prompt");
+
     hFileMenuRunProg = CreatePopupMenu();
     CreateRunProgMenu();
     AppendMenu(hFileMenu, MF_POPUP, (UINT) hFileMenuRunProg, "External programs");
     MenuAddSeparator(hFileMenu);
+
     hFileMenuFavorites = CreatePopupMenu();
     CreateFavoritesMenu();
     AppendMenu(hFileMenu, MF_POPUP, (UINT) hFileMenuFavorites, "Favorite files");
@@ -203,6 +213,7 @@ void CreateFileMenu(HMENU hParent, CStr MenuName, long BaseID)
     MenuAddString(hFileMenu, "Set working directory...\tF12", BaseID + MENU_FILE_SETWORKINGDIRECTORY_ID, TRUE);
     MenuAddSeparator(hFileMenu);
     MenuAddString(hFileMenu, "Exit\tCtrl+Q", BaseID + MENU_FILE_EXIT_ID, TRUE);
+
     AppendMenu(hParent, MF_POPUP, (UINT) hFileMenu, MenuName.Get_String());
 }
 
@@ -218,24 +229,25 @@ void RefreshNewMenu(void)
 
 // -----------------------------------------------------------------------
 // Create the "New" menu
-void CreateNewMenu(long BaseID)
+void CreateNewMenu(int BaseID)
 {
     hFileMenuNew = CreatePopupMenu();
     MenuAddString(hFileMenuNew, "Empty source\tCtrl+N", BaseID + MENU_FILE_NEW_ID, TRUE);
     MenuSetDefaultItem(hFileMenuNew, 0);
     CreateTemplateMenu(hFileMenuNew);
-    SubMenusArray[13] = hFileMenuNew;
+    SubMenusArray[SUBMENU_FILEMENUNEW] = hFileMenuNew;
 }
 
 // -----------------------------------------------------------------------
 // Create the "Edit" menu
-void CreateEditMenu(HMENU hParent, CStr MenuName, long BaseID)
+void CreateEditMenu(HMENU hParent, CStr MenuName, int BaseID)
 {
     hEditMenu = CreatePopupMenu();
     MenuAddString(hEditMenu, "Undo\tCtrl+Z", BaseID + MENU_EDIT_UNDO_ID, TRUE);
     MenuAddString(hEditMenu, "Redo\tCtrl+Y", BaseID + MENU_EDIT_REDO_ID, TRUE);
     MenuAddSeparator(hEditMenu);
     MenuAddString(hEditMenu, "Cut\tCtrl+X", BaseID + MENU_EDIT_CUT_ID, TRUE);
+
     hEditMenuCopy = CreatePopupMenu();
     MenuAddString(hEditMenuCopy, "Copy selection\tCtrl+C", BaseID + MENU_EDIT_COPY_ID, TRUE);
     MenuSetDefaultItem(hEditMenuCopy, 0);
@@ -261,6 +273,7 @@ void CreateEditMenu(HMENU hParent, CStr MenuName, long BaseID)
     MenuAddSeparator(hEditMenu);
     MenuAddString(hEditMenu, "Select line", BaseID + MENU_EDIT_SELECTLINE_ID, TRUE);
     MenuAddString(hEditMenu, "Select all\tCtrl+A", BaseID + MENU_EDIT_SELECTALL_ID, TRUE);
+
     hEditMenuProc = CreatePopupMenu();
     MenuAddString(hEditMenuProc, "Select\tCtrl+Shift+A", BaseID + MENU_EDIT_SELECTPROCEDURE_ID, TRUE);
     MenuSetDefaultItem(hEditMenuProc, 0);
@@ -277,6 +290,7 @@ void CreateEditMenu(HMENU hParent, CStr MenuName, long BaseID)
     MenuAddString(hEditMenu, "Proc/Var/Const search...\tCtrl+T", BaseID + MENU_EDIT_PROCVARIABLESSEARCH_ID, TRUE);
     MenuAddString(hEditMenu, "Search in files...\tCtrl+B", BaseID + MENU_EDIT_SEARCHINFILES_ID, TRUE);
     MenuAddSeparator(hEditMenu);
+
     hEditMenuBookmark = CreatePopupMenu();
     MenuAddString(hEditMenuBookmark, "Toggle\tF2", BaseID + MENU_EDIT_BOOKMARKS_TOGGLE_ID, TRUE);
     MenuSetDefaultItem(hEditMenuBookmark, 0);
@@ -317,6 +331,7 @@ void CreateEditMenu(HMENU hParent, CStr MenuName, long BaseID)
     MenuAddString(hEditMenuGoto, "Procedure next use", BaseID + MENU_EDIT_GOTO_PROCEDURENEXTUSE_ID, TRUE);
     MenuSetDefaultItem(hEditMenuGoto, 0);
     AppendMenu(hEditMenu, MF_POPUP, (UINT) hEditMenuGoto, "Goto");
+
     hEditMenuBlock = CreatePopupMenu();
     MenuAddString(hEditMenuBlock, "Indent\tTab", BaseID + MENU_EDIT_BLOCK_INDENT_ID, TRUE);
     MenuAddString(hEditMenuBlock, "Unindent\tShift+Tab", BaseID + MENU_EDIT_BLOCK_UNINDENT_ID, TRUE);
@@ -338,15 +353,37 @@ void CreateEditMenu(HMENU hParent, CStr MenuName, long BaseID)
     MenuAddString(hEditMenuBlock, "Print...\tCtrl+Shift+P", BaseID + MENU_EDIT_BLOCK_PRINT_ID, TRUE);
     MenuSetDefaultItem(hEditMenuBlock, 0);
     AppendMenu(hEditMenu, MF_POPUP, (UINT) hEditMenuBlock, "Block");
+
+    MenuAddSeparator(hEditMenu);
+    hEditMenuMacros = CreatePopupMenu();
+    MenuAddString(hEditMenuMacros, "Start/Stop macro recording\tCtrl+Shift+R", BaseID + MENU_EDIT_RECORD_MACRO_ID, TRUE);
+    MenuAddSeparator(hEditMenuMacros);
+    MenuAddString(hEditMenuMacros, "Load macros pack", BaseID + MENU_EDIT_LOAD_MACROS_PACK_ID, TRUE);
+    MenuAddString(hEditMenuMacros, "Save macros pack", BaseID + MENU_EDIT_SAVE_MACROS_PACK_ID, TRUE);
+    MenuAddSeparator(hEditMenuMacros);
+    MenuAddString(hEditMenuMacros, "Play macro 1 : <unassigned>\tCtrl+Shift+1", BaseID + MENU_EDIT_PLAY_MACRO_1_ID, TRUE);
+    MenuAddString(hEditMenuMacros, "Play macro 2 : <unassigned>\tCtrl+Shift+2", BaseID + MENU_EDIT_PLAY_MACRO_2_ID, TRUE);
+    MenuAddString(hEditMenuMacros, "Play macro 3 : <unassigned>\tCtrl+Shift+3", BaseID + MENU_EDIT_PLAY_MACRO_3_ID, TRUE);
+    MenuAddString(hEditMenuMacros, "Play macro 4 : <unassigned>\tCtrl+Shift+4", BaseID + MENU_EDIT_PLAY_MACRO_4_ID, TRUE);
+    MenuAddString(hEditMenuMacros, "Play macro 5 : <unassigned>\tCtrl+Shift+5", BaseID + MENU_EDIT_PLAY_MACRO_5_ID, TRUE);
+    MenuAddString(hEditMenuMacros, "Play macro 6 : <unassigned>\tCtrl+Shift+6", BaseID + MENU_EDIT_PLAY_MACRO_6_ID, TRUE);
+    MenuAddString(hEditMenuMacros, "Play macro 7 : <unassigned>\tCtrl+Shift+7", BaseID + MENU_EDIT_PLAY_MACRO_7_ID, TRUE);
+    MenuAddString(hEditMenuMacros, "Play macro 8 : <unassigned>\tCtrl+Shift+8", BaseID + MENU_EDIT_PLAY_MACRO_8_ID, TRUE);
+    MenuAddString(hEditMenuMacros, "Play macro 9 : <unassigned>\tCtrl+Shift+9", BaseID + MENU_EDIT_PLAY_MACRO_9_ID, TRUE);
+    MenuAddString(hEditMenuMacros, "Play macro 10 : <unassigned>\tCtrl+Shift+0", BaseID + MENU_EDIT_PLAY_MACRO_10_ID, TRUE);
+    MenuSetDefaultItem(hEditMenuMacros, 0);
+    AppendMenu(hEditMenu, MF_POPUP, (UINT) hEditMenuMacros, "Macros");
+
     AppendMenu(hParent, MF_POPUP, (UINT) hEditMenu, MenuName.Get_String());
 }
 
 // -----------------------------------------------------------------------
 // Create the "View" menu
-void CreateViewMenu(HMENU hParent, CStr MenuName, long BaseID)
+void CreateViewMenu(HMENU hParent, CStr MenuName, int BaseID)
 {
     hViewMenu = CreatePopupMenu();
     MenuAddString(hViewMenu, "Status bar", BaseID + MENU_VIEW_STATUSBAR_ID, TRUE);
+
     hViewMenuDisplay = CreatePopupMenu();
     MenuAddString(hViewMenuDisplay, "Project\tAlt+1", BaseID + MENU_VIEW_PROJECTDOCK_ID, TRUE);
     MenuAddString(hViewMenuDisplay, "Windows\tAlt+2", BaseID + MENU_VIEW_WINDOWSDOCK_ID, TRUE);
@@ -361,12 +398,13 @@ void CreateViewMenu(HMENU hParent, CStr MenuName, long BaseID)
     MenuAddString(hViewMenu, "Properties...\tF8", BaseID + MENU_VIEW_PROPERTIES_ID, TRUE);
     MenuAddString(hViewMenu, "User menus editor...\tF9", BaseID + MENU_VIEW_USERMENUSEDITOR_ID, TRUE);
     MenuAddString(hViewMenu, "Toolbars manager...\tShift+F9", BaseID + MENU_VIEW_USERTOOLBARSEDITOR_ID, TRUE);
+
     AppendMenu(hParent, MF_POPUP, (UINT) hViewMenu, MenuName.Get_String());
 }
 
 // -----------------------------------------------------------------------
 // Create the "Project" menu
-void CreateProjectMenu(HMENU hParent, CStr MenuName, long BaseID)
+void CreateProjectMenu(HMENU hParent, CStr MenuName, int BaseID)
 {
     hProjectMenu = CreatePopupMenu();
     MenuAddString(hProjectMenu, "Create new project...", BaseID + MENU_PROJECT_CREATENEWPROJECT_ID, TRUE);
@@ -375,11 +413,13 @@ void CreateProjectMenu(HMENU hParent, CStr MenuName, long BaseID)
     MenuAddString(hProjectMenu, "Save project\tCtrl+Shift+S", BaseID + MENU_PROJECT_SAVEPROJECT_ID, TRUE);
     MenuAddString(hProjectMenu, "Save project as...", BaseID + MENU_PROJECT_SAVEPROJECTAS_ID, TRUE);
     MenuAddSeparator(hProjectMenu);
+
     hProjectAddToMenu = CreatePopupMenu();
     MenuAddString(hProjectAddToMenu, "Include file(s)...", BaseID + MENU_PROJECT_ADDINCLUDE_ID, TRUE);
     MenuAddString(hProjectAddToMenu, "Library file(s)...", BaseID + MENU_PROJECT_ADDLIBRARY_ID, TRUE);
     MenuAddString(hProjectAddToMenu, "Module file(s)...", BaseID + MENU_PROJECT_ADDMODULE_ID, TRUE);
     MenuAddString(hProjectAddToMenu, "Object file(s)...", BaseID + MENU_PROJECT_ADDOBJECT_ID, TRUE);
+
     hProjectAddResToMenu = CreatePopupMenu();
     MenuAddString(hProjectAddResToMenu, "Rc file(s)...", BaseID + MENU_PROJECT_ADDRESOURCE_ID, TRUE);
     MenuAddSeparator(hProjectAddResToMenu);
@@ -400,12 +440,13 @@ void CreateProjectMenu(HMENU hParent, CStr MenuName, long BaseID)
     MenuAddString(hProjectMenu, "Build project\tShift+F5", BaseID + MENU_PROJECT_ASSEMBLEPROJECT_ID, TRUE);
     MenuAddString(hProjectMenu, "Run project\tCtrl+F5", BaseID + MENU_PROJECT_RUNPROJECT_ID, TRUE);
     MenuAddString(hProjectMenu, "Debug project\tCtrl+Shift+F5", BaseID + MENU_PROJECT_DEBUGPROJECT_ID, TRUE);
+
     AppendMenu(hParent, MF_POPUP, (UINT) hProjectMenu, MenuName.Get_String());
 }
 
 // -----------------------------------------------------------------------
 // Create the "AddIns" menu
-void CreateAddInsMenu(HMENU hParent, CStr MenuName, long BaseID)
+void CreateAddInsMenu(HMENU hParent, CStr MenuName, int BaseID)
 {
     hEditAddInsMenu = CreatePopupMenu();
     MenuAddString(hEditAddInsMenu, "AddIns manager...", BaseID + MENU_ADDINS_MANAGER_ID, TRUE);
@@ -416,7 +457,7 @@ void CreateAddInsMenu(HMENU hParent, CStr MenuName, long BaseID)
 
 // -----------------------------------------------------------------------
 // Create the "Window" menu
-void CreateWindowMenu(HMENU hParent, CStr MenuName, long BaseID)
+void CreateWindowMenu(HMENU hParent, CStr MenuName, int BaseID)
 {
     hWindowMenu = CreatePopupMenu();
     MenuAddString(hWindowMenu, "Context help\tF1", BaseID + MENU_WINDOW_CONTEXTHELP_ID, TRUE);
@@ -435,6 +476,7 @@ void CreateWindowMenu(HMENU hParent, CStr MenuName, long BaseID)
     MenuAddSeparator(hWindowMenu);
     MenuAddString(hWindowMenu, "Next window\tCtrl+F6 / Ctrl+Tab", BaseID + MENU_WINDOW_NEXTWINDOW_ID, TRUE);
     MenuAddString(hWindowMenu, "Previous window\tCtrl+Shift+F6 / Ctrl+Shift+Tab", BaseID + MENU_WINDOW_PREVIOUSWINDOW_ID, TRUE);
+
     AppendMenu(hParent, MF_POPUP, (UINT) hWindowMenu, MenuName.Get_String());
 }
 
@@ -443,7 +485,7 @@ void CreateWindowMenu(HMENU hParent, CStr MenuName, long BaseID)
 void SetRecentFiles(HMENU hParent)
 {
     HMENU hMenu = 0;
-    long NbrRc = 0;
+    int NbrRc = 0;
     int i = 0;
 
     EntryInRecent = 0;
@@ -465,7 +507,7 @@ void SetRecentFiles(HMENU hParent)
     }
     NbrRc = 0;
     hMenuRecent = CreateMenu();
-    for(i = 0; i <= (long) MaxRecent - 1; i++)
+    for(i = 0; i <= (int) MaxRecent - 1; i++)
     {
         MainMenusRetVal = IniReadKey("Recents", "Rcnt" + (CStr) StringNumberComplement(i, 3).Get_String(), MainIniFile);
         if(MainMenusRetVal.Len() == 0) break;
@@ -492,7 +534,7 @@ void SetRecentFiles(HMENU hParent)
         hMenuRecent = 0;
         EntryInRecent = 0;
     }
-    SubMenusArray[9] = hMenuRecent;
+    SubMenusArray[SUBMENU_MENURECENT] = hMenuRecent;
 }
 
 // -----------------------------------------------------------------------
@@ -500,7 +542,7 @@ void SetRecentFiles(HMENU hParent)
 void SetRecentProjects(HMENU hParent)
 {
     HMENU hMenu = 0;
-    long NbrRc = 0;
+    int NbrRc = 0;
     int i = 0;
 
     RecentsPrj.Erase();
@@ -521,7 +563,7 @@ void SetRecentProjects(HMENU hParent)
     }
     NbrRc = 0;
     hMenuRecentPrj = CreateMenu();
-    for(i = 0; i <= (long) MaxRecentPrj - 1; i++)
+    for(i = 0; i <= (int) MaxRecentPrj - 1; i++)
     {
         MainMenusRetVal = IniReadKey("RecentsPrjs", "Rcnt" + (CStr) StringNumberComplement(i, 3).Get_String(), MainIniFile);
         if(MainMenusRetVal.Len() == 0) break;
@@ -547,16 +589,16 @@ void SetRecentProjects(HMENU hParent)
         DestroyMenu(hMenuRecentPrj);
         hMenuRecentPrj = 0;
     }
-    SubMenusArray[10] = hMenuRecentPrj;
+    SubMenusArray[SUBMENU_MENURECENTPRJ] = hMenuRecentPrj;
 }
 
 // -----------------------------------------------------------------------
 // Add an entry in recent files list
-void AddRecentFile(CStr FName, long AddFile, long ForceRemove)
+void AddRecentFile(CStr FName, int AddFile, int ForceRemove)
 {
     int i = 0;
     int j = 0;
-    long FRcnt = 0;
+    int FRcnt = 0;
     CStr TmpR;
     CStr TmpFName;
 
@@ -588,7 +630,7 @@ void AddRecentFile(CStr FName, long AddFile, long ForceRemove)
             }
             // Put new entry on top
             Recents.Set(0, TmpFName.Get_String());
-            if((long) MaxRecent < (long) Recents.Amount()) Recents.Del(Recents.Amount() - 1);
+            if((int) MaxRecent < (int) Recents.Amount()) Recents.Del(Recents.Amount() - 1);
         }
         else
         {
@@ -638,11 +680,11 @@ SaveRecent:
 
 // -----------------------------------------------------------------------
 // Add an entry in recent files list
-void AddRecentPrj(CStr FName, long AddFile, long ForceRemove)
+void AddRecentPrj(CStr FName, int AddFile, int ForceRemove)
 {
     int i = 0;
     int j = 0;
-    long FRcnt = 0;
+    int FRcnt = 0;
     CStr TmpR;
 
     if(ForceRemove == 1) goto SaveRecent;
@@ -670,7 +712,7 @@ void AddRecentPrj(CStr FName, long AddFile, long ForceRemove)
                 RecentsPrj.Set(j + 1, RecentsPrj.Get(j)->Content);
             }
             RecentsPrj.Set(0, FName.Get_String());
-            if((long) MaxRecentPrj < (long) RecentsPrj.Amount()) RecentsPrj.Del(RecentsPrj.Amount() - 1);
+            if((int) MaxRecentPrj < (int) RecentsPrj.Amount()) RecentsPrj.Del(RecentsPrj.Amount() - 1);
         }
         else
         {
@@ -752,7 +794,7 @@ void CreateMenuEntry(CStr MName)
     HMENU hMenu = 0;
     HMENU hSubMenu = 0;
     CStr MenuName;
-    long *ArEntry = 0;
+    int *ArEntry = 0;
     CStr SecondElement;
     CStr RecognizedPlug;
     CStr MMName;
@@ -830,7 +872,7 @@ void ClearMenus(void)
 {
     HMENU hMenu = 0;
     int i = 0;
-    long ChildState = 0;
+    int ChildState = 0;
     
     hMenu = GetMenu(hMDIform.hWnd);
     ChildState = ControlGetWindowState(CurrentForm);
@@ -949,6 +991,19 @@ void InitMenuToolTips(void)
     MenuEditToolTips[MENU_EDIT_BREAKPOINTS_NEXT_ID] = "Next code breakpoint (Ctrl+F10)";
     MenuEditToolTips[MENU_EDIT_BREAKPOINTS_LAST_ID] = "Last code breakpoint (Ctrl+Shift+F11)";
     MenuEditToolTips[MENU_EDIT_BREAKPOINTS_CLEARALL_ID] = "Clear all code breakpoints (Ctrl+Shift+F10)";
+    MenuEditToolTips[MENU_EDIT_RECORD_MACRO_ID] = "Start/Stop macro recorder (Ctrl+Shift+R)";
+    MenuEditToolTips[MENU_EDIT_LOAD_MACROS_PACK_ID] = "Load a macros pack";
+    MenuEditToolTips[MENU_EDIT_SAVE_MACROS_PACK_ID] = "Save a macros pack";
+    MenuEditToolTips[MENU_EDIT_PLAY_MACRO_1_ID] = "Play macro 1 (Ctrl+Shift+1)";
+    MenuEditToolTips[MENU_EDIT_PLAY_MACRO_2_ID] = "Play macro 2 (Ctrl+Shift+2)";
+    MenuEditToolTips[MENU_EDIT_PLAY_MACRO_3_ID] = "Play macro 3 (Ctrl+Shift+3)";
+    MenuEditToolTips[MENU_EDIT_PLAY_MACRO_4_ID] = "Play macro 4 (Ctrl+Shift+4)";
+    MenuEditToolTips[MENU_EDIT_PLAY_MACRO_5_ID] = "Play macro 5 (Ctrl+Shift+5)";
+    MenuEditToolTips[MENU_EDIT_PLAY_MACRO_6_ID] = "Play macro 6 (Ctrl+Shift+6)";
+    MenuEditToolTips[MENU_EDIT_PLAY_MACRO_7_ID] = "Play macro 7 (Ctrl+Shift+7)";
+    MenuEditToolTips[MENU_EDIT_PLAY_MACRO_8_ID] = "Play macro 8 (Ctrl+Shift+8)";
+    MenuEditToolTips[MENU_EDIT_PLAY_MACRO_9_ID] = "Play macro 9 (Ctrl+Shift+9)";
+    MenuEditToolTips[MENU_EDIT_PLAY_MACRO_10_ID] = "Play macro 10 (Ctrl+Shift+0)";
 
     MenuViewToolTips[MENU_VIEW_STATUSBAR_ID] = "Status bar on/off";
     MenuViewToolTips[MENU_VIEW_PROJECTDOCK_ID] = "Project window on/off (Alt+1)";
@@ -1102,6 +1157,19 @@ void InitMenuComments(void)
     MenuEditComments[MENU_EDIT_BREAKPOINTS_NEXT_ID] = "Jump to next code breakpoint";
     MenuEditComments[MENU_EDIT_BREAKPOINTS_LAST_ID] = "Jump to last code breakpoint";
     MenuEditComments[MENU_EDIT_BREAKPOINTS_CLEARALL_ID] = "Clear all code breakpoints";
+    MenuEditComments[MENU_EDIT_RECORD_MACRO_ID] = "Start/Stop the macro recorder";
+    MenuEditComments[MENU_EDIT_LOAD_MACROS_PACK_ID] = "Load a pack of macros";
+    MenuEditComments[MENU_EDIT_SAVE_MACROS_PACK_ID] = "Save a pack of macros";
+    MenuEditComments[MENU_EDIT_PLAY_MACRO_1_ID] = "Play macro 1";
+    MenuEditComments[MENU_EDIT_PLAY_MACRO_2_ID] = "Play macro 2";
+    MenuEditComments[MENU_EDIT_PLAY_MACRO_3_ID] = "Play macro 3";
+    MenuEditComments[MENU_EDIT_PLAY_MACRO_4_ID] = "Play macro 4";
+    MenuEditComments[MENU_EDIT_PLAY_MACRO_5_ID] = "Play macro 5";
+    MenuEditComments[MENU_EDIT_PLAY_MACRO_6_ID] = "Play macro 6";
+    MenuEditComments[MENU_EDIT_PLAY_MACRO_7_ID] = "Play macro 7";
+    MenuEditComments[MENU_EDIT_PLAY_MACRO_8_ID] = "Play macro 8";
+    MenuEditComments[MENU_EDIT_PLAY_MACRO_9_ID] = "Play macro 9";
+    MenuEditComments[MENU_EDIT_PLAY_MACRO_10_ID] = "Play macro 10";
 
     MenuViewComments[MENU_VIEW_STATUSBAR_ID] = "Turn statusbar on/off";
     MenuViewComments[MENU_VIEW_PROJECTDOCK_ID] = "Turn project window on/off";
@@ -1248,30 +1316,33 @@ void RegCodeMaxLocalCommands(void)
     RegCMCom("Open file under caret", MenuCodeMaxComments[MENU_CONTEXT_OPENFILEUNDERCURSOR_ID], 1000, 2, 13);
     // Ctrl+Shift+Enter
     RegCMCom("Execute file under caret", MenuCodeMaxComments[MENU_CONTEXT_EXECFILEUNDERCURSOR_ID], 1001, 2 + 1, 13);
-    // Ctrl+Space
-    RegCMCom("Insert snippet", "Insert a code snippet at current position", 1002, 2 + 4, 32);
-    RegCMCom("Dec to hex", MenuCodeMaxComments[MENU_CONTEXT_DECTOHEX_ID], 1003, 2, 49);
-    RegCMCom("Dec to bin", MenuCodeMaxComments[MENU_CONTEXT_DECTOBIN_ID], 1004, 2, 50);
-    RegCMCom("Hex to dec", MenuCodeMaxComments[MENU_CONTEXT_HEXTODEC_ID], 1005, 2, 51);
-    RegCMCom("Hex to bin", MenuCodeMaxComments[MENU_CONTEXT_HEXTOBIN_ID], 1006, 2, 52);
-    RegCMCom("Bin to dec", MenuCodeMaxComments[MENU_CONTEXT_BINTODEC_ID], 1007, 2, 53);
-    RegCMCom("Bin to hex", MenuCodeMaxComments[MENU_CONTEXT_BINTOHEX_ID], 1008, 2, 54);
-    RegCMCom("Hex to flt", MenuCodeMaxComments[MENU_CONTEXT_HEXTOFLT_ID], 1009, 2, 55);
-    RegCMCom("Flt to Hex", MenuCodeMaxComments[MENU_CONTEXT_FLTTOHEX_ID], 1010, 2, 56);
-    RegCMCom("Scripts", "Execute a script at current position", 1011, 2 + 1, 32);
-    RegCMCom("Display APIs", "Display APIs database names", 1012, 2, 32);
+    // Ctrl+Alt+Space
+    RegCMCom("Insert snippet", "Insert a code snippet at current position", 1002, 2 + 4, ' ');
+	// Ctrl+1 to 8
+    RegCMCom("Dec to hex", MenuCodeMaxComments[MENU_CONTEXT_DECTOHEX_ID], 1003, 2, '1');
+    RegCMCom("Dec to bin", MenuCodeMaxComments[MENU_CONTEXT_DECTOBIN_ID], 1004, 2, '2');
+    RegCMCom("Hex to dec", MenuCodeMaxComments[MENU_CONTEXT_HEXTODEC_ID], 1005, 2, '3');
+    RegCMCom("Hex to bin", MenuCodeMaxComments[MENU_CONTEXT_HEXTOBIN_ID], 1006, 2, '4');
+    RegCMCom("Bin to dec", MenuCodeMaxComments[MENU_CONTEXT_BINTODEC_ID], 1007, 2, '5');
+    RegCMCom("Bin to hex", MenuCodeMaxComments[MENU_CONTEXT_BINTOHEX_ID], 1008, 2, '6');
+    RegCMCom("Hex to flt", MenuCodeMaxComments[MENU_CONTEXT_HEXTOFLT_ID], 1009, 2, '7');
+    RegCMCom("Flt to Hex", MenuCodeMaxComments[MENU_CONTEXT_FLTTOHEX_ID], 1010, 2, '8');
+	// Ctrl+Shift+Space
+    RegCMCom("Scripts", "Execute a script at current position", 1011, 2 + 1, ' ');
+	// Ctrl+Space
+    RegCMCom("Display APIs", "Display APIs database names", 1012, 2, ' ');
 }
 
 // -----------------------------------------------------------------------
 // Register a command into CodeMax
-void RegCMCom(CStr CmdName, CStr CmdComment, long CmdNumber, long CmdModif, long CmdKey)
+void RegCMCom(CStr CmdName, CStr CmdComment, int CmdNumber, int CmdModif, int CmdKey)
 {
     hCodeMaxCMRegisterCommand(CmdNumber, CmdName.Get_String(), CmdComment.Get_String());
     CHotKey.byModifiers1 = (BYTE) CmdModif;
     CHotKey.byModifiers2 = 0;
     CHotKey.nVirtKey1 = CmdKey;
     CHotKey.nVirtKey2 = 0;
-    hCodeMaxCMRegisterHotKey((long) &CHotKey, CmdNumber);
+    hCodeMaxCMRegisterHotKey((int) &CHotKey, CmdNumber);
 }
 
 // -----------------------------------------------------------------------
@@ -1292,7 +1363,7 @@ void CreateRunProgMenu(void)
     int i = 0;
     int k = 0;
     CStr ProgRetVal;
-    long FoundProg = 0;
+    int FoundProg = 0;
     
     RunProgArray.Erase();
     k = 0;
@@ -1323,16 +1394,16 @@ void CreateRunProgMenu(void)
         MenuAddSeparator(hFileMenuRunProg);
         MenuAddString(hFileMenuRunProg, "Clear all entries", MENU_RUNPROGCLEAR_IDBASE, TRUE);
     }
-    SubMenusArray[15] = hFileMenuRunProg;
+    SubMenusArray[SUBMENU_FILEMENURUNPROG] = hFileMenuRunProg;
 }
 
 // -----------------------------------------------------------------------
 // Add an entry in run programs history
-void AddRecentRunProg(CStr FName, long AddFile, long ForceRemove)
+void AddRecentRunProg(CStr FName, int AddFile, int ForceRemove)
 {
     int i = 0;
     int j = 0;
-    long FRcnt = 0;
+    int FRcnt = 0;
     CStr TmpR;
     CStr TmpFName;
 
@@ -1363,7 +1434,7 @@ void AddRecentRunProg(CStr FName, long AddFile, long ForceRemove)
                 RunProgArray.Set(j + 1, RunProgArray.Get(j)->Content);
             }
             RunProgArray.Set(0, TmpFName.Get_String());
-            if((long) MaxRecent < (long) RunProgArray.Amount())
+            if((int) MaxRecent < (int) RunProgArray.Amount())
             {
                 RunProgArray.Del(RunProgArray.Amount() - 1);
             }
@@ -1421,7 +1492,7 @@ void CreateFavoritesMenu(void)
     int i = 0;
     int k = 0;
     CStr ProgRetVal;
-    long FoundProg = 0;
+    int FoundProg = 0;
     
     FavoritesArray.Erase();
     k = 0;
@@ -1448,7 +1519,7 @@ void CreateFavoritesMenu(void)
             k++;
         }
     }
-    SubMenusArray[16] = hFileMenuFavorites;
+    SubMenusArray[SUBMENU_FILEMENUFAVORITES] = hFileMenuFavorites;
 }
 
 // -----------------------------------------------------------------------
@@ -1467,7 +1538,7 @@ void CreateFiltersMenu(HMENU Dest_Menu, int Index, int Lab_Index, CStr Label, in
     int k = 0;
     int mnu_idx = 0;
     CStr ProgRetVal;
-    long FoundProg = 0;
+    int FoundProg = 0;
     
     LPFILTER_ENTRY Entry = (LPFILTER_ENTRY) calloc(sizeof(FILTER_ENTRY), 1);
 
@@ -1526,5 +1597,5 @@ void CreateFiltersMenu(HMENU Dest_Menu, int Index, int Lab_Index, CStr Label, in
         FiltersArray.Add(Entry, sizeof(FILTER_ENTRY));
         mnu_idx++;
     }
-    if(Index != 0) SubMenusArray[Index] = Dest_Menu;
+    if(Index != -1) SubMenusArray[Index] = Dest_Menu;
 }

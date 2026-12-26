@@ -71,21 +71,21 @@ CStr FRMFileSearchSearchDir;
 CList <char *> Directories;
 CStr FRMFileSearchCommChar;
 CStr FRMFileSearchSearchWord;
-long FRMFileSearchInCalc;
-long FRMFileSearchStopCalc;
+int FRMFileSearchInCalc;
+int FRMFileSearchStopCalc;
 WIN32_FIND_DATA FindIncludeDat;
 CList <char *> Includes;
 CList <int> IncludesBol;
 CList <char *> SearchExtensions;
-long *WildCardArray;
+int *WildCardArray;
 HMENU hExtensionsMenu;
-long ExtensionsNumber;
+int ExtensionsNumber;
 
-long FRMFileSearchChkVariablesValue;
-long FRMFileSearchChkCaseSensValue;
-long FRMFileSearchChkIncludesValue;
-long FRMFileSearchChkSubDirsValue;
-long FRMFileSearchChkRawValue;
+int FRMFileSearchChkVariablesValue;
+int FRMFileSearchChkCaseSensValue;
+int FRMFileSearchChkIncludesValue;
+int FRMFileSearchChkSubDirsValue;
+int FRMFileSearchChkRawValue;
 
 // -----------------------------------------------------------------------
 // Initialize Form
@@ -94,7 +94,7 @@ int CALLBACK FRMFileSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
     int i = 0;
     CStr ExtToAdd;
     POINT PopMenuCoords;
-    long *ExtArray;
+    int *ExtArray;
     PAINTSTRUCT FileSearchPs;
 
     switch(uMsg)
@@ -145,7 +145,7 @@ int CALLBACK FRMFileSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
             ControlBringToTop(FRMFileSearchTBKey);
             ControlBringToTop(FRMFileSearchComboKeyWord);
             ControlEnable(FRMFileSearchOk, 0);
-            ControlSendMessage(hwndDlg, CBN_EDITCHANGE << 16, (long) FRMFileSearchComboKeyWord);
+            ControlSendMessage(hwndDlg, CBN_EDITCHANGE << 16, (int) FRMFileSearchComboKeyWord);
             // Create the extensions menus
             hExtensionsMenu = CreatePopupMenu();
             ExtensionsNumber = 0;
@@ -188,7 +188,7 @@ int CALLBACK FRMFileSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
                     case FRMFileSearchBUTTONCLEARKEY:
                         ComboBoxReset(FRMFileSearchComboKeyWord);
                         IniDeleteKey("SearchKeys", "", MainIniFile);
-                        ControlSendMessage(hwndDlg, (CBN_EDITCHANGE << 16), (long) FRMFileSearchComboKeyWord);
+                        ControlSendMessage(hwndDlg, (CBN_EDITCHANGE << 16), (int) FRMFileSearchComboKeyWord);
                         break;
                 }
                 return(0);
@@ -204,7 +204,7 @@ int CALLBACK FRMFileSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
                     case FRMFileSearchBUTTONCLEAREXT:
                         ComboBoxReset(FRMFileSearchComboExt);
                         IniDeleteKey("SearchExts", "", MainIniFile);
-                        ControlSendMessage(hwndDlg, (CBN_EDITCHANGE << 16), (long) FRMFileSearchComboExt);
+                        ControlSendMessage(hwndDlg, (CBN_EDITCHANGE << 16), (int) FRMFileSearchComboExt);
                         break;
                 }
                 return(0);
@@ -220,7 +220,7 @@ int CALLBACK FRMFileSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
                         ComboBoxReset(FRMFileSearchComboDir);
                         IniDeleteKey("SearchDirs", "", MainIniFile);
                         IniDeleteKey("Layout", "SearchDir", MainIniFile);
-                        ControlSendMessage(hwndDlg, (CBN_EDITCHANGE << 16), (long) FRMFileSearchComboDir);
+                        ControlSendMessage(hwndDlg, (CBN_EDITCHANGE << 16), (int) FRMFileSearchComboDir);
                         break;
                 }
                 return(0);
@@ -367,7 +367,7 @@ int CALLBACK FRMFileSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
             {
                 if(wParam >= EXT_IDBASE)
                 {
-                    if((long) (wParam - EXT_IDBASE) < ExtensionsNumber)
+                    if((int) (wParam - EXT_IDBASE) < ExtensionsNumber)
                     {
                         ControlSetText(FRMFileSearchComboExt, SearchExtensions.Get(wParam - EXT_IDBASE)->Content);
                     }
@@ -450,20 +450,20 @@ void RunfileSearch(HWND hWnd)
     CStr FirstFile;
     CStr SPat;
     CStr RetFile;
-    long TextToSearch = 0;
-    long TextToSearchLen = 0;
-    long SaveCurSearhcPos = 0;
+    int TextToSearch = 0;
+    int TextToSearchLen = 0;
+    int SaveCurSearhcPos = 0;
     CStr CurrentFileSave;
     CStr RetrievedFile;
-    long InCurFile = 0;
-    long InCurFileLine = 0;
+    int InCurFile = 0;
+    int InCurFileLine = 0;
     CStr PrimDir;
     CStr RetfileToAdd;
-    long MaxCheckIncludes = 0;
-    long InCurText = 0;
-    long InCurTextTab = 0;
-    long InCurTextLine = 0;
-    long CurrentTextLines = 0;
+    int MaxCheckIncludes = 0;
+    int InCurText = 0;
+    int InCurTextTab = 0;
+    int InCurTextLine = 0;
+    int CurrentTextLines = 0;
     int x = 0;
     int i = 0;
     int j = 0;
@@ -471,30 +471,30 @@ void RunfileSearch(HWND hWnd)
     int m = 0;
     int n = 0;
     CStr StrJoinInclude;
-    long StrPosit = 0;
-    long StrPositQuote = 0;
-    long ReCheckLn = 0;
-    long MaxCheck = 0;
-    long Nested = 0;
-    long FInclude = 0;
+    int StrPosit = 0;
+    int StrPositQuote = 0;
+    int ReCheckLn = 0;
+    int MaxCheck = 0;
+    int Nested = 0;
+    int FInclude = 0;
     CStr CurChar;
     CStr CurLine;
-    long *IncTab = 0;
+    int *IncTab = 0;
     CStr IncludeLine;
-    long PosInc = 0;
+    int PosInc = 0;
     CStr CurLine2;
     CStr CurLineInc;
-    long PosComment = 0;
+    int PosComment = 0;
     CStr NormalLine;
-    long CsSens = 0;
-    long PosWord = 0;
-    long NbFilesPr = 0;
-    long NbLinesPr = 0;
+    int CsSens = 0;
+    int PosWord = 0;
+    int NbFilesPr = 0;
+    int NbLinesPr = 0;
     CStr Plur;
     CStr Plur2;
     CStr IncName;
     CStr IncNameFoot;
-    long IncNameDouble = 0;
+    int IncNameDouble = 0;
     CStr BufString;
     CStr TempWildCards;
     CStr TempSingleWildCard;
@@ -682,7 +682,7 @@ void RunfileSearch(HWND hWnd)
                 FRMFileSearchCommChar = GetCMLangCommentByFile(Includes.Get(j)->Content);
                 if(FRMFileSearchCommChar.Len() == 0) goto NoMoreIncludes;
                 ControlSetText(FRMFileSearchFileLabel, Includes.Get(j)->Content);
-                TextToSearch = (long) MLoadFile(Includes.Get(j)->Content, &TextToSearchLen);
+                TextToSearch = (int) MLoadFile(Includes.Get(j)->Content, &TextToSearchLen);
                 LoCase((char *) TextToSearch);
                 // Remove single lines comments if not in raw mode
                 if(FRMFileSearchChkRawValue == 0)
@@ -692,7 +692,7 @@ void RunfileSearch(HWND hWnd)
                 // Get include name type
                 IncName = GetCMLangIncludeNameByFile(Includes.Get(j)->Content);
                 IncNameFoot = GetCMLangIncludeNameFootByFile(Includes.Get(j)->Content);
-                IncNameDouble = GetCMLangDoubleslashByFile(Includes.Get(j)->Content).Get_Long();
+                IncNameDouble = GetCMLangDoubleslashByFile(Includes.Get(j)->Content).Get_Int();
                 if(IncName.Len() == 0) IncName = "include";
                 // Search for "include" word (case insensitive)
                 InCurText = SearchInText(TextToSearch, TextToSearchLen, IncName + (CStr) " ", Text_Compare, 1);

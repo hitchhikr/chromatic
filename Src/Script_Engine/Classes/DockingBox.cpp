@@ -51,7 +51,7 @@ void Read_Value(lua_State *L, int Index)
             lua_pushinteger(L, Struct[Index]);
             break;
         case 1:
-            lua_pushinteger(L, (long) DockingBoxGetState((HWND) Struct[0]));
+            lua_pushinteger(L, (int) DockingBoxGetState((HWND) Struct[0]));
             break;
     }
 }
@@ -67,7 +67,7 @@ int Remove(lua_State *L)
 int WasVisible(lua_State *L)
 {
     Pop_Class_Object(L);
-    lua_pushinteger(L, (long) Wrapper_DockingBoxWasVisible((char *) luaL_checkstring(L, 1)));
+    lua_pushinteger(L, (int) Wrapper_DockingBoxWasVisible((char *) luaL_checkstring(L, 1)));
     return(1);
 }
 
@@ -75,9 +75,9 @@ int WasVisible(lua_State *L)
 int Show(lua_State *L)
 {
     Wrapper_DockingBoxShow((HWND) Pop_Class_Object(L),
-                           (long) luaL_checkint(L, 1),
-                           (long) luaL_checkint(L, 2),
-                           (long) luaL_checkint(L, 3)
+                           (int) luaL_checkint(L, 1),
+                           (int) luaL_checkint(L, 2),
+                           (int) luaL_checkint(L, 3)
                            );
     return(1);
 }
@@ -102,9 +102,9 @@ int Allocate(lua_State *L)
         lua_setmetatable(L, -2);
         // Store our lua function here
         // (the class is register with 12 bytes extra)
-        SetWindowLong((HWND) *Value, 8, (long) Func);
+        SetWindowLong((HWND) *Value, 8, (int) Func);
         // Store the script context
-        SetWindowLong((HWND) *Value, 12, (long) L);
+        SetWindowLong((HWND) *Value, 12, (int) L);
     }
 
     return(1);
@@ -119,7 +119,7 @@ int Release(lua_State *L)
 
     // Avoid the mess with WM_CLOSE
     // I know it's ugly but lua was fucking with the windows messages
-    SetWindowLong((HWND) *Value, 8, (long) 0);
+    SetWindowLong((HWND) *Value, 8, (int) 0);
     DockingBoxRemove((HWND) *Value);
     ControlClose((HWND) *Value);
     DestroyWindow((HWND) *Value);

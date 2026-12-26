@@ -36,12 +36,12 @@
 
 // -----------------------------------------------------------------------
 // Variables
-extern long SBParts[9 + 1];
+extern int SBParts[9 + 1];
 extern HWND hStatusBar;
 
 // -----------------------------------------------------------------------
 // Functions declarations
 void SetStatusBarParts(void);
-void ShowHideStatusBar(long bShow);
+void ShowHideStatusBar(int bShow);
 
 #endif

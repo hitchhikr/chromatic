@@ -41,7 +41,7 @@ namespace OBJECT_NAME
 
 // -----------------------------------------------------------------------
 // Variables
-long *FilesArray;
+int *FilesArray;
 
 // -----------------------------------------------------------------------
 // Retrieve class values
@@ -70,7 +70,7 @@ int ChooseColor(lua_State *L)
     Color = lua_tointeger(L, -1);
     lua_pop(L, 1);
 
-    Return_Value = Wrapper_ComDlgChooseColor((HWND) luaL_checkint(L, 1), (long *) &Color);
+    Return_Value = Wrapper_ComDlgChooseColor((HWND) luaL_checkint(L, 1), (int *) &Color);
 
     lua_pushinteger(L, Color);
     Write_Ref_Variable(L, Var_Result, &local);

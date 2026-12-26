@@ -43,7 +43,7 @@
 
 // -----------------------------------------------------------------------
 // Variables
-long SBParts[9+1];
+int SBParts[9+1];
 HWND hStatusBar;
 
 // -----------------------------------------------------------------------
@@ -62,7 +62,7 @@ void SetStatusBarParts(void)
         SBParts[7] = ControlWidth(hStatusBar) - (14 * 3) - 3;
         SBParts[8] = ControlWidth(hStatusBar) - (14 * 2) - 3;
         SBParts[9] = ControlWidth(hStatusBar) - 14 - 3;
-        StatusBarSetParts(hStatusBar, 10, (long *) SBParts);
+        StatusBarSetParts(hStatusBar, 10, (int *) SBParts);
         ChildStruct = LoadStructure(CurrentForm);
         if(CM_IsOvertypeEnabled(ChildStruct->hChildCodeMax) == 1)
         {
@@ -132,7 +132,7 @@ void SetStatusBarParts(void)
     else
     {
         SBParts[0] = -1;
-        StatusBarSetParts(hStatusBar, 1, (long *) &SBParts);
+        StatusBarSetParts(hStatusBar, 1, (int *) &SBParts);
     }
 }
 
@@ -143,13 +143,13 @@ void ClearStatusBarParts(void)
     if(ControlIsVisible(hStatusBar) != 0)
     {
         SBParts[0] = -1;
-        StatusBarSetParts(hStatusBar, 1, (long *) SBParts);
+        StatusBarSetParts(hStatusBar, 1, (int *) SBParts);
     }
 }
 
 // -----------------------------------------------------------------------
 // Show/Hide statusbar
-void ShowHideStatusBar(long bShow)
+void ShowHideStatusBar(int bShow)
 {
     switch(bShow)
     {

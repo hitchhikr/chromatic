@@ -7968,7 +7968,7 @@ public:
 		::SendMessage(m_hWnd, EM_SCROLLCARET, 0, 0L);
 	}
 
-	int InsertText(long nInsertAfterChar, LPCTSTR lpstrText, BOOL bCanUndo = FALSE)
+	int InsertText(int nInsertAfterChar, LPCTSTR lpstrText, BOOL bCanUndo = FALSE)
 	{
 		int nRet = SetSel(nInsertAfterChar, nInsertAfterChar);
 		ReplaceSel(lpstrText, bCanUndo);

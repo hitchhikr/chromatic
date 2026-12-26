@@ -48,7 +48,7 @@ CList <CM_LANGUAGE *> LanguageToRegister;
 CStr LangName;
 CStr LangCopyRight;
 CStr LangComment;
-long LangCaseSensitive;
+int LangCaseSensitive;
 CStr LangSingleComment;
 CStr LangMultiPrefix;
 CStr LangMultiLineComment1;
@@ -58,7 +58,7 @@ CStr LangScopeKeyWord2;
 CStr LangStringsDelimiters;
 CStr LangEscapeChar;
 CStr LangTerminatorChar;
-long LangStyle;
+int LangStyle;
 CStr LangRetVal;
 
 CStr LangColorA;
@@ -105,7 +105,7 @@ CStr Old_LangName;
 
 // -----------------------------------------------------------------------
 // Functions
-long CALLBACK Update_Languages_Proc(HWND hWnd);
+int CALLBACK Update_Languages_Proc(HWND hWnd);
 
 // -----------------------------------------------------------------------
 // Read the languages specifications and register them into codemax
@@ -224,14 +224,14 @@ void Update_Language(CStr Language_FileName)
             FileGetWriteTime(Language_FileName, &Language_Dates[Old_Entry_Pos]);
         
             // Update the languages in the opened windows
-            WAMMEnumSourceWindows((long) &Update_Languages_Proc);           
+            WAMMEnumSourceWindows((int) &Update_Languages_Proc);           
         }
     }
 }
 
 // -----------------------------------------------------------------------
 // Callback for WAMMEnumChilds
-long CALLBACK Update_Languages_Proc(HWND hWnd)
+int CALLBACK Update_Languages_Proc(HWND hWnd)
 {
     ChildStruct = LoadStructure(hWnd);
     CStr NewRFile;
@@ -256,8 +256,8 @@ long CALLBACK Update_Languages_Proc(HWND hWnd)
 void LoadLanguageDef(void)
 {
     int j = 0;
-    long *TabMulti = 0;
-    long LangLen = 0;
+    int *TabMulti = 0;
+    int LangLen = 0;
     CStr SaveMultiLineComment1;
     CStr SaveMultiLineComment2;
 
@@ -265,7 +265,7 @@ void LoadLanguageDef(void)
     LangName = IniReadKey("LangSpec", "LangName", LangFileToRead);
     LangCopyRight = IniReadKey("LangSpec", "LangCopyright", LangFileToRead);
     LangComment = IniReadKey("LangSpec", "LangComment", LangFileToRead);
-    LangCaseSensitive = IniReadKey("LangSpec", "CaseSensitive", LangFileToRead).Get_Long();
+    LangCaseSensitive = IniReadKey("LangSpec", "CaseSensitive", LangFileToRead).Get_Int();
     LangSingleComment = IniReadKey("LangSpec", "SingleComment", LangFileToRead);
     // Parse single line comments
     LangSingleComment = StringReplace(LangSingleComment.Trim(), " ", "\n", 1, -1, Binary_Compare);
@@ -280,15 +280,15 @@ void LoadLanguageDef(void)
     {
         TabMulti = StringSplit(SaveMultiLineComment1, "\n");
         LangMultiLineComment1 = "";
-        for(j = 0; j <= (long) StringGetSplitUBound(TabMulti); j++)
+        for(j = 0; j <= (int) StringGetSplitUBound(TabMulti); j++)
         {
             LangMultiLineComment1 = LangMultiLineComment1 + (CStr) LangMultiPrefix + (CStr) " " + (CStr) StringGetSplitElement(SaveMultiLineComment1, TabMulti, j).Get_String() + (CStr) "\n";
         }
-        for(j = 0; j <= (long) StringGetSplitUBound(TabMulti); j++)
+        for(j = 0; j <= (int) StringGetSplitUBound(TabMulti); j++)
         {
             LangMultiLineComment1 = LangMultiLineComment1 + (CStr) LangMultiPrefix + (CStr) "\t" + (CStr) StringGetSplitElement(SaveMultiLineComment1, TabMulti, j).Get_String() + (CStr) "\n";
         }
-        for(j = 0; j <= (long) StringGetSplitUBound(TabMulti); j++)
+        for(j = 0; j <= (int) StringGetSplitUBound(TabMulti); j++)
         {
             LangMultiLineComment1 = LangMultiLineComment1 + (CStr) LangMultiPrefix + (CStr) StringGetSplitElement(SaveMultiLineComment1, TabMulti, j).Get_String() + (CStr) "\n";
         }
@@ -304,15 +304,15 @@ void LoadLanguageDef(void)
         SaveMultiLineComment2 = LangMultiLineComment2;
         TabMulti = StringSplit(SaveMultiLineComment2, "\n");
         LangMultiLineComment2 = "";
-        for(j = 0; j <= (long) StringGetSplitUBound(TabMulti); j++)
+        for(j = 0; j <= (int) StringGetSplitUBound(TabMulti); j++)
         {
             LangMultiLineComment2 = LangMultiLineComment2 + (CStr) StringGetSplitElement(SaveMultiLineComment2, TabMulti, j).Get_String() + (CStr) "\n";
         }
-        for(j = 0; j <= (long) StringGetSplitUBound(TabMulti); j++)
+        for(j = 0; j <= (int) StringGetSplitUBound(TabMulti); j++)
         {
             LangMultiLineComment2 = LangMultiLineComment2 + (CStr) StringGetSplitElement(SaveMultiLineComment2, TabMulti, j).Get_String() + (CStr) "\n";
         }
-        for(j = 0; j <= (long) StringGetSplitUBound(TabMulti); j++)
+        for(j = 0; j <= (int) StringGetSplitUBound(TabMulti); j++)
         {
             LangMultiLineComment2 = LangMultiLineComment2 + (CStr) StringGetSplitElement(SaveMultiLineComment2, TabMulti, j).Get_String() + (CStr) "\n";
         }
@@ -329,7 +329,7 @@ void LoadLanguageDef(void)
     LangStringsDelimiters = StringReplace(IniReadKey("LangSpec", "StringsDelimiters", LangFileToRead), " ", "\n", 1, -1, Binary_Compare);
     LangEscapeChar = IniReadKey("LangSpec", "EscapeChar", LangFileToRead);
     LangTerminatorChar = IniReadKey("LangSpec", "TerminatorChar", LangFileToRead);
-    LangStyle = IniReadKey("LangSpec", "Style", LangFileToRead).Get_Long();
+    LangStyle = IniReadKey("LangSpec", "Style", LangFileToRead).Get_Int();
     LangProc = IniReadKey("LangSpec", "ProcWords", LangFileToRead);
     LangEndp = IniReadKey("LangSpec", "EndpWords", LangFileToRead);
     LangGUID = IniReadKey("LangSpec", "GUIDStyle", LangFileToRead);
@@ -453,7 +453,7 @@ void RegisterCodeMaxLanguage(int Update_Idx)
     CurLanguageToRegister.pszExtra1 = _strdup(LangColorF.Get_String());
     CurLanguageToRegister.pszExtra2 = _strdup(LangColorG.Get_String());
     CurLanguageToRegister.pszExtra3 = _strdup(LangColorH.Get_String());
-    CurLanguageToRegister.dwHighLightNbrs = LangHighLightNbr.Get_Long();
+    CurLanguageToRegister.dwHighLightNbrs = LangHighLightNbr.Get_Int();
     CurLanguageToRegister.pszHexType = _strdup(LangHexType.Get_String());
     CurLanguageToRegister.pszBinType = _strdup(LangBinType.Get_String());
     CurLanguageToRegister.pszSingleLineComments = _strdup(LangSingleComment.Get_String());
@@ -538,7 +538,7 @@ void RegisterCodeMaxLanguage(int Update_Idx)
 
 // -----------------------------------------------------------------------
 // Retrieve a language entry as a CM_LANGUAGE structure
-CM_LANGUAGE *GetLangDat(long LangIndex)
+CM_LANGUAGE *GetLangDat(int LangIndex)
 {
     return(LanguageToRegister.Get(LangIndex)->Content);
 }
@@ -551,7 +551,7 @@ CStr GetLanguageToOpen(CStr LFileName)
     int o = 0;
     int p = 0;
     CStr ExtToSearch;
-    long *ExtensionsArray = 0;
+    int *ExtensionsArray = 0;
     CStr BufString;
     
     ExtToSearch = FileGetExtension(LFileName);
@@ -560,7 +560,7 @@ CStr GetLanguageToOpen(CStr LFileName)
         for(o = 0; o < LanguageToRegister.Amount(); o++)
         {
             ExtensionsArray = StringSplit((char *) GetLangDat(o)->pszExtensions, " ");
-            for(p = 0; p <= (long) StringGetSplitUBound(ExtensionsArray); p++)
+            for(p = 0; p <= (int) StringGetSplitUBound(ExtensionsArray); p++)
             {
                 if(_strcmpi(StringGetSplitElement((char *) GetLangDat(o)->pszExtensions, ExtensionsArray, p).Get_String(),
                                                   ExtToSearch.Get_String()) == 0)
@@ -580,9 +580,9 @@ LangOut:
 
 // -----------------------------------------------------------------------
 // Retrieve the real offset of a language from the languages array
-long GetLanguageOffset(CStr LanguageName)
+int GetLanguageOffset(CStr LanguageName)
 {
-    long ReturnValue = -1;
+    int ReturnValue = -1;
     int i = 0;
 
     if(LanguageName.Len() != 0)
@@ -610,7 +610,7 @@ CStr GetCMLangC(HWND hwnd)
     CStr ReturnRealLang;
     CStr ReturnValue;
     CStr BufString;
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
 
     ChildStruct = LoadStructure(hwnd);
     // Get the language name
@@ -633,7 +633,7 @@ CStr GetCMLangGUID(HWND hwnd)
     CStr ReturnRealLang;
     CStr ReturnValue;
     CStr BufString;
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
     
     ChildStruct = LoadStructure(hwnd);
     // Get the language name
@@ -656,7 +656,7 @@ CStr GetCMLangInclude(HWND hwnd)
     CStr ReturnRealLang;
     CStr ReturnValue;
     CStr BufString;
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
 
     ChildStruct = LoadStructure(hwnd);
     // Get the language name
@@ -679,7 +679,7 @@ CStr GetCMLangDoubleSlash(HWND hwnd)
     CStr ReturnRealLang;
     CStr ReturnValue;
     CStr BufString;
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
 
     ChildStruct = LoadStructure(hwnd);
     // Get the language name
@@ -702,7 +702,7 @@ CStr GetCMLangComment(HWND hwnd)
     CStr ReturnRealLang;
     CStr ReturnValue;
     CStr BufString;
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
 
     ChildStruct = LoadStructure(hwnd);
     // Get the language name
@@ -727,7 +727,7 @@ CStr GetCMLangHexType(HWND hwnd, int Amount)
     CStr Dest;
     int i;
     int j;
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
 
     ChildStruct = LoadStructure(hwnd);
     // Get the language name
@@ -768,7 +768,7 @@ CStr GetCMLangBinType(HWND hwnd, int Amount)
     CStr Dest;
     int i;
     int j;
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
 
     BufString = "";
     ChildStruct = LoadStructure(hwnd);
@@ -809,8 +809,8 @@ CStr GetCMLangMultiComment(HWND hwnd)
     CStr ReturnRealLang;
     CStr ReturnValue;
     CStr BufString;
-    long ReturnOffset = 0;
-    long *MultiArray = 0;
+    int ReturnOffset = 0;
+    int *MultiArray = 0;
 
     ChildStruct = LoadStructure(hwnd);
     // Get the language name
@@ -836,8 +836,8 @@ CStr GetCMLangMultiCommentByChild(HWND hwnd)
     CStr ReturnRealLang;
     CStr ReturnValue;
     CStr BufString;
-    long ReturnOffset = 0;
-    long *MultiArray = 0;
+    int ReturnOffset = 0;
+    int *MultiArray = 0;
 
     // Get the language name
     CM_GetLanguage(hwnd, (char *) &ReturnLang);
@@ -859,9 +859,9 @@ CStr GetCMLangMultiCommentByChild(HWND hwnd)
 // Always the first
 CStr GetCMLangMultiCommentByFile(CStr FileName)
 {
-    long *MultiArray = 0;
+    int *MultiArray = 0;
     CStr ReturnValue;
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
     CStr MoLanguageName;
     CStr BufString;
 
@@ -884,8 +884,8 @@ CStr GetCMLangMultiCommentEnd(HWND hwnd)
     CStr ReturnRealLang;
     CStr ReturnValue;
     CStr BufString;
-    long ReturnOffset = 0;
-    long *MultiArray = 0;
+    int ReturnOffset = 0;
+    int *MultiArray = 0;
 
     ChildStruct = LoadStructure(hwnd);
     // Get the language name
@@ -912,8 +912,8 @@ CStr GetCMLangMultiCommentEndByChild(HWND hwnd)
     CStr ReturnRealLang;
     CStr ReturnValue;
     CStr BufString;
-    long ReturnOffset = 0;
-    long *MultiArray = 0;
+    int ReturnOffset = 0;
+    int *MultiArray = 0;
 
     // Get the language name
     CM_GetLanguage(hwnd, (char *) &ReturnLang);
@@ -935,10 +935,10 @@ CStr GetCMLangMultiCommentEndByChild(HWND hwnd)
 // Always the first
 CStr GetCMLangMultiCommentEndByFile(CStr FileName)
 {
-    long *MultiArray = 0;
+    int *MultiArray = 0;
     CStr ReturnValue;
     CStr BufString;
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
     CStr MoLanguageName;
 
     MoLanguageName = GetLanguageToOpen(FileName);
@@ -958,7 +958,7 @@ CStr GetCMLangProc(HWND hwnd)
     char ReturnLang[CM_MAX_LANGUAGE_NAME + 1];
     CStr ReturnRealLang;
     CStr ReturnValue;
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
 
     ChildStruct = LoadStructure(hwnd);
     // Get the language name
@@ -1010,7 +1010,7 @@ CStr GetCMLangEndp(HWND hwnd)
     char ReturnLang[CM_MAX_LANGUAGE_NAME + 1];
     CStr ReturnRealLang;
     CStr ReturnValue;
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
 
     ChildStruct = LoadStructure(hwnd);
     // Get the language name
@@ -1026,11 +1026,11 @@ CStr GetCMLangEndp(HWND hwnd)
 
 // -----------------------------------------------------------------------
 // Retrieve the procedures interlace flag associated with a child's language
-long GetCMLangProcInterlace(HWND hwnd)
+int GetCMLangProcInterlace(HWND hwnd)
 {
     char ReturnLang[CM_MAX_LANGUAGE_NAME + 1];
     CStr ReturnRealLang;
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
 
     ChildStruct = LoadStructure(hwnd);
     // Get the language name
@@ -1045,11 +1045,11 @@ long GetCMLangProcInterlace(HWND hwnd)
 
 // -----------------------------------------------------------------------
 // Retrieve the procedures orphans flag associated with a child's language
-long GetCMLangProcOrphan(HWND hwnd)
+int GetCMLangProcOrphan(HWND hwnd)
 {
     char ReturnLang[CM_MAX_LANGUAGE_NAME + 1];
     CStr ReturnRealLang;
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
 
     ChildStruct = LoadStructure(hwnd);
     // Get the language name
@@ -1069,7 +1069,7 @@ CStr GetCMLangProcOpenBlock(HWND hwnd)
     char ReturnLang[CM_MAX_LANGUAGE_NAME + 1];
     CStr ReturnRealLang;
     CStr ReturnValue;
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
     
     ChildStruct = LoadStructure(hwnd);
     // Get the language name
@@ -1090,7 +1090,7 @@ CStr GetCMLangProcCloseBlock(HWND hwnd)
     char ReturnLang[CM_MAX_LANGUAGE_NAME + 1];
     CStr ReturnRealLang;
     CStr ReturnValue;
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
 
     ChildStruct = LoadStructure(hwnd);
     // Get the language name
@@ -1111,7 +1111,7 @@ CStr GetCMLangFileName(HWND hwnd)
     char ReturnLang[CM_MAX_LANGUAGE_NAME + 1];
     CStr ReturnRealLang;
     CStr ReturnValue;
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
 
     ChildStruct = LoadStructure(hwnd);
     // Get the language name
@@ -1129,7 +1129,7 @@ CStr GetCMLangFileName(HWND hwnd)
 // Retrieve the procedure entry points associated with filename
 CStr GetCMLangProcByFile(CStr FPName)
 {
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
     CStr ReturnValue;
     CStr MoLanguageName;
 
@@ -1144,7 +1144,7 @@ CStr GetCMLangProcByFile(CStr FPName)
 // Retrieve the procedure end points associated with filename
 CStr GetCMLangProcCloseByFile(CStr FPName)
 {
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
     CStr ReturnValue;
     CStr MoLanguageName;
 
@@ -1159,7 +1159,7 @@ CStr GetCMLangProcCloseByFile(CStr FPName)
 // Retrieve the include search name associated with filename
 CStr GetCMLangIncludeNameByFile(CStr FPName)
 {
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
     CStr ReturnValue;
     CStr MoLanguageName;
     
@@ -1174,7 +1174,7 @@ CStr GetCMLangIncludeNameByFile(CStr FPName)
 // Retrieve the language name associated with filename
 CStr GetCMLangLangNameByFile(CStr FPName)
 {
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
     CStr ReturnValue;
     CStr MoLanguageName;
 
@@ -1189,7 +1189,7 @@ CStr GetCMLangLangNameByFile(CStr FPName)
 // Retrieve the include search footer name associated with filename
 CStr GetCMLangIncludeNameFootByFile(CStr FPName)
 {
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
     CStr ReturnValue;
     CStr MoLanguageName;
 
@@ -1204,7 +1204,7 @@ CStr GetCMLangIncludeNameFootByFile(CStr FPName)
 // Retrieve the slash doubling flag associated with filename
 CStr GetCMLangDoubleslashByFile(CStr FPName)
 {
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
     CStr ReturnValue;
     CStr MoLanguageName;
     CStr BufString;
@@ -1224,7 +1224,7 @@ CStr GetCMLangIncludeNameByhWnd(HWND hwnd)
     char ReturnLang[CM_MAX_LANGUAGE_NAME + 1];
     CStr ReturnValue;
     CStr ReturnRealLang;
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
     
     ChildStruct = LoadStructure(hwnd);
     CM_GetLanguage(ChildStruct->hChildCodeMax, (char *) &ReturnLang);
@@ -1243,7 +1243,7 @@ CStr GetCMLangIncludeNameFootByhWnd(HWND hwnd)
     char ReturnLang[CM_MAX_LANGUAGE_NAME + 1];
     CStr ReturnValue;
     CStr ReturnRealLang;
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
     
     ChildStruct = LoadStructure(hwnd);
     CM_GetLanguage(ChildStruct->hChildCodeMax, (char *) &ReturnLang);
@@ -1259,7 +1259,7 @@ CStr GetCMLangIncludeNameFootByhWnd(HWND hwnd)
 // Retrieve the single line comment char(s) associated with filename
 CStr GetCMLangCommentByFile(CStr FPName)
 {
-    long ReturnOffset = 0;
+    int ReturnOffset = 0;
     CStr ReturnValue;
     CStr MoLanguageName;
 

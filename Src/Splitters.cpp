@@ -77,26 +77,26 @@ char *ProjectToolbarToolTip[PROJECTTOOLBAR_DEBUG + 1];
 char *WindowsToolbarToolTip[WINDOWSTOOLBAR_RELOAD + 1];
 char *StatusToolbarToolTip[STATUSTOOLBAR_CLEAR + 1];
 CStr DOSReportStr;
-long LastSelectTreePop;
-long OldTreeViewToolTips;
+int LastSelectTreePop;
+int OldTreeViewToolTips;
 NM_TREEVIEWEXPAND DragTreeView;
-long TreeDragging;
+int TreeDragging;
 HIMAGELIST hTreeImageList;
 HTREEITEM hDragParent;
 HTREEITEM CurrentTreeItemDrag;
-long FirstDropped;
-long LastDropped;
+int FirstDropped;
+int LastDropped;
 HTREEITEM DragNewhItem;
-long DraggingCursor;
+int DraggingCursor;
 TV_HITTESTINFO TreeViewhit;
 TV_HITTESTINFO TreeViewhitNew;
-long TVLeftCoord;
-long TVTopCoord;
-long InContextMenu;
-long StatusTextLarg;
-long DebugTextLarg;
-long StatusDebugMode;
-long PreviouslySelectedWindow;
+int TVLeftCoord;
+int TVTopCoord;
+int InContextMenu;
+int StatusTextLarg;
+int DebugTextLarg;
+int StatusDebugMode;
+int PreviouslySelectedWindow;
 
 // -----------------------------------------------------------------------
 // Functions declarations
@@ -129,7 +129,7 @@ void CreateDockingProject(HWND hParent)
     SetTreeviewTT();
     SetTreeviewExpand();
     hProjectToolbar = CreateToolBar(0, 0, 0, 15, hProjectContainer, GlobalImageList2, 4, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | TBS_VERT | TBSTYLE_WRAPABLE, 0);
-    SendMessage(hProjectToolbar, TB_SETROWS, 0x60001, (long) &Rec);
+    SendMessage(hProjectToolbar, TB_SETROWS, 0x60001, (int) &Rec);
     ToolBarAddButton(hProjectToolbar, "", PROJECTTOOLBAR_SAVE, ICON_SMALL_SAVELITTLE, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
     ToolBarAddSeparator(hProjectToolbar, 0);
     ToolBarAddButton(hProjectToolbar, "", PROJECTTOOLBAR_ASSEMBLE, ICON_SMALL_ASSEMBLE, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
@@ -154,7 +154,7 @@ void CreateDockingWindows(HWND hParent)
     hWindowsListView = CreateListView(0, 0, ControlWidth(hWindowsContainer), 10, hWindowsContainer, 13, GlobalImageList1, &WindowsListProc, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | WS_TABSTOP | LVS_NOSORTHEADER | LVS_NOCOLUMNHEADER, WS_EX_STATICEDGE);
     ListViewAddCol(hWindowsListView, "", ControlWidth(hWindowsContainer), 0);
     hWindowsToolbar = CreateToolBar(0, 0, 0, 15, hWindowsContainer, GlobalImageList2, 4, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | TBS_VERT | TBSTYLE_WRAPABLE, 0);
-    SendMessage(hWindowsToolbar, TB_SETROWS, 0x60001, (long) &Rec);
+    SendMessage(hWindowsToolbar, TB_SETROWS, 0x60001, (int) &Rec);
     ToolBarAddButton(hWindowsToolbar, "", WINDOWSTOOLBAR_PREVIOUS, ICON_SMALL_BACK, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
     ToolBarAddButton(hWindowsToolbar, "", WINDOWSTOOLBAR_NEXT, ICON_SMALL_DEBUG, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
     ToolBarAddSeparator(hWindowsToolbar, 0);
@@ -205,18 +205,18 @@ LRESULT CALLBACK ProjectContainerProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
     CStr DragNewText;
     PAINTSTRUCT VSplitPs;
     SIZE TBSize;
-    long SpTooltipId = 0;
+    int SpTooltipId = 0;
     HTREEITEM CurrentTreeItem;
     HTREEITEM CurrentTreeParent;
-    long TreeViewKey = 0;
+    int TreeViewKey = 0;
     HTREEITEM hTreeParent;
     HTREEITEM DroppedItem;
     RECT FromDragRect;
-    long *lParamKey = 0;
-    long *lParamDrag = 0;
+    int *lParamKey = 0;
+    int *lParamDrag = 0;
     HWND hTreeViewFrom = 0;
-    long TbTooltipId = 0;
-    long DockState;
+    int TbTooltipId = 0;
+    int DockState;
     HTREEITEM TreeChild = 0;
     
     switch(uMsg)
@@ -392,7 +392,7 @@ LRESULT CALLBACK ProjectContainerProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
                     return(0);
                 // Delete an entry in the treeview
                 case TVN_KEYDOWN:
-                    lParamKey = (long *) lParam;
+                    lParamKey = (int *) lParam;
                     TreeViewKey = lParamKey[3] & 0xffff;
                     CurrentTreeItem = TreeViewGetSelectedItem(hTreeView);
                     if(CurrentTreeItem == hTreeViewRoot) break;
@@ -635,7 +635,7 @@ LRESULT CALLBACK ProjectContainerProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
                         DraggingCursor = 0;
                         // Hack here (should be NM_TREEVIEW)
                         // New.hItem
-                        lParamDrag = (long *) lParam;
+                        lParamDrag = (int *) lParam;
                         DragNewhItem = (HTREEITEM) lParamDrag[3 + 1 + 10 + 1];
                         // Parents
                         if(DragNewhItem == hTreeViewRoot) return(0);
@@ -652,7 +652,7 @@ LRESULT CALLBACK ProjectContainerProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
                         {
                             if(hTreeViewRoot != hDragParent)
                             {
-                                hTreeImageList = (HIMAGELIST) SendMessage(hTreeView, TVM_CREATEDRAGIMAGE, 0, (long) DragNewhItem);
+                                hTreeImageList = (HIMAGELIST) SendMessage(hTreeView, TVM_CREATEDRAGIMAGE, 0, (int) DragNewhItem);
                                 if(hTreeImageList != 0)
                                 {
                                     SetCapture(hWnd);
@@ -695,7 +695,7 @@ LRESULT CALLBACK ProjectContainerProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
                 ImageList_Destroy(hTreeImageList);
                 if(DraggingCursor == 0) MoveProjectItems(DragNewhItem, CurrentTreeItemDrag);
                 DroppedItem = (HTREEITEM) SendMessage(hTreeView, TVM_GETNEXTITEM, TVGN_DROPHILITE, 0);
-                SendMessage(hTreeView, TVM_SELECTITEM, TVGN_CARET, (long) DroppedItem);
+                SendMessage(hTreeView, TVM_SELECTITEM, TVGN_CARET, (int) DroppedItem);
                 SendMessage(hTreeView, TVM_SELECTITEM, TVGN_DROPHILITE, 0);
                 if(FirstDropped != LastDropped) ProjectModified = TRUE;
                 DraggingCursor = 0;
@@ -712,7 +712,7 @@ LRESULT CALLBACK ProjectContainerProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
                 TreeViewhitNew.pt.x = lParam & 0xFFFF;
                 TreeViewhitNew.pt.y = ((lParam & 0xFFFF0000) >> 16) - 17;
                 ImageList_DragShowNolock(0);
-                CurrentTreeItemDrag = (HTREEITEM) SendMessage(hTreeView, TVM_HITTEST, 0, (long) &TreeViewhitNew);
+                CurrentTreeItemDrag = (HTREEITEM) SendMessage(hTreeView, TVM_HITTEST, 0, (int) &TreeViewhitNew);
                 if(CurrentTreeItemDrag != 0)
                 {
                     if(hDragParent == CurrentTreeItemDrag) goto DragToParent;
@@ -752,7 +752,7 @@ DragToParent:           if(CurrentTreeItemDrag == hTreeViewIcons)
                         }
                         else
                         {
-ForceDrag:                  SendMessage(hTreeView, TVM_SELECTITEM, TVGN_DROPHILITE, (long) CurrentTreeItemDrag);
+ForceDrag:                  SendMessage(hTreeView, TVM_SELECTITEM, TVGN_DROPHILITE, (int) CurrentTreeItemDrag);
                         }
                     }
                     if(DraggingCursor == 1)
@@ -792,10 +792,10 @@ LRESULT CALLBACK WindowsContainerProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
     CStr DragNewText;
     PAINTSTRUCT VSplitPs;
     SIZE TBSize;
-    long SpTooltipId = 0;
+    int SpTooltipId = 0;
     HWND hTreeViewFrom = 0;
-    long TbTooltipId = 0;
-    long DockState;
+    int TbTooltipId = 0;
+    int DockState;
     HMENU hPop;
     POINT PopupPoint;
     HWND hSel;
@@ -947,9 +947,9 @@ LRESULT CALLBACK OutputContainerProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM
     SIZE MySize;
     PAINTSTRUCT HSplitPs;
     SIZE TBSize;
-    long StTooltipId = 0;
-    long MaxMdi = 0;
-    long DockState = 0;
+    int StTooltipId = 0;
+    int MaxMdi = 0;
+    int DockState = 0;
     RECT Rect;
 
     switch(uMsg)
@@ -987,7 +987,7 @@ LRESULT CALLBACK OutputContainerProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM
             EndPaint(hWnd, &HSplitPs);
             break;
         case WM_COMMAND:
-            if (lParam == (long) hStatusToolBar)
+            if (lParam == (int) hStatusToolBar)
             {
                 switch(wParam)
                 {
@@ -1081,7 +1081,7 @@ LRESULT CALLBACK OutputContainerProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM
 
 // -----------------------------------------------------------------------
 // Show/Hide project window
-void SetProjectDockState(long bShow)
+void SetProjectDockState(int bShow)
 {
     SetProjectDockMenuState(bShow);
     switch(bShow)
@@ -1098,7 +1098,7 @@ void SetProjectDockState(long bShow)
 // -----------------------------------------------------------------------
 // Set project window menu state
 // (MF_BYPOSITION so -1)
-void SetProjectDockMenuState(long bShow)
+void SetProjectDockMenuState(int bShow)
 {
     switch(bShow)
     {
@@ -1113,7 +1113,7 @@ void SetProjectDockMenuState(long bShow)
 
 // -----------------------------------------------------------------------
 // Show/Hide windows list window
-void SetWindowsDockState(long bShow)
+void SetWindowsDockState(int bShow)
 {
     SetWindowsDockMenuState(bShow);
     switch(bShow)
@@ -1129,7 +1129,7 @@ void SetWindowsDockState(long bShow)
 
 // -----------------------------------------------------------------------
 // Set windows list window menu state
-void SetWindowsDockMenuState(long bShow)
+void SetWindowsDockMenuState(int bShow)
 {
     switch(bShow)
     {
@@ -1144,7 +1144,7 @@ void SetWindowsDockMenuState(long bShow)
 
 // -----------------------------------------------------------------------
 // Show/Hide output window
-void SetOutputDockState(long bShow)
+void SetOutputDockState(int bShow)
 {
     SetOutputDockMenuState(bShow);
     switch(bShow)
@@ -1160,7 +1160,7 @@ void SetOutputDockState(long bShow)
 
 // -----------------------------------------------------------------------
 // Set output window menu state
-void SetOutputDockMenuState(long bShow)
+void SetOutputDockMenuState(int bShow)
 {
     switch(bShow)
     {
@@ -1178,7 +1178,7 @@ void SetOutputDockMenuState(long bShow)
 void WriteToStatus(CStr Txt)
 {
     CStr SilentAutoValue;
-    long TextWidth;
+    int TextWidth;
 
 	if(hStatusBox)
 	{
@@ -1216,7 +1216,7 @@ void WriteToStatus(CStr Txt)
 void WriteToDebug(CStr Txt)
 {
     CStr SilentAutoValue;
-    long TextWidth;
+    int TextWidth;
 
     // Popup window if hidden
     SilentAutoValue = IniReadKey("Layout", "SilentAuto", MainIniFile);
@@ -1278,12 +1278,12 @@ void SaveBuildReport(HWND hWnd)
     if(FName.Len() != 0)
     {
         DOSReportStr = "";
-        for(i = 0; i <= (long) ListBoxCount(hWnd) - 1; i++)
+        for(i = 0; i <= (int) ListBoxCount(hWnd) - 1; i++)
         {
             DOSReportStr = DOSReportStr + ListBoxGetItem(hWnd, i);
             DOSReportStr = DOSReportStr + DOSReportStr.New_Line();
         }
-        if(MSaveFile(FName.Get_String(), (long) DOSReportStr.Get_String(), DOSReportStr.Len()) == 0)
+        if(MSaveFile(FName.Get_String(), (int) DOSReportStr.Get_String(), DOSReportStr.Len()) == 0)
         {
             MsgBoxStr = "Error in saving file: '" + (CStr) FName + (CStr) "'.";
             MiscMsgBox(hMDIform.hWnd, MsgBoxStr, MB_ERROR, Requesters);
@@ -1307,17 +1307,17 @@ void CreateBuildReport(HWND hWnd)
     
     if(ListBoxCount(hWnd) == 0) return;
     ReportText = "";
-    for(i = 0; i <= (long) ListBoxCount(hWnd) - 1; i++)
+    for(i = 0; i <= (int) ListBoxCount(hWnd) - 1; i++)
     {
         ReportText = ReportText + (CStr) ListBoxGetItem(hWnd, i).Get_String();
         ReportText = ReportText + (CStr) ReportText.New_Line().Get_String();
     }
     StoreLanguageToOpen("");
-    BufString = "Output" + (CStr) StringNumberComplement(DateGetDay().Get_Long(), 2).Get_String();
-    BufString = BufString + StringNumberComplement(DateGetMonth().Get_Long(), 2);
-    BufString = BufString + StringNumberComplement(DateGetYear().Get_Long(), 2);
-    BufString = BufString + StringNumberComplement(DateGetHour().Get_Long(), 2);
-    BufString = BufString + StringNumberComplement(DateGetMinutes().Get_Long(), 2);
+    BufString = "Output" + (CStr) StringNumberComplement(DateGetDay().Get_Int(), 2).Get_String();
+    BufString = BufString + StringNumberComplement(DateGetMonth().Get_Int(), 2);
+    BufString = BufString + StringNumberComplement(DateGetYear().Get_Int(), 2);
+    BufString = BufString + StringNumberComplement(DateGetHour().Get_Int(), 2);
+    BufString = BufString + StringNumberComplement(DateGetMinutes().Get_Int(), 2);
     BufString = BufString + (CStr) ".log";
     NewChildHandle = CreateNewFile(BufString);
 
@@ -1338,7 +1338,7 @@ LRESULT CALLBACK TreeViewHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
     HMENU hPop;
     HTREEITEM PopTreeParent;
     CStr NodeTp;
-    long CurrentParam = 0;
+    int CurrentParam = 0;
     HTREEITEM CurrentTreeItem = 0;
     HANDLE DefFileHandle = 0;
     CStr EntryToAdd;
@@ -1370,7 +1370,7 @@ LRESULT CALLBACK TreeViewHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
                     SetFocus(hTreeView);
                 }
             }
-            // the editor must not keep the keyboard: F2, Del and Enter belong to the tree now
+            // the editor must not keep the keyboard: F2, Del and Enter beint to the tree now
             if(GetFocus() != hTreeView) SetFocus(hTreeView);
             return(0);
         case WM_CONTEXTMENU:
@@ -2701,8 +2701,8 @@ LRESULT CALLBACK TreeViewHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
 // Status listbox control hook
 LRESULT CALLBACK StatusBoxHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     HMENU hPop = 0;
-    long wParamSelOB = 0;
-    long SelectedListItem = 0;
+    int wParamSelOB = 0;
+    int SelectedListItem = 0;
     POINT PopupPoint;
 
     switch(uMsg)
@@ -2783,8 +2783,8 @@ LRESULT CALLBACK StatusBoxHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPara
 LRESULT CALLBACK DebugBoxHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     HMENU hPop = 0;
-    long wParamSelOB = 0;
-    long SelectedListItem = 0;
+    int wParamSelOB = 0;
+    int SelectedListItem = 0;
     POINT PopupPoint;
 
     switch(uMsg)
@@ -2854,7 +2854,7 @@ void SetTreeviewTT(void)
 
     TreeValue = IniReadKey("Layout", "TVToolTips", MainIniFile);
     if(TreeValue.Len() == 0) TreeValue = "0";
-    switch(TreeValue.Get_Long())
+    switch(TreeValue.Get_Int())
     {
         case 0:
             OldTreeViewToolTips = TreeViewSetToolTips(hTreeView, 0);
@@ -2875,7 +2875,7 @@ void SetTreeviewExpand(void)
 
     TreeValue = IniReadKey("Layout", "TVSingle", MainIniFile);
     if(TreeValue.Len() == 0) TreeValue = "0";
-    switch(TreeValue.Get_Long())
+    switch(TreeValue.Get_Int())
     {
         case 0:
             TreeViewSetSingleExpandState(hTreeView, 0);
@@ -2890,13 +2890,13 @@ void SetTreeviewExpand(void)
 
 // -----------------------------------------------------------------------
 // Set the expanding type of the treeview's items
-long GetTreeviewExpand(void)
+int GetTreeviewExpand(void)
 {
     CStr TreeValue;
 
     TreeValue = IniReadKey("Layout", "TVSingle", MainIniFile);
     if(TreeValue.Len() == 0) TreeValue = "0";
-    switch(TreeValue.Get_Long())
+    switch(TreeValue.Get_Int())
     {
         case 1:
             return(1);
@@ -2910,11 +2910,11 @@ long GetTreeviewExpand(void)
 void JumpToErrorFromOutBox(void)
 {
     CStr StatusLine;
-    long PosAsm = 0;
-    long PosAsmStrip = 0;
-    long LineAsm = 0;
-    long LineNumber = 0;
-    long DoLCC32 = 0;
+    int PosAsm = 0;
+    int PosAsmStrip = 0;
+    int LineAsm = 0;
+    int LineNumber = 0;
+    int DoLCC32 = 0;
     CStr LCC32Dir;
     CStr BufString;
     CStr TakeLine;
@@ -2936,7 +2936,7 @@ void JumpToErrorFromOutBox(void)
             {
                 PosAsm++;
                 LineAsm = StatusLine.In_Str(PosAsm, ")");
-                LineNumber = StatusLine.Mid(PosAsm, LineAsm - PosAsm).Get_Long();
+                LineNumber = StatusLine.Mid(PosAsm, LineAsm - PosAsm).Get_Int();
                 PosAsm = PosAsm - 2;
                 TakeLine = StatusLine.Replace("**Error**", "", 1, -1, Binary_Compare);
                 TakeLine = TakeLine.Trim();
@@ -2987,14 +2987,14 @@ TestLCC32Error: // LCC32
                         LCC32LineNumber = LCC32LineNumber + StatusLine.Mid(PosAsmStrip, 1);
                         PosAsmStrip++;
                     }
-                    if(GoToLine(LCC32Dir, LCC32LineNumber.Get_Long() - 1, 1) == 0)
+                    if(GoToLine(LCC32Dir, LCC32LineNumber.Get_Int() - 1, 1) == 0)
                     {
                         BufString = CurrentDir + (CStr) "\\" + (CStr) LCC32Dir;
-                        if(GoToLine(BufString, LCC32LineNumber.Get_Long() - 1, 1) == 0 && ProjectOn == 1)
+                        if(GoToLine(BufString, LCC32LineNumber.Get_Int() - 1, 1) == 0 && ProjectOn == 1)
                         {
                             // Load it from project
                             BufString = ProjectDir + (CStr) "\\" + (CStr) LCC32Dir;
-                            GoToLine(BufString, LCC32LineNumber.Get_Long() - 1, 1);
+                            GoToLine(BufString, LCC32LineNumber.Get_Int() - 1, 1);
                         }
                     }
                 }
@@ -3015,7 +3015,7 @@ TestLCC32Error: // LCC32
                 {
                     PosAsm++;
                     LineAsm = StatusLine.In_Str(PosAsm, ")");
-                    LineNumber = StatusLine.Mid(PosAsm, LineAsm - PosAsm).Get_Long();
+                    LineNumber = StatusLine.Mid(PosAsm, LineAsm - PosAsm).Get_Int();
                     PosAsm = PosAsm - 2;
                     TakeLine = StatusLine.Replace("**Warning**", "", 1, -1, Binary_Compare);
                     TakeLine = TakeLine.Trim();
@@ -3055,9 +3055,9 @@ TestGNUError:   PosAsm = StatusLine.In_Str(3, ":");
                         {
                             if(StatusLine.Mid(PosAsm, LineAsm - PosAsm).Is_Numeric())
                             {
-                                LineNumber = StatusLine.Mid(PosAsm, LineAsm - PosAsm).Get_Long();
+                                LineNumber = StatusLine.Mid(PosAsm, LineAsm - PosAsm).Get_Int();
                                 PosAsm = StatusLine.In_Str(3, ":");
-                                if(StatusLine.Len() > (long) PosAsm)
+                                if(StatusLine.Len() > (int) PosAsm)
                                 {
                                     FError = StatusLine.Mid(1, PosAsm - 1);
                                     FError = FError.Trim();
@@ -3189,7 +3189,7 @@ void MoveProjectItems(HTREEITEM OldItem, HTREEITEM NewItem)
     if(FirstDropped > LastDropped)
     {
         SaveItem = ItemsArray.Get(FirstDropped)->Content;
-        for(i = FirstDropped - 1; i >= (long) LastDropped; i--)
+        for(i = FirstDropped - 1; i >= (int) LastDropped; i--)
         {
             ItemsArray.Set(i + 1, ItemsArray.Get(i)->Content);
         }
@@ -3204,7 +3204,7 @@ void MoveProjectItems(HTREEITEM OldItem, HTREEITEM NewItem)
     else
     {
         SaveItem = ItemsArray.Get(FirstDropped)->Content;
-        for(i = FirstDropped; i <= (long) LastDropped - 1; i++)
+        for(i = FirstDropped; i <= (int) LastDropped - 1; i++)
         {
             ItemsArray.Set(i, ItemsArray.Get(i + 1)->Content);
         }
@@ -3238,7 +3238,7 @@ LRESULT CALLBACK WindowsListProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 void RefreshCurrentWindowFromList(void)
 {
     int i = 0;
-    long CurrentSelectedWindow = 0;
+    int CurrentSelectedWindow = 0;
 
     CurrentSelectedWindow = ListViewGetSelItem(hWindowsListView, -1);
     PreviouslySelectedWindow = CurrentSelectedWindow;
@@ -3251,7 +3251,7 @@ void RefreshCurrentWindowFromList(void)
                 // Focus on selected window
                 if(ChildshWnd.Get(i)->Content != ClientGetActiveChild(hMDIform.hClient))
                 {
-                    SendMessage(hMDIform.hClient, WM_MDIACTIVATE, (long) ChildshWnd.Get(i)->Content, 0);
+                    SendMessage(hMDIform.hClient, WM_MDIACTIVATE, (int) ChildshWnd.Get(i)->Content, 0);
                 }
                 break;
             }
@@ -3310,7 +3310,7 @@ HWND GetNextChildInList(HWND hWnd)
 void SetPreviousChildInList(void)
 {
     int i = 0;
-    long CurrentSelectedWindow = 0;
+    int CurrentSelectedWindow = 0;
 
     CurrentSelectedWindow = ListViewGetSelItem(hWindowsListView, -1);
     PreviouslySelectedWindow = CurrentSelectedWindow;
@@ -3326,7 +3326,7 @@ void SetPreviousChildInList(void)
                     // focus on selected window
                     if(ChildshWnd.Get(i)->Content != ClientGetActiveChild(hMDIform.hClient))
                     {
-                        SendMessage(hMDIform.hClient, WM_MDIACTIVATE, (long) ChildshWnd.Get(i)->Content, 0);
+                        SendMessage(hMDIform.hClient, WM_MDIACTIVATE, (int) ChildshWnd.Get(i)->Content, 0);
                     }
                     break;
                 }
@@ -3340,7 +3340,7 @@ void SetPreviousChildInList(void)
 void SetNextChildInList(void)
 {
     int i = 0;
-    long CurrentSelectedWindow = 0;
+    int CurrentSelectedWindow = 0;
 
     CurrentSelectedWindow = ListViewGetSelItem(hWindowsListView, -1);
     PreviouslySelectedWindow = CurrentSelectedWindow;
@@ -3356,7 +3356,7 @@ void SetNextChildInList(void)
                     // focus on selected window
                     if(ChildshWnd.Get(i)->Content != ClientGetActiveChild(hMDIform.hClient))
                     {
-                        SendMessage(hMDIform.hClient, WM_MDIACTIVATE, (long) ChildshWnd.Get(i)->Content, 0);
+                        SendMessage(hMDIform.hClient, WM_MDIACTIVATE, (int) ChildshWnd.Get(i)->Content, 0);
                     }
                     break;
                 }
@@ -3370,7 +3370,7 @@ void SetNextChildInList(void)
 // without selecting it
 HWND GetSelectedWindowFromList(void)
 {
-    long CurrentLvItem;
+    int CurrentLvItem;
     int i;
     HWND hRes = NULL;
 

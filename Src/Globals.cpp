@@ -40,15 +40,15 @@
 // Variables
 HWND CurrentForm;
 CStr CurrentLanguage;
-long NbForms;
+int NbForms;
 CList <char *> RegisteredExts;
 CStr CurrentDir;
 CStr NotifiedCurrentdir;
-long DirChangedNotify;
+int DirChangedNotify;
 CStr LanguageToOpen;
 CStr FileToOpen;
 CStr FileUnderCursor;
-long LoadResultGlob;
+int LoadResultGlob;
 CStr PassValueSnippet;
 CStr PassValueTemplate;
 
@@ -56,7 +56,7 @@ CStr MSDNDir;
 CStr MSDNWord;
 
 CStr WorkSpaceFileName;
-long WorkSpaceNumber;
+int WorkSpaceNumber;
 
 CStr LastLoadDir;
 CStr LastLoadAsDBDir;
@@ -88,22 +88,22 @@ CList <char *> RecentsPrj;
 CStr TextToOp;
 CStr TextToOpEnd;
 
-long FoundOpened;
+int FoundOpened;
 HWND FoundOpenedhWnd;
 CStr SearchFileName;
 //char *TabHex[16 + 1];
 char *TabRc[16 + 1];
 char *TabRcComma[16 + 1];
 char *TabRcCommaEnd[16 + 1];
-long TabConvHexCoher[23 + 1];
+int TabConvHexCoher[23 + 1];
 CStr TabLangRc[87 + 1];
 char *TabAccelerators[84 + 1];
 
 // -----------------------------------------------------------------------
 // Startup variables
-long AppVersion;
-long AppRevMaj;
-long AppRevMin;
+int AppVersion;
+int AppRevMaj;
+int AppRevMin;
 CStr AppPath;
 CStr VersionString;
 CStr AppTitle;
@@ -113,7 +113,7 @@ CStr AppCredits;
 CStr PassedFile;
 HANDLE BroadCastMutex;
 UINT BroadCastMessage;
-long AddOnMessage;
+int AddOnMessage;
 
 CList <char *> SnipArray;
 CList <char *> TemplatesArray;
@@ -122,7 +122,7 @@ CList <char *> RunProgArray;
 CList <char *> FavoritesArray;
 CList <LPFILTER_ENTRY> FiltersArray;
 CList <LPFILTER_ENTRY> FiltersArrayInclude;
-long OldCursor;
+int OldCursor;
 
 // -----------------------------------------------------------------------
 // Public directories
@@ -157,55 +157,55 @@ char *DirsRepl[DIR_MAX + 1];
 
 // -----------------------------------------------------------------------
 // CodeMax preferences
-long ShowStatusbar;
-long ShowProjetDockWin;
-long ShowWindowsDockWin;
-long ShowOutputDockWin;
-long ShowDebugDockWin;
-long ShowRegistersDockWin;
-long LeftM;
-long White;
-long ShowH;
-long SyntaxH;
-long OutputDates;
-long IndentScope;
-long EnDragDrop;
-long Remember;
-long LineTTip;
-long APITTip;
-long Smooth;
-long CursorFollow;
-long AcceptFiles;
-long ItalicFont;
-long Wrap;
-long AutoSaveDelay;
-long VerboseSave;
-long AutoSave;
-long AutoExpand;
-long CreateBak;
-long DecorateBak;
-long HorizSplit;
-long DetectChange;
-long AutoCorrectKey;
-long MaxRecent;
-long MaxRecentPrj;
-long LnStyle;
-long LnStart;
-long Tabulations;
+int ShowStatusbar;
+int ShowProjetDockWin;
+int ShowWindowsDockWin;
+int ShowOutputDockWin;
+int ShowDebugDockWin;
+int ShowRegistersDockWin;
+int LeftM;
+int White;
+int ShowH;
+int SyntaxH;
+int OutputDates;
+int IndentScope;
+int EnDragDrop;
+int Remember;
+int LineTTip;
+int APITTip;
+int Smooth;
+int CursorFollow;
+int AcceptFiles;
+int ItalicFont;
+int Wrap;
+int AutoSaveDelay;
+int VerboseSave;
+int AutoSave;
+int AutoExpand;
+int CreateBak;
+int DecorateBak;
+int HorizSplit;
+int DetectChange;
+int AutoCorrectKey;
+int MaxRecent;
+int MaxRecentPrj;
+int LnStyle;
+int LnStart;
+int Tabulations;
 CStr CurFontName;
-long CurFontSize;
-long CurFontBold;
+int CurFontSize;
+int CurFontBold;
 HFONT CurFontHandle;
-long AutoMaximizeChilds;
-long AutoClearOut;
+int AutoMaximizeChilds;
+int AutoClearOut;
 COLORREF CurBackColor;
 COLORREF CurNormTextColor;
 COLORREF CurHighTextColor;
 COLORREF CurMarginColor;
 COLORREF CurLineColor;
-long UseTVToolTips;
-long UseWinRecent;
-long FirstStart;
+int UseTVToolTips;
+int UseWinRecent;
+int FirstStart;
 
 // -----------------------------------------------------------------------
 // PSApi imports
@@ -215,9 +215,9 @@ BOOL (__stdcall *Ptr_InitializeProcessForWsWatch)(HANDLE);
 
 // -----------------------------------------------------------------------
 // User commands variables
-long UserArgs;
+int UserArgs;
 CStr CommandToEx;
-long ArgRequired;
+int ArgRequired;
 CStr EnteredArg;
 
 COLORREF LangNumbersColor;
@@ -234,7 +234,7 @@ COLORREF LangColorGColor;
 COLORREF LangColorHColor;
 COLORREF APIColor;
 
-long NbrCmds;
+int NbrCmds;
 CList <HWND> MainMenuH;
 CList <char *> MenusCmds;
 CList <char *> MenusCmdsLbl;
@@ -248,28 +248,28 @@ CStr EmulTxtToRep;
 // -----------------------------------------------------------------------
 // Search variables
 // Search processed or not ?
-long OkSearch;
+int OkSearch;
 CStr LastSearch;
 CStr LastWild;
-long LastSearchFiles;
-long LastSearchLines;
-long ProcLines;
+int LastSearchFiles;
+int LastSearchLines;
+int ProcLines;
 CStr ProcType;
 
 CStr CurrentFileOpen;
 CStr CurrentFileOpenBis;
-long CurrentFilePointer;
-long CurrentFileSize;
-long CurrentFilePointerBis;
-long CurrentFileSizeBis;
-long CurrentFilePointerBisL;
-long CurrentFileSizeBisL;
-long CurrentFileLines;
+int CurrentFilePointer;
+int CurrentFileSize;
+int CurrentFilePointerBis;
+int CurrentFileSizeBis;
+int CurrentFilePointerBisL;
+int CurrentFileSizeBisL;
+int CurrentFileLines;
 char *CurrentFileCLine;
-long CurrentFileLineLen;
+int CurrentFileLineLen;
 CStr CurrentFileDat;
 CStr CurrentFileSearchKey;
-long CurrentRetriPosition;
+int CurrentRetriPosition;
 
 CList <char *> TabCheckVars;
 CList <int> TabCheckVarsPos;
@@ -287,32 +287,32 @@ CStr VarProcToSearch;
 CStr VarProcToSearchReal;
 CStr VarProcText;
 CStr VarProcTextStrip;
-long VarProcFound;
-long VarProcFoundPos;
-long VarProcFoundLine;
-long VarProcFoundLineAddr;
+int VarProcFound;
+int VarProcFoundPos;
+int VarProcFoundLine;
+int VarProcFoundLineAddr;
 CStr VarProcFoundLineTxt;
 HWND VarProcFoundhwnd;
 
 // -----------------------------------------------------------------------
 // Projects variables
-long ForcePrj;
+int ForcePrj;
 
 // -----------------------------------------------------------------------
 // Dos output datas
 STARTUPINFO MyProcStartup;
 PROCESS_INFORMATION MyProcInfos;
 
-long RefreshProperties;
+int RefreshProperties;
 CStr RetVal;
 
 HANDLE PipeIn;
 HANDLE PipeOut;
 
-long ExternModified;
+int ExternModified;
 CList <HWND> ModifiedArrayhWnd;
-long QuitNotif;
-long InQuitProc;
+int QuitNotif;
+int InQuitProc;
 
 CList <char *> LastOpened;
 CList <int> LastOpenedLine;
@@ -340,30 +340,30 @@ CStr MsgBoxStr;
 CList <char *> FilesList;
 CList <HWND> FilesListhWnd;
 
-long RefreshSBStat;
+int RefreshSBStat;
 
-long SBFlags[7 + 1];
-long SBPosX[7 + 1];
-long SBPosY[7 + 1];
+int SBFlags[7 + 1];
+int SBPosX[7 + 1];
+int SBPosY[7 + 1];
 
 // -----------------------------------------------------------------------
 // OS infos
-long WindowsNT = 0;
-long Windows2K = 0;
-long WindowsXP = 0;
-long Windows7 = 0;
+int WindowsNT = 0;
+int Windows2K = 0;
+int WindowsXP = 0;
+int Windows7 = 0;
 
-long FullScreenMode;
-long SysTrayMode;
-long XPosToRestore;
-long YPosToRestore;
-long XToRestore;
-long YToRestore;
+int FullScreenMode;
+int SysTrayMode;
+int XPosToRestore;
+int YPosToRestore;
+int XToRestore;
+int YToRestore;
 
-long NotifGrepError;
-long NotifDirStructureError;
+int NotifGrepError;
+int NotifDirStructureError;
 
-long Buttons_StaticEdge;
+int Buttons_StaticEdge;
 
 CStr ConversionStringHead;
 CStr ConversionStringBody;
@@ -379,7 +379,7 @@ WNDPROC CurrentMDIChildProc;
 WNDPROC CurrentCodeMaxProc;
 WNDPROC CurrentMDIProc;
 
-long PrimaryMDIChildInitProc;
+int PrimaryMDIChildInitProc;
 WNDPROC PrimaryMDIChildProc;
 WNDPROC PrimaryCodeMaxProc;
 WNDPROC PrimaryMDIProc;
@@ -389,7 +389,7 @@ CList <int> ChildsLVPos;
 
 CStr EnteredCustComment;
 
-long FncBase;
-long ConstBase;
+int FncBase;
+int ConstBase;
 
 CStr TipFileName;

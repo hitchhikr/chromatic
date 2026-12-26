@@ -82,7 +82,7 @@ class CPropInfo
     	void ResetHotKeys();
     	BOOL ShouldEatCommand() const
     	{
-    	    return m_hWndKeyboardDlg ? ( SendMessage( GetDlgItem( m_hWndKeyboardDlg, IDC_HOTKEY ),
+    	    return m_hWndKeyboardDlg ? ( SendMessage( GetDlgItem( m_hWndKeyboardDlg, IDC_MACRO_NAME ),
     	                                 HOTM_QUERYEATCOMMAND, 0, 0 ) != 0 ) : FALSE;
    	    }
     

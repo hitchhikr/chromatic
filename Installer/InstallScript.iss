@@ -34,7 +34,7 @@
 
 [Setup]
 AppName=Chromatic IDE
-AppVerName=Chromatic IDE v1.3.9
+AppVerName=Chromatic IDE v1.4.0
 AppPublisher=hitchhikr SoftWorks
 AppPublisherURL=https://hitchhikr.net/
 AppSupportURL=https://hitchhikr.net/
@@ -46,8 +46,8 @@ LicenseFile=..\Debug\LicenseInstall.txt
 Compression=lzma
 SolidCompression=yes
 VersionInfoCompany=hitchhikr SoftWorks
-VersionInfoTextVersion=Chromatic IDE v1.3.9
-VersionInfoVersion=1.3.9
+VersionInfoTextVersion=Chromatic IDE v1.4.0
+VersionInfoVersion=1.4.0
 OutputBaseFilename=Chromatic
 OutputDir=.\
 

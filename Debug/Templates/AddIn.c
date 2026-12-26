@@ -1,6 +1,6 @@
 /* --------------- DLL's entry point */
 BOOL APIENTRY DllMain (HANDLE hModule,
-                       unsigned long ul_reason_for_call,
+                       unsigned int ul_reason_for_call,
                        LPVOID lpReserved)
 {
     return TRUE;
@@ -27,7 +27,7 @@ char * __stdcall AddInAuthor()
 /* --- AddInLoad()
    In: Pointer to WALIB structure
    Out: Must return ADDIN_FINISHED or ADDIN_PERSISTANT in eax */
-unsigned long __stdcall AddInLoad(LPCHROMATICLIB CLStruct)
+unsigned int __stdcall AddInLoad(LPCHROMATICLIB CLStruct)
 {
     ChromaticLib = CLStruct;
     return ADDIN_FINISHED;
@@ -44,7 +44,7 @@ void __stdcall AddInUnLoad()
 /* --- AddInMenu()
    In: Pointer to CHROMATICLIB structure
    Out: Must return ADDIN_DIE or ADDIN_ZOMBIE in eax */
-unsigned long __stdcall AddInMenu(LPCHROMATICLIB CLStruct)
+unsigned int __stdcall AddInMenu(LPCHROMATICLIB CLStruct)
 {
     ChromaticLib = CLStruct;
     return ADDIN_DIE;

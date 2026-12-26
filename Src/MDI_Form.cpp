@@ -65,8 +65,8 @@
 // Variables
 MDIDAT hMDIform;
 CStr MDIRetVal;
-long TimerHandle;
-long FreezeTimer;
+int TimerHandle;
+int FreezeTimer;
 CStr EmptyFile;
 MDICREATESTRUCT CurMDICreate;
 extern CDockingWindow *cDock;
@@ -89,61 +89,61 @@ void CreateMDIForm(void)
     strMDI_Datas = IniReadKey("Layout", "MDI_Flags", MainIniFile);
     if(strMDI_Datas.Len())
     {
-        Mdi_Datas.flags = strMDI_Datas.Get_Long();
+        Mdi_Datas.flags = strMDI_Datas.Get_Int();
         Nbr_Params++;
     }
     strMDI_Datas = IniReadKey("Layout", "MDI_MinPosX", MainIniFile);
     if(strMDI_Datas.Len())
     {
-        Mdi_Datas.ptMinPosition.x = strMDI_Datas.Get_Long();
+        Mdi_Datas.ptMinPosition.x = strMDI_Datas.Get_Int();
         Nbr_Params++;
     }
     strMDI_Datas = IniReadKey("Layout", "MDI_MinPosY", MainIniFile);
     if(strMDI_Datas.Len())
     {
-        Mdi_Datas.ptMinPosition.y = strMDI_Datas.Get_Long();
+        Mdi_Datas.ptMinPosition.y = strMDI_Datas.Get_Int();
         Nbr_Params++;
     }
     strMDI_Datas = IniReadKey("Layout", "MDI_MaxPosX", MainIniFile);
     if(strMDI_Datas.Len())
     {
-        Mdi_Datas.ptMaxPosition.x = strMDI_Datas.Get_Long();
+        Mdi_Datas.ptMaxPosition.x = strMDI_Datas.Get_Int();
         Nbr_Params++;
     }
     strMDI_Datas = IniReadKey("Layout", "MDI_MaxPosY", MainIniFile);
     if(strMDI_Datas.Len())
     {
-        Mdi_Datas.ptMaxPosition.y = strMDI_Datas.Get_Long();
+        Mdi_Datas.ptMaxPosition.y = strMDI_Datas.Get_Int();
         Nbr_Params++;
     }
     strMDI_Datas = IniReadKey("Layout", "MDI_PosL", MainIniFile);
     if(strMDI_Datas.Len())
     {
-        Mdi_Datas.rcNormalPosition.left = strMDI_Datas.Get_Long();
+        Mdi_Datas.rcNormalPosition.left = strMDI_Datas.Get_Int();
         Nbr_Params++;
     }
     strMDI_Datas = IniReadKey("Layout", "MDI_PosT", MainIniFile);
     if(strMDI_Datas.Len())
     {
-        Mdi_Datas.rcNormalPosition.top = strMDI_Datas.Get_Long();
+        Mdi_Datas.rcNormalPosition.top = strMDI_Datas.Get_Int();
         Nbr_Params++;
     }
     strMDI_Datas = IniReadKey("Layout", "MDI_PosR", MainIniFile);
     if(strMDI_Datas.Len())
     {
-        Mdi_Datas.rcNormalPosition.right = strMDI_Datas.Get_Long();
+        Mdi_Datas.rcNormalPosition.right = strMDI_Datas.Get_Int();
         Nbr_Params++;
     }
     strMDI_Datas = IniReadKey("Layout", "MDI_PosB", MainIniFile);
     if(strMDI_Datas.Len())
     {
-        Mdi_Datas.rcNormalPosition.bottom = strMDI_Datas.Get_Long();
+        Mdi_Datas.rcNormalPosition.bottom = strMDI_Datas.Get_Int();
         Nbr_Params++;
     }
     strMDI_Datas = IniReadKey("Layout", "MDI_Show", MainIniFile);
     if(strMDI_Datas.Len())
     {
-        Mdi_Datas.showCmd = strMDI_Datas.Get_Long();
+        Mdi_Datas.showCmd = strMDI_Datas.Get_Int();
         Nbr_Params++;
     }
     if(Nbr_Params != 10)
@@ -231,35 +231,35 @@ void CALLBACK MDIInitProc(HWND hWnd)
 LRESULT CALLBACK MDIProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     CStr DropedFileName;
-    long ToolBarCommand = 0;
-    long AddInRun = 0;
+    int ToolBarCommand = 0;
+    int AddInRun = 0;
     CStr SysTrayPref;
-    long MinY = 0;
+    int MinY = 0;
     SIZE MySize;
-    long NewhHeight = 0;
-    long NHTop = 0;
-    long NHHeight = 0;
+    int NewhHeight = 0;
+    int NHTop = 0;
+    int NHHeight = 0;
     int i = 0;
     CStr LdFile;
     CStr OpFilters;
     CStr CmdToOpen;
     CStr TmpRecentFile;
-    long wParamSelect = 0;
+    int wParamSelect = 0;
     CStr PassedCmd;
-    long PassedFileLen = 0;
-    unsigned long PassedFileRead = 0;
+    int PassedFileLen = 0;
+    unsigned int PassedFileRead = 0;
     HANDLE PassedFileHandle;
-    long TbHotId = 0;
-    long TbDroppedId = 0;
-    long TbTooltipId = 0;
+    int TbHotId = 0;
+    int TbDroppedId = 0;
+    int TbTooltipId = 0;
     CStr SCStr;
-    long PagerID = 0;
+    int PagerID = 0;
     CStr NewSnippetVal;
     CStr OpenedLanguage;
     HWND SnippetForm = 0;
     POINT TrayPoint;
     HMENU hTrayMenu = 0;
-    long HaveToDie = 0;
+    int HaveToDie = 0;
     CStr BufString;
     DLGPROC LocMDIHook;
     int SkipPrjLoadRecent;
@@ -278,7 +278,7 @@ LRESULT CALLBACK MDIProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             }
         }
     }
-    if((long) HaveToDie == HOOK_DIE) return(0);
+    if((int) HaveToDie == HOOK_DIE) return(0);
     
     // Another instance is calling
     if (uMsg == BroadCastMessage)
@@ -293,7 +293,7 @@ LRESULT CALLBACK MDIProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             PassedFileHandle = FileOpenR(Dirs[DIR_WIN] + (CStr) "\\TempOp.CF");
             if(PassedFileHandle != INVALID_HANDLE_VALUE)
             {
-                ReadFile(PassedFileHandle, PassedCmd.Get_String(), PassedFileLen, &PassedFileRead, NULL);
+                ReadFile(PassedFileHandle, PassedCmd.Get_String(), PassedFileLen, (LPDWORD) &PassedFileRead, NULL);
                 FileClose(PassedFileHandle);
             }
             if(PassedCmd.Len() != 0) OpenUnknownFile(PassedCmd, TRUE);
@@ -956,6 +956,58 @@ LRESULT CALLBACK MDIProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                     MCMD_BlockPrint();
                     return(0);
 
+                case MENU_EDIT_IDBASE + MENU_EDIT_RECORD_MACRO_ID:
+                    MCMD_RecordMacro();
+                    return(0);
+
+                case MENU_EDIT_IDBASE + MENU_EDIT_LOAD_MACROS_PACK_ID:
+//                    MCMD_RecordMacro();
+                    return(0);
+
+                case MENU_EDIT_IDBASE + MENU_EDIT_SAVE_MACROS_PACK_ID:
+//                    MCMD_RecordMacro();
+                    return(0);
+
+                case MENU_EDIT_IDBASE + MENU_EDIT_PLAY_MACRO_1_ID:
+                    MCMD_PlayMacro1();
+                    return(0);
+
+                case MENU_EDIT_IDBASE + MENU_EDIT_PLAY_MACRO_2_ID:
+                    MCMD_PlayMacro2();
+                    return(0);
+
+                case MENU_EDIT_IDBASE + MENU_EDIT_PLAY_MACRO_3_ID:
+                    MCMD_PlayMacro3();
+                    return(0);
+
+                case MENU_EDIT_IDBASE + MENU_EDIT_PLAY_MACRO_4_ID:
+                    MCMD_PlayMacro4();
+                    return(0);
+
+                case MENU_EDIT_IDBASE + MENU_EDIT_PLAY_MACRO_5_ID:
+                    MCMD_PlayMacro5();
+                    return(0);
+
+                case MENU_EDIT_IDBASE + MENU_EDIT_PLAY_MACRO_6_ID:
+                    MCMD_PlayMacro6();
+                    return(0);
+
+                case MENU_EDIT_IDBASE + MENU_EDIT_PLAY_MACRO_7_ID:
+                    MCMD_PlayMacro7();
+                    return(0);
+
+                case MENU_EDIT_IDBASE + MENU_EDIT_PLAY_MACRO_8_ID:
+                    MCMD_PlayMacro8();
+                    return(0);
+
+                case MENU_EDIT_IDBASE + MENU_EDIT_PLAY_MACRO_9_ID:
+                    MCMD_PlayMacro9();
+                    return(0);
+
+                case MENU_EDIT_IDBASE + MENU_EDIT_PLAY_MACRO_10_ID:
+                    MCMD_PlayMacro10();
+                    return(0);
+
 // -------------------------------------------------------------------------------
 // View Menu
 // -------------------------------------------------------------------------------
@@ -1211,7 +1263,7 @@ LRESULT CALLBACK MDIProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 ForcePersistantMenu:                        // Just trigger the menu routine if the addin was already running
                                             if(AddInsMenu.Get(AddInRun)->Content != 0)
                                             {
-                                                if(JumpToAddrArg(AddInsMenu.Get(AddInRun)->Content, (long) &AddInLib) == ADDIN_DIE)
+                                                if(JumpToAddrArg(AddInsMenu.Get(AddInRun)->Content, (int) &AddInLib) == ADDIN_DIE)
                                                 {
                                                     if(AddInsUnLoad.Get(AddInRun)->Content != 0)
                                                     {
@@ -1334,9 +1386,9 @@ ForcePersistantMenu:                        // Just trigger the menu routine if 
                     {
                         if(ToolbarsHwnd.Get(i)->Content != 0)
                         {
-                            if(lParam == (long) ToolbarsHwnd.Get(i)->Content)
+                            if(lParam == (int) ToolbarsHwnd.Get(i)->Content)
                             {
-                                if((long) (wParam & 0xFFFF) > (long) ToolBarCommands.Amount()) break;
+                                if((int) (wParam & 0xFFFF) > (int) ToolBarCommands.Amount()) break;
                                 ToolBarCommand = ToolBarCommands.Get((wParam & 0xFFFF))->Content;
                                 if(ToolBarCommand != -1) ControlSendMessage(hWnd, ToolBarCommand, 0);
                                 break;
@@ -1496,8 +1548,8 @@ NoDropDown:         return(0);
 // Resize the MDI Form
 void ResizeMDIform(void)
 {
-    long StatusHeight = 0;
-    long MinY = RebarGetYSize(hRebar);
+    int StatusHeight = 0;
+    int MinY = RebarGetYSize(hRebar);
     if(ControlIsVisible(hStatusBar)) StatusHeight = ControlHeight(hStatusBar);
     MoveWindow(hMDIform.hDock, 0, MinY, ControlClientWidth(hMDIform.hWnd),
                ControlClientHeight(hMDIform.hWnd) - (MinY + StatusHeight), 1);
@@ -1515,18 +1567,7 @@ void WriteComment(CStr Comment)
 
 // -----------------------------------------------------------------------
 // Close all source windows
-void CloseAllChilds(HWND hWnd)
-{
-    if(NbForms != 0)
-    {
-        if(CheckLastModified(hMDIform.hClient, FALSE) != IDCANCEL)
-        {
-            EnumChildWindows(hWnd, &EnumCloseChildProc, 0);
-        }
-    }
-}
-                    
-int CALLBACK EnumCloseChildProc(HWND hWnd, long lParam)
+BOOL CALLBACK EnumCloseChildProc(HWND hWnd, LPARAM lParam)
 {
     if(NbForms == 0)
     {
@@ -1548,14 +1589,20 @@ int CALLBACK EnumCloseChildProc(HWND hWnd, long lParam)
     }
 }
 
-// -----------------------------------------------------------------------
-// Change font in source windows
-void ChFontAllChilds(HWND hWnd)
+void CloseAllChilds(HWND hWnd)
 {
-    if(NbForms != 0) EnumChildWindows(hWnd, &EnumChFontChildProc, 0);
+    if(NbForms != 0)
+    {
+        if(CheckLastModified(hMDIform.hClient, FALSE) != IDCANCEL)
+        {
+            EnumChildWindows(hWnd, &EnumCloseChildProc, 0);
+        }
+    }
 }
                     
-int CALLBACK EnumChFontChildProc(HWND hWnd, long lParam)
+// -----------------------------------------------------------------------
+// Change font in source windows
+BOOL CALLBACK EnumChFontChildProc(HWND hWnd, LPARAM lParam)
 {
     if(NbForms == 0)
     {
@@ -1575,17 +1622,14 @@ int CALLBACK EnumChFontChildProc(HWND hWnd, long lParam)
     }
 }
 
-// -----------------------------------------------------------------------
-// Search for an opened file in child windows list
-void SearchOpenedFile(HWND hWnd, CStr FileName)
+void ChFontAllChilds(HWND hWnd)
 {
-    FoundOpened = 0;
-    FoundOpenedhWnd = 0;
-    SearchFileName = FileName;
-    if(NbForms != 0) EnumChildWindows(hWnd, &EnumSearchFileProc, 0);
+    if(NbForms != 0) EnumChildWindows(hWnd, &EnumChFontChildProc, 0);
 }
                     
-int CALLBACK EnumSearchFileProc(HWND hWnd, long lParam)
+// -----------------------------------------------------------------------
+// Search for an opened file in child windows list
+BOOL CALLBACK EnumSearchFileProc(HWND hWnd, LPARAM lParam)
 {
     CStr ChildFile;
 
@@ -1613,14 +1657,17 @@ NoSearchFileProc:
     }
 }
 
-// -----------------------------------------------------------------------
-// Save all source windows
-void SaveAllChilds(HWND hWnd)
+void SearchOpenedFile(HWND hWnd, CStr FileName)
 {
-    if(NbForms != 0) EnumChildWindows(hWnd, &EnumSaveChildProc, 0);
+    FoundOpened = 0;
+    FoundOpenedhWnd = 0;
+    SearchFileName = FileName;
+    if(NbForms != 0) EnumChildWindows(hWnd, &EnumSearchFileProc, 0);
 }
                     
-int CALLBACK EnumSaveChildProc(HWND hWnd, long lParam)
+// -----------------------------------------------------------------------
+// Save all source windows
+BOOL CALLBACK EnumSaveChildProc(HWND hWnd, LPARAM lParam)
 {
     if(NbForms == 0)
     {
@@ -1640,13 +1687,18 @@ int CALLBACK EnumSaveChildProc(HWND hWnd, long lParam)
     }
 }
 
+void SaveAllChilds(HWND hWnd)
+{
+    if(NbForms != 0) EnumChildWindows(hWnd, &EnumSaveChildProc, 0);
+}
+                    
 // -----------------------------------------------------------------------
 // Open a file
-HWND OpenFileNorm(CStr FileName, long ReadO, long CheckOp, long ForceCreate, long NoAddRecent)
+HWND OpenFileNorm(CStr FileName, int ReadO, int CheckOp, int ForceCreate, int NoAddRecent)
 {
-    long LoadResult = 0;
-    long FoundF = 0;
-    long FoundInArray = 0;
+    int LoadResult = 0;
+    int FoundF = 0;
+    int FoundInArray = 0;
     CStr DirectZoom;
     int i = 0;
     CStr TestBook;
@@ -1799,12 +1851,12 @@ ForceMaximize:
 
 // -----------------------------------------------------------------------
 // Menu: Open as RC
-void OpenFileAsRC(HWND hWnd, CStr FileLabel, CStr FileName, long ResIndex)
+void OpenFileAsRC(HWND hWnd, CStr FileLabel, CStr FileName, int ResIndex)
 {
-    long ReadedDB = 0;
-    long DBFileMem = 0;
+    int ReadedDB = 0;
+    int DBFileMem = 0;
     CStr OpHeader;
-    long FLen = 0;
+    int FLen = 0;
     HWND NewDbhwnd = 0;
     CStr Label;
     CStr TmpRawStr;
@@ -1815,7 +1867,7 @@ void OpenFileAsRC(HWND hWnd, CStr FileLabel, CStr FileName, long ResIndex)
         WriteToStatus("File '" + (CStr) FileName + (CStr) "' is empty.");
         return;
     }
-    DBFileMem = (long) MLoadFile(FileName.Get_String(), &ReadedDB);
+    DBFileMem = (int) MLoadFile(FileName.Get_String(), &ReadedDB);
     if(DBFileMem == 0) goto NoOpenFileRC;
     // Set buffer to max len
     TextToOp = TextToOp.String(((FLen / 16) * strlen(TabRc[0])), ' ');
@@ -1907,13 +1959,7 @@ void OpenWorkSpc(CStr FileName)
 
 // -----------------------------------------------------------------------
 // Save all source windows into a workspace file
-void SaveAllChildsInWorkSpace(HWND hWnd)
-{
-    WorkSpaceNumber = 0;
-    if(NbForms != 0) EnumChildWindows(hWnd, &EnumSaveAllChildsInWorkSpace, 0);
-}
-
-int CALLBACK EnumSaveAllChildsInWorkSpace(HWND hWnd, long lParam)
+BOOL CALLBACK EnumSaveAllChildsInWorkSpace(HWND hWnd, LPARAM lParam)
 {
     if(NbForms == 0)
     {
@@ -1938,6 +1984,12 @@ int CALLBACK EnumSaveAllChildsInWorkSpace(HWND hWnd, long lParam)
         }
         return(1);
     }
+}
+
+void SaveAllChildsInWorkSpace(HWND hWnd)
+{
+    WorkSpaceNumber = 0;
+    if(NbForms != 0) EnumChildWindows(hWnd, &EnumSaveAllChildsInWorkSpace, 0);
 }
 
 // -----------------------------------------------------------------------
@@ -1983,7 +2035,7 @@ CStr SaveIt(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Save a file under a new name
-CStr SaveItAs(HWND hWnd, long RefreshTree, CStr TreeKey, CStr OldTreeFile)
+CStr SaveItAs(HWND hWnd, int RefreshTree, CStr TreeKey, CStr OldTreeFile)
 {
     CStr FName;
     CStr Filters;
@@ -2034,14 +2086,14 @@ NoSaveAs:
 // Client Winproc
 LRESULT CALLBACK ClientProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-    long NbrDroped = 0;
-    long FNameSize = 0;
+    int NbrDroped = 0;
+    int FNameSize = 0;
     CStr DropedFileName;
     int i = 0;
     int j = 0;
-    long HaveToDie = 0;
-    long PosInListView = 0;
-    long FoundEmptyHwnd = 0;
+    int HaveToDie = 0;
+    int PosInListView = 0;
+    int FoundEmptyHwnd = 0;
     DLGPROC LocMDIClientHook;
     
     // Execute possible hooks
@@ -2056,7 +2108,7 @@ LRESULT CALLBACK ClientProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             }
         }
     }
-    if((long) HaveToDie == (long) HOOK_DIE) return(0);
+    if((int) HaveToDie == (int) HOOK_DIE) return(0);
     
     switch(uMsg)
     {
@@ -2100,7 +2152,7 @@ LRESULT CALLBACK ClientProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                 // Search concerned child handle
                 for(i = 0; i < ChildshWnd.Amount(); i++)
                 {
-                    if(lParam == (long) ChildshWnd.Get(i)->Content)
+                    if(lParam == (int) ChildshWnd.Get(i)->Content)
                     {
                         // Remove it from the list
                         ListViewDeleteItem(hWindowsListView, ChildsLVPos.Get(i)->Content);
@@ -2124,7 +2176,7 @@ LRESULT CALLBACK ClientProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                 // Search concerned child handle
                 for(i = 0; i < ChildshWnd.Amount(); i++)
                 {
-                    if(lParam == (long) ChildshWnd.Get(i)->Content)
+                    if(lParam == (int) ChildshWnd.Get(i)->Content)
                     {
                         // Modify datas
                         if(wParam != 0) ListViewSetSubItemImage(hWindowsListView, wParam, ChildsLVPos.Get(i)->Content, 0);
@@ -2147,7 +2199,7 @@ LRESULT CALLBACK ClientProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                     NbrDroped = DragQueryFile((HDROP) wParam, 0xFFFFFFFF, 0, 0);
                     if(NbrDroped != 0)
                     {
-                        for(i = 0; i <= (long) NbrDroped - 1; i++)
+                        for(i = 0; i <= (int) NbrDroped - 1; i++)
                         {
                             // Retrieve the size to allocate for filename (+1)
                             FNameSize = DragQueryFile((HDROP) wParam, i, NULL, 0) + 1;
@@ -2199,6 +2251,50 @@ void FocusOnActiveChild(void)
 
 // -----------------------------------------------------------------------
 // Search for externally Modified files
+BOOL CALLBACK EnumSearchDateModified(HWND hWnd, LPARAM lParam)
+{
+    FILETIME FileDT;
+    
+    if(NbForms == 0)
+    {
+        return(0);
+    }
+    else
+    {
+        if(ControlIsWindowChild(hWnd) == 1)
+        {
+            if(GetWindowLong(hWnd, GWL_USERDATA) != 0)
+            {
+                ChildStruct = LoadStructure(hWnd);
+                // Check if it contains a loaded file
+                if(ChildStruct->FileLoaded == 1)
+                {
+                    // Only check for existing files
+                    if(FileExist(CMGetRealFile(ChildStruct->RFile)) != 0)
+                    {
+                        // Take the new date
+                        if(FileGetWriteTime(CMGetRealFile(ChildStruct->RFile), &FileDT) != 0)
+                        {
+                            if(CompareFileTime(&FileDT, ChildStruct->FileDateOpen) > 0)
+                             {
+                                // Store modified window handle
+                                ModifiedArrayhWnd.Add(hWnd);
+                                ExternModified++;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        // Deleted file
+                        ForceChildModified(hWnd);
+                    }
+                }
+            }
+        }
+        return(1);
+    }
+}
+
 void SearchModified(HWND hWnd)
 {
     int i = 0;
@@ -2287,13 +2383,13 @@ void SearchModified(HWND hWnd)
     }
 }
 
-int CALLBACK EnumSearchDateModified(HWND hWnd, long lParam)
+// -----------------------------------------------------------------------
+// Search for internally Modified files
+BOOL CALLBACK EnumSearchModified(HWND hWnd, LPARAM lParam)
 {
-    FILETIME FileDT;
-    
     if(NbForms == 0)
     {
-        return(0);
+        return(FALSE);
     }
     else
     {
@@ -2303,39 +2399,21 @@ int CALLBACK EnumSearchDateModified(HWND hWnd, long lParam)
             {
                 ChildStruct = LoadStructure(hWnd);
                 // Check if it contains a loaded file
-                if(ChildStruct->FileLoaded == 1)
+                if(ChildStruct->ModifFlag == 1)
                 {
-                    // Only check for existing files
-                    if(FileExist(CMGetRealFile(ChildStruct->RFile)) != 0)
-                    {
-                        // Take the new date
-                        if(FileGetWriteTime(CMGetRealFile(ChildStruct->RFile), &FileDT) != 0)
-                        {
-                            if(CompareFileTime(&FileDT, ChildStruct->FileDateOpen) > 0)
-                             {
-                                // Store modified window handle
-                                ModifiedArrayhWnd.Add(hWnd);
-                                ExternModified++;
-                            }
-                        }
-                    }
-                    else
-                    {
-                        // Deleted file
-                        ForceChildModified(hWnd);
-                    }
+                    // Store modified window handle
+                    ModifiedArrayhWnd.Add(hWnd);
+                    ExternModified++;
                 }
             }
         }
-        return(1);
+        return(TRUE);
     }
 }
 
-// -----------------------------------------------------------------------
-// Search for internally Modified files
-long CheckLastModified(HWND hWnd, int CheckProject)
+int CheckLastModified(HWND hWnd, int CheckProject)
 {
-    long ReturnValue = 0;
+    int ReturnValue = 0;
     int i = 0;
 
     if(InSelFile == 1) return(IDCANCEL);
@@ -2409,36 +2487,10 @@ long CheckLastModified(HWND hWnd, int CheckProject)
     return(ReturnValue);
 }
 
-int CALLBACK EnumSearchModified(HWND hWnd, long lParam)
-{
-    if(NbForms == 0)
-    {
-        return(FALSE);
-    }
-    else
-    {
-        if(ControlIsWindowChild(hWnd) == 1)
-        {
-            if(GetWindowLong(hWnd, GWL_USERDATA) != 0)
-            {
-                ChildStruct = LoadStructure(hWnd);
-                // Check if it contains a loaded file
-                if(ChildStruct->ModifFlag == 1)
-                {
-                    // Store modified window handle
-                    ModifiedArrayhWnd.Add(hWnd);
-                    ExternModified++;
-                }
-            }
-        }
-        return(TRUE);
-    }
-}
-
 // -----------------------------------------------------------------------
 // Refresh the timer for autosaving notifications
 // (after a modification happens in properties)
-long RefreshTimer(HWND hWnd)
+int RefreshTimer(HWND hWnd)
 {
     if(TimerHandle != 0) KillTimer(hWnd, 1);
     return(CreateTimer(hWnd));
@@ -2446,10 +2498,28 @@ long RefreshTimer(HWND hWnd)
 
 // -----------------------------------------------------------------------
 // Create a timer for autosaving notifications
-long CreateTimer(HWND hWnd)
+void CALLBACK TimerNotify(HWND hWnd, UINT uMsg, UINT_PTR idEvent, DWORD dwTime)
 {
-    long ReturnValue = -1;
-    long Interval = 0;
+    switch(uMsg)
+    {
+        case WM_TIMER:
+            if(AutoSaveDelay != 0)
+            {
+                if(FreezeTimer == 0)
+                {
+                    KillTimer(hWnd, 1);
+                    CheckAutoSave(hMDIform.hClient);
+                    CreateTimer(hMDIform.hWnd);
+                }
+            }
+            break;
+    }
+}
+
+int CreateTimer(HWND hWnd)
+{
+    int ReturnValue = -1;
+    int Interval = 0;
 
     switch(AutoSaveDelay)
     {
@@ -2488,24 +2558,6 @@ long CreateTimer(HWND hWnd)
         ReturnValue = TimerHandle;
     }
     return(ReturnValue);
-}
-
-void CALLBACK TimerNotify(HWND hWnd, UINT uMsg, UINT_PTR idEvent, unsigned long dwTime)
-{
-    switch(uMsg)
-    {
-        case WM_TIMER:
-            if(AutoSaveDelay != 0)
-            {
-                if(FreezeTimer == 0)
-                {
-                    KillTimer(hWnd, 1);
-                    CheckAutoSave(hMDIform.hClient);
-                    CreateTimer(hMDIform.hWnd);
-                }
-            }
-            break;
-    }
 }
 
 // -----------------------------------------------------------------------

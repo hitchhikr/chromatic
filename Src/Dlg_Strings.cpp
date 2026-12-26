@@ -49,9 +49,9 @@ HWND hFRMStringsOk;
 HWND hFRMStringsCancel;
 CStr StringsTitle;
 HWND FRMStringsListview;
-long StringBase;
-long EditStrings;
-long LVStringsInEdit;
+int StringBase;
+int EditStrings;
+int LVStringsInEdit;
 HANDLE StringsFileHandle;
 CStr StringsFileToEdit;
 CStr StringBaseToEdit;
@@ -60,7 +60,7 @@ CStr StringBaseToEdit;
 // Create an empty string resource
 void CreateStrings(void)
 {
-    long EntryStrCount = 0;
+    int EntryStrCount = 0;
 
     EditStrings = 0;
     EntryStrCount = TreeViewGetChildItemsCount(hTreeView, hTreeViewStrings);
@@ -76,7 +76,7 @@ void CreateStrings(void)
 
 // -----------------------------------------------------------------------
 // Edit strings resource
-void EditStringsTable(CStr StringEditBase, CStr StringsFile, long Base)
+void EditStringsTable(CStr StringEditBase, CStr StringsFile, int Base)
 {
     EditStrings = 1;
     StringsTitle = "Edit strings resource";
@@ -92,7 +92,7 @@ int CALLBACK FRMStringsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
 {
     int i = 0;
     PAINTSTRUCT EnterValuePs;
-    long CurrentSelected = 0;
+    int CurrentSelected = 0;
     CStr CurrentStringFromStrings;
     
     switch(uMsg)

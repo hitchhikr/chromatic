@@ -1683,7 +1683,7 @@ void CBuffer::GetTokenText( LangToken eToken, int nTokenID, LPTSTR pszDest ) con
 
 void CBuffer::NormalizeLineTextCase( int nLine )
 {
-	int (CALLBACK *TokenCallBackRt) ( LPTSTR pszDest, long Pos, long PosBefore );
+	int (CALLBACK *TokenCallBackRt) ( LPTSTR pszDest, int Pos, int PosBefore );
 
 	Lock();
 	if ( m_bNormalizeCase && ( nLine >= 0 ) && ( nLine < GetLineCount() ) && GetLineLength( nLine ) )
@@ -1730,7 +1730,7 @@ void CBuffer::NormalizeLineTextCase( int nLine )
 						// Run callback (if any)
 						if( this->TokenCallBack != 0 )
                         {
-                            TokenCallBackRt = (int (CALLBACK *) ( LPTSTR, long, long )) this->TokenCallBack;
+                            TokenCallBackRt = (int (CALLBACK *) ( LPTSTR, int, int )) this->TokenCallBack;
                             if( TokenCallBackRt(pszLine, Parser.m_nPos, Parser.m_nPosBefore ) != 0 ) bChanged = TRUE;
                         }
 					}

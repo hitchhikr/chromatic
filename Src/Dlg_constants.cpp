@@ -55,7 +55,7 @@ HWND FRMConstantsToolbar;
 HWND FRMConstantsListview;
 HWND FRMConstantsConstName;
 HWND FRMConstantsConstValue;
-long LVConstantsInEdit;
+int LVConstantsInEdit;
 
 // -----------------------------------------------------------------------
 // Functions
@@ -77,7 +77,7 @@ int CALLBACK FRMConstantsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 {
     int i = 0;
     PAINTSTRUCT EnterValuePs;
-    long CurrentSelected = 0;
+    int CurrentSelected = 0;
     CStr CurrentStringFromStrings;
     CStr CurrentStringFromStrings2;
     CStr Constant_Name;

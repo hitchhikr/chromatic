@@ -8,7 +8,7 @@ LRESULT CEdit::OnCreate( HWND hWnd, WPARAM /* wParam */, LPARAM lParam )
 	if ( pEdit )
 	{
 		// Associate pEdit with hWnd
-		SetWindowLong( hWnd, 0, ( long )pEdit );
+		SetWindowLong( hWnd, 0, ( int )pEdit );
 		pEdit->InitializeWindow( ( LPCREATESTRUCT ) lParam );
 
 		// Keep track of all CodeMax windows
@@ -2507,6 +2507,18 @@ LRESULT CEdit::OnIsRecordingMacro( WPARAM /* wParam */, LPARAM /* lParam */ )
 	return IsRecordingMacro();
 }
 
+LRESULT CEdit::OnRecordMacro( WPARAM wParam, LPARAM /* lParam */ )
+{
+	RecordMacro(wParam);
+	return CME_SUCCESS;
+}
+
+LRESULT CEdit::OnPlayMacro( WPARAM wParam, LPARAM /* lParam */ )
+{
+	PlayMacro(wParam);
+	return CME_SUCCESS;
+}
+
 LRESULT CEdit::OnGetFontOwnership( WPARAM /* wParam */, LPARAM /* lParam */ )
 {
 	return m_bOwnFont;
@@ -3042,8 +3054,8 @@ LRESULT CEdit::OnBufferColToViewCol( WPARAM wParam, LPARAM lParam )
 LRESULT CEdit::OnGetBorderStyle( WPARAM /*wParam*/, LPARAM /* lParam */ )
 {
 	LRESULT lBorder = CM_BORDER_NONE;
-	long lStyle = GetWindowLong( m_hWnd, GWL_STYLE );
-	long lExStyle = GetWindowLong( m_hWnd, GWL_EXSTYLE );
+	int lStyle = GetWindowLong( m_hWnd, GWL_STYLE );
+	int lExStyle = GetWindowLong( m_hWnd, GWL_EXSTYLE );
 	
 	if ( HAS_FLAG( lStyle, WS_BORDER ) )
 		lBorder |= CM_BORDER_THIN;
@@ -3062,8 +3074,8 @@ LRESULT CEdit::OnSetBorderStyle( WPARAM wParam, LPARAM /* lParam */ )
 	LRESULT lResult = CME_BADARGUMENT;
 	if ( wParam == ( wParam & ( CM_BORDER_THIN | CM_BORDER_CLIENT | CM_BORDER_STATIC | CM_BORDER_MODAL ) ) )
 	{
-		long lStyle = ( GetWindowLong( m_hWnd, GWL_STYLE ) & ~WS_BORDER );
-		long lExStyle = ( GetWindowLong( m_hWnd, GWL_EXSTYLE ) & ~( WS_EX_CLIENTEDGE | WS_EX_STATICEDGE | WS_EX_DLGMODALFRAME ) );
+		int lStyle = ( GetWindowLong( m_hWnd, GWL_STYLE ) & ~WS_BORDER );
+		int lExStyle = ( GetWindowLong( m_hWnd, GWL_EXSTYLE ) & ~( WS_EX_CLIENTEDGE | WS_EX_STATICEDGE | WS_EX_DLGMODALFRAME ) );
 		
 		if ( HAS_FLAG( wParam, CM_BORDER_THIN ) )
 			lStyle |= WS_BORDER;

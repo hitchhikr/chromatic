@@ -66,22 +66,22 @@
 
 // -----------------------------------------------------------------------
 // Functions declarations
-int *AddObjectEntry(long ObjType, long NbrProperties, long LeftR, long LeftRPos, long TopR,
-                    long TopRPos, long WidthR, long WidthRPos, long HeightR, long HeightRPos,
+int *AddObjectEntry(int ObjType, int NbrProperties, int LeftR, int LeftRPos, int TopR,
+                    int TopRPos, int WidthR, int WidthRPos, int HeightR, int HeightRPos,
                     HWND hWnd, HWND hWndChild, HWND hWndChildChild, int Flags);
-void StorePropertyHeader(long PropNumber, int *hMem, CStr PropName, long PropType, long PropFlags,
-                         long PropExtend, long PropRoutine, long PropLocked, CStr PropStringStore);
-long GetObjectDatas(int *hMem, long Index);
-long GetPropertyDatas(int *hMem, long PropNumber, long PropIndex);
-void SetPropertyDatas(int *hMem, long PropNumber, long PropIndex, long Datas);
-long GetControlIndex(HWND hWnd);
-void EraseControl(long ControlIndex);
+void StorePropertyHeader(int PropNumber, int *hMem, CStr PropName, int PropType, int PropFlags,
+                         int PropExtend, int PropRoutine, int PropLocked, CStr PropStringStore);
+int GetObjectDatas(int *hMem, int Index);
+int GetPropertyDatas(int *hMem, int PropNumber, int PropIndex);
+void SetPropertyDatas(int *hMem, int PropNumber, int PropIndex, int Datas);
+int GetControlIndex(HWND hWnd);
+void EraseControl(int ControlIndex);
 void EraseControlsList(void);
 void HideGripSelection(HWND hWnd);
 void ShowGripSelection(HWND hWnd);
 void UnSelectControl(HWND hWnd);
 void UnSelectControlsList(void);
-void SelectControl(HWND hWnd, long Left, long Top, long Width, long Height);
+void SelectControl(HWND hWnd, int Left, int Top, int Width, int Height);
 void ResizeControlFromGripBox(LPGRIPBOXDAT GripDats, LPRECT NewSizeRect);
 void ResizeGripBoxFromControl(HWND hWnd, LPRECT NewSizeRect);
 HWND GetControlFromGripBox(LPGRIPBOXDAT hGrip);

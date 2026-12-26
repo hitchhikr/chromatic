@@ -45,39 +45,39 @@
 // Variables
 char *APiLib;
 CStr APIFuckStrLib;
-long *APIBlockLib;
-long *APIInfosLib;
-long *APIInfosName;
+int *APIBlockLib;
+int *APIInfosLib;
+int *APIInfosName;
 CStr LibToFind;
-long APIX;
-long APIY;
+int APIX;
+int APIY;
 CStr APIFnc;
 CStr APILineFnc;
 char *APIDescription;
 CStr APIFuckStr;
-long *APIBlock;
-long APIFound;
-long *APIInfos;
-long *APIArgs;
-long MaxAPIArgs;
+int *APIBlock;
+int APIFound;
+int *APIInfos;
+int *APIArgs;
+int MaxAPIArgs;
 CStr APIString;
 HWND APIhText;
-long *APIArrParse;
+int *APIArrParse;
 HFONT APIhFont;
 HFONT APIhFontBold;
-long APICurHiglight;
+int APICurHiglight;
 CStr APIFile;
 CStr APIFncFile;
 CStr APIConstFile;
 HWND APIhListBox;
-long APIOldRealPosition;
-long APILineOldRealPosition;
-long APINoRedraw;
-long HighOn;
-long HighPar;
-long DbLinesNumbers;
-long UseDbFnc;
-long UseDbConst;
+int APIOldRealPosition;
+int APILineOldRealPosition;
+int APINoRedraw;
+int HighOn;
+int HighPar;
+int DbLinesNumbers;
+int UseDbFnc;
+int UseDbConst;
 
 // -----------------------------------------------------------------------
 // Retrieve the library import of a API function
@@ -87,8 +87,8 @@ CStr RetrieveAPI(void)
     CStr ReturnValue;
     CStr FirstSplit;
     int i = 0;
-    long FoundLib = 0;
-    long FoundLibLen = 0;
+    int FoundLib = 0;
+    int FoundLibLen = 0;
     CStr BufString;
 
     APIInfosLib = 0;
@@ -119,7 +119,7 @@ CStr RetrieveAPI(void)
         }
         if(APIInfosLib != 0) StringReleaseSplit(APIInfosLib);
         StringReleaseSplit(APIBlockLib);
-        StringReleaseSplit((long *) APiLib);
+        StringReleaseSplit((int *) APiLib);
     }
     ReturnValue = BufString;
     return(ReturnValue);
@@ -128,7 +128,7 @@ CStr RetrieveAPI(void)
 // -----------------------------------------------------------------------
 // Display an API function
 // (for API name displaying purposes)
-CStr DisplayAPI(long dx, long dy)
+CStr DisplayAPI(int dx, int dy)
 {
     CStr ReturnValue;
     CStr StArgs;
@@ -136,7 +136,7 @@ CStr DisplayAPI(long dx, long dy)
     CStr SecondSplit;
     int i = 0;
     int j = 0;
-    long FoundLibLen = 0;
+    int FoundLibLen = 0;
     CStr BufString;
 
     APIX = 0;
@@ -212,7 +212,7 @@ StoreArgs:      MaxAPIArgs = StringGetSplitUBound(APIArgs);
             }
             if(APIInfosLib != 0) StringReleaseSplit(APIInfos);
         }
-        FreeMem((long) APIDescription);
+        FreeMem((int) APIDescription);
     }
     ReturnValue = BufString;
     return(ReturnValue);
@@ -245,12 +245,12 @@ CStr RetrieveAPIName(CStr APIFncN)
 
 // -----------------------------------------------------------------------
 // Display API functions/constants listbox
-void DisplayAPIWindow(long dx, long dy, HWND hWnd, CStr APIFncN)
+void DisplayAPIWindow(int dx, int dy, HWND hWnd, CStr APIFncN)
 {
     CStr ReturnValue;
-    long EntryIndex = 0;
-    long MaxName = 0;
-    long MaxName2 = 0;
+    int EntryIndex = 0;
+    int MaxName = 0;
+    int MaxName2 = 0;
 
     if((UseDbFnc == 0) && (UseDbConst == 0)) return;
     // Retrieve all names
@@ -279,7 +279,7 @@ void DisplayAPIWindow(long dx, long dy, HWND hWnd, CStr APIFncN)
         // Modify index of the listbox if necessary
         if(APIFncN.Len() != 0)
         {
-            EntryIndex = SendMessage(APIhListBox, LB_FINDSTRING, -1, (long) APIFncN.Get_String());
+            EntryIndex = SendMessage(APIhListBox, LB_FINDSTRING, -1, (int) APIFncN.Get_String());
             ListBoxSetIndex(APIhListBox, EntryIndex);
             ListBoxSetTopIndex(APIhListBox, EntryIndex);
         }

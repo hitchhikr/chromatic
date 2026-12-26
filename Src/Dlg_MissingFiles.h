@@ -43,7 +43,7 @@ extern HWND FRMMissingFilesCmdYes;
 // -----------------------------------------------------------------------
 // Functions declarations
 int CALLBACK FRMMissingFiles(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-long FillMissingFilesList(HDC hDC);
+int FillMissingFilesList(HDC hDC);
 void NewMissingFilesSave(void);
 void NewMissingFilesDoc(void);
 

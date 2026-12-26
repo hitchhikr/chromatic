@@ -167,10 +167,10 @@ long CStr::Get_Long(void)
 
 // -----------------------------------------------------------------------
 // Return a possible longword number inside current string
-long CStr::Get_Hex(void)
+int CStr::Get_Hex(void)
 {
     char *HexNumberEnd = "";
-    long HexResult;
+    int HexResult;
     CStr BufString;
 
     BufString = (CStr) this->Datas;

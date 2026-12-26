@@ -251,8 +251,8 @@ int CALLBACK FRMFiltersProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
             break;
         case WM_CLOSE:
             // Refresh the filters quick menus (both in "open" and in "include")
-            CreateFiltersMenu(hFileMenuFilters, 17, MENU_FILE_IDBASE + MENU_FILE_FILTERS_ID, "Laboratory...\tCtrl+Shift+O", 0);
-            CreateFiltersMenu(hFileMenuIncludeFilters, 18, MENU_FILE_IDBASE + MENU_FILE_INCLUDEFILTERS_ID, "Laboratory...\tCtrl+Shift+I", 1);
+            CreateFiltersMenu(hFileMenuFilters, SUBMENU_FILEMENUFILTERS, MENU_FILE_IDBASE + MENU_FILE_FILTERS_ID, "Laboratory...\tCtrl+Shift+O", 0);
+            CreateFiltersMenu(hFileMenuIncludeFilters, SUBMENU_FILEMENUINCLUDEFILTERS, MENU_FILE_IDBASE + MENU_FILE_INCLUDEFILTERS_ID, "Laboratory...\tCtrl+Shift+I", 1);
             FreezeTimer = 0;
             EndDialog(hwndDlg, 0);
             break;
@@ -315,7 +315,7 @@ void FillFiltersList(void)
 // Add the selected favorites files
 void Add_Filters(void)
 {
-    long CurrentSelected;
+    int CurrentSelected;
     CStr Current_Item_Text;
 
     CurrentSelected = ListViewGetSelItem(FRMFiltersListView, -1);
@@ -334,7 +334,7 @@ void Add_Filters(void)
 // Remove the selected favorites files
 void Rem_Filters(void)
 {
-    long CurrentSelected;
+    int CurrentSelected;
 
     CurrentSelected = ListViewGetSelItem(FRMFiltersSelectedListView, -1);
     while(CurrentSelected != -1)
@@ -394,7 +394,7 @@ int Save_Filter_Profil(CStr Profile_Name)
 {
     CStr Profile_Name_To_Register;
     int i = 0;
-    long NoReg = 0;
+    int NoReg = 0;
     CStr BufString;
 
     Profile_Name_To_Register = StringReplace(Profile_Name.Trim(), "\t", "", 1, -1, Binary_Compare);
@@ -476,7 +476,7 @@ void Load_Filter_Profil(CStr Profile_Name)
 
 // -----------------------------------------------------------------------
 // Run a filter from it's profile number
-void Run_Filter_Profile(long Filter_Index, long Open_Mode)
+void Run_Filter_Profile(int Filter_Index, int Open_Mode)
 {
     CStr Profile_Name;
     LPFILTER_ENTRY Filter_Profile;

@@ -50,7 +50,7 @@ extern HWND FRMAddInsCmdCancel;
 extern HWND FRMAddInsListView;
 extern HMENU hAddInsMenu;
 extern CList <char *> LocalAddInsFiles;
-extern long CurrentPopupItem;
+extern int CurrentPopupItem;
 
 // -----------------------------------------------------------------------
 // Functions declarations
@@ -58,7 +58,7 @@ int CALLBACK FRMAddInsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 void FillAddinsList(void);
 void SaveAddInList(void);
 void RefreshRunningStates(void);
-long CheckAddInIniList(CStr FileName);
-long GetAddInSlot(void);
+int CheckAddInIniList(CStr FileName);
+int GetAddInSlot(void);
 
 #endif

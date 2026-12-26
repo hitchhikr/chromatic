@@ -598,7 +598,7 @@ void CEditView::DrawLine( int nLine, HDC hDC, int x, int y, int xDividerStart ) 
 				SetBkMode( hDC, TRANSPARENT );
 			}
 
-			long cxExtraSpacing, cyDescentShift;
+			int cxExtraSpacing, cyDescentShift;
 			SelectObject( hDC, m_pCtrl->GetTokenFont( eToken, cxExtraSpacing, cyDescentShift, m_pCtrl->m_font ) );
 			SetTextCharacterExtra( hDC, cxExtraSpacing );
 
