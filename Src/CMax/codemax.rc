@@ -60,7 +60,9 @@ END
 IDR_HSPLIT              CURSOR  DISCARDABLE     "hsplit.cur"
 IDR_VSPLIT              CURSOR  DISCARDABLE     "vsplit.cur"
 IDR_HVSPLIT             CURSOR  DISCARDABLE     "hvsplit.cur"
+IDR_RECORD_MACRO        CURSOR  DISCARDABLE     "recmacro.cur"
 IDR_LEFT_MARGIN         CURSOR  DISCARDABLE     "leftmarg.cur"
+IDC_URLHAND             CURSOR  DISCARDABLE     "hand.cur"
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -79,6 +81,31 @@ BEGIN
     PUSHBUTTON      "Cancel",IDCANCEL,92,17,50,14,0,WS_EX_STATICEDGE
 END
 
+IDD_RECORD_MACRO DIALOG DISCARDABLE  0, 0, 61, 29
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION
+CAPTION "Record Macro"
+FONT 8, "MS Sans Serif"
+BEGIN
+    DEFPUSHBUTTON   "Done...",IDOK,12,6,38,17,BS_BITMAP | BS_MULTILINE | NOT 
+                    WS_TABSTOP
+    DEFPUSHBUTTON   "Done...",IDOK2,12,6,38,17
+END
+
+IDD_SAVE_MACRO DIALOGEX 0, 0, 261, 86
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Save Macro"
+FONT 8, "MS Sans Serif"
+BEGIN
+    GROUPBOX        "Press new &shortcut key:",-1,6,7,192,47
+    CONTROL         "",IDC_HOTKEY,"CMHotKey",WS_TABSTOP,12,18,182,14,
+                    WS_EX_NOPARENTNOTIFY | WS_EX_CLIENTEDGE
+    LTEXT           "",IDC_HOTKEY_ASSIGNMENT,12,36,179,12
+    LTEXT           "S&ave As:",-1,7,56,30,8
+    COMBOBOX        IDC_MACROS,7,66,186,110,CBS_DROPDOWNLIST | WS_VSCROLL | 
+                    WS_TABSTOP
+    DEFPUSHBUTTON   "OK",IDOK,204,7,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,204,24,50,14
+END
 IDD_FIND DIALOGEX 0, 0, 218, 66
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Find"
@@ -317,6 +344,17 @@ BEGIN
     CMD_APPENDNEXTCUT       "Adds the next cut text to end of the clipboard"
     CMD_INSERTCHAR          "Inserts a character at the current location"
     CMD_NEWLINE             "Inserts a new-line character at the current location"
+    CMD_RECORDMACRO         "Begins/ends keystroke macro-recording"
+    CMD_PLAYMACRO1          "Plays keystroke macro 1"
+    CMD_PLAYMACRO2          "Plays keystroke macro 2"
+    CMD_PLAYMACRO3          "Plays keystroke macro 3"
+    CMD_PLAYMACRO4          "Plays keystroke macro 4"
+    CMD_PLAYMACRO5          "Plays keystroke macro 5"
+    CMD_PLAYMACRO6          "Plays keystroke macro 6"
+    CMD_PLAYMACRO7          "Plays keystroke macro 7"
+    CMD_PLAYMACRO8          "Plays keystroke macro 8"
+    CMD_PLAYMACRO9          "Plays keystroke macro 9"
+    CMD_PLAYMACRO10         "Plays keystroke macro 10"
     CMD_PROPERTIES          "Displays the properties dialog"
     CMD_BEGINUNDO           "Starts an undo transaction"
     CMD_ENDUNDO             "Ends an undo transaction"
@@ -362,6 +400,7 @@ END
 
 STRINGTABLE DISCARDABLE 
 BEGIN
+    IDS_PLAYBACK_CANCELED   "Macro could not be completed."
     IDS_MACRO_ERROR         "Macro Error"
     IDS_MENU_CUT            "Cut"
     IDS_MENU_COPY           "Copy"

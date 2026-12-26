@@ -60,7 +60,7 @@ Args001=/NOLOGO /MACHINE:IX86 /OUT:resources.obj "%A.res"
 [COMPILER]
 StopOnError=1
 Prog000=[BINDIR]\%K.exe
-Args000=-c %B %C %D %E %F %N %O %P %Q %R %S %T %U %V %W %X %Y %G %H %I %J %L -mno-cygwin -o "%A.obj" -I"[INCLUDEDIR]" -I"[INCLUDEDIR]\c++" -L"[LIBDIR]" %9
+Args000=-c %B %C %D %E %F %N %O %P %Q %R %S %T %U %V %W %X %Y %G %H %I %J %L -o "%A.obj" -I"[INCLUDEDIR]" -I"[INCLUDEDIR]\c++" -L"[LIBDIR]" %9
 
 [LINKER]
 HeadLib=0
@@ -69,11 +69,11 @@ StopOnError=1
 DllEntryPoint=
 DOSCom000=del
 ProgWINEXE000=[BINDIR]\%K.exe
-ArgsWINEXE000=%B %C %D %E %F %N %O %P %Q %R %S %T %U %V %W %X %Y %G %H %I %J %M -mno-cygwin -o "%A.exe" -mwindows -fnative-struct -I"[INCLUDEDIR]" -I"[INCLUDEDIR]\c++" -L"[LIBDIR]" "%A.ode"
+ArgsWINEXE000=%B %C %D %E %F %N %O %P %Q %R %S %T %U %V %W %X %Y %G %H %I %J %M -o "%A.exe" -mwindows -fnative-struct -I"[INCLUDEDIR]" -I"[INCLUDEDIR]\c++" -L"[LIBDIR]" "%A.ode"
 ProgDOSEXE000=[BINDIR]\%K.exe
-ArgsDOSEXE000=%B %C %D %E %F %N %O %P %Q %R %S %T %U %V %W %X %Y %G %H %I %J %M -mno-cygwin -o "%A.exe" -mconsole -fnative-struct -I"[INCLUDEDIR]" -I"[INCLUDEDIR]\c++" -L"[LIBDIR]" "%A.ode"
-ProgWINDLL000=[BINDIR]\dllwrap.exe
-ArgsWINDLL000=--def "%A.def" --implib "lib%A.a" "%A.ode" -L"[LIBDIR]" -k --no-export-all-symbols --enable-stdcall-fixup --add-stdcall-alias --mno-cygwin -o "%A.dll"
+ArgsDOSEXE000=%B %C %D %E %F %N %O %P %Q %R %S %T %U %V %W %X %Y %G %H %I %J %M -o "%A.exe" -mconsole -fnative-struct -I"[INCLUDEDIR]" -I"[INCLUDEDIR]\c++" -L"[LIBDIR]" "%A.ode"
+ProgWINDLL000=[BINDIR]\%K.exe
+ArgsWINDLL000=-shared -out-implib "lib%A.a" "%A.ode" -L"[LIBDIR]" %G --enable-stdcall-fixup -o "%A.dll" "%A.def" 
 ProgWINLIB000=[BINDIR]\ar.exe
 ArgsWINLIB000=r "lib%A.a" "%A.obj" %7
 ProgWINLIB001=[BINDIR]\ranlib.exe

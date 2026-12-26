@@ -184,6 +184,7 @@
     <ClCompile Include="hotkey.cpp" />
     <ClCompile Include="language.cpp" />
     <ClCompile Include="line.cpp" />
+    <ClCompile Include="MACRO.CPP" />
     <ClCompile Include="misc.cpp" />
     <ClCompile Include="msgpump.cpp" />
     <ClCompile Include="print.cpp" />
@@ -195,6 +196,10 @@
     <ClCompile Include="splitter.cpp" />
     <ClCompile Include="syntax.cpp" />
     <ClCompile Include="undo.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="HAND.CUR" />
+    <None Include="RECMACRO.CUR" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

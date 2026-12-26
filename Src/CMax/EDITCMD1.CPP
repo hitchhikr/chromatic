@@ -370,11 +370,26 @@ void CEdit::CharLeft()
 
 void CEdit::GoToLine( int nLine )
 {
-	// ask user where to go
-	if ( !LineIsValid( nLine ) && PromptUserForLineNumber( this, GetDlgParent(), nLine ) )
+	if ( IsPlayingMacro() )
 	{
-	
+		DWORD dwLine;
+		GetMacroData( ( LPBYTE ) &dwLine, sizeof( dwLine ) );
+		nLine = dwLine;
 	}
+	else
+	{
+		// ask user where to go
+		if ( !LineIsValid( nLine ) &&
+			 PromptUserForLineNumber( this, GetDlgParent(), nLine ) )
+		{
+			if ( IsRecordingMacro() )
+			{
+				DWORD dwLine = nLine;
+				AddMacroData( ( LPBYTE ) &dwLine, sizeof( dwLine ) );
+			}
+		}
+	}
+
 	if ( LineIsValid( nLine ) )
 	{
 		// make the requested line visible, centered vertically in the active view
@@ -1652,7 +1667,18 @@ void CEdit::GoToMatchBrace()
 void CEdit::ToggleWhitespaceDisplay()
 {
 	BOOL bState;
-	bState = !m_bDisplayWhitespace;
+	if ( IsPlayingMacro() )
+	{
+		GetMacroData( ( LPBYTE ) &bState, sizeof( bState ) );
+	}
+	else
+	{
+		bState = !m_bDisplayWhitespace;
+		if ( IsRecordingMacro() )
+		{
+			AddMacroData( ( LPBYTE ) &bState, sizeof( bState ) );
+		}
+	}
 	m_bDisplayWhitespace = bState;
 	Repaint( FALSE );
 }
@@ -1660,7 +1686,18 @@ void CEdit::ToggleWhitespaceDisplay()
 void CEdit::ToggleOvertype()
 {
 	BOOL bState;
-	bState = !m_bOverType;
+	if ( IsPlayingMacro() )
+	{
+		GetMacroData( ( LPBYTE ) &bState, sizeof( bState ) );
+	}
+	else
+	{
+		bState = !m_bOverType;
+		if ( IsRecordingMacro() )
+		{
+			AddMacroData( ( LPBYTE ) &bState, sizeof( bState ) );
+		}
+	}
 	m_bOverType = bState;
 	// make sure the correct caret (fat or thin) is set
 	m_Selection.ResetCaret( m_font->hFont );
@@ -1670,11 +1707,11 @@ void CEdit::ToggleOvertype()
 
 void CEdit::SetRepeatCount( int nCount )
 {
-	// ?????
-	if ( ( m_nRepeatCount == 1 ) )
+	if ( !IsPlayingMacro() && !IsRecordingMacro() && ( m_nRepeatCount == 1 ) )
 	{
 		// ask user for repeat count
-		if ( !nCount && PromptUserForRepeatCount( this, GetDlgParent(), nCount ) )
+		if ( !nCount &&
+			 PromptUserForRepeatCount( this, GetDlgParent(), nCount ) )
 		{
 			m_nRepeatCount = nCount;
 		}
@@ -1692,10 +1729,20 @@ void CEdit::SetRepeatCount( int nCount )
 //
 void CEdit::InsertChar( TCHAR ch )
 {
-	if ( ch == _T('\0') )
+	if ( !IsPlayingMacro() && ch == _T('\0') )
 	{
 		// user probably assigned a hotkey to this command -- not a useful hotkey!
 		return;
+	}
+
+	// ch is '\0' when playing a macro
+	if ( IsPlayingMacro() )
+	{
+		GetMacroData( ( LPBYTE ) &ch, sizeof( ch ) );
+	}
+	else if ( IsRecordingMacro() )
+	{
+		AddMacroData( ( LPBYTE ) &ch, sizeof( ch ) );
 	}
 
 	TCHAR szChar[ 3 ] = { _T('\0'), _T('\0'), _T('\0') };

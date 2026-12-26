@@ -76,7 +76,8 @@ HFONT TextEditorFont(CStr Name, long Size)
 	};
     int i;
 
-    if(!TextShiftJis())
+	// No Japanese ?
+    if(!FontExists(Name.Get_String()))
 	{
 		return(GDIObtainFont(Name, Size, hMDIform.hWnd, 0, 0));
 	}
@@ -90,7 +91,7 @@ HFONT TextEditorFont(CStr Name, long Size)
     Lf.lfClipPrecision = CLIP_DEFAULT_PRECIS;
     Lf.lfQuality = ANTIALIASED_QUALITY;
     Lf.lfPitchAndFamily = FIXED_PITCH | FF_MODERN;
-    // the chosen font when it has Japanese, else a known Japanese fixed font
+    // The chosen font when it has Japanese, else a known Japanese fixed font
     if(FontExists(Name.Get_String()))
 	{
 		lstrcpyn(Lf.lfFaceName, Name.Get_String(), LF_FACESIZE);

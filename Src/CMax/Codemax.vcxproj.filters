@@ -136,6 +136,9 @@
     <ClCompile Include="undo.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="MACRO.CPP">
+      <Filter>Source</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <CustomBuild Include="CODEMAX.RC2">
@@ -154,5 +157,13 @@
       <Filter>Resources</Filter>
     </CustomBuild>
     <CustomBuild Include="codemax.def" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="HAND.CUR">
+      <Filter>Resources</Filter>
+    </None>
+    <None Include="RECMACRO.CUR">
+      <Filter>Resources</Filter>
+    </None>
   </ItemGroup>
 </Project>

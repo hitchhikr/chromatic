@@ -35,6 +35,8 @@
 #define CM_FIND_REPLACE_MRU_MAX        10
 // required buffer size for pszMRUList argument CMSetFindReplaceMRUList() and CMGetFindReplaceMRUList() 
 #define CM_FIND_REPLACE_MRU_BUFF_SIZE  ( ( CM_MAX_FINDREPL_TEXT + 1 ) * CM_FIND_REPLACE_MRU_MAX )
+// maximum number of keystroke macros supported by CodeMax
+#define CM_MAX_MACROS                  20
 // maximum size of command string returned in pszBuff param of CMGetCommandString() if bDescription is FALSE
 #define CM_MAX_CMD_STRING              50
 // maximum size of command string returned in pszBuff param of CMGetCommandString() if bDescription is TRUE
@@ -53,7 +55,7 @@
 //
 //
 #define CML_OWNERDRAW      0x1      // Parent window should receive CMN_DRAWLINE notifications
-#define CML_NOTIFY_DEL     0x2      // Parent window should receive CMN_LINEDELETED notifications
+#define CML_NOTIFY_DEL     0x2      // Parent window should receive CMN_DELETELINE notifications
 
 /////////////////////////////////////////////////////////////
 //
@@ -148,6 +150,8 @@
 #define CMM_HASSCROLLBAR               ( WM_USER + 3710 )
 #define CMM_ENABLESPLITTER             ( WM_USER + 3720 )
 #define CMM_ISSPLITTERENABLED          ( WM_USER + 3730 )
+#define CMM_ISRECORDINGMACRO           ( WM_USER + 3731 )
+#define CMM_ISPLAYINGMACRO             ( WM_USER + 3732 )
 #define CMM_ENABLEGLOBALPROPS          ( WM_USER + 3740 )
 #define CMM_ISGLOBALPROPSENABLED       ( WM_USER + 3741 )
 #define CMM_SETDLGPARENT               ( WM_USER + 3750 )
@@ -363,28 +367,39 @@
 #define CMD_APPENDNEXTCUT               ( CMD_FIRST + 116 )
 #define CMD_INSERTCHAR                  ( CMD_FIRST + 117 )
 #define CMD_NEWLINE                     ( CMD_FIRST + 118 )
-#define CMD_PROPERTIES                  ( CMD_FIRST + 119 )
-#define CMD_BEGINUNDO                   ( CMD_FIRST + 120 )
-#define CMD_ENDUNDO                     ( CMD_FIRST + 121 )
-#define CMD_RESERVED3                   ( CMD_FIRST + 122 )
-#define CMD_TOGGLEREGEXP                ( CMD_FIRST + 123 )
-#define CMD_CLEARSELECTION              ( CMD_FIRST + 124 )
-#define CMD_REGEXPON                    ( CMD_FIRST + 125 )
-#define CMD_REGEXPOFF                   ( CMD_FIRST + 126 )
-#define CMD_WHOLEWORDON                 ( CMD_FIRST + 127 )
-#define CMD_WHOLEWORDOFF                ( CMD_FIRST + 128 )
-#define CMD_PRESERVECASEON              ( CMD_FIRST + 129 )
-#define CMD_PRESERVECASEOFF             ( CMD_FIRST + 130 )
-#define CMD_CASESENSITIVEON             ( CMD_FIRST + 131 )
-#define CMD_CASESENSITIVEOFF            ( CMD_FIRST + 132 )
-#define CMD_WHITESPACEDISPLAYON         ( CMD_FIRST + 133 )
-#define CMD_WHITESPACEDISPLAYOFF        ( CMD_FIRST + 134 )
-#define CMD_OVERTYPEON                  ( CMD_FIRST + 135 )
-#define CMD_OVERTYPEOFF                 ( CMD_FIRST + 136 )
-#define CMD_TOGGLEALLOPENED             ( CMD_FIRST + 137 )
-#define CMD_SETALLOPENED				( CMD_FIRST + 138 )
-#define CMD_RESETALLOPENED				( CMD_FIRST + 139 )
-#define CMD_LAST                        ( CMD_FIRST + 140 )
+#define CMD_RECORDMACRO                 ( CMD_FIRST + 119 )
+#define CMD_PLAYMACRO1                  ( CMD_FIRST + 120 )
+#define CMD_PLAYMACRO2                  ( CMD_FIRST + 121 )
+#define CMD_PLAYMACRO3                  ( CMD_FIRST + 122 )
+#define CMD_PLAYMACRO4                  ( CMD_FIRST + 123 )
+#define CMD_PLAYMACRO5                  ( CMD_FIRST + 124 )
+#define CMD_PLAYMACRO6                  ( CMD_FIRST + 125 )
+#define CMD_PLAYMACRO7                  ( CMD_FIRST + 126 )
+#define CMD_PLAYMACRO8                  ( CMD_FIRST + 127 )
+#define CMD_PLAYMACRO9                  ( CMD_FIRST + 128 )
+#define CMD_PLAYMACRO10                 ( CMD_FIRST + 129 )
+#define CMD_PROPERTIES                  ( CMD_FIRST + 130 )
+#define CMD_BEGINUNDO                   ( CMD_FIRST + 131 )
+#define CMD_ENDUNDO                     ( CMD_FIRST + 132 )
+#define CMD_RESERVED3                   ( CMD_FIRST + 133 )
+#define CMD_TOGGLEREGEXP                ( CMD_FIRST + 134 )
+#define CMD_CLEARSELECTION              ( CMD_FIRST + 135 )
+#define CMD_REGEXPON                    ( CMD_FIRST + 136 )
+#define CMD_REGEXPOFF                   ( CMD_FIRST + 137 )
+#define CMD_WHOLEWORDON                 ( CMD_FIRST + 138 )
+#define CMD_WHOLEWORDOFF                ( CMD_FIRST + 139 )
+#define CMD_PRESERVECASEON              ( CMD_FIRST + 140 )
+#define CMD_PRESERVECASEOFF             ( CMD_FIRST + 141 )
+#define CMD_CASESENSITIVEON             ( CMD_FIRST + 142 )
+#define CMD_CASESENSITIVEOFF            ( CMD_FIRST + 143 )
+#define CMD_WHITESPACEDISPLAYON         ( CMD_FIRST + 144 )
+#define CMD_WHITESPACEDISPLAYOFF        ( CMD_FIRST + 145 )
+#define CMD_OVERTYPEON                  ( CMD_FIRST + 146 )
+#define CMD_OVERTYPEOFF                 ( CMD_FIRST + 147 )
+#define CMD_TOGGLEALLOPENED             ( CMD_FIRST + 148 )
+#define CMD_SETALLOPENED				( CMD_FIRST + 149 )
+#define CMD_RESETALLOPENED				( CMD_FIRST + 150 )
+#define CMD_LAST                        ( CMD_FIRST + 151 )
 
 // all register commands must be at or higher than CMD_USER_BASE
 #define CMD_USER_BASE                   ( CMD_FIRST + 900 )
@@ -704,7 +719,7 @@ typedef struct _CM_LINENUMBERING
     BOOL bEnabled;			// TRUE to enable, FALSE to disable
     UINT nStartAt;			// # of line at top of buffer (line 0)
     DWORD dwStyle;			// CM_DECIMAL, CM_HEXADECIMAL, CM_HEXADECIMALCHR8, CM_OCTAL, or CM_BINARY
-	BOOL bComplementHexa;	// Complement Hexadecmal numbers of not
+	BOOL bComplementHexa;	// Complement Hexadecimal numbers of not
 } CM_LINENUMBERING;
                   
 /////////////////////////////////////////////////////////////
@@ -758,7 +773,8 @@ EXTERN_C int CMGetHotKeysForCmd( WORD wCmd, CM_HOTKEY *pHotKeys );
 EXTERN_C CME_CODE CMRegisterHotKey( CM_HOTKEY *pHotKey, WORD wCmd );
 EXTERN_C CME_CODE CMUnregisterHotKey( CM_HOTKEY *pHotKey );
 EXTERN_C void CMGetCommandString( WORD wCmd, BOOL bDescription, LPTSTR pszBuff, int nBuffLen );
-
+EXTERN_C int CMGetMacro( int nMacro, LPBYTE pMacroBuff );
+EXTERN_C int CMSetMacro( int nMacro, const LPBYTE pMacroBuff );
 // 2.0
 EXTERN_C CME_CODE CMUnregisterAllLanguages();
 EXTERN_C int CMGetLanguageDef( LPCTSTR pszName, CM_LANGUAGE *pLang );
@@ -830,6 +846,8 @@ EXTERN_C int CMTokenCallBack( long CallBackRoutine );
 #define CM_Cut( hWnd ) ( ( CME_CODE ) ::SendMessage( hWnd, CMM_CUT, 0, 0 ) )
 #define CM_Copy( hWnd ) ( ( CME_CODE ) ::SendMessage( hWnd, CMM_COPY, 0, 0 ) )
 #define CM_Paste( hWnd ) ( ( CME_CODE ) ::SendMessage( hWnd, CMM_PASTE, 0, 0 ) )
+#define CM_IsRecordingMacro( hWnd ) ( ( CME_CODE ) ::SendMessage( hWnd, CMM_ISRECORDINGMACRO, 0, 0 ) )
+#define CM_IsPlayingMacro( hWnd ) ( ( CME_CODE ) ::SendMessage( hWnd, CMM_ISPLAYINGMACRO, 0, 0 ) )
 #define CM_SetUndoLimit( hWnd, nLimit ) ( ( CME_CODE ) ::SendMessage( hWnd, CMM_SETUNDOLIMIT, ( WPARAM ) ( nLimit ), 0 ) )
 #define CM_GetUndoLimit( hWnd ) ( ( int ) ::SendMessage( hWnd, CMM_GETUNDOLIMIT, 0, 0 ) )
 #define CM_IsModified( hWnd ) ( ( BOOL ) ::SendMessage( hWnd, CMM_ISMODIFIED, 0, 0 ) )

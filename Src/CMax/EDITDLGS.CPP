@@ -371,10 +371,10 @@ BOOL CALLBACK FindDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 		{
 			TCHAR sz[ CM_MAX_FINDREPL_TEXT + 1 ];
 			sz[ CM_MAX_FINDREPL_TEXT ] = _T('\0');
-			VERIFY( SendMessage( GetDlgItem( hWndDlg, IDC_FIND_TEXT ), WM_GETTEXT, CM_MAX_FINDREPL_TEXT, ( LPARAM ) sz ) != 0 );
+			SendMessage( GetDlgItem( hWndDlg, IDC_FIND_TEXT ), WM_GETTEXT, CM_MAX_FINDREPL_TEXT, ( LPARAM ) sz );
 			if ( !CEdit::g_FindReplaceData.m_pszFindText || _tcscmp( CEdit::g_FindReplaceData.m_pszFindText, sz ) != 0 )
 			{
-				pCtrl->ExecuteCommand( CMD_SETFINDTEXT, ( DWORD ) sz, FALSE);
+				pCtrl->ExecuteCommand( CMD_SETFINDTEXT, ( DWORD ) sz, FALSE, TRUE );
 			}
 			break;
 		}
@@ -394,11 +394,11 @@ BOOL CALLBACK FindDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 							SendMessage( hWndDlg, UM_UPDATEFINDREPLACETEXT, 0, 0 );
 							if ( IsDlgButtonChecked( hWndDlg, IDC_DOWN ) )
 							{
-								pCtrl->ExecuteCommand( CMD_FINDNEXT, 0, FALSE);
+								pCtrl->ExecuteCommand( CMD_FINDNEXT, 0, FALSE, TRUE );
 							}
 							else
 							{
-								pCtrl->ExecuteCommand( CMD_FINDPREV, 0, FALSE);
+								pCtrl->ExecuteCommand( CMD_FINDPREV, 0, FALSE, TRUE );
 							}
 							SaveMRUList( GetDlgItem( hWndDlg, IDC_FIND_TEXT ), &CEdit::g_FindReplaceData, TRUE );
 							pCtrl->SaveDlgPos( hWndDlg, IDD_FIND );
@@ -406,21 +406,21 @@ BOOL CALLBACK FindDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 							break;
 						case IDC_MARK_ALL:
 							SendMessage( hWndDlg, UM_UPDATEFINDREPLACETEXT, 0, 0 );
-							pCtrl->ExecuteCommand( CMD_FINDMARKALL, 0, FALSE);
+							pCtrl->ExecuteCommand( CMD_FINDMARKALL, 0, FALSE, TRUE );
 							SaveMRUList( GetDlgItem( hWndDlg, IDC_FIND_TEXT ), &CEdit::g_FindReplaceData, TRUE );
 							EndDialog( hWndDlg, IDC_MARK_ALL );
 							break;
 						case IDC_WHOLE_WORD:
-							pCtrl->ExecuteCommand( CMD_TOGGLEWHOLEWORD, 0, FALSE);
+							pCtrl->ExecuteCommand( CMD_TOGGLEWHOLEWORD, 0, FALSE, TRUE );
 							break;
 						case IDC_REG_EXP:
-							pCtrl->ExecuteCommand( CMD_TOGGLEREGEXP, 0, FALSE);
+							pCtrl->ExecuteCommand( CMD_TOGGLEREGEXP, 0, FALSE, TRUE );
 							break;
 						case IDC_ALL_OPENED:
-							pCtrl->ExecuteCommand( CMD_TOGGLEALLOPENED, 0, FALSE);
+							pCtrl->ExecuteCommand( CMD_TOGGLEALLOPENED, 0, FALSE, TRUE );
 							break;
 						case IDC_MATCH_CASE:
-							pCtrl->ExecuteCommand( CMD_TOGGLECASESENSITIVE, 0, FALSE);
+							pCtrl->ExecuteCommand( CMD_TOGGLECASESENSITIVE, 0, FALSE, TRUE );
 							break;
 						case IDCANCEL:
 							pCtrl->SaveDlgPos( hWndDlg, IDD_FIND );
@@ -464,7 +464,8 @@ BOOL CALLBACK ReplaceDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 			( ( CEdit * ) lParam )->RestoreDlgPos( hWndDlg, IDD_REPLACE );
 			SetWindowLong( hWndDlg, GWL_USERDATA, lParam );
 
-			if ( CEdit::g_dwFlags & CM_FLAG_WINDOWSXP ) {
+			if ( CEdit::g_dwFlags & CM_FLAG_WINDOWSXP )
+            {
 				HWND hWndBtn = GetDlgItem( hWndDlg, IDOK );
 				SetWindowLong(hWndBtn, GWL_EXSTYLE, GetWindowLong(hWndBtn, GWL_EXSTYLE) & ~WS_EX_STATICEDGE);
 				hWndBtn = GetDlgItem( hWndDlg, IDC_REPLACE );
@@ -543,16 +544,16 @@ BOOL CALLBACK ReplaceDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 		{
 			TCHAR sz[ CM_MAX_FINDREPL_TEXT + 1 ];
 			sz[ CM_MAX_FINDREPL_TEXT ] = _T('\0');
-			VERIFY( SendMessage( GetDlgItem( hWndDlg, IDC_FIND_TEXT ), WM_GETTEXT, CM_MAX_FINDREPL_TEXT, ( LPARAM ) sz ) != 0 );
+			SendMessage( GetDlgItem( hWndDlg, IDC_FIND_TEXT ), WM_GETTEXT, CM_MAX_FINDREPL_TEXT, ( LPARAM ) sz );
 			if ( !CEdit::g_FindReplaceData.m_pszFindText || _tcscmp( CEdit::g_FindReplaceData.m_pszFindText, sz ) != 0 )
 			{
-				pCtrl->ExecuteCommand( CMD_SETFINDTEXT, ( DWORD ) sz, FALSE);
+				pCtrl->ExecuteCommand( CMD_SETFINDTEXT, ( DWORD ) sz, FALSE, TRUE );
 			}
 
 			SendMessage( GetDlgItem( hWndDlg, IDC_REPLACE_TEXT ), WM_GETTEXT, CM_MAX_FINDREPL_TEXT, ( LPARAM ) sz );
 			if ( !CEdit::g_FindReplaceData.m_pszReplaceText || _tcscmp( CEdit::g_FindReplaceData.m_pszReplaceText, sz ) != 0 )
 			{
-				pCtrl->ExecuteCommand( CMD_SETREPLACETEXT, ( DWORD ) sz, FALSE);
+				pCtrl->ExecuteCommand( CMD_SETREPLACETEXT, ( DWORD ) sz, FALSE, TRUE );
 			}
 			break;
 		}
@@ -601,7 +602,7 @@ BOOL CALLBACK ReplaceDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 							SendMessage( hWndDlg, UM_UPDATEFINDREPLACETEXT, 0, 0 );
 							SaveAllOpened = CEdit::g_FindReplaceData.m_bAllOpened;
 							CEdit::g_FindReplaceData.m_bAllOpened = FALSE;
-							pCtrl->ExecuteCommand( CMD_REPLACE, 0, FALSE);
+							pCtrl->ExecuteCommand( CMD_REPLACE, 0, FALSE, TRUE );
 							// make sure SELCHANGE notifications are emitted now,
 							// rather than later once the dialog is dismissed.
 							pCtrl->ProcessViewSelNotifications();
@@ -612,44 +613,44 @@ BOOL CALLBACK ReplaceDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 							SendMessage( hWndDlg, UM_UPDATEFINDREPLACETEXT, 0, 0 );
 							if ( IsDlgButtonChecked( hWndDlg, IDC_ALL_OPENED_REPLACE ) )
 							{
-								pCtrl->ExecuteCommand( CMD_REPLACEALLINBUFFER, 0, FALSE );
+								pCtrl->ExecuteCommand( CMD_REPLACEALLINBUFFER, 0, FALSE, TRUE );
 							}
 							else
 							{
 								if ( IsDlgButtonChecked( hWndDlg, IDC_BUFFER ) )
 								{
-									pCtrl->ExecuteCommand( CMD_REPLACEALLINBUFFER, 0, FALSE );
+									pCtrl->ExecuteCommand( CMD_REPLACEALLINBUFFER, 0, FALSE, TRUE );
 								}
 								else
 								{
-									pCtrl->ExecuteCommand( CMD_REPLACEALLINSELECTION, 0, FALSE );
+									pCtrl->ExecuteCommand( CMD_REPLACEALLINSELECTION, 0, FALSE, TRUE );
 								}
 							}
 							SendMessage( hWndDlg, UM_SAVEMRULISTS, 0, 0 );
 							EndDialog( hWndDlg, IDC_REPLACE_ALL );
 							break;
 						case IDC_WHOLE_WORD:
-							pCtrl->ExecuteCommand( CMD_TOGGLEWHOLEWORD, 0, FALSE );
+							pCtrl->ExecuteCommand( CMD_TOGGLEWHOLEWORD, 0, FALSE, TRUE );
 							break;
 						case IDC_REG_EXP:
-							pCtrl->ExecuteCommand( CMD_TOGGLEREGEXP, 0, FALSE );
+							pCtrl->ExecuteCommand( CMD_TOGGLEREGEXP, 0, FALSE, TRUE );
 							break;
 						case IDC_PRESERVE_CASE:
-							pCtrl->ExecuteCommand( CMD_TOGGLEPRESERVECASE, 0, FALSE );
+							pCtrl->ExecuteCommand( CMD_TOGGLEPRESERVECASE, 0, FALSE, TRUE );
 							break;
 						case IDC_MATCH_CASE:
-							pCtrl->ExecuteCommand( CMD_TOGGLECASESENSITIVE, 0, FALSE );
+							pCtrl->ExecuteCommand( CMD_TOGGLECASESENSITIVE, 0, FALSE, TRUE );
 							break;
 						case IDCANCEL:
 							pCtrl->SaveDlgPos( hWndDlg, IDD_REPLACE );
 							EndDialog( hWndDlg, IDCANCEL );
 							break;
 						case IDC_ALL_OPENED_REPLACE:
-							pCtrl->ExecuteCommand( CMD_SETALLOPENED, 0, FALSE );
+							pCtrl->ExecuteCommand( CMD_SETALLOPENED, 0, FALSE, TRUE );
 							SendMessage( hWndDlg, UM_ENABLEBUTTONS, wCmd, 0 );
 							break;
 						case IDC_SELECTION:
-							pCtrl->ExecuteCommand( CMD_RESETALLOPENED, 0, FALSE );
+							pCtrl->ExecuteCommand( CMD_RESETALLOPENED, 0, FALSE, TRUE );
 						case IDC_BUFFER:
 							SendMessage( hWndDlg, UM_ENABLEBUTTONS, wCmd, 0 );
 							break;
@@ -701,7 +702,7 @@ void KeepDlgRectFullyOnScreen( RECT &rcDlg )
 }
 
 // a simple UINT-to-POINT map for dialogs to save their last position.
-typedef std::map<UINT,POINT> UINTPointMap;
+typedef std::map<UINT, POINT> UINTPointMap;
 UINTPointMap g_DlgPosMap;
 
 void CEdit::RestoreDlgPos( HWND hWndDlg, UINT unDlg )

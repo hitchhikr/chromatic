@@ -61,6 +61,7 @@ _defhotkeyrec CEdit::g_DefHotKeys[] =
 	{ CMD_CHARRIGHT,			0,									VK_RIGHT	,0,0 },
 	{ CMD_CHARLEFTEXTEND,		HOTKEYF_SHIFT,						VK_LEFT		,0,0 },
 	{ CMD_CHARLEFT,				0,									VK_LEFT		,0,0 },
+	{ CMD_RECORDMACRO,			HOTKEYF_CONTROL | HOTKEYF_SHIFT,	_T('R')		,0,0 },
 	{ CMD_PROPERTIES,			HOTKEYF_ALT,						VK_RETURN 	,0,0 }
 };
 
@@ -80,7 +81,7 @@ void CEdit::SetDefaultHotKeys()
 		_defhotkeyrec *pHotKey = &g_DefHotKeys[ i ];
 		CM_HOTKEY cmHotKey = { pHotKey->fsModifiers1, pHotKey->nVirtKey1,
 		                      pHotKey->fsModifiers2, pHotKey->nVirtKey2 };
-		VERIFY( RegisterHotKey( cmHotKey, pHotKey->wCmd ) );
+		RegisterHotKey( cmHotKey, pHotKey->wCmd );
 	}
 }
 

@@ -6942,7 +6942,7 @@ HFONT CALLBACK GDIObtainFont(CStr FontNameToObtain, long FontSizeToObtain, HWND 
     WACMFont.lfOutPrecision = OUT_OUTLINE_PRECIS;
     WACMFont.lfClipPrecision = CLIP_DEFAULT_PRECIS;
     WACMFont.lfQuality = ANTIALIASED_QUALITY;
-    WACMFont.lfPitchAndFamily = FIXED_PITCH | FF_DONTCARE;
+    WACMFont.lfPitchAndFamily = FIXED_PITCH | FF_MODERN;
     for(i = 0 ; i <= LF_FACESIZE - 1; i++)
     {
         if(i == (long) FontNameToObtain.Len()) break;

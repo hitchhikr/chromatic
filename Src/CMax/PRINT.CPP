@@ -108,7 +108,7 @@ BOOL CEdit::Print( HDC hDC, DWORD dwFlags ) const
     	// use an 11 point font
     	int cyLine = MulDiv( 11, GetDeviceCaps( hDC, LOGPIXELSY ), 72 );
     	LOGFONT lf;
-    	VERIFY ( GetObject( m_font->hFont, sizeof( lf ), &lf ) );
+    	GetObject( m_font->hFont, sizeof( lf ), &lf );
     	lf.lfHeight = -cyLine;
     	lf.lfWidth = 0;
     
@@ -163,7 +163,7 @@ BOOL CEdit::Print( HDC hDC, DWORD dwFlags ) const
     		ShowWindow( hWndAbort, SW_SHOW );
     	}
     
-    	VERIFY( StartDoc( hDC, &di ) > 0 );
+    	StartDoc( hDC, &di );
     
     	int nLine = nStartLine;
     
@@ -183,7 +183,7 @@ BOOL CEdit::Print( HDC hDC, DWORD dwFlags ) const
     	int nPage = 0;
     	while ( bContinue && !bAbort )
     	{
-    		VERIFY( StartPage( hDC ) > 0 );
+    		StartPage( hDC );
     		RECT rcText;
     		PrintPageBorder( hDC, dwFlags, Fonts, rcText, ++nPage, nLineCount, szDateTime, cyLine );
     		int cxLine = rcText.right - rcText.left;
@@ -209,7 +209,7 @@ BOOL CEdit::Print( HDC hDC, DWORD dwFlags ) const
     				nLine++;
     			}
     		}
-    		VERIFY( EndPage( hDC ) > 0 );
+    		EndPage( hDC );
     
     		// flush the message queue for the abort dlg so it can process the Cancel button
     		MSG msg;
@@ -223,11 +223,11 @@ BOOL CEdit::Print( HDC hDC, DWORD dwFlags ) const
     	
     	if ( bAbort )
     	{
-    		VERIFY( AbortDoc( hDC ) > 0 );
+    		AbortDoc( hDC );
     	}
     	else
     	{
-    		VERIFY( EndDoc( hDC ) > 0 );
+    		EndDoc( hDC );
     	}
     
     	for ( int i = 0; i < NUM_FONT_VARIATIONS; i++ )

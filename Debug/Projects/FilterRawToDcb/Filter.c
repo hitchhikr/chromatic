@@ -95,7 +95,8 @@ LPFILTERFILE __stdcall FilterProc(char *FileName, LPFILTERFILE File, LPCHROMATIC
     Output_Buffer_Final = CL->StringCat(Output_Buffer_Final, CL->StringDecToString(File_Len));
     Output_Buffer_Final = CL->StringCat(Output_Buffer_Final, "\r\n");
     Output_Buffer_Final = CL->StringCat(Output_Buffer_Final, FileName_Label);
-    Output_Buffer_Final = CL->StringCat(Output_Buffer_Final, "_Dats");
+    Output_Buffer_Final = CL->StringCat(Output_Buffer_Final, "_Dats:");
+    Output_Buffer_Final = CL->StringCat(Output_Buffer_Final, "\r\n");
     /* Write main buffer */
     Output_Buffer_Final = CL->StringCat(Output_Buffer_Final, Output_Buffer);
     /* Write remaining bytes */

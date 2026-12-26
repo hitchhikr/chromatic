@@ -192,6 +192,16 @@ extern "C" void CMGetCommandString( WORD wCmd, BOOL bDescription, LPTSTR pszBuff
 	CEdit::GetCommandString( wCmd, bDescription, pszBuff, nBuffLen );
 }
 
+extern "C" int CMGetMacro( int nMacro, LPBYTE pMacroBuff )
+{
+	return CEdit::GetMacro( nMacro, pMacroBuff );
+}
+
+extern "C" int CMSetMacro( int nMacro, const LPBYTE pMacroBuff )
+{
+	return CEdit::SetMacro( nMacro, pMacroBuff );
+}
+
 // Added this to allow searches with regular expressions from external sources
 extern "C" int CMRegExpStrCmp( LPCTSTR pszSearchText ,LPCTSTR pszExpr)
 {

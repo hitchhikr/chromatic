@@ -157,7 +157,7 @@ void UnlockAndFreeDialogTemplate( HGLOBAL hTemplate );
 #define DEF_FSEXTRA3			CM_FONT_NORMAL
 #define DEF_FSLINENUMBER		CM_FONT_NORMAL
 #define DEF_LINENUMENABLE		FALSE
-#define DEF_LINENUMBERSTART		0
+#define DEF_LINENUMBERSTART		1
 #define DEF_LINENUMBERSTYLE		CM_DECIMAL
 #define DEF_LINENUMBERHEXCOMP	0
 #define DEF_LINENUMBERMINWIDTH	2
@@ -167,12 +167,3 @@ void UnlockAndFreeDialogTemplate( HGLOBAL hTemplate );
 #define DEF_OVERTYPECARET		TRUE
 #define DEF_HIGHLIGHTEDLINE		-1
 #define DEF_BORDERSTYLE			CM_BORDER_NONE
-
-//__inline int CMIsEqualGUID(REFGUID rguid1, REFGUID rguid2)
-//{
-//   return (
-//      ((unsigned long *) &rguid1)[0] == ((unsigned long *) &rguid2)[0] &&
-//      ((unsigned long *) &rguid1)[1] == ((unsigned long *) &rguid2)[1] &&
-//      ((unsigned long *) &rguid1)[2] == ((unsigned long *) &rguid2)[2] &&
-//      ((unsigned long *) &rguid1)[3] == ((unsigned long *) &rguid2)[3]);
-//}

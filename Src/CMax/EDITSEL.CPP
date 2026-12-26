@@ -30,7 +30,7 @@ void CSelection::OnFocusChange( BOOL bSetFocus )
 {
 	if ( bSetFocus )
 	{
-		VERIFY( CreateCaret( m_hWnd, NULL, m_cxCaret, m_cyCaret ) );
+		CreateCaret( m_hWnd, NULL, m_cxCaret, m_cyCaret );
 		UpdateCaretPosition();
 		ShowCaret();
 	}
@@ -210,7 +210,7 @@ void CSelection::ResetCaret( HFONT hFont )
 	HDC hDC = GetDC( NULL );
 	HFONT hOldFont = ( HFONT ) SelectObject( hDC, hFont );
 	TEXTMETRIC tm;
-	VERIFY( GetTextMetrics( hDC, &tm ) );
+	GetTextMetrics( hDC, &tm );
 	SelectObject( hDC, hOldFont );
 	ReleaseDC( NULL, hDC );
 
@@ -233,8 +233,8 @@ void CSelection::ResetCaret( HFONT hFont )
 	// recreate the caret in the right dimensions
 	if ( ::GetFocus() == m_hWnd )
 	{
-		VERIFY( DestroyCaret() );
-		VERIFY( CreateCaret( m_hWnd, NULL, m_cxCaret, m_cyCaret ) );
+		DestroyCaret();
+		CreateCaret( m_hWnd, NULL, m_cxCaret, m_cyCaret );
 		::ShowCaret( m_hWnd );
 	}
 }
@@ -273,7 +273,7 @@ void CSelection::UpdateCaretPosition() const
 		GetCaretPos( &pt );
 		if ( pt.x != xCaret || pt.y != yCaret )
 		{
-			VERIFY( SetCaretPos( xCaret, yCaret ) );
+			SetCaretPos( xCaret, yCaret );
 		}
 	}
 }
@@ -380,7 +380,9 @@ void CSelection::Extend( Direction eDirection, Amount eAmount, BOOL bScrollIfNec
 						if ( m_nEndCol == 0 || m_nEndCol > nEndLineLen )
 							m_nEndCol--;
 						else
+                        {
 							m_nEndCol -= _tclen_prev( pszEndLineStart, pszEndLineStart + m_nEndCol );
+                        }
 						if ( m_nEndCol < 0 )
 						{
 							if ( bAllowPastEndOfLine && m_nEndRow > 0 )

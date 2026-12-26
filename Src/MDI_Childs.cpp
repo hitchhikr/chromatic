@@ -55,6 +55,7 @@
 #include "Script_Engine/Scripts.h"
 #include "Languages.h"
 #include "Dlg_Filters.h"
+#include "Dlg_Properties.h"
 
 // -----------------------------------------------------------------------
 // Variables
@@ -567,6 +568,7 @@ void SetCodeMaxFont(HWND hWnd)
 void SetCodeMaxFontRedraw(HWND hWnd)
 {
     ControlSetFont(hWnd, CurFontHandle);
+	//FRMPropertiesSetItalicComments(hWnd, ItalicFont);
     InvalidateRect(hWnd, NULL, TRUE);
 }
 

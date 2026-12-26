@@ -883,7 +883,7 @@
     <ClInclude Include="Src\Script_Engine\Classes\SplitterDat.h" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Src\Chromatic.RES" />
+    <ResourceCompile Include="Src\Chromatic.rc" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

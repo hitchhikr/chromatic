@@ -121,6 +121,7 @@ CList <char *> LUAArray;
 CList <char *> RunProgArray;
 CList <char *> FavoritesArray;
 CList <LPFILTER_ENTRY> FiltersArray;
+CList <LPFILTER_ENTRY> FiltersArrayInclude;
 long OldCursor;
 
 // -----------------------------------------------------------------------

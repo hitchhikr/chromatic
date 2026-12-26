@@ -130,7 +130,7 @@ void CEdit::UpdateSplitter( int xPos, int yPos )
 
 void CEdit::EndSplitting( int xPos, int yPos, BOOL bCommit )
 {
-	VERIFY( ReleaseCapture() );
+	ReleaseCapture();
 
 	UpdateSplitter( xPos, yPos );
 

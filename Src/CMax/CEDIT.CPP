@@ -8,6 +8,7 @@ extern HINSTANCE hInstance;
 HCURSOR CEdit::g_hcurHSplit = NULL;
 HCURSOR CEdit::g_hcurVSplit = NULL;
 HCURSOR CEdit::g_hcurHVSplit = NULL;
+HCURSOR CEdit::g_hcurRecord = NULL;
 HCURSOR CEdit::g_hcurLeftMargin = NULL;
 CFindReplaceData CEdit::g_FindReplaceData;
 HWND *CEdit::g_phWnds = NULL;
@@ -61,6 +62,7 @@ CEdit::CEdit( HWND hWnd )
 	m_bOwnFont = FALSE;
 	m_eIndentStyle = DEF_INDENTSTYLE;
 
+	m_nCmdNestLevel = 0;
 	m_chLeadByteIn = _T('\0');
 
 	for ( int i = 0; i < ARRAY_SIZE( m_Views ); i++ )
@@ -69,6 +71,10 @@ CEdit::CEdit( HWND hWnd )
 	}
 	m_nViews = 0;
 
+	m_pActiveMacro = NULL;
+	m_bAbortMacro = FALSE;
+	m_pMacroRecordBuffer = NULL;
+	m_cbMacroRecordBuffer = 0;
 	m_hDlgRecord = NULL;
 	m_hbmEndRecord = NULL;
 
@@ -168,6 +174,11 @@ CEdit::~CEdit()
 		delete m_Views[ nView ];
 	}
 
+	if ( m_pMacroRecordBuffer )
+	{
+		free( m_pMacroRecordBuffer );
+	}
+
 	SetMode( eIdle );
 }
 
@@ -213,7 +224,7 @@ BOOL CEdit::Register()
 		// check to see if a fixed size font is installed and set it as the default font.
 		// if there are no fixed-size fonts installed, then CodeMax cannot run.
 		LOGFONT lfSys;
-		VERIFY( GetObject( GetStockObject( SYSTEM_FIXED_FONT ), sizeof( lfSys ), &lfSys ) );
+		GetObject( GetStockObject( SYSTEM_FIXED_FONT ), sizeof( lfSys ), &lfSys );
 		LOGFONT lf;
 		ZeroMemory( &lf, sizeof( LOGFONT ) );
 		lf.lfCharSet = lfSys.lfCharSet;
@@ -239,6 +250,10 @@ BOOL CEdit::Register()
 		g_hFontDefault = CreateFontIndirect( &lfOut );
 		SetDefaultHotKeys();
 
+		for ( int i = 0; i < CM_MAX_MACROS; i++ )
+		{
+			g_Macros[ i ] = NULL;
+		}
 		// calculate all upper case conversions and bit states for each character in the Ansi charset
 		for ( int ch = 0; ch < 256; ch++ )
 		{
@@ -260,6 +275,7 @@ BOOL CEdit::Register()
 		g_hcurHSplit = LoadCursor( hInstance, MAKEINTRESOURCE( IDR_HSPLIT ) );
 		g_hcurVSplit = LoadCursor( hInstance, MAKEINTRESOURCE( IDR_VSPLIT ) );
 		g_hcurHVSplit = LoadCursor( hInstance, MAKEINTRESOURCE( IDR_HVSPLIT ) );
+		g_hcurRecord = LoadCursor( hInstance, MAKEINTRESOURCE( IDR_RECORD_MACRO ) );
 		g_hcurLeftMargin = LoadCursor( hInstance, MAKEINTRESOURCE( IDR_LEFT_MARGIN ) );
 
 		WNDCLASS wc;
@@ -307,10 +323,19 @@ void CEdit::Unregister()
 			g_nRegCmdCount = g_nRegCmdAllocCount = 0;
 		}
 
+		for ( int i = 0; i < CM_MAX_MACROS; i++ )
+		{
+			LPBYTE pMacro = g_Macros[ i ];
+			if ( pMacro )
+			{
+				free( pMacro );
+			}
+		}
+
 		if ( g_pLanguages )
 		{
 			for ( int i = 0; i < g_nLanguageCount; i++ )
-		    {
+			{
 				delete g_pLanguages[ i ];
 			}
 			free( g_pLanguages );
@@ -321,6 +346,7 @@ void CEdit::Unregister()
 		DestroyCursor( g_hcurHSplit );		g_hcurHSplit = NULL;
 		DestroyCursor( g_hcurVSplit );		g_hcurVSplit = NULL;
 		DestroyCursor( g_hcurHVSplit );		g_hcurHVSplit = NULL;
+		DestroyCursor( g_hcurRecord );		g_hcurRecord = NULL;
 		DestroyCursor( g_hcurLeftMargin );	g_hcurLeftMargin = NULL;
 		
 		UnregisterClass( CODEMAXWNDCLASS, NULL );
@@ -374,7 +400,7 @@ void CEdit::InitializeWindow( LPCREATESTRUCT lpcs )
    	m_DropTarget.SetCtrl( this );
 	m_DropTarget.AddRef();
 	CoLockObjectExternal( ( LPUNKNOWN ) &m_DropTarget, TRUE, FALSE );
-	VERIFY( S_OK == RegisterDragDrop( m_hWnd, &m_DropTarget ) );
+	RegisterDragDrop( m_hWnd, &m_DropTarget );
 
 	// create the initial view
 	m_nViews = 1;
@@ -994,7 +1020,7 @@ BOOL CEdit::TranslateChar( TCHAR ch )
 }
 
 // ExecuteCommand() executes a CodeMax command.  This method is called during user typing, or by the CMM_EXECUTECMD message.
-void CEdit::ExecuteCommand( WORD wCmd, DWORD dwData, BOOL bApplyDefaultParam)
+void CEdit::ExecuteCommand( WORD wCmd, DWORD dwData, BOOL bApplyDefaultParam, BOOL bForcePersistInMacro )
 {
 	if ( ShowHourGlass() )
 	{
@@ -1006,15 +1032,38 @@ void CEdit::ExecuteCommand( WORD wCmd, DWORD dwData, BOOL bApplyDefaultParam)
 	WORD wSaveCmd = m_wCurrCmd;
 	m_wCurrCmd = wCmd;
 
+	if ( IsRecordingMacro() )
+	{
+		// macros cannot call other macros (gotta prevent infinite looping!)
+		switch ( wCmd )
+		{
+			default:
+				// don't record the cmd id if called from within another cmd proc.  This
+				// is essential because the calling cmd proc has effectively hardcoded
+				// this information by virtual of it's own code.
+				if ( m_nCmdNestLevel == 0 || bForcePersistInMacro )
+					AddMacroData( ( LPBYTE) &wCmd, sizeof( wCmd ) );
+				break;
+			case CMD_RECORDMACRO:
+			case CMD_PLAYMACRO1:case CMD_PLAYMACRO2:case CMD_PLAYMACRO3:case CMD_PLAYMACRO4:case CMD_PLAYMACRO5:
+			case CMD_PLAYMACRO6:case CMD_PLAYMACRO7:case CMD_PLAYMACRO8:case CMD_PLAYMACRO9:case CMD_PLAYMACRO10:
+				break;
+		}
+	}
+
+	// keep track of the nesting level of commands so macros can serialize data correcty
+	m_nCmdNestLevel++;
+
 	// Repeat the command the requested number of times
 	int nRepeatCount = m_nRepeatCount;
 	m_nRepeatCount = 1;
 	for ( int i = 0; i < nRepeatCount; i++ )
-    {
-		//if ( m_bAbortMacro && nRepeatCount > 1 ) {
-	//		m_bAbortMacro = FALSE;
-	//		break;
-	//	}
+	{
+		if ( m_bAbortMacro && nRepeatCount > 1 )
+		{
+			m_bAbortMacro = FALSE;
+			break;
+		}
 		CSelTransaction trans( this );
 
 		if ( wCmd >= CMD_USER_BASE )
@@ -1026,8 +1075,10 @@ void CEdit::ExecuteCommand( WORD wCmd, DWORD dwData, BOOL bApplyDefaultParam)
 				ExecuteRegisteredCommand( wCmd );
 			}
 		}
-		else {
-			switch ( wCmd ) {
+		else
+		{
+			switch ( wCmd )
+			{
 				case CMD_WORDRIGHTEXTEND:			WordRightExtend(); break;
 				case CMD_WORDRIGHT:					WordRight(); break;
 				case CMD_WORDENDRIGHT:				WordEndRight(); break;
@@ -1133,7 +1184,15 @@ void CEdit::ExecuteCommand( WORD wCmd, DWORD dwData, BOOL bApplyDefaultParam)
 					// disallow commands that would violate the read-only mode
 					if ( !IsEnabled() || m_Buffer.IsReadOnly() )
 					{
-						NotifyParentOfCmdFailure( CMDERR_READONLY );
+						// Notify the user
+						if ( IsPlayingMacro() || IsRecordingMacro() )
+						{
+							m_bAbortMacro = TRUE;
+						}
+						else
+						{
+							NotifyParentOfCmdFailure( CMDERR_READONLY );
+						}
 						i = nRepeatCount; // break out of the for-loop
 					}
 					else
@@ -1181,6 +1240,17 @@ void CEdit::ExecuteCommand( WORD wCmd, DWORD dwData, BOOL bApplyDefaultParam)
 							case CMD_APPENDNEXTCUT:			AppendNextCut(); break;
 							case CMD_INSERTCHAR:			InsertChar( ( TCHAR ) dwData ); break;
 							case CMD_NEWLINE:			    NewLine(); break;
+							case CMD_RECORDMACRO:					RecordMacro( ( BOOL ) dwData ); break;
+							case CMD_PLAYMACRO1:					PlayMacro( 0 ); break;
+							case CMD_PLAYMACRO2:					PlayMacro( 1 ); break;
+							case CMD_PLAYMACRO3:					PlayMacro( 2 ); break;
+							case CMD_PLAYMACRO4:					PlayMacro( 3 ); break;
+							case CMD_PLAYMACRO5:					PlayMacro( 4 ); break;
+							case CMD_PLAYMACRO6:					PlayMacro( 5 ); break;
+							case CMD_PLAYMACRO7:					PlayMacro( 6 ); break;
+							case CMD_PLAYMACRO8:					PlayMacro( 7 ); break;
+							case CMD_PLAYMACRO9:					PlayMacro( 8 ); break;
+							case CMD_PLAYMACRO10:					PlayMacro( 9 ); break;
 							#if 0
 							default:				        break;
 							#endif
@@ -1190,6 +1260,9 @@ void CEdit::ExecuteCommand( WORD wCmd, DWORD dwData, BOOL bApplyDefaultParam)
 			}
 		}
 	}
+
+	// un-pop the nesting level
+	m_nCmdNestLevel--;
 
 	// restore the last current command (if nested)
 	m_wCurrCmd = wSaveCmd;
@@ -1302,7 +1375,7 @@ void CEdit::CopySelection( BOOL bCopyLineIfEmpty, BOOL bAppend ) const
 
 	if ( hMem )
 	{
-		VERIFY( SetClipboardText( hMem ) );
+		SetClipboardText( hMem );
 	}
 }
 
@@ -1404,11 +1477,13 @@ CEdit::HitTestCode CEdit::HitTest( int xPos, int yPos, int &nView ) const
 }
 
 // PtInSelection() determines if a client point is over the selection
-BOOL CEdit::PtInSelection( int xPos, int yPos, BOOL bViewsMustBeSame ) const {
+BOOL CEdit::PtInSelection( int xPos, int yPos, BOOL bViewsMustBeSame ) const
+{
 	BOOL bOverSel = FALSE;
 
 	int nView;
-	if ( !m_Selection.IsEmpty() && ( HitTest( xPos, yPos, nView ) == eEditSpace ) ) {
+	if ( !m_Selection.IsEmpty() && ( HitTest( xPos, yPos, nView ) == eEditSpace ) )
+	{
 		CEditView *pView = m_Views[ nView ];
 		if ( !bViewsMustBeSame || ( m_Selection.GetView() == pView ) )
 		{
@@ -1439,7 +1514,8 @@ BOOL CEdit::PtInSelection( int xPos, int yPos, BOOL bViewsMustBeSame ) const {
 }
 
 // CancelMode() bails out of whatever mode the user is in, switching back to standard editing mode.
-void CEdit::CancelMode() {
+void CEdit::CancelMode()
+{
 	if ( IsSplitting() )
 	{
 		EndSplitting( 0, 0, FALSE );
@@ -1448,14 +1524,14 @@ void CEdit::CancelMode() {
 	{
 		EndSelecting();
 	}
-	else
+	else if ( !IsRecordingMacro() )
 	{
 		m_eMode = eIdle;
 	}
 
 	if ( GetCapture() == m_hWnd )
 	{
-		VERIFY( ReleaseCapture() );
+		ReleaseCapture();
 	}
 
 	// flash the caret if it should be shown.  This fixes problems with
@@ -1721,9 +1797,9 @@ int CEdit::MessageBox( UINT unText, UINT unCaption, UINT unType ) const
 {
 	CNoHideSel disable( ( CEdit * ) this );  // don't honor hidesel behavior here
 	TCHAR szText[ 256 ];
-	VERIFY( LoadString( hInstance, unText, szText, ARRAY_SIZE( szText ) ) );
+	LoadString( hInstance, unText, szText, ARRAY_SIZE( szText ) );
 	TCHAR szCaption[ 256 ];
-	VERIFY( LoadString( hInstance, unCaption, szCaption, ARRAY_SIZE( szCaption ) ) );
+	LoadString( hInstance, unCaption, szCaption, ARRAY_SIZE( szCaption ) );
 	return ::MessageBox( m_hWnd, szText, szCaption, unType );
 }
 
@@ -2177,8 +2253,9 @@ void CEdit::SetDisplayFont( HFONT hFont, BOOL bFirstTime )
 
 	int nSize = GetObject( hFont, sizeof( LOGFONT ), NULL );
 	LOGFONT lf;
-	VERIFY( GetObject( hFont, nSize, &lf ) );
-    _setmbcp( ( lf.lfCharSet == SHIFTJIS_CHARSET ) ? 932 : _MB_CP_ANSI );                                                                         
+	GetObject( hFont, nSize, &lf );
+	// What does this really do ?
+    //_setmbcp( ( lf.lfCharSet == SHIFTJIS_CHARSET ) ? 932 : _MB_CP_ANSI );                                                                         
 	NormalizeLOGFONT( lf );
 
 	GenerateFontVariations( NULL, lf, m_font, m_cxChar );
@@ -2239,7 +2316,7 @@ void CEdit::GenerateFontVariations( HDC hDC, const LOGFONT &lfBase, FONT_DATA *m
 		FONT_DATA *pFont = m_pFonts + i;
 		HFONT hFontOld = ( HFONT ) SelectObject( hDC, pFont->hFont );
 		TEXTMETRIC tm;
-		VERIFY( GetTextMetrics( hDC, &tm ) );
+		GetTextMetrics( hDC, &tm );
 		SelectObject( hDC, hFontOld );
 		pFont->cyFont = tm.tmHeight;
 		pFont->cxExtraSpacing = tm.tmAveCharWidth;

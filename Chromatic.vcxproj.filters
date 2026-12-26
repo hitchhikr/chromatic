@@ -493,6 +493,6 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Src\Chromatic.RES" />
+    <ResourceCompile Include="Src\Chromatic.rc" />
   </ItemGroup>
 </Project>

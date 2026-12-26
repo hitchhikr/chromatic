@@ -444,5 +444,6 @@ extern long ConstBase;
 extern CStr TipFileName;
 
 extern CList <LPFILTER_ENTRY> FiltersArray;
+extern CList <LPFILTER_ENTRY> FiltersArrayInclude;
 
 #endif

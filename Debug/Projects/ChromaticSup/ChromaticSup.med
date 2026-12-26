@@ -36,5 +36,5 @@ MODULE001=[PROJECTSDIR]\ChromaticSup\ChromaticSup.asm
 [Windows]
 Window000=[PROJECTSDIR]\ChromaticSup\ChromaticSup.asm
 Focus=[PROJECTSDIR]\ChromaticSup\ChromaticSup.asm
-FocusLine=2103
+FocusLine=1738
 Window001=[PROJECTSDIR]\ChromaticSup\Datas.asm

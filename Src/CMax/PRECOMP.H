@@ -40,7 +40,6 @@
 #include <mbctype.h>
 #include <locale.h>
 #undef STRICT
-#include "debug.h"
 #include "codemax.h"
 #include "cedit.h"
 #include "misc.h"

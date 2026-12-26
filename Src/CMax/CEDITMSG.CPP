@@ -39,7 +39,7 @@ LRESULT CEdit::OnDestroy( WPARAM /* wParam */, LPARAM /* lParam */ )
 	// unregister the drop target
 	CoLockObjectExternal( ( LPUNKNOWN ) &m_DropTarget, FALSE, TRUE );
 	m_DropTarget.Release();
-	VERIFY( S_OK == RevokeDragDrop( m_hWnd ) );
+	RevokeDragDrop( m_hWnd );
 
 	if ( m_hdcPaint )
 	{
@@ -211,7 +211,7 @@ LRESULT CEdit::OnSetFont( WPARAM wParam, LPARAM lParam )
 	LRESULT lResult = 0;
 
 	LOGFONT lf, lfSys;
-	VERIFY( GetObject( GetStockObject( SYSTEM_FIXED_FONT ), sizeof( lfSys ), &lfSys ) );
+	GetObject( GetStockObject( SYSTEM_FIXED_FONT ), sizeof( lfSys ), &lfSys );
 	if ( !GetObject( hFont, sizeof( lf ), &lf ) )
 		return 0;
 
@@ -321,35 +321,38 @@ LRESULT CEdit::OnLButtonDown( WPARAM wParam, LPARAM lParam )
 		}
 		else if ( ( eLocation == eEditSpace ) || ( eLocation == eLeftMargin ) )
 		{
-			SetCapture( m_hWnd );
-			m_Selection.HideCaret();
-			if ( m_bAllowDragDrop && PtInSelection( xPos, yPos, TRUE ) )
-			{
-				// Get ready for text drag and drop
-				SetMode( eDragAndDrop );
-			}
-			else
-			{
-				// over text, set the selection
-				CSelTransaction trans( this );
-				CEditView *pView = m_Views[ nView ];
-				SetActiveView( pView );
-				m_Selection.SetSelectionFromPoint( pView, xPos, yPos, ( GetKeyState( VK_SHIFT ) >= 0 ), TRUE );
-				m_Selection.EnableColumnSel( COLUMN_SEL_KEYS_PRESSED );
-				if ( eLocation == eLeftMargin )
-				{
-					// select this line now
-					m_Selection.SetSelectionFromPoint( pView, xPos, yPos, FALSE, TRUE );
-				}
+			if ( !IsRecordingMacro() )
+            {
+                SetCapture( m_hWnd );
+                m_Selection.HideCaret();
+                if ( m_bAllowDragDrop && PtInSelection( xPos, yPos, TRUE ) )
+                {
+                    // Get ready for text drag and drop
+                    SetMode( eDragAndDrop );
+                }
+                else
+                {
+                    // Over text, set the selection
+                    CSelTransaction trans( this );
+                    CEditView *pView = m_Views[ nView ];
+                    SetActiveView( pView );
+                    m_Selection.SetSelectionFromPoint( pView, xPos, yPos, ( GetKeyState( VK_SHIFT ) >= 0 ), TRUE );
+                    m_Selection.EnableColumnSel( COLUMN_SEL_KEYS_PRESSED );
+                    if ( eLocation == eLeftMargin )
+                    {
+                        // Select this line now
+                        m_Selection.SetSelectionFromPoint( pView, xPos, yPos, FALSE, TRUE );
+                    }
 
-				if ( GetFocus() != m_hWnd )
-				{
-					SetFocus( m_hWnd );
-				}
-				
-				SetTimer( m_hWnd, TIMER_DRAG_SELECT, 100, NULL );
-				SetMode( ( eLocation == eEditSpace ) ? eDragSelecting : eLineSelecting );
-			}
+                    if ( GetFocus() != m_hWnd )
+                    {
+                        SetFocus( m_hWnd );
+                    }
+                    
+                    SetTimer( m_hWnd, TIMER_DRAG_SELECT, 100, NULL );
+                    SetMode( ( eLocation == eEditSpace ) ? eDragSelecting : eLineSelecting );
+                }
+            }
 		}
 	}
 
@@ -386,7 +389,7 @@ LRESULT CEdit::OnLButtonUp( WPARAM wParam, LPARAM lParam )
 		else if ( IsDragAndDropping() )
 		{
 			// user never started drag and drop -- set the selection instead
-			VERIFY( ReleaseCapture() );
+			ReleaseCapture();
 			if ( GetFocus() != m_hWnd )
 			{
 				SetFocus( m_hWnd );
@@ -536,7 +539,7 @@ LRESULT CEdit::OnMouseMove( WPARAM wParam, LPARAM lParam )
 
 		else if ( IsDragAndDropping() )
 		{
-			VERIFY( ReleaseCapture() );
+			ReleaseCapture();
 			DoDragDrop();
 		}
 	}
@@ -640,7 +643,8 @@ LRESULT CEdit::OnRButtonDown( WPARAM wParam, LPARAM lParam )
 		// Set the selection in preparation for a right click
 		if ( ( eLocation == eEditSpace ) || ( eLocation == eLeftMargin ) )
 		{
-			if ( !PtInSelection( xPos, yPos, TRUE ) ) {
+			if ( !IsRecordingMacro() && !PtInSelection( xPos, yPos, TRUE ) )
+            {
 				CSelTransaction trans( this );
 				// over text, set the selection
 				CEditView *pView = m_Views[ nView ];
@@ -652,28 +656,35 @@ LRESULT CEdit::OnRButtonDown( WPARAM wParam, LPARAM lParam )
 	}
 }
 
-LRESULT CEdit::OnRButtonUp( WPARAM wParam, LPARAM lParam ) {
-	if ( ShowHourGlass() ) {
+LRESULT CEdit::OnRButtonUp( WPARAM wParam, LPARAM lParam )
+{ 
+	if ( ShowHourGlass() )
+    {  
 		return 0;
 	}
-	else if ( NotifyParentOfMouseMsg( CMN_MOUSEUP, wParam | MK_RBUTTON, lParam ) ) {
+	else if ( NotifyParentOfMouseMsg( CMN_MOUSEUP, wParam | MK_RBUTTON, lParam ) )
+    {  
 		// parent handled the notification
 		return 0;
 	}
-	else {
+	else
+    {
 		return DefWindowProc( m_hWnd, WM_RBUTTONUP, wParam, lParam );
 	}
 }
 
-LRESULT CEdit::OnRButtonDblClk( WPARAM /* wParam */, LPARAM /* lParam */ ) {
-	if ( ShowHourGlass() ) {
+LRESULT CEdit::OnRButtonDblClk( WPARAM /* wParam */, LPARAM /* lParam */ )
+{
+	if ( ShowHourGlass() )
+    {
 		return 0;
 	}
 	NotifyParent( NM_RDBLCLK );
 	return 0;
 }
 
-LRESULT CEdit::OnHScroll( WPARAM wParam, LPARAM lParam ) {
+LRESULT CEdit::OnHScroll( WPARAM wParam, LPARAM lParam )
+{                            
 	CSelTransaction trans( this );
 	int i;
 	HWND hWndScrollBar = ( HWND ) lParam;
@@ -708,7 +719,7 @@ LRESULT CEdit::OnVScroll( WPARAM wParam, LPARAM lParam )
 	ZeroMemory(&si, sizeof(SCROLLINFO));
 	si.cbSize = sizeof(SCROLLINFO);
 	si.fMask = SIF_TRACKPOS;
-	VERIFY( GetScrollInfo( hWndScrollBar, SB_CTL, &si ) );
+	GetScrollInfo( hWndScrollBar, SB_CTL, &si );
 	int nPos = si.nTrackPos;
 
 	for ( i = 0; i < m_nViews; i++ )
@@ -785,7 +796,7 @@ LRESULT CEdit::OnKeyDown( WPARAM wParam, LPARAM lParam )
 			case VK_ESCAPE:
 				{
 					m_nRepeatCount = 1;
-					ExecuteCommand( CMD_CLEARSELECTION, 0, FALSE);
+					ExecuteCommand( CMD_CLEARSELECTION, 0, FALSE, FALSE);
 					CancelMode();
 					break;
 				}
@@ -908,20 +919,30 @@ LRESULT CEdit::OnChar( WPARAM wParam, LPARAM lParam )
 	return DefWindowProc( m_hWnd, WM_CHAR, wParam, lParam );
 }
 
-LRESULT CEdit::OnSetCursor( WPARAM wParam, LPARAM lParam ) {
-	if ( LOWORD( lParam ) == HTCLIENT ) {
+LRESULT CEdit::OnSetCursor( WPARAM wParam, LPARAM lParam )
+{
+	if ( LOWORD( lParam ) == HTCLIENT )
+	{
 		POINT pt;
-		VERIFY( GetCursorPos( &pt ) );
+		GetCursorPos( &pt );
 		ScreenToClient( m_hWnd, &pt );
 		int nView;
 		HitTestCode eCode = HitTest( pt.x, pt.y, nView );
 		HCURSOR hCursor = NULL;
-		switch ( eCode ) {
+		switch ( eCode )
+        {
 			case eEditSpace:
 			{
-				if ( PtInSelection( pt.x, pt.y, TRUE ) ) {
+				if ( IsRecordingMacro() )
+				{
+					hCursor = g_hcurRecord;
+				}
+				else if ( PtInSelection( pt.x, pt.y, TRUE ) )
+                {
 					hCursor = LoadCursor( NULL, IDC_ARROW );
-				} else {
+                }
+                else
+                {
 					hCursor = LoadCursor( NULL, IDC_IBEAM );
 				}
 				break;
@@ -977,7 +998,7 @@ LRESULT CEdit::OnTimer( WPARAM wParam, LPARAM /* lParam */ )
 		case TIMER_DRAG_SELECT:
 		{
 			POINT pt;
-			VERIFY( GetCursorPos( &pt ) );
+			GetCursorPos( &pt );
 			ScreenToClient( m_hWnd, &pt );
 			OnMouseMove( MK_LBUTTON, MAKELPARAM( pt.x, pt.y ) );
 			bProcessed = TRUE;
@@ -1039,6 +1060,12 @@ LRESULT CEdit::OnEnable( WPARAM wParam, LPARAM lParam )
 	{
 		m_dwStyle |= WS_DISABLED;
 		CancelMode();
+		// if recording a macro, bail now
+		if ( IsRecordingMacro() )
+		{
+			m_bAbortMacro = TRUE;
+			RecordMacro();
+		}
 		m_Selection.MakeEmpty();
 		
 	}
@@ -1179,12 +1206,12 @@ LRESULT CEdit::OnInsertFile( WPARAM wParam, LPARAM lParam )
 						#endif
 						// trim any buffer space that was overly-preallocated
 						m_Buffer.FlushExtraLines();
-						VERIFY( UnmapViewOfFile( pszText ) );
+						UnmapViewOfFile( pszText );
 					}
-					VERIFY( CloseHandle( hFileMapping ) );
+					CloseHandle( hFileMapping );
 				}
 			}
-			VERIFY( CloseHandle( hFile ) );
+			CloseHandle( hFile );
 		}
 	}
 
@@ -1914,7 +1941,7 @@ LRESULT CEdit::OnExecuteCmd( WPARAM wParam, LPARAM lParam )
 {
 	if ( ( wParam >= CMD_FIRST && wParam <= CMD_LAST ) || wParam >= CMD_USER_BASE )
 	{
-		ExecuteCommand( ( WORD ) wParam, ( DWORD ) lParam, FALSE);
+		ExecuteCommand( ( WORD ) wParam, ( DWORD ) lParam, FALSE );
 		return CME_SUCCESS;
 	}
 	else
@@ -2254,15 +2281,15 @@ LRESULT CEdit::OnGetCurrentView( WPARAM /* wParam */, LPARAM /* lParam */ )
 }
 
 LRESULT CEdit::OnSetCurrentView(WPARAM wParam, LPARAM /* lParam */)
-	{
+{
 	CME_CODE cmResult = CME_BADARGUMENT;
 	if (wParam >= 0 && wParam < m_nViews)
-		{
+    {
 		cmResult = CME_SUCCESS;
 		SetActiveView(m_Views[wParam]);
-		}
-	return cmResult;
 	}
+	return cmResult;
+}
 
 LRESULT CEdit::OnGetViewCount( WPARAM /* wParam */, LPARAM /* lParam */ )
 {
@@ -2468,6 +2495,16 @@ LRESULT CEdit::OnEnableGlobalProps( WPARAM wParam, LPARAM /* lParam */ )
 LRESULT CEdit::OnIsGlobalPropsEnabled( WPARAM /* wParam */, LPARAM /* lParam */ )
 {
 	return m_bGlobalProps;
+}
+
+LRESULT CEdit::OnIsPlayingMacro( WPARAM /* wParam */, LPARAM /* lParam */ )
+{
+	return IsPlayingMacro();
+}
+
+LRESULT CEdit::OnIsRecordingMacro( WPARAM /* wParam */, LPARAM /* lParam */ )
+{
+	return IsRecordingMacro();
 }
 
 LRESULT CEdit::OnGetFontOwnership( WPARAM /* wParam */, LPARAM /* lParam */ )
@@ -2801,9 +2838,11 @@ LRESULT CEdit::OnPosFromChar( WPARAM wParam, LPARAM lParam )
 	LRESULT lResult = CME_BADARGUMENT;
 	CM_POSITION *pPos = ( CM_POSITION * ) wParam;
 
-	if ( pPos && lParam && pPos->nCol >= 0 && pPos->nLine >= 0 )
-	{
-		m_pActiveView->GetCharBoundingRect( pPos->nCol, pPos->nLine, (RECT *) lParam);
+	if ( pPos && lParam &&
+         pPos->nCol >= 0 &&
+         pPos->nLine >= 0 )
+    {
+		m_pActiveView->GetCharBoundingRect( pPos->nCol, pPos->nLine, ( RECT * ) lParam );
 		lResult = CME_SUCCESS;
 	}
 

@@ -103,8 +103,8 @@ int CALLBACK FRMFiltersProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
             FRMFiltershWnd = hwndDlg;
 
             ControlSetText(hwndDlg, "Filters laboratory");
-            FRMFiltersCmdOk = CreateButton(546 - 159, 268 - 26, 77, 23, hwndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
-            FRMFiltersCmdCancel = CreateButton(546 - 80, 268 - 26, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMFiltersCmdOk = CreateButton(646 - 159, 368 - 26, 77, 23, hwndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
+            FRMFiltersCmdCancel = CreateButton(646 - 80, 368 - 26, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
 
             FRMFiltersCombo = CreateComboBox(2, 2, 202, 150, hwndDlg, "", 0, 0, CBS_DROPDOWN | WS_TABSTOP);
             FRMFiltersToolbar = CreateToolBar(205, 1, 300, 23, hwndDlg, GlobalImageList1, 3, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
@@ -113,14 +113,14 @@ int CALLBACK FRMFiltersProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
             ToolBarAddSeparator(FRMFiltersToolbar, 0);
             ToolBarAddButton(FRMFiltersToolbar, "", ADD_FILTERS, ICON_ADDFILTER, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
             ToolBarAddButton(FRMFiltersToolbar, "", REM_FILTERS, ICON_DELETE, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
-            FRMFiltersListView = CreateListView(2, 26, 403, 203, hwndDlg, 4, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | WS_TABSTOP | LVS_NOSORTHEADER, WS_EX_STATICEDGE);
+            FRMFiltersListView = CreateListView(2, 26, 503, 303, hwndDlg, 4, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | WS_TABSTOP | LVS_NOSORTHEADER, WS_EX_STATICEDGE);
             ListViewAddCol(FRMFiltersListView, "Author", 100, 0);
             ListViewAddCol(FRMFiltersListView, "Version", 50, 1);
             ListViewAddCol(FRMFiltersListView, "Description", 170, 2);
             ListViewAddCol(FRMFiltersListView, "Name", 110, 3);
             // Fill the list
             FillFiltersList();
-            FRMFiltersSelectedListView = CreateListView(408, 26, 136, 203, hwndDlg, 5, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
+            FRMFiltersSelectedListView = CreateListView(508, 26, 136, 303, hwndDlg, 5, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
             ListViewAddCol(FRMFiltersSelectedListView, "", 130, 0);
             Filter_Output_Type = FILTER_OUTPUT_WINDOW;
             // Fill the combo   
@@ -246,7 +246,7 @@ int CALLBACK FRMFiltersProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
             break;
         case WM_PAINT:
             BeginPaint(hwndDlg, &Ps);
-            GDIDrawHorzSep(hwndDlg, 0, ControlClientHeight(hwndDlg) - 33, 546);
+            GDIDrawHorzSep(hwndDlg, 0, ControlClientHeight(hwndDlg) - 33, 646);
             EndPaint(hwndDlg, &Ps);
             break;
         case WM_CLOSE:
@@ -482,7 +482,15 @@ void Run_Filter_Profile(long Filter_Index, long Open_Mode)
     LPFILTER_ENTRY Filter_Profile;
     int i;
 
-    Filter_Profile = FiltersArray.Get(Filter_Index)->Content;
+	if(Open_Mode == FILTER_OPEN_MODE)
+	{
+		Filter_Profile = FiltersArray.Get(Filter_Index)->Content;
+	}
+	else
+	{
+		Filter_Profile = FiltersArrayInclude.Get(Filter_Index)->Content;
+	}
+
     Chosen_Filters.Erase();
     // Fill the list of filters with the entries found in the ini file
     for(i = 0; i <= 999; i++)

@@ -66,7 +66,7 @@ void StartLineToolTip( CEditView *pEditView )
 		HDC hDC = GetDC( NULL );
 		int cyFont = MulDiv( 8, GetDeviceCaps( hDC, LOGPIXELSY ), 72 ) + 4;
 		SIZE size;
-		VERIFY( GetTextExtentPoint32( hDC, _T("XXXXXXXXXXXXXXXX"), 16, &size ) );
+		GetTextExtentPoint32( hDC, _T("XXXXXXXXXXXXXXXX"), 16, &size );
 		ReleaseDC( NULL, hDC );
 
 		RECT rc;
@@ -96,7 +96,7 @@ void EndLineToolTip()
 {
 	if ( g_hWndToolTip )
 	{
-		VERIFY( DestroyWindow( g_hWndToolTip ) );
+		DestroyWindow( g_hWndToolTip );
 		g_hWndToolTip = NULL;
 	}
 }
@@ -150,7 +150,7 @@ LRESULT PASCAL LineToolTipWndProc(HWND hWnd, register UINT uMsg, register WPARAM
 
 			SetBkMode( ps.hdc, TRANSPARENT );
 			LOGFONT lf;
-			VERIFY( GetObject( GetStockObject( DEFAULT_GUI_FONT ), sizeof( lf ), &lf ) );
+			GetObject( GetStockObject( DEFAULT_GUI_FONT ), sizeof( lf ), &lf );
 			lf.lfHeight = -MulDiv( 8, GetDeviceCaps( ps.hdc, LOGPIXELSY ), 72 );
 			lf.lfWidth = 0;
 			HFONT hFont = CreateFontIndirect( &lf );
@@ -496,7 +496,7 @@ LPCTSTR LoadStringPtr( UINT unID )
 	static int nBuf = 0;
 	LPTSTR psz = szBuf[ nBuf++ ];
 	nBuf = nBuf % NUM_BUFS;
-	VERIFY( LoadString( hInstance, unID, psz, BUF_SIZE ) );
+	LoadString( hInstance, unID, psz, BUF_SIZE );
 	psz[ BUF_SIZE ] = _T('\0');
 	return psz;
 }

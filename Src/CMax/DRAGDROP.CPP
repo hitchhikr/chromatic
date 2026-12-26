@@ -6,12 +6,12 @@ CDataObject::CDataObject( HGLOBAL hGlobal )
 {
 	m_hGlobal = hGlobal;
 	m_XEnumFORMATETC.SetOuterUnknown( this );
-	VERIFY( SUCCEEDED( CoLockObjectExternal( ( LPUNKNOWN ) ( LPVOID ) &m_XEnumFORMATETC, TRUE, FALSE ) ) );
+	SUCCEEDED( CoLockObjectExternal( ( LPUNKNOWN ) ( LPVOID ) &m_XEnumFORMATETC, TRUE, FALSE ) );
 }
 
 CDataObject::~CDataObject()
 {
-	VERIFY( SUCCEEDED( CoLockObjectExternal( ( LPUNKNOWN ) &m_XEnumFORMATETC, FALSE, TRUE ) ) );
+	SUCCEEDED( CoLockObjectExternal( ( LPUNKNOWN ) &m_XEnumFORMATETC, FALSE, TRUE ) );
 }
 
 STDMETHODIMP CDataObject::QueryInterface( REFIID riid, LPVOID * ppv )
@@ -347,7 +347,7 @@ void CEdit::DrawDragRect( const RECT &rc ) const
 	HBITMAP hbmPattern = CreateBitmap( 8, 8, 1, 1, &bits );
 	HBRUSH hbrPattern = CreatePatternBrush( hbmPattern );
 	HBRUSH hOldBrush = ( HBRUSH ) SelectObject( hDC, hbrPattern );
-	VERIFY( PatBlt( hDC, rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top, PATINVERT ) );
+	PatBlt( hDC, rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top, PATINVERT );
 	SelectObject( hDC, hOldBrush );
 	DeleteObject( hbrPattern );
 	DeleteObject( hbmPattern );
@@ -453,7 +453,9 @@ BOOL CEdit::OnDrop( LPDATAOBJECT pIDataSource, DWORD grfKeyState, POINTL pt, LPD
 				{
 					// dragging before the selection -- delete the selection first (if move)
 					if ( bMove )
+                    {
 						DeleteSelection( FALSE, FALSE );
+                    }
 					m_Selection.SetEmptySelection( nBuffCol, nRow );
 					ReplaceSelection( pszText, FALSE, TRUE, TRUE );
 				}
@@ -592,8 +594,8 @@ void CEdit::DoDragDrop()
 		CDataObject DataObj( hGlobal );
 
 		CDropSource DropSource;
-		VERIFY( SUCCEEDED( CoLockObjectExternal( ( LPUNKNOWN ) ( LPVOID ) &DataObj, TRUE, FALSE ) ) );
-		VERIFY( SUCCEEDED( CoLockObjectExternal( ( LPUNKNOWN ) &DropSource, TRUE, FALSE ) ) );
+		SUCCEEDED( CoLockObjectExternal( ( LPUNKNOWN ) ( LPVOID ) &DataObj, TRUE, FALSE ) );
+		SUCCEEDED( CoLockObjectExternal( ( LPUNKNOWN ) &DropSource, TRUE, FALSE ) );
 		DWORD dwEffect;
 		m_bDroppedHere = FALSE;
 		if ( ::DoDragDrop( &DataObj, &DropSource, DROPEFFECT_COPY | ( m_Buffer.IsReadOnly() ? 0 : DROPEFFECT_MOVE ), &dwEffect ) == DRAGDROP_S_DROP )
@@ -612,8 +614,8 @@ void CEdit::DoDragDrop()
 			// cleanup clip data since target window didn't drop the text
 			GlobalFree( hGlobal );
 		}
-		VERIFY( SUCCEEDED( CoLockObjectExternal( ( LPUNKNOWN ) &DropSource, FALSE, TRUE ) ) );
-		VERIFY( SUCCEEDED( CoLockObjectExternal( ( LPUNKNOWN ) ( LPVOID ) &DataObj, FALSE, TRUE ) ) );
+		SUCCEEDED( CoLockObjectExternal( ( LPUNKNOWN ) &DropSource, FALSE, TRUE ) );
+		SUCCEEDED( CoLockObjectExternal( ( LPUNKNOWN ) ( LPVOID ) &DataObj, FALSE, TRUE ) );
 		DataObj.Release();
 	}
 	SetMode( eIdle );

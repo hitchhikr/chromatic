@@ -429,13 +429,13 @@ void CBuffer::AddUndoAction( CUndoAction *pAction )
 			CUndoStartEnd *pUndo = new CUndoStartEnd( m_nBeginEditLine, m_nBeginEditCol );
 			pUndo->FlagAsStartAction();
 			m_pUndo[ m_nUndoPos++ ] = pUndo;
-			VERIFY( ++m_nUndoCount == m_nUndoPos );
+			++m_nUndoCount;
 			m_nUndoTrans++;
 			EnforceMaxUndo();
 		}
 
 		m_pUndo[ m_nUndoPos++ ] = pAction;
-		VERIFY( ++m_nUndoCount == m_nUndoPos );
+		++m_nUndoCount;
 	}
 	else
 	{
@@ -1147,7 +1147,7 @@ BOOL CBuffer::SetLanguage( CM_LANGUAGE *pLang )
 	}
 
 	int nKeywords, nOperators, nStringDelims, nSingleLineComments, nMultiLineComments, nMultiLineComments2,
-		nScopeKeywords, nScopeKeywords2, nTagElementNames, nTagAttributeNames, nTagEntities, nExtra1,nExtra2,nExtra3;
+		nScopeKeywords, nScopeKeywords2, nTagElementNames, nTagAttributeNames, nTagEntities, nExtra1, nExtra2, nExtra3;
 
 	struct _LangInfo { int *pnTokensIn; int *pnTokensOut; LPCTSTR *ppszTokensIn; LPCTSTR **ppszTokensOut; LPCTSTR **ppszTokensOutUnsorted; WORD wType; } LangInfo[] =
 		{ { &nKeywords, &m_nKeywords, &pLang->pszKeywords, &m_pKeywords, &m_pKeywordsUnsorted, CHAR_KEYWORD },
@@ -1455,7 +1455,6 @@ BOOL CBuffer::FindText( LPCTSTR pszText, int cbText, BOOL bForward, BOOL bCaseSe
 			if ( !bFound )
 			{
 notfound:
-
 				if ( bForward )
 				{
 					int cbChar = _tclen( psz );
@@ -1729,8 +1728,11 @@ void CBuffer::NormalizeLineTextCase( int nLine )
 					     ( Parser.m_bInString && !Parser.m_bWasInString ) )
 					{
 						// Run callback (if any)
-						TokenCallBackRt = (int (CALLBACK *) ( LPTSTR, long, long )) this->TokenCallBack;
-						if( this->TokenCallBack != 0 ) if( TokenCallBackRt(pszLine, Parser.m_nPos, Parser.m_nPosBefore ) != 0 ) bChanged = TRUE;
+						if( this->TokenCallBack != 0 )
+                        {
+                            TokenCallBackRt = (int (CALLBACK *) ( LPTSTR, long, long )) this->TokenCallBack;
+                            if( TokenCallBackRt(pszLine, Parser.m_nPos, Parser.m_nPosBefore ) != 0 ) bChanged = TRUE;
+                        }
 					}
 					break;
 				case eTagText:

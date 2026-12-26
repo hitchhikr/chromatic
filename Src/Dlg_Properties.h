@@ -119,7 +119,7 @@ void LoadColorsProfile(CStr ProfileName);
 long SaveColorsProfile(CStr ProfileName);
 void SetLines(HWND hWnd);
 long FRMPropertiesGetCurrentLineNumber(HWND hwnd);
-void FRMPropertiesSetItalicComments(HWND hwnd);
+void FRMPropertiesSetItalicComments(HWND hwnd, int Italic);
 void FRMPropertiesSetCodeMaxColors(HWND hwnd);
 void FRMPropertiesSelectBakDir(void);
 void FRMProPertiesConfineCaret(void);

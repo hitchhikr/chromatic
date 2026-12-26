@@ -47,7 +47,7 @@ Compression=lzma
 SolidCompression=yes
 VersionInfoCompany=hitchhikr SoftWorks
 VersionInfoTextVersion=Chromatic IDE v1.3.9
-VersionInfoVersion=1.3.9.0
+VersionInfoVersion=1.3.9
 OutputBaseFilename=Chromatic
 OutputDir=.\
 
@@ -140,10 +140,10 @@ Source: "..\Debug\Projects\TestOglC\OGLStartup.cpp"; DestDir: "{app}\Projects\Te
 Source: "..\Debug\Projects\TestOglC\OGLMain.cpp"; DestDir: "{app}\Projects\TestOglC"; Flags: ignoreversion
 Source: "..\Debug\Tools\*.*"; DestDir: "{app}\Tools"; Flags: ignoreversion
 Source: "..\Debug\Scripts\*.*"; DestDir: "{app}\Scripts"; Flags: ignoreversion
-Source: "..\Debug\cmaxXX.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\Debug\Codemax.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\Debug\MakeDll.bat"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\Debug\MakeLib.bat"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\Debug\History.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\Debug\Changes.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\Debug\License.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\Debug\Readme.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\Debug\Tips.txt"; DestDir: "{app}"; Flags: ignoreversion

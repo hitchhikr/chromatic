@@ -461,6 +461,12 @@ static int g_nLastPage = 0;
 
 void CEdit::Properties()
 {
+	if ( IsPlayingMacro() )
+	{
+		// in the middle of a macro playback -- don't pop up the properties dialog now!
+		return;
+	}
+
 	// the tabsize may change -- make sure the caret is updated
 	CSaveSelection save( this );
 	NotifyParent( CMN_SHOWPROPS );

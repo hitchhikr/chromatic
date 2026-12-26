@@ -1575,7 +1575,6 @@ void SavePrefs(void)
 
     // Font
 	SaveFont();
-	TextReFont();
 
     // Other
     if(ControlGetText(FRMPropertiesTabulations).Len() == 0) ControlSetText(FRMPropertiesTabulations, "8");
@@ -1767,6 +1766,7 @@ void SavePrefs(void)
     if(CheckBoxGetState(FRMPropertiesChkItalic) == 0) ItalicFont = 0;
     else ItalicFont = 1;
    
+	TextReFont();
     // Save prototypes generator datas
     IniWriteKey("Layout", "GenProto", ControlGetText(FRMPropertiesTxtGenProg), MainIniFile);
     IniWriteKey("Layout", "GenCmd", ControlGetText(FRMPropertiesTxtGenSource), MainIniFile);
@@ -1904,7 +1904,7 @@ LRESULT CALLBACK FRMPropertiesFrameColors(HWND hWnd, UINT uMsg, WPARAM wParam, L
         case WM_COMMAND:
             if((HWND) lParam == FRMPropertiesChkItalic)
             {
-                FRMPropertiesSetItalicComments(FRMPropertiesCodeMax);
+                FRMPropertiesSetItalicComments(FRMPropertiesCodeMax, CheckBoxGetState(FRMPropertiesChkItalic));
                 return(0);
             }
             break;
@@ -2122,7 +2122,7 @@ void FRMPropertiesInitCodeMax(HWND hwnd)
     CM_SetLanguage(hwnd, "Cpp");
 	BufString = "int main(int argc, char *argv[]) {\r\n";
     BufString = BufString + (CStr) "    printf(\"Hello world\\n\");\r\n";
-    BufString = BufString + (CStr) "    return(0);\r\n";
+    BufString = BufString + (CStr) "    return(0); /* Good bye world */\r\n";
 	BufString = BufString + (CStr) "}\r\n";
     CM_SetText(hwnd,BufString.Get_String());
 }
@@ -2153,7 +2153,7 @@ void BuildPreview(HWND hwnd)
     CM_EnableLineToolTips(hwnd, CheckBoxGetState(FRMPropertiesChkLineNumberTooltip));
     CM_EnableSmoothScrolling(hwnd, CheckBoxGetState(FRMPropertiesChkSmoothScrolling));
     FRMPropertiesSetCodeMaxColors(hwnd);
-    FRMPropertiesSetItalicComments(hwnd);
+    FRMPropertiesSetItalicComments(hwnd, CheckBoxGetState(FRMPropertiesChkItalic));
     CM_EnableSplitter(hwnd, 1, CheckBoxGetState(FRMPropertiesChkHorizontalSplitter));
 }
 
@@ -2509,12 +2509,12 @@ long FRMPropertiesGetCurrentLineNumber(HWND hwnd)
 
 // -----------------------------------------------------------------------
 // Set comment font style
-void FRMPropertiesSetItalicComments(HWND hwnd)
+void FRMPropertiesSetItalicComments(HWND hwnd, int Italic)
 {
     CM_FONTSTYLES PrevFontStyle;
     
     memset(&PrevFontStyle, 0, sizeof(PrevFontStyle));
-    switch(CheckBoxGetState(FRMPropertiesChkItalic))
+    switch(Italic)
     {
         case 0:
             PrevFontStyle.byComment = CM_FONT_NORMAL;

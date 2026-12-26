@@ -504,9 +504,9 @@ void CEditView::DrawLine( int nLine, HDC hDC, int x, int y, int xDividerStart ) 
 
 			// pick up where the last line left off -- in a multi-line comment block (or not)
 			clrLine[ nColors++ ] = MAKELPARAM( 0, ( WORD ) ( Parser.m_bInComment ? CBuffer::eMultiLineCommentStart : 
-			                                               ( Parser.m_bInString ?  CBuffer::eStringDelim :
+//			                                               ( Parser.m_bInString ?  CBuffer::eStringDelim :
 			                                               ( Parser.m_bInTag ?     CBuffer::eTagText :
-						                           CBuffer::eText ) ) ) );
+														                           CBuffer::eText ) ) );
 
 			while ( Parser.MoreComing() )
 			{
@@ -526,7 +526,7 @@ void CEditView::DrawLine( int nLine, HDC hDC, int x, int y, int xDividerStart ) 
 				{
 					// Assume this token (unless in a comment) will be the first token to cross the left edge 
 					clrLine[ 0 ] = MAKELPARAM( 0, ( WORD )( Parser.m_bInComment ? CBuffer::eMultiLineCommentStart : 
-					 ( Parser.m_bInString ? CBuffer::eStringDelim : Parser.m_eToken ) ) );
+														  ( Parser.m_bInString ? CBuffer::eStringDelim : Parser.m_eToken ) ) );
 
 					if ( nViewCol > nFirstColorViewCol )
 					{
@@ -839,7 +839,7 @@ void CEditView::ScrollTo( int nCol, int nRow, BOOL bSmooth )
 					}
 					cx += nScrollBy;
 					RECT rcInval;
-					VERIFY( ScrollWindowEx( m_hWndView, nScrollBy, 0, NULL, &rcClip, NULL, &rcInval, 0 ) );
+					ScrollWindowEx( m_hWndView, nScrollBy, 0, NULL, &rcClip, NULL, &rcInval, 0 );
 					// factor in a bit of extra space in case a DBCS char is only half-painted
 					InflateRect( &rcInval, m_cxChar, 0 );
 					InvalidateRect( m_hWndView, &rcInval, FALSE );
@@ -849,7 +849,7 @@ void CEditView::ScrollTo( int nCol, int nRow, BOOL bSmooth )
 			else
 			{
 				RECT rcInval;
-				VERIFY( ScrollWindowEx( m_hWndView, cxShift, 0, NULL, &rcClip, NULL, &rcInval, 0 ) );
+				ScrollWindowEx( m_hWndView, cxShift, 0, NULL, &rcClip, NULL, &rcInval, 0 );
 				// factor in a bit of extra space in case a DBCS char is only half-painted
 				InflateRect( &rcInval, m_cxChar, 0 );
 				InvalidateRect( m_hWndView, &rcInval, FALSE );
@@ -896,13 +896,13 @@ void CEditView::ScrollTo( int nCol, int nRow, BOOL bSmooth )
 						nScrollBy = cyShift - cy;
 					}
 					cy += nScrollBy;
-					VERIFY( ScrollWindowEx( m_hWndView, 0, nScrollBy, NULL, &m_rcView, NULL, NULL, SW_INVALIDATE ) );
+					ScrollWindowEx( m_hWndView, 0, nScrollBy, NULL, &m_rcView, NULL, NULL, SW_INVALIDATE );
 				} while ( nSign * cy < nSign * cyShift );
 
 			}
 			else
 			{
-				VERIFY( ScrollWindowEx( m_hWndView, 0, cyShift, NULL, &m_rcView, NULL, NULL, SW_INVALIDATE ) );
+				ScrollWindowEx( m_hWndView, 0, cyShift, NULL, &m_rcView, NULL, NULL, SW_INVALIDATE );
 			}
 			m_pCtrl->SafeUpdateWindow();
 		}
@@ -937,7 +937,7 @@ void CEditView::OnFontChanged( HFONT hFont, int cxChar )
 	HDC hDC = GetDC( NULL );
 	HFONT hOldFont = ( HFONT ) SelectObject( hDC, hFont );
 	TEXTMETRIC tm;
-	VERIFY( GetTextMetrics( hDC, &tm ) );
+	GetTextMetrics( hDC, &tm );
 	SelectObject( hDC, hOldFont );
 	ReleaseDC( NULL, hDC );
 

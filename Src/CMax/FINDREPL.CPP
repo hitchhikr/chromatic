@@ -117,12 +117,15 @@ void CEdit::FindReplace()
 {
 	if ( m_Buffer.GetLineCount() )
 	{
-		DialogBoxParam( hInstance, 
-						IDD_REPLACE, 
-						GetDlgParent(),
-						( DLGPROC ) ReplaceDlgProc,
-						( LPARAM )this );
-		FlashCaret();
+		if ( !IsPlayingMacro() )
+		{
+			DialogBoxParam( hInstance, 
+							IDD_REPLACE, 
+							GetDlgParent(),
+							( DLGPROC ) ReplaceDlgProc,
+							( LPARAM )this );
+			FlashCaret();
+		}
 	}
 	else
 	{
@@ -189,10 +192,13 @@ void CEdit::ReplaceAllInBuffer()
 				m_Selection.SetExtendedSelection( nCol, nRow, nCol + cbMatched, nRow );
 				if ( g_FindReplaceData.m_pszReplaceText )
 				{
-					if(cbReplaceText) {
+					if(cbReplaceText)
+                    {
 						FindReplaceSelection();
 						nCol += cbReplaceText;
-					} else {
+					}
+                    else
+                    {
 						DeleteSelection( FALSE, FALSE );
 					}
 				}
@@ -281,10 +287,13 @@ void CEdit::ReplaceAllInSelection()
 				m_Selection.SetExtendedSelection( nCol, nRow, nCol + cbMatched, nRow );
 				if ( g_FindReplaceData.m_pszReplaceText )
 				{
-					if(cbReplaceText) {
+					if(cbReplaceText)
+                    {
 						FindReplaceSelection();
 						nCol += cbReplaceText;
-					} else {
+					}
+                    else
+                    {
 						DeleteSelection( FALSE, FALSE );
 					}
 				}
@@ -375,14 +384,23 @@ void CEdit::FindText( BOOL bForward )
 		int cbMatched;
 		if ( m_Buffer.FindText( g_FindReplaceData.m_pszFindText, cbWord, bForward, g_FindReplaceData.m_bCaseSensitiveSearch, g_FindReplaceData.m_bWholeWordOnly, g_FindReplaceData.m_bRegExp, nRow, nCol, bWrapped, cbMatched ) )
 		{
-			if(g_FindReplaceData.m_bAllOpened == TRUE) {
+			if(g_FindReplaceData.m_bAllOpened == TRUE)
+            {
 				// Notify the user that we want next or previous file if a wrapping occured
-				if( bWrapped ) {
+				if( bWrapped )
+                {
 					m_Selection.MakeEmpty( TRUE, bForward );
-					if( bForward ) {
+                    if ( IsPlayingMacro() )
+                    {
+                        m_bAbortMacro = TRUE;
+                    }
+					if( bForward )
+                    {
 						NotifyParentOfCmdFailure( CMDERR_NOTFOUND_FORWARD );
 						return;
-					} else {
+					}
+                    else
+                    {
 						NotifyParentOfCmdFailure( CMDERR_NOTFOUND_BACKWARD );
 						return;
 					}
@@ -421,6 +439,10 @@ void CEdit::FindText( BOOL bForward )
 				}
 			}
 			m_Selection.MakeEmpty( TRUE, bForward );
+			if ( IsPlayingMacro() )
+			{
+				m_bAbortMacro = TRUE;
+            }
 		}
 	}
 	else
@@ -433,12 +455,15 @@ void CEdit::Find()
 {
 	if ( m_Buffer.GetLineCount() )
 	{
-		DialogBoxParam( hInstance, 
-						IDD_FIND, 
-						GetDlgParent(),
-						( DLGPROC ) FindDlgProc,
-						( LPARAM )this );
-		FlashCaret();
+		if ( !IsPlayingMacro() )
+		{
+			DialogBoxParam( hInstance, 
+							IDD_FIND, 
+							GetDlgParent(),
+							( DLGPROC ) FindDlgProc,
+							( LPARAM )this );
+			FlashCaret();
+        }
 	}
 	else
 	{
@@ -487,7 +512,7 @@ void CEdit::FindMarkAll()
 				}
 				else
 				{
-					break;
+                    break;
 				}
 			}
 			if ( FoundBookmark )
@@ -499,7 +524,8 @@ void CEdit::FindMarkAll()
 				}
 				NotifyParent( CMN_MARKALL );
 				Repaint( FALSE );
-				if(g_FindReplaceData.m_bAllOpened == TRUE) {
+				if( g_FindReplaceData.m_bAllOpened == TRUE )
+                {
 					NotifyParentOfCmdFailure( CMDERR_NOTFOUND_FORWARD_MARKALL );
 				}
 			}
@@ -514,12 +540,12 @@ void CEdit::FindMarkAll()
 					NotifyParentOfCmdFailure( CMDERR_NOTFOUND );
 				}
 			}
-		} 
+		}
 		else
 		{
 			NotifyParentOfCmdFailure( CMDERR_INPUT );
 		}
-	} 
+	}
 	else
 	{
 		NotifyParentOfCmdFailure( CMDERR_EMPTYBUF );
@@ -529,7 +555,18 @@ void CEdit::FindMarkAll()
 void CEdit::ToggleWholeWord()
 {
 	BOOL bState;
-	bState = !g_FindReplaceData.m_bWholeWordOnly;
+	if ( IsPlayingMacro() )
+	{
+		GetMacroData( ( LPBYTE ) &bState, sizeof( bState ) );
+	}
+	else
+	{
+        bState = !g_FindReplaceData.m_bWholeWordOnly;
+		if ( IsRecordingMacro() )
+		{
+			AddMacroData( ( LPBYTE ) &bState, sizeof( bState ) );
+		}
+	}
 	g_FindReplaceData.m_bWholeWordOnly = bState;
 }
 
@@ -546,7 +583,18 @@ void CEdit::WholeWordOff()
 void CEdit::ToggleRegExp()
 {
 	BOOL bState;
-	bState = !g_FindReplaceData.m_bRegExp;
+	if ( IsPlayingMacro() )
+	{
+		GetMacroData( ( LPBYTE ) &bState, sizeof( bState ) );
+	}
+	else
+	{
+        bState = !g_FindReplaceData.m_bRegExp;
+		if ( IsRecordingMacro() )
+		{
+			AddMacroData( ( LPBYTE ) &bState, sizeof( bState ) );
+		}
+	}
 	g_FindReplaceData.m_bRegExp = bState;
 }
 
@@ -580,7 +628,18 @@ void CEdit::RegExpOff()
 void CEdit::TogglePreserveCase()
 {
 	BOOL bState;
-	bState = !g_FindReplaceData.m_bPreserveCase;
+	if ( IsPlayingMacro() )
+	{
+		GetMacroData( ( LPBYTE ) &bState, sizeof( bState ) );
+	}
+	else
+	{
+        bState = !g_FindReplaceData.m_bPreserveCase;
+		if ( IsRecordingMacro() )
+		{
+			AddMacroData( ( LPBYTE ) &bState, sizeof( bState ) );
+		}
+	}
 	g_FindReplaceData.m_bPreserveCase = bState;
 }
 
@@ -597,7 +656,18 @@ void CEdit::PreserveCaseOff()
 void CEdit::ToggleCaseSensitive()
 {
 	BOOL bState;
-	bState = !g_FindReplaceData.m_bCaseSensitiveSearch;
+	if ( IsPlayingMacro() )
+	{
+		GetMacroData( ( LPBYTE ) &bState, sizeof( bState ) );
+	}
+	else
+	{
+        bState = !g_FindReplaceData.m_bCaseSensitiveSearch;
+		if ( IsRecordingMacro() )
+		{
+			AddMacroData( ( LPBYTE ) &bState, sizeof( bState ) );
+		}
+	}
 	g_FindReplaceData.m_bCaseSensitiveSearch = bState;
 }
 
@@ -613,7 +683,32 @@ void CEdit::CaseSensitiveOff()
 
 void CEdit::SetFindText( LPCTSTR psz )
 {
-//	TCHAR szText[ CM_MAX_FINDREPL_TEXT + 1 ];
+	TCHAR szText[ CM_MAX_FINDREPL_TEXT + 1 ];
+	if ( IsRecordingMacro() )
+	{
+		WORD wLen = ( WORD ) ( psz ? _tcslen( psz ) : 0 );
+		AddMacroData( ( LPBYTE ) &wLen, sizeof( wLen ) );
+		if ( wLen )
+		{
+			AddMacroData( ( LPBYTE ) psz, wLen * sizeof( TCHAR ) );
+		}
+	}
+	else if ( IsPlayingMacro() )
+	{
+		WORD wLen;
+		GetMacroData( ( LPBYTE ) &wLen, sizeof( wLen ) );
+		if ( wLen )
+		{
+			GetMacroData( ( LPBYTE ) szText, wLen  * sizeof( TCHAR ) );
+			szText[ wLen ] = _T('\0');
+			psz = szText;
+		}
+		else
+		{
+			psz = NULL;
+		}
+	}
+
 	if ( g_FindReplaceData.m_pszFindText )
 	{
 		delete g_FindReplaceData.m_pszFindText;
@@ -634,7 +729,32 @@ void CEdit::SetFindText( LPCTSTR psz )
 
 void CEdit::SetReplaceText( LPCTSTR psz )
 {
-//	TCHAR szText[ CM_MAX_FINDREPL_TEXT + 1 ];
+	TCHAR szText[ CM_MAX_FINDREPL_TEXT + 1 ];
+	if ( IsRecordingMacro() )
+	{
+		WORD wLen = ( WORD ) ( psz ? _tcslen( psz ) : 0 );
+		AddMacroData( ( LPBYTE ) &wLen, sizeof( wLen ) );
+		if ( wLen )
+		{
+			AddMacroData( ( LPBYTE ) psz, wLen  * sizeof( TCHAR ) );
+		}
+	}
+	else if ( IsPlayingMacro() )
+	{
+		WORD wLen;
+		GetMacroData( ( LPBYTE ) &wLen, sizeof( wLen ) );
+		if ( wLen )
+		{
+			GetMacroData( ( LPBYTE ) szText, wLen * sizeof( TCHAR ) );
+			szText[ wLen ] = _T('\0');
+			psz = szText;
+		}
+		else
+		{
+			psz = NULL;
+		}
+	}
+
 	if ( g_FindReplaceData.m_pszReplaceText )
 	{
 		delete g_FindReplaceData.m_pszReplaceText;

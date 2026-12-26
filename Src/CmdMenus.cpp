@@ -187,7 +187,7 @@ long CALLBACK EnumOpenFiles(char *FileToAdd, long UserValue)
 // File/Open filters laboratory
 void MCMD_OpenFileAsDB(void)
 {
-    CreateModalDialog(-1, -1, 546, 268, hMDIform.hWnd, &FRMFiltersProc, WS_BORDER | WS_CAPTION | WS_SYSMENU, 1);
+    CreateModalDialog(-1, -1, 646, 368, hMDIform.hWnd, &FRMFiltersProc, WS_BORDER | WS_CAPTION | WS_SYSMENU, 1);
     // Cancel hit
     if(Filter_Cancel) return;
     OpenFileAsDB();
@@ -252,7 +252,7 @@ long CALLBACK EnumOpenAsDBFiles(char *FileToAdd, long UserValue)
         MiscDoEvents(hMDIform.hClient, hGlobAccelerators, hMDIform.hWnd);
         Current_Filter_Name = Dirs[DIR_FILTERS] + (CStr) "\\" + (CStr) Chosen_Filters.Get(i)->Content + (CStr) ".dll";
         FilterLib = LoadLibrary(Current_Filter_Name.Get_String());
-        if(FilterLib != 0)
+		if(FilterLib != 0)
         {
             FilterProc = (LPFILTERFILE (__stdcall *)(char *, LPFILTERFILE, LPCHROMATICLIB)) GetProcAddress(FilterLib, "FilterProc");
             if(FilterProc == NULL)
@@ -610,7 +610,7 @@ void MCMD_IncludeFilters(void)
 {
     if(NbForms != 0 && IsChildReadOnly(CurrentForm) == 1) return;
     // Define filtering mode allowed
-    CreateModalDialog(-1, -1, 546, 268, hMDIform.hWnd, &FRMFiltersProc, WS_BORDER | WS_CAPTION | WS_SYSMENU, 1);
+    CreateModalDialog(-1, -1, 646, 368, hMDIform.hWnd, &FRMFiltersProc, WS_BORDER | WS_CAPTION | WS_SYSMENU, 1);
     // Cancel hit
     if(Filter_Cancel) return;
     IncludeFileAsDB();

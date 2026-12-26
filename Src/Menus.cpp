@@ -1472,7 +1472,9 @@ void CreateFiltersMenu(HMENU Dest_Menu, int Index, int Lab_Index, CStr Label, in
     LPFILTER_ENTRY Entry = (LPFILTER_ENTRY) calloc(sizeof(FILTER_ENTRY), 1);
 
     FiltersArray.Erase(FiltersArray_Erase_CallBack);
-    k = 0;
+    FiltersArrayInclude.Erase(FiltersArray_Erase_CallBack);
+
+	k = 0;
     while(DeleteMenu(Dest_Menu, 0, MF_BYPOSITION) != 0)
     {
     }
@@ -1486,27 +1488,43 @@ void CreateFiltersMenu(HMENU Dest_Menu, int Index, int Lab_Index, CStr Label, in
         // Add a separator at first row
         if(FoundProg == 0) MenuAddSeparator(Dest_Menu);
         FoundProg = 1;
-        if(Include_Menu) MenuAddString(Dest_Menu, ProgRetVal + (CStr) "\tTo window", i + MENU_FILTERS_INCLUDE_IDBASE, TRUE);
-        else MenuAddString(Dest_Menu, ProgRetVal + (CStr) "\tTo window", i + MENU_FILTERS_IDBASE, TRUE);
-        Entry->Name = _strdup(ProgRetVal.Get_String());
-        Entry->Type = 0;
-        FiltersArray.Add(Entry, sizeof(FILTER_ENTRY));
+        if(Include_Menu)
+		{
+			MenuAddString(Dest_Menu, ProgRetVal + (CStr) "\tTo window", i + MENU_FILTERS_INCLUDE_IDBASE, TRUE);
+			Entry->Name = _strdup(ProgRetVal.Get_String());
+			Entry->Type = 0;
+			FiltersArrayInclude.Add(Entry, sizeof(FILTER_ENTRY));
+			Entry->Name = _strdup(ProgRetVal.Get_String());
+			Entry->Type = 0;
+			FiltersArray.Add(Entry, sizeof(FILTER_ENTRY));
+		}
+        else
+		{
+			MenuAddString(Dest_Menu, ProgRetVal + (CStr) "\tTo window", i + MENU_FILTERS_IDBASE, TRUE);
+			Entry->Name = _strdup(ProgRetVal.Get_String());
+			Entry->Type = 0;
+			FiltersArray.Add(Entry, sizeof(FILTER_ENTRY));
+		}
         mnu_idx++;
     }
 
+	// Add extras (to file redirection) for main menu (but not include menu)
     if(!Include_Menu)
+	{
+		MenuAddSeparator(Dest_Menu);
+	}
+	for(i = 0; i <= 999; i++)
     {
-        MenuAddSeparator(Dest_Menu);
-        for(i = 0; i <= 999; i++)
-        {
-            ProgRetVal = IniReadKey("Profiles", "Prof" + (CStr) StringNumberComplement(i, 3).Get_String(), FiltersIniFile);
-            if(ProgRetVal.Len() == 0) break;
-            MenuAddString(Dest_Menu, ProgRetVal + (CStr) "\tTo file", mnu_idx + MENU_FILTERS_IDBASE, TRUE);
-            Entry->Name = _strdup(ProgRetVal.Get_String());
-            Entry->Type = 1;
-            FiltersArray.Add(Entry, sizeof(FILTER_ENTRY));
-            mnu_idx++;
-        }
+        ProgRetVal = IniReadKey("Profiles", "Prof" + (CStr) StringNumberComplement(i, 3).Get_String(), FiltersIniFile);
+        if(ProgRetVal.Len() == 0) break;
+		if(!Include_Menu)
+		{
+			MenuAddString(Dest_Menu, ProgRetVal + (CStr) "\tTo file", mnu_idx + MENU_FILTERS_IDBASE, TRUE);
+		}
+        Entry->Name = _strdup(ProgRetVal.Get_String());
+        Entry->Type = 1;
+        FiltersArray.Add(Entry, sizeof(FILTER_ENTRY));
+        mnu_idx++;
     }
     if(Index != 0) SubMenusArray[Index] = Dest_Menu;
 }

@@ -86,6 +86,7 @@ typedef struct
 } FONT_DATA;
 
 #define DECLARE_MESSAGE_HANDLER( fn ) LRESULT fn( WPARAM wParam, LPARAM lParam )
+#define MACRO_SIZE( pMacro ) ( * ( DWORD * ) ( pMacro + 2 ) + 6 )    // + 6 = (1 byte : version) + (1 byte : unicode) + (4 bytes : count)
 #define CMD_SELFTEST	CMD_RESERVED3
 #ifdef _UNICODE
 #define CLIP_TEXT CF_UNICODETEXT
@@ -103,6 +104,8 @@ class CEdit
 	friend class CNoHideSel;
 	friend LRESULT PASCAL EditCtrlWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 	friend BOOL ProcessWindowMessage( HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam, LRESULT& lResult, DWORD dwMsgMapID );
+	friend BOOL CALLBACK RecordMacroDlgProc( HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam );
+	friend BOOL CALLBACK SaveMacroDlgProc( HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam );
 	friend BOOL CALLBACK FindDlgProc( HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam );
 	friend BOOL CALLBACK ReplaceDlgProc( HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam );
 	friend BOOL CALLBACK PageColorFontDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam );
@@ -177,7 +180,7 @@ class CEdit
 		typedef enum { eIndentOff = CM_INDENT_OFF, eIndentScope = CM_INDENT_SCOPE, eIndentPrev = CM_INDENT_PREVLINE } IndentStyle;
 
 		// mode
-		typedef enum { eIdle, eConstructing, eDestructing, eHSplitting, eVSplitting, eHVSplitting, eDragSelecting, eLineSelecting, eDragAndDrop } Mode;
+		typedef enum { eIdle, eConstructing, eDestructing, eHSplitting, eVSplitting, eHVSplitting, eMacroPlayback, eMacroRecord, eDragSelecting, eLineSelecting, eDragAndDrop } Mode;
 		__forceinline Mode GetMode() const	{ return m_eMode; }
 		__forceinline void SetMode( Mode eMode )	{ m_eMode = eMode; }
 		void CancelMode();
@@ -246,7 +249,7 @@ class CEdit
 		void OnBufferNotification( DWORD dwNotification, int nLine, int nChar, int nCount );
 		BOOL TranslateHotKey( WPARAM wParam );
 		BOOL TranslateChar( TCHAR ch );
-		void ExecuteCommand( WORD wCmd, DWORD dwData, BOOL bApplyDefaultParam);
+		void ExecuteCommand( WORD wCmd, DWORD dwData, BOOL bApplyDefaultParam, BOOL bForcePersistInMacro = FALSE );
 		void ExecuteRegisteredCommand( WORD wCmd ) const;
 		static BOOL IsRegisteredCommand( WORD wCmd );
 		void ShowRightClickMenu( int x, int y );
@@ -301,7 +304,9 @@ class CEdit
 		int m_xPosHSplitterBegin : 16;	// for rollback
 		int m_xPosDown : 16;
 		int m_yPosDown : 16;
+		int m_cbMacroRecordBuffer : 16;
 		int m_nLineNumWidth : 8;
+		int m_nCmdNestLevel : 8;
 		int m_nHighlightedLine;
 		int m_nLastEdittedLine;
 		BOOL m_bAllowHSplit : 2;
@@ -315,6 +320,7 @@ class CEdit
 		BOOL m_bLineToolTips : 2;
 		BOOL m_bShowLeftMargin : 2;
 		BOOL m_bColorSyntax : 2;
+		BOOL m_bAbortMacro : 2;
 		BOOL m_bExpandTabs : 2;
 		BOOL m_bAllowDragDrop : 2;
 		BOOL m_bAllowColumnSel : 2;
@@ -325,6 +331,8 @@ class CEdit
 		BOOL m_bHideSel : 2;
 		BOOL m_bPaintTimerSet : 2;
 		BOOL m_bOvertypeCaret : 2;
+		LPBYTE m_pActiveMacro;
+		LPBYTE m_pMacroRecordBuffer;
 		WORD m_wCurrCmd;
 		TCHAR m_chLeadByteIn;
 
@@ -345,11 +353,11 @@ class CEdit
 
 		// the line numbering options
 		CM_LINENUMBERING m_LineNum;
-
 		// all cursors are shared between all CodeMax windows
 		static HCURSOR g_hcurHSplit;
 		static HCURSOR g_hcurVSplit;
 		static HCURSOR g_hcurHVSplit;
+		static HCURSOR g_hcurRecord;
 		static HCURSOR g_hcurLeftMargin;
 		static int g_nRegCount;
 		static CHotKey *g_pHotKeys;
@@ -361,6 +369,7 @@ class CEdit
 		static CLanguage **g_pLanguages;
 		static int g_nLanguageCount;
 		static HWND *g_phWnds;
+		static LPBYTE g_Macros[ CM_MAX_MACROS ];
 		static int g_nhWndCount;
 		static HFONT g_hFontDefault;
 		static _defhotkeyrec g_DefHotKeys[];
@@ -389,6 +398,15 @@ class CEdit
 
 	private:
 		void FindReplaceSelection();
+
+	private:
+		BOOL IsRecordingMacro() const;
+		BOOL IsPlayingMacro() const;
+		void AddMacroData( LPBYTE pData, int cbData );
+		void GetMacroData( LPBYTE pData, int cbData );
+		void DisplayRecordMacroDialog( BOOL bShow );
+		BOOL PromptUserToSaveMacro( int &nMacro, CM_HOTKEY &cmHotKey );
+		enum { MACRO_GROWBY = 50 };
 
 	public:
 
@@ -458,7 +476,8 @@ class CEdit
 		}
 		__forceinline BOOL LineNumberingEnabled( int &nRadix ) const
 		{
-		    nRadix = m_LineNum.dwStyle; return m_LineNum.bEnabled;
+		    nRadix = m_LineNum.dwStyle;
+            return m_LineNum.bEnabled;
 		}
 		__forceinline BOOL LineNumberingEnabled() const
 		{
@@ -494,6 +513,8 @@ class CEdit
 		static int GetHotKeys( LPBYTE pBuff );
 		static BOOL SetHotKeys( const LPBYTE pBuff );
 		static void NormalizeHotKey( CM_HOTKEY &cmHotKey );
+		static int GetMacro( int nMacro, LPBYTE pMacroBuff );
+		static int SetMacro( int nMacro, const LPBYTE pMacroBuff );
 		int MessageBox( UINT unText, UINT unCaption, UINT unType ) const;
 		int MessageBox( HWND hWndParent, LPCTSTR lpText, LPCTSTR lpCaption, UINT uType ) const;
 		int DialogBoxParam( HINSTANCE hInstance, UINT unDlg, HWND hWndParent, DLGPROC lpDialogFunc, LPARAM dwInitParam ) const;
@@ -657,6 +678,8 @@ class CEdit
 		DECLARE_MESSAGE_HANDLER( OnIsColumnSelEnabled );
 		DECLARE_MESSAGE_HANDLER( OnEnableGlobalProps );
 		DECLARE_MESSAGE_HANDLER( OnIsGlobalPropsEnabled );
+		DECLARE_MESSAGE_HANDLER( OnIsRecordingMacro );
+		DECLARE_MESSAGE_HANDLER( OnIsPlayingMacro );
 		DECLARE_MESSAGE_HANDLER( OnSetDlgParent );
 		DECLARE_MESSAGE_HANDLER( OnEnableSelBounds );
 		DECLARE_MESSAGE_HANDLER( OnIsSelBoundsEnabled );
@@ -835,6 +858,8 @@ class CEdit
 		void AppendNextCut();
 		void InsertChar( TCHAR ch = _T('\0') );
 		void NewLine();
+		void RecordMacro( BOOL bAbortRecording = FALSE );
+		void PlayMacro( int nMacro );
 		void Properties();
 		void ClearSelection();
 		void RegExpOn();

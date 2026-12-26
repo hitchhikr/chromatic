@@ -595,7 +595,7 @@ void CBuffer::EndSyntaxParse()
 		m_byteSyntaxCmd |= SHUTDOWN;
 		Unlock();
 		SetEvent( m_hSyntaxEvent );
-		VERIFY( WaitForSingleObject( m_hSyntaxThread, 3000 ) == WAIT_OBJECT_0 );
+		WaitForSingleObject( m_hSyntaxThread, 3000 );
 		CloseHandle( m_hSyntaxThread );
 		m_hSyntaxThread = NULL;
 	}
@@ -681,17 +681,17 @@ void CBuffer::SyntaxParserThread()
 				int nTemp = 0;
 				BOOL bMismatchedCommentState = ( Parser.m_bInComment != IsInComment( m_nStartParseAt, nTemp ) ) || 
 				                               ( Parser.m_nCommentStyle != nTemp );  
-				BOOL bMismatchedStringState = ( Parser.m_bInString != IsInString( m_nStartParseAt, nTemp ) ) || 
-				                              ( Parser.m_nStringStyle != nTemp );  
+//				BOOL bMismatchedStringState = ( Parser.m_bInString != IsInString( m_nStartParseAt, nTemp ) ) || 
+	//			                              ( Parser.m_nStringStyle != nTemp );  
 				BOOL bMismatchedTagState = ( Parser.m_bInTag != IsInTag( m_nStartParseAt, nTemp ) ) || 
 				                           ( Parser.m_nTagStyle != nTemp );  
 							  
 				bContinue = ( bMismatchedCommentState ||
-				              bMismatchedStringState ||
+		//		              bMismatchedStringState ||
 							  bMismatchedTagState ||
 							  ( m_nStartParseAt <= nMinEndLine ) );
 
-				if ( bMismatchedCommentState || bMismatchedStringState || bMismatchedTagState )
+				if ( bMismatchedCommentState /*|| bMismatchedStringState*/ || bMismatchedTagState )
 				{
 					SetInComment( m_nStartParseAt, Parser.m_bInComment, Parser.m_nCommentStyle );
 					SetInString( m_nStartParseAt, Parser.m_bInString, Parser.m_nStringStyle );
