@@ -7,7 +7,6 @@ General:
 	- Complete the dialog editor.
 	- Add a way to replace the default functions of childs windows (load/save, etc)
 	  (Probably with a table of pointers).
-	- Re-enable the macros recorder.
     - Convert the chromaticsup.dll to C.
     - Convert all .ini to .xml (using the tinyxml library).
     - Handle files sharing violations.
@@ -30,9 +29,9 @@ Debugger:
 	B:
 
 	- Add a memory viewer in the debugger.
-	- Create different types of breakpoints (like start/end timer for profiling purposes
-	  and datas watches (VC like)).
-	- Add a processes / threads datas viewer.
+	- Create different types of breakpoints
+      (like start/end timer for profiling purposes and data watches (VC like)).
+	- Add a processes / threads data viewer.
 
 Templates:
 
@@ -68,8 +67,8 @@ What might be done (or not):
 
 Editor:
 
-- Add separations lines in sourcecodes.
-- Improve C language handling (especially fncs selections).
+- Add separations lines in source codes.
+- Improve C language handling (especially functions selections).
 - Generator of html documentation for procedures
   (possibly with registers backtracing for assembly).
 - Keyboard shortcuts editor.
@@ -77,8 +76,9 @@ Editor:
 - Add a sort function for selected blocks of text.
 - Add customization abilities for the statusbar (not very important).
 - Include a hex editor mode for windows childs (Maybe an AddIn)
-  (it could be interesting to be able to paste unknown data from clipboard in
-  hex form directly into these windows for further editing).
+  (it could be interesting to be able to paste unknown data from clipboard
+   in hex form directly into these windows for further editing).
+- Re-enable the macros recorder.
 
 Coding help:
 
