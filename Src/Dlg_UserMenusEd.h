@@ -44,6 +44,6 @@
 
 // -----------------------------------------------------------------------
 // Functions declarations
-int CALLBACK FRMUserMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMUserMenusProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 #endif

@@ -52,7 +52,7 @@ extern CStr StringBaseToEdit;
 // Functions declarations
 void CreateStrings(void);
 void EditStringsTable(CStr StringEditBase, CStr StringsFile, int Base);
-int CALLBACK FRMStringsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMStringsProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void CreateNewStringsFile(void);
 void SaveStringsFile(void);
 LRESULT CALLBACK LVStringsHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);

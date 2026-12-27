@@ -129,7 +129,7 @@ HMENU hFTPMenu;
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMFTPProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMFTPProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     int CurrentLvItem = 0;
     int CurrentPopupItem = 0;
@@ -144,25 +144,25 @@ int CALLBACK FRMFTPProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             ListViewSetBackColor(FRMFTPListview, GetSysColor(COLOR_WINDOW));
             break;
         case WM_MAINSOCKET:
-            MainSocketEvents(lParam, hwndDlg);
+            MainSocketEvents(lParam, hWndDlg);
             break;
         // Directories socket
         case WM_DIRSOCKET:
-            DirSocketEvents(lParam, hwndDlg);
+            DirSocketEvents(lParam, hWndDlg);
             break;
         case WM_DOWNLOADSOCKET:
-            DownloadSocketEvents(lParam, hwndDlg);
+            DownloadSocketEvents(lParam, hWndDlg);
             break;
         case WM_UPLOADSOCKET:
-            UploadSocketEvents(lParam, hwndDlg);
+            UploadSocketEvents(lParam, hWndDlg);
             break;
         case WM_INITDIALOG:
-			SetWindowMode(hwndDlg);
-            FRMFTPhWnd = hwndDlg;
-            ControlSetText(hwndDlg, "FTP manager");
-            FRMFTPCbAccounts = CreateComboBox(2, 2, 152, 150, hwndDlg, "", 0, 0, CBS_DROPDOWNLIST | WS_TABSTOP);
+			SetWindowMode(hWndDlg);
+            FRMFTPhWnd = hWndDlg;
+            ControlSetText(hWndDlg, "FTP manager");
+            FRMFTPCbAccounts = CreateComboBox(2, 2, 152, 150, hWndDlg, "", 0, 0, CBS_DROPDOWNLIST | WS_TABSTOP);
             FillFTPCombo(FRMFTPCbAccounts);
-            FRMFTPToolbar = CreateToolBar(155, 1, 449, 23, hwndDlg, GlobalImageList1, 1, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
+            FRMFTPToolbar = CreateToolBar(155, 1, 449, 23, hWndDlg, GlobalImageList1, 1, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
             ToolBarAddButton(FRMFTPToolbar, "", FTPCONNECT, ICON_EARTH, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
             ToolBarAddSeparator(FRMFTPToolbar, 0);
             ToolBarAddButton(FRMFTPToolbar, "", FTPREFRESH, ICON_REFRESH, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
@@ -176,13 +176,13 @@ int CALLBACK FRMFTPProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             ToolBarAddSeparator(FRMFTPToolbar, 0);
             ToolBarAddButton(FRMFTPToolbar, "", FTPDOWNLOAD, ICON_DOWNLOAD, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
             ToolBarAddButton(FRMFTPToolbar, "", FTPUPLOAD, ICON_UPLOAD, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
-            FRMFTPListview = CreateListView(2, 26, 556, 297, hwndDlg, 3, 0, &FRMFTPListviewHook, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | WS_TABSTOP, WS_EX_STATICEDGE);
+            FRMFTPListview = CreateListView(2, 26, 556, 297, hWndDlg, 3, 0, &FRMFTPListviewHook, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | WS_TABSTOP, WS_EX_STATICEDGE);
             ListViewAddCol(FRMFTPListview, "Attributes", 76, 3);
             ListViewAddCol(FRMFTPListview, "Date", 123, 2);
             ListViewAddCol(FRMFTPListview, "Size", 105, 1);
             ListViewAddCol(FRMFTPListview, "Name", 230, 0);
-            FRMFTPCmdClose = CreateButton(480, 336, 77, 23, hwndDlg, "Close", 2, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP, Buttons_StaticEdge);
-            FRMFTPStatLabel = CreateLabel(2, 340, 470, 16, hwndDlg, "", 4, 0, 0, 0);
+            FRMFTPCmdClose = CreateButton(480, 336, 77, 23, hWndDlg, "Close", 2, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP, Buttons_StaticEdge);
+            FRMFTPStatLabel = CreateLabel(2, 340, 470, 16, hWndDlg, "", 4, 0, 0, 0);
             if(ComboBoxCount(FRMFTPCbAccounts) == 1)
             {
                 ComboBoxSetIndex(FRMFTPCbAccounts, 0);
@@ -218,7 +218,7 @@ int CALLBACK FRMFTPProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                             switch(MiscMsgBox(FRMFTPhWnd, BufString, MB_QUESTION, Requesters))
                             {
                                 case IDYES:
-                                    BreakConnection(hwndDlg);
+                                    BreakConnection(hWndDlg);
                                     break;
                                 case IDNO:
                                     return(0);
@@ -227,7 +227,7 @@ int CALLBACK FRMFTPProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                         OkUser = 0;
                         OkConnected = 0;
                         TriggerDir = 0;
-                        ConnectToFTP(hwndDlg);
+                        ConnectToFTP(hWndDlg);
                         return(0);
                     case FTPREFRESH:
                         if(FTMFTPConnectionState == 0)
@@ -236,7 +236,7 @@ int CALLBACK FRMFTPProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                             return(0);
                         }
                         CurrentOperation = FTPOP_NONE;
-                        FRMFTPhSocketDir = FTPInitiatePort(FTMFTPhSocketMain, &FRMFTPSocketInfos, hwndDlg, WM_DIRSOCKET);
+                        FRMFTPhSocketDir = FTPInitiatePort(FTMFTPhSocketMain, &FRMFTPSocketInfos, hWndDlg, WM_DIRSOCKET);
                         return(0);
                     case FTPDIRUP:
                         if(FTMFTPConnectionState == 0)
@@ -258,7 +258,7 @@ int CALLBACK FRMFTPProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                         }
                         else
                         {
-                            MiscMsgBox(hwndDlg, "No directory selected.", MB_ERROR, Requesters);
+                            MiscMsgBox(hWndDlg, "No directory selected.", MB_ERROR, Requesters);
                         }
                         return(0);
                     case FTPNEWDIR:
@@ -267,7 +267,7 @@ int CALLBACK FRMFTPProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                             MiscMsgBox(FRMFTPhWnd, "Not connected.", MB_ERROR, Requesters);
                             return(0);
                         }
-                        NewDatToSend = MiscInputBox(hwndDlg, "Enter new remote directory name", ICON_ASKDIR, "", 0, INPUTBOX_SIMPLETEXT, "");
+                        NewDatToSend = MiscInputBox(hWndDlg, "Enter new remote directory name", ICON_ASKDIR, "", 0, INPUTBOX_SIMPLETEXT, "");
                         if(NewDatToSend.Len() != 0) SocketSendASCIIDatasCR(FTMFTPhSocketMain, "MKD " + (CStr) NewDatToSend);
                         return(0);
                     case FTPDIRRENAME:
@@ -278,17 +278,17 @@ int CALLBACK FRMFTPProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                         }
                         if(ListViewGetSelItemText(FRMFTPListview, 0).Len() == 0)
                         {
-                            MiscMsgBox(hwndDlg, "No directory/file selected.", MB_ERROR, Requesters);
+                            MiscMsgBox(hWndDlg, "No directory/file selected.", MB_ERROR, Requesters);
                             return(0);
                         }
                         OldRename = ListViewGetSelItemText(FRMFTPListview, 0);
                         if(_strcmpi(ListViewGetSelItemText(FRMFTPListview, 1).Get_String(), "(DIR)") == 0)
                         {
-                            NewRename = MiscInputBox(hwndDlg, "Enter new directory name", ICON_RENAMEDIR, OldRename, 0, INPUTBOX_SIMPLETEXT, "");
+                            NewRename = MiscInputBox(hWndDlg, "Enter new directory name", ICON_RENAMEDIR, OldRename, 0, INPUTBOX_SIMPLETEXT, "");
                         }
                         else
                         {
-                            NewRename = MiscInputBox(hwndDlg, "Enter new file name", ICON_RENAMEDIR, OldRename, 0, INPUTBOX_SIMPLETEXT, "");
+                            NewRename = MiscInputBox(hWndDlg, "Enter new file name", ICON_RENAMEDIR, OldRename, 0, INPUTBOX_SIMPLETEXT, "");
                         }
                         if(NewRename.Len() != 0) SocketSendASCIIDatasCR(FTMFTPhSocketMain, "RNFR " + (CStr) OldRename);
                         return(0);
@@ -301,10 +301,10 @@ int CALLBACK FRMFTPProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                         CurrentSelected = ListViewGetSelItem(FRMFTPListview, -1);
                         if(CurrentSelected == -1)
                         {
-                            MiscMsgBox(hwndDlg, "No directories/files selected.", MB_ERROR, Requesters);
+                            MiscMsgBox(hWndDlg, "No directories/files selected.", MB_ERROR, Requesters);
                             return(0);
                         }
-                        switch(MiscMsgBox(hwndDlg, "Really want to delete all selected entries ?", MB_QUESTION, Requesters))
+                        switch(MiscMsgBox(hWndDlg, "Really want to delete all selected entries ?", MB_QUESTION, Requesters))
                         {
                             case IDYES:
                                 CurrentOperation = FTPOP_DELETE;
@@ -329,7 +329,7 @@ int CALLBACK FRMFTPProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                         CurrentSelected = ListViewGetSelItem(FRMFTPListview, -1);
                         if(CurrentSelected == -1)
                         {
-                            MiscMsgBox(hwndDlg, "No directories/files selected.", MB_ERROR, Requesters);
+                            MiscMsgBox(hWndDlg, "No directories/files selected.", MB_ERROR, Requesters);
                             return(0);
                         }
                         FillPermissions();
@@ -345,7 +345,7 @@ int CALLBACK FRMFTPProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                         CurrentSelected = ListViewGetSelItem(FRMFTPListview, -1);
                         if(CurrentSelected == -1)
                         {
-                            MiscMsgBox(hwndDlg, "No files selected.", MB_ERROR, Requesters);
+                            MiscMsgBox(hWndDlg, "No files selected.", MB_ERROR, Requesters);
                             return(0);
                         }
                         CurrentOperation = FTPOP_DOWNLOAD;
@@ -390,17 +390,17 @@ int CALLBACK FRMFTPProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             }
             else if((HWND) lParam == FRMFTPCmdClose)
             {
-                    ControlClose(hwndDlg);
+                    ControlClose(hWndDlg);
                     return(0);
             }
             // Wrap these two messages (coming from menu)
             switch(wParam)
             {
                 case (FTP_IDBASE + FTP_DOWNLOAD):
-                    SendMessage(hwndDlg, WM_COMMAND, FTPDOWNLOAD, (int) FRMFTPToolbar);
+                    SendMessage(hWndDlg, WM_COMMAND, FTPDOWNLOAD, (int) FRMFTPToolbar);
                     return(0);
                 case (FTP_IDBASE + FTP_DELETE):
-                    SendMessage(hwndDlg, WM_COMMAND, FTPDEL, (int) FRMFTPToolbar);
+                    SendMessage(hWndDlg, WM_COMMAND, FTPDEL, (int) FRMFTPToolbar);
                     return(0);
             }
             break;
@@ -424,7 +424,7 @@ int CALLBACK FRMFTPProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                             CurrentSelected = ListViewGetSelItem(FRMFTPListview, -1);
                             if(CurrentSelected == -1)
                             {
-                                MiscMsgBox(hwndDlg, "No directories/files selected.", MB_ERROR, Requesters);
+                                MiscMsgBox(hWndDlg, "No directories/files selected.", MB_ERROR, Requesters);
                                 return(0);
                             }
                             CurrentOperation = FTPOP_DOWNLOAD;
@@ -490,13 +490,13 @@ int CALLBACK FRMFTPProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                 CurrentPopupItem = ListViewGetItemUnderCursor(FRMFTPListview);
                 SetFocus(FRMFTPListview);
                 GetCursorPos(&PopMenuCoords);
-                TrackPopupMenu(hFTPMenu, TPM_LEFTALIGN + TPM_LEFTBUTTON, PopMenuCoords.x, PopMenuCoords.y, 0, hwndDlg, NULL);
+                TrackPopupMenu(hFTPMenu, TPM_LEFTALIGN + TPM_LEFTBUTTON, PopMenuCoords.x, PopMenuCoords.y, 0, hWndDlg, NULL);
             }
             return(0);
         case WM_PAINT:
-            BeginPaint(hwndDlg, &Ps);
-            GDIDrawHorzSep(hwndDlg, 0, ControlClientHeight(hwndDlg) - 33, ControlClientWidth(hwndDlg));
-            EndPaint(hwndDlg, &Ps);
+            BeginPaint(hWndDlg, &Ps);
+            GDIDrawHorzSep(hWndDlg, 0, ControlClientHeight(hWndDlg) - 33, ControlClientWidth(hWndDlg));
+            EndPaint(hWndDlg, &Ps);
             break;
         case WM_CLOSE:
             // Just in case
@@ -506,7 +506,7 @@ int CALLBACK FRMFTPProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                 switch(MiscMsgBox(FRMFTPhWnd, BufString, MB_QUESTION, Requesters))
                 {
                     case IDYES:
-                        BreakConnection(hwndDlg);
+                        BreakConnection(hWndDlg);
                         break;
                     case IDNO:
                         return(1);
@@ -520,7 +520,7 @@ int CALLBACK FRMFTPProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             CurrenthFile = 0;
             WinsockUnInit();
             FreezeTimer = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             break;
     }
     return(0);

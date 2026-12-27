@@ -106,7 +106,7 @@ extern int InCloseProcess;
 // Functions declarations
 void CreateMenus(void);
 void EditMenusTable(CStr MenusEditBase, CStr MenusFile);
-int CALLBACK FRMMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMMenusProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK MenuTreeViewHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 int GetEntryIndex(HTREEITEM hwnd);
 LRESULT CALLBACK MenusFrameHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
@@ -120,7 +120,7 @@ void MoveMenuEntryUp(HTREEITEM hItem);
 void MoveMenuEntryDown(HTREEITEM hItem);
 void MoveEntryChilds(HTREEITEM hTVChild, HTREEITEM MainParent);
 void TestMenus(void);
-int CALLBACK FRMTestMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMTestMenusProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void ConstructTestMenus(HWND hwnd);
 CStr NormalizeMenuString(CStr StrToCalc);
 

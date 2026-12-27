@@ -52,7 +52,7 @@ extern HWND FRMFavToolbar;
 
 // -----------------------------------------------------------------------
 // Functions declarations
-int CALLBACK FRMFavoritesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMFavoritesProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 int CALLBACK AddAllActiveFilesProc(HWND hWnd);
 void SaveFavList(void);
 void LoadFavList(void);

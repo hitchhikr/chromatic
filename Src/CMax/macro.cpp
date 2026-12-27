@@ -183,14 +183,11 @@ BOOL CALLBACK RecordMacroDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM
 		case WM_INITDIALOG:
 		{
 			SetWindowLong( hWndDlg, GWL_USERDATA, lParam );
-			CEdit *pCtrl = ( CEdit * )lParam;
-			pCtrl->m_hbmEndRecord = LoadBitmap( hInstance, MAKEINTRESOURCE( IDB_END_MACRO_RECORD ) );
+			CEdit *pCtrl = ( CEdit * ) lParam;
+			pCtrl->m_hIcEndRecord = LoadIcon( hInstance, MAKEINTRESOURCE( IDI_END_MACRO_RECORD ) );
 			HWND hWndOK;
-			
-			hWndOK = GetDlgItem( hWndDlg, IDOK );
-			ShowWindow( GetDlgItem( hWndDlg, IDOK2 ), SW_HIDE );
-			SendMessage( hWndOK, BM_SETIMAGE, IMAGE_BITMAP, ( LPARAM ) pCtrl->m_hbmEndRecord );
 
+			hWndOK = GetDlgItem( hWndDlg, IDOK );
 			// setup the tool tip control
 			HWND hwndToolTip = CreateWindow( TOOLTIPS_CLASS, 
 			                                 NULL, 
@@ -213,8 +210,8 @@ BOOL CALLBACK RecordMacroDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM
 			GetWindowRect( pCtrl->m_hWnd, &rcEdit );
 			SetWindowPos( hWndDlg,
 			              NULL,
-						  rcEdit.right - ( rcDlg.right - rcDlg.left ) - 10, 
-						  rcEdit.top + 10,
+						  rcEdit.right - ( rcDlg.right - rcDlg.left ) - GetSystemMetrics(SM_CXVSCROLL), 
+						  rcEdit.top,
 						  -1, 
 						  -1, 
 						  SWP_SHOWWINDOW | SWP_NOZORDER | SWP_NOSIZE | SWP_NOACTIVATE );
@@ -222,11 +219,16 @@ BOOL CALLBACK RecordMacroDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM
 			return FALSE;
 		}
 
+        case WM_CLOSE:
+            pCtrl->m_bAbortMacro = TRUE;
+			bProcessed = FALSE;
+            pCtrl->RecordMacro();
+			break;
+
 		case WM_DESTROY:
 		{
-			SendMessage( GetDlgItem( hWndDlg, IDOK2 ), BM_SETIMAGE, IMAGE_BITMAP, NULL );
-			DeleteObject( pCtrl->m_hbmEndRecord );
-			pCtrl->m_hbmEndRecord = NULL;
+			DeleteObject( pCtrl->m_hIcEndRecord );
+			pCtrl->m_hIcEndRecord = NULL;
 			bProcessed = TRUE;
 			break;
 		}
@@ -239,7 +241,7 @@ BOOL CALLBACK RecordMacroDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM
 			{
 				case BN_CLICKED:
 				{
-					if ( wID == IDOK || wID == IDOK2 )
+					if ( wID == IDOK )
 					{
 						// end the recording process
 						pCtrl->RecordMacro();
@@ -378,12 +380,6 @@ BOOL CEdit::PromptUserToSaveMacro( SaveMacroInfo &info, HWND hMenu)
 	                                   ( DLGPROC ) SaveMacroDlgProc,
 	                                   ( LPARAM )&info );
 
-/*	if ( bOK )
-	{
-		nMacro = info.nMacro;
-		//cmHotKey = info.cmHotKey;
-	}*/
-
 	FlashCaret();
 
 	return bOK;
@@ -418,6 +414,7 @@ int CEdit::SetMacro( int nMacro, CM_MACRO *pSourceMacro )
 {
 	int cbMacro = 0;
     LPBYTE pMacroBuff;
+	TCHAR szMacro[ 150 ];
 
 	if ( nMacro < CM_MAX_MACROS )
 	{
@@ -428,22 +425,31 @@ int CEdit::SetMacro( int nMacro, CM_MACRO *pSourceMacro )
 			pMacro = NULL;
 			g_Macros[ nMacro ].Buffer = NULL;
 		}
+		_tcscat( szMacro, LoadStringPtr( IDS_UNASSIGNED ) );
+		memcpy( g_Macros[ nMacro ].sMacroName, szMacro, sizeof(g_Macros[ nMacro ].sMacroName) );
 
 		if ( pSourceMacro )
 		{
             pMacroBuff = pSourceMacro->Buffer;
-			// only accept macros that have the same unicode setting as this control
-			#ifdef UNICODE
-			if ( pMacroBuff[ 1 ] == 1 )	// macro is unicode-encoded
-			#else
-			if ( pMacroBuff[ 1 ] == 0 )	// macro is ansi-encoded
-			#endif
+			if(!pMacroBuff)
 			{
-				cbMacro = MACRO_SIZE( pMacroBuff );
-				LPBYTE pMacroCopy = ( LPBYTE ) malloc( cbMacro );
-				memcpy( pMacroCopy, pMacroBuff, cbMacro );
-				g_Macros[ nMacro ].Buffer = pMacroCopy;
-				memcpy( g_Macros[ nMacro ].sMacroName, pSourceMacro->sMacroName, sizeof(g_Macros[ nMacro ].sMacroName) );
+				// empty
+			}
+			else
+			{
+				// only accept macros that have the same unicode setting as this control
+				#ifdef UNICODE
+				if ( pMacroBuff[ 1 ] == 1 )	// macro is unicode-encoded
+				#else
+				if ( pMacroBuff[ 1 ] == 0 )	// macro is ansi-encoded
+				#endif
+				{
+					cbMacro = MACRO_SIZE( pMacroBuff );
+					LPBYTE pMacroCopy = ( LPBYTE ) malloc( cbMacro );
+					memcpy( pMacroCopy, pMacroBuff, cbMacro );
+					g_Macros[ nMacro ].Buffer = pMacroCopy;
+					memcpy( g_Macros[ nMacro ].sMacroName, pSourceMacro->sMacroName, sizeof(g_Macros[ nMacro ].sMacroName) );
+				}
 			}
 		}
 	}

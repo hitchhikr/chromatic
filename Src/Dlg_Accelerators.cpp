@@ -94,7 +94,7 @@ void EditAcceleratorsTable(CStr AcceleratorsEditBase, CStr AcceleratorsFile)
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMAcceleratorsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMAcceleratorsProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     PAINTSTRUCT EnterValuePs;
     int CurrentSelected = 0;
@@ -121,24 +121,24 @@ int CALLBACK FRMAcceleratorsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM 
             ListViewSetBackColor(FRMAcceleratorsListview, GetSysColor(COLOR_WINDOW));
             break;
         case WM_INITDIALOG:
-            FRMAcceleratorshwnd = hwndDlg;
-            ControlSetText(hwndDlg, AcceleratorsTitle);
-            CreateLabel(4, 39, 33, 17, hwndDlg, "Key :", 0, 0, 0, 0);
-            FRMAcceleratorsOk = CreateButton(251, 287, 77, 23, hwndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
-            FRMAcceleratorsCancel = CreateButton(330, 287, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMAcceleratorsCombo = CreateComboBox(33, 36, 132, 150, hwndDlg, "", 4, 0, WS_TABSTOP | CBS_DROPDOWN);
-            FRMAcceleratorsGetKey = CreateButton(170, 35, 70, 23, hwndDlg, "Input key", 10, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMAcceleratorshwnd = hWndDlg;
+            ControlSetText(hWndDlg, AcceleratorsTitle);
+            CreateLabel(4, 39, 33, 17, hWndDlg, "Key :", 0, 0, 0, 0);
+            FRMAcceleratorsOk = CreateButton(251, 287, 77, 23, hWndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
+            FRMAcceleratorsCancel = CreateButton(330, 287, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMAcceleratorsCombo = CreateComboBox(33, 36, 132, 150, hWndDlg, "", 4, 0, WS_TABSTOP | CBS_DROPDOWN);
+            FRMAcceleratorsGetKey = CreateButton(170, 35, 70, 23, hWndDlg, "Input key", 10, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
             ControlEnable(FRMAcceleratorsGetKey, 0);
-            FRMAcceleratorsFrame = CreateFrame(247, 27, 162, 35, hwndDlg, "Modifiers", 5, 0, 0);
+            FRMAcceleratorsFrame = CreateFrame(247, 27, 162, 35, hWndDlg, "Modifiers", 5, 0, 0);
             FRMAcceleratorsChkCtrl = CreateCheckBox(10, 12, 45, 19, FRMAcceleratorsFrame, "Ctrl", 6, 0, WS_TABSTOP, 0);
             FRMAcceleratorsChkAlt = CreateCheckBox(62, 12, 45, 19, FRMAcceleratorsFrame, "Alt", 7, 0, WS_TABSTOP, 0);
             FRMAcceleratorsChkShift = CreateCheckBox(110, 12, 45, 19, FRMAcceleratorsFrame, "Shift", 8, 0, WS_TABSTOP, 0);
-            FRMAcceleratorsListview = CreateListView(2, 65, 406, 209, hwndDlg, 9, GlobalImageList3, &LVAcceleratorsHook, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_NOSORTHEADER | LVS_EDITLABELS | LVS_SINGLESEL | WS_TABSTOP, WS_EX_STATICEDGE);
+            FRMAcceleratorsListview = CreateListView(2, 65, 406, 209, hWndDlg, 9, GlobalImageList3, &LVAcceleratorsHook, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_NOSORTHEADER | LVS_EDITLABELS | LVS_SINGLESEL | WS_TABSTOP, WS_EX_STATICEDGE);
             ListViewAddCol(FRMAcceleratorsListview, "Accelerator", 283, 1);
             ListViewAddCol(FRMAcceleratorsListview, "Command number", 102, 0);
             ListViewSetHeaderPosition(FRMAcceleratorsListview, 0, 1);
             ListViewSetHeaderPosition(FRMAcceleratorsListview, 1, 0);
-            FRMAcceleratorsToolbar = CreateToolBar(1, 1, 410, 23, hwndDlg, GlobalImageList1, 3, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
+            FRMAcceleratorsToolbar = CreateToolBar(1, 1, 410, 23, hWndDlg, GlobalImageList1, 3, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
             ToolBarAddButton(FRMAcceleratorsToolbar, "", ACCELCREATE, ICON_KEY, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
             ToolBarAddButton(FRMAcceleratorsToolbar, "", ACCELREPLACE, ICON_KEYREPLACE, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
             ToolBarAddSeparator(FRMAcceleratorsToolbar, 0);
@@ -162,10 +162,10 @@ int CALLBACK FRMAcceleratorsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM 
             SetFocus(FRMAcceleratorsCombo);
             return(0);
         case WM_PAINT:
-            BeginPaint(hwndDlg, &EnterValuePs);
-            GDIDrawHorzSep(hwndDlg, 0, 25, 410);
-            GDIDrawHorzSep(hwndDlg, 0, 280, 410);
-            EndPaint(hwndDlg, &EnterValuePs);
+            BeginPaint(hWndDlg, &EnterValuePs);
+            GDIDrawHorzSep(hWndDlg, 0, 25, 410);
+            GDIDrawHorzSep(hWndDlg, 0, 280, 410);
+            EndPaint(hWndDlg, &EnterValuePs);
             break;
         case WM_NOTIFY:
             if(ControlGetNotifiedhWnd(lParam) == FRMAcceleratorsListview)
@@ -265,7 +265,7 @@ GetCurrentAccel:                BufString = CurrentKe.Mid(PosInKey, 5);
                         AccelText = ControlGetText(FRMAcceleratorsCombo).Trim();
                         if(CheckAcceleratorValidity(AccelText) == 0)
                         {
-                            MiscMsgBox(hwndDlg, "Invalid accelerator.", MB_ERROR, Requesters);
+                            MiscMsgBox(hWndDlg, "Invalid accelerator.", MB_ERROR, Requesters);
                             SetFocus(FRMAcceleratorsCombo);
                             return(0);
                         }
@@ -294,14 +294,14 @@ GetCurrentAccel:                BufString = CurrentKe.Mid(PosInKey, 5);
                             CurrentSelectedAccel = ListViewGetSelItem(FRMAcceleratorsListview, -1);
                             if(CurrentSelectedAccel == -1)
                             {
-                                MiscMsgBox(hwndDlg, "No accelerator selected.", MB_ERROR, Requesters);
+                                MiscMsgBox(hWndDlg, "No accelerator selected.", MB_ERROR, Requesters);
                                 SetFocus(FRMAcceleratorsListview);
                                 return(0);
                             }
                             AccelText = ControlGetText(FRMAcceleratorsCombo).Trim();
                             if(CheckAcceleratorValidity(AccelText) == 0)
                             {
-                                MiscMsgBox(hwndDlg, "Invalid accelerator.", MB_ERROR, Requesters);
+                                MiscMsgBox(hWndDlg, "Invalid accelerator.", MB_ERROR, Requesters);
                                 SetFocus(FRMAcceleratorsCombo);
                                 return(0);
                             }
@@ -347,7 +347,7 @@ GetCurrentAccel:                BufString = CurrentKe.Mid(PosInKey, 5);
             {
                 if(CheckAcceCList() == 0)
                 {
-                    MiscMsgBox(hwndDlg, "Found invalid entries in accelerators list.", MB_ERROR, Requesters);
+                    MiscMsgBox(hWndDlg, "Found invalid entries in accelerators list.", MB_ERROR, Requesters);
                     SetFocus(FRMAcceleratorsListview);
                     return(0);
                 }
@@ -360,18 +360,18 @@ GetCurrentAccel:                BufString = CurrentKe.Mid(PosInKey, 5);
                 {
                     SaveAcceleratorsFile();
                 }
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMAcceleratorsCancel)
             {
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             break;
         case WM_CLOSE:
             FreezeTimer = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             break;
     }
     return(0);

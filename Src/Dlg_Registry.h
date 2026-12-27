@@ -46,7 +46,7 @@ extern CStr FRMRegsRetVal;
 
 // -----------------------------------------------------------------------
 // Functions declarations
-int CALLBACK FRMRegsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMRegsProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void FillExtLanguage(void);
 void RegisterExtensions(void);
 void UnRegisterExtensions(void);

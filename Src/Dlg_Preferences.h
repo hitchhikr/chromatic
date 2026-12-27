@@ -96,7 +96,7 @@ extern CList <HWND> SkinListViews;
 // -----------------------------------------------------------------------
 // Functions declarations
 void DisplayPreferences(int Tab);
-int CALLBACK FRMPreferencesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMPreferencesProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void CreatePreferencesPage1(HWND hParent);
 void CreatePreferencesPage2(HWND hParent);
 void CreatePreferencesPage3(HWND hParent);

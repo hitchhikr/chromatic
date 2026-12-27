@@ -76,7 +76,7 @@ int LetterWidth;
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMAboutProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMAboutProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     RECT SplashRect;
     PAINTSTRUCT AboutPs;
@@ -84,14 +84,14 @@ int CALLBACK FRMAboutProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
     switch(uMsg)
     {
         case WM_INITDIALOG:
-            MainAbouthWnd = hwndDlg;
-            AboutSerFont8 = GDIObtainFont("MS Sans Serif", 8, hwndDlg, 0, 0);
-            AboutCourFont8 = GDIObtainFont("Courier New", 9, hwndDlg, 0, 0);
-            CreatePictureBox(0, 0, 500, 194, hwndDlg,
+            MainAbouthWnd = hWndDlg;
+            AboutSerFont8 = GDIObtainFont("MS Sans Serif", 8, hWndDlg, 0, 0);
+            AboutCourFont8 = GDIObtainFont("Courier New", 9, hWndDlg, 0, 0);
+            CreatePictureBox(0, 0, 500, 194, hWndDlg,
                              LoadBitmap(ApphInstance, MAKEINTRESOURCE(MBMP_BASE + MBMP_TITLE)),
                              IMAGE_BITMAP, 0, 0, SS_CENTERIMAGE);
-            AbouthWnd = CreateLabel(4, 195, 302, 104, hwndDlg, "", 2, &FrmAboutTypeWriterHook, 0, 0);
-            ControlSetText(hwndDlg, "About " + (CStr) AppTitle);
+            AbouthWnd = CreateLabel(4, 195, 302, 104, hWndDlg, "", 2, &FrmAboutTypeWriterHook, 0, 0);
+            ControlSetText(hWndDlg, "About " + (CStr) AppTitle);
             FreezeTimer = 1;
             AboutPosInText = 1;
             AboutPosOnScreen = 0;
@@ -122,27 +122,27 @@ int CALLBACK FRMAboutProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             AboutText = AboutText + (CStr) "Steve Hutchesson (masm32)\r";
             AboutText = AboutText + (CStr) "So long...\r\r";
             AboutText = AboutText + (CStr) "If you can read this you're dying.\r\r\r\r\r\r\r";
-            AboutTimerHandle = SetTimer(hwndDlg, 1, 105, &AboutTimerNotify);
+            AboutTimerHandle = SetTimer(hWndDlg, 1, 105, &AboutTimerNotify);
             AboutBrush.lbStyle = BS_SOLID;
             AboutBrush.lbHatch = 0;
             AboutBrush.lbColor = ABOUT_BACKCOLOR;
             hAboutBrush = CreateBrushIndirect(&AboutBrush);
             return(0);
         case WM_ERASEBKGND:
-            GetClientRect(hwndDlg, &SplashRect);
+            GetClientRect(hWndDlg, &SplashRect);
             FillRect((HDC) wParam, &SplashRect, hAboutBrush);
             return(1);
         case WM_PAINT:
-            BeginPaint(hwndDlg, &AboutPs);
-            EndPaint(hwndDlg, &AboutPs);
+            BeginPaint(hWndDlg, &AboutPs);
+            EndPaint(hWndDlg, &AboutPs);
             break;
         case WM_CLOSE:
             if(hAboutBrush != 0) DeleteObject(hAboutBrush);
-            if(AboutTimerHandle != 0) KillTimer(hwndDlg, 1);
+            if(AboutTimerHandle != 0) KillTimer(hWndDlg, 1);
             if(AboutCourFont8 != 0) DeleteObject(AboutCourFont8);
             if(AboutSerFont8 != 0) DeleteObject(AboutSerFont8);
             FreezeTimer = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             break;
     }
     return(0);

@@ -215,7 +215,7 @@ extern CList <int *> ControlsList;
 // -----------------------------------------------------------------------
 // Functions declarations
 void CreateUserDialog(void);
-int CALLBACK FRMUserDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMUserDiagProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void CALLBACK FrmUserDiagToolBarInitProc(HWND hWnd);
 LRESULT CALLBACK FrmUserDiagToolBarProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void CALLBACK FrmUserDiagToolsInitProc(HWND hWnd);
@@ -235,7 +235,7 @@ int *CreateNewControl(HWND hWnd);
 void PropSelectFont(void);
 void CreateSubEditBrush(int Color);
 CStr GetMenusIDs(void);
-int CALLBACK FRMGridDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMGridDiagProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 // -----------------------------------------------------------------------
 // sub includes

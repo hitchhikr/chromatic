@@ -74,7 +74,7 @@ extern int FRMFileSearchChkRawValue;
 
 // -----------------------------------------------------------------------
 // Functions declarations
-int CALLBACK FRMFileSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMFileSearchProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void CheckSubDirs(CStr DirToCheck);
 void RunfileSearch(HWND hWnd);
 void SelectDirToSearch(void);

@@ -89,6 +89,7 @@ extern int LineNumberToDisplay;
 void CALLBACK MDIChildInitProc(HWND hWnd);
 LRESULT CALLBACK MDIChildProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LPCHILDDAT LoadStructure(HWND hWnd);
+void RenewMacrosMenus(void);
 void SetFontSize(HWND hWnd, int Delta);
 int GetFontSizeKeys(UINT uMsg, WPARAM wParam, LPARAM lParam);
 void ResizeChildCodeMax(HWND hWnd);

@@ -131,10 +131,10 @@ LRESULT CALLBACK WADefDumpBoxClassHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPAR
 LRESULT CALLBACK WADefGripBoxClassHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WADefSplashClassHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WAHexHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
-int CALLBACK FRMStockModalDlgEmptyProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-int CALLBACK FRMStockModalDlgStdCloseProc(HWND hwndDlg, UINT uMsg, WPARAM wParam , LPARAM lParam);
-int CALLBACK FRMStockModalDlgStdOkCancelProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-int CALLBACK FRMStockModalDlgStdWizardProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMStockModalDlgEmptyProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMStockModalDlgStdCloseProc(HWND hWndDlg, UINT uMsg, WPARAM wParam , LPARAM lParam);
+int CALLBACK FRMStockModalDlgStdOkCancelProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMStockModalDlgStdWizardProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK DefaultDockingProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 int CALLBACK EnumDockChilds(HWND hWnd, int lParam);
 
@@ -9295,7 +9295,7 @@ HexOk:
 
 // -----------------------------------------------------------------------
 // Initialize Stock Form (Empty model)
-int CALLBACK FRMStockModalDlgEmptyProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMStockModalDlgEmptyProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     int ReturnValue = 0;
     PAINTSTRUCT Ps;
@@ -9303,25 +9303,25 @@ int CALLBACK FRMStockModalDlgEmptyProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, L
     switch(uMsg)
     {
         case WM_INITDIALOG:
-            ControlSetText(hwndDlg, DialogTempTitle);
-            LastDialog = hwndDlg;
+            ControlSetText(hWndDlg, DialogTempTitle);
+            LastDialog = hWndDlg;
             break;
         case WM_PAINT:
-            BeginPaint(hwndDlg, &Ps);
-            if(DialogTempProc != 0) ReturnValue = DialogTempProc(hwndDlg, uMsg, wParam, lParam);
-            EndPaint(hwndDlg, &Ps);
+            BeginPaint(hWndDlg, &Ps);
+            if(DialogTempProc != 0) ReturnValue = DialogTempProc(hWndDlg, uMsg, wParam, lParam);
+            EndPaint(hWndDlg, &Ps);
             return(0);
         case WM_CLOSE:
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             break;
     }
-    if(uMsg) if(DialogTempProc != 0) ReturnValue = DialogTempProc(hwndDlg, uMsg, wParam, lParam);
+    if(uMsg) if(DialogTempProc != 0) ReturnValue = DialogTempProc(hWndDlg, uMsg, wParam, lParam);
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Initialize Stock Form (Standard close)
-int CALLBACK FRMStockModalDlgStdCloseProc(HWND hwndDlg, UINT uMsg, WPARAM wParam , LPARAM lParam)
+int CALLBACK FRMStockModalDlgStdCloseProc(HWND hWndDlg, UINT uMsg, WPARAM wParam , LPARAM lParam)
 {
     int ReturnValue = 0;
     PAINTSTRUCT Ps;
@@ -9329,27 +9329,27 @@ int CALLBACK FRMStockModalDlgStdCloseProc(HWND hwndDlg, UINT uMsg, WPARAM wParam
     switch(uMsg)
     {
         case WM_INITDIALOG:
-            ControlSetText(hwndDlg, DialogTempTitle);
-            CreateButton(DialogTempWidth - 80, DialogTempHeight - 26, 77, 23, hwndDlg, "Close", BUTTON_STOCK_OK_ID, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP, _Btn_StaticEdge);
-            LastDialog = hwndDlg;
+            ControlSetText(hWndDlg, DialogTempTitle);
+            CreateButton(DialogTempWidth - 80, DialogTempHeight - 26, 77, 23, hWndDlg, "Close", BUTTON_STOCK_OK_ID, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP, _Btn_StaticEdge);
+            LastDialog = hWndDlg;
             break;
         case WM_PAINT:
-            BeginPaint(hwndDlg, &Ps);
-            GDIDrawHorzSep(hwndDlg, 0, ControlClientHeight(hwndDlg) - 33, ControlClientWidth(hwndDlg));
-            if(DialogTempProc != 0) ReturnValue = DialogTempProc(hwndDlg, uMsg, wParam, lParam);
-            EndPaint(hwndDlg, &Ps);
+            BeginPaint(hWndDlg, &Ps);
+            GDIDrawHorzSep(hWndDlg, 0, ControlClientHeight(hWndDlg) - 33, ControlClientWidth(hWndDlg));
+            if(DialogTempProc != 0) ReturnValue = DialogTempProc(hWndDlg, uMsg, wParam, lParam);
+            EndPaint(hWndDlg, &Ps);
             return(0);
         case WM_CLOSE:
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             break;
     }
-    if(uMsg) if(DialogTempProc != 0) ReturnValue = DialogTempProc(hwndDlg, uMsg, wParam, lParam);
+    if(uMsg) if(DialogTempProc != 0) ReturnValue = DialogTempProc(hWndDlg, uMsg, wParam, lParam);
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Initialize Stock Form (Standard ok/cancel)
-int CALLBACK FRMStockModalDlgStdOkCancelProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMStockModalDlgStdOkCancelProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     int ReturnValue = 0;
     PAINTSTRUCT Ps;
@@ -9357,28 +9357,28 @@ int CALLBACK FRMStockModalDlgStdOkCancelProc(HWND hwndDlg, UINT uMsg, WPARAM wPa
     switch(uMsg)
     {
         case WM_INITDIALOG:
-            ControlSetText(hwndDlg, DialogTempTitle);
-            CreateButton(DialogTempWidth - 159, DialogTempHeight - 26, 77, 23, hwndDlg, "Ok", BUTTON_STOCK_OK_ID, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, _Btn_StaticEdge);
-            CreateButton(DialogTempWidth - 80, DialogTempHeight - 26, 77, 23, hwndDlg, "Cancel", BUTTON_STOCK_CANCEL_ID, 0, 0, 0, WS_TABSTOP, _Btn_StaticEdge);
-            LastDialog = hwndDlg;
+            ControlSetText(hWndDlg, DialogTempTitle);
+            CreateButton(DialogTempWidth - 159, DialogTempHeight - 26, 77, 23, hWndDlg, "Ok", BUTTON_STOCK_OK_ID, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, _Btn_StaticEdge);
+            CreateButton(DialogTempWidth - 80, DialogTempHeight - 26, 77, 23, hWndDlg, "Cancel", BUTTON_STOCK_CANCEL_ID, 0, 0, 0, WS_TABSTOP, _Btn_StaticEdge);
+            LastDialog = hWndDlg;
             break;
         case WM_PAINT:
-            BeginPaint(hwndDlg, &Ps);
-            GDIDrawHorzSep(hwndDlg, 0, ControlClientHeight(hwndDlg) - 33, ControlClientWidth(hwndDlg));
-            if(DialogTempProc != 0) ReturnValue = DialogTempProc(hwndDlg, uMsg, wParam, lParam);
-            EndPaint(hwndDlg, &Ps);
+            BeginPaint(hWndDlg, &Ps);
+            GDIDrawHorzSep(hWndDlg, 0, ControlClientHeight(hWndDlg) - 33, ControlClientWidth(hWndDlg));
+            if(DialogTempProc != 0) ReturnValue = DialogTempProc(hWndDlg, uMsg, wParam, lParam);
+            EndPaint(hWndDlg, &Ps);
             return(0);
         case WM_CLOSE:
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             break;
     }
-    if(uMsg) if(DialogTempProc != 0) ReturnValue = DialogTempProc(hwndDlg, uMsg, wParam, lParam);
+    if(uMsg) if(DialogTempProc != 0) ReturnValue = DialogTempProc(hWndDlg, uMsg, wParam, lParam);
     return(ReturnValue);
 }
 
 // -----------------------------------------------------------------------
 // Initialize Stock Form (Standard wizard)
-int CALLBACK FRMStockModalDlgStdWizardProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMStockModalDlgStdWizardProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     int ReturnValue = 0;
     CStr BufString;
@@ -9387,27 +9387,27 @@ int CALLBACK FRMStockModalDlgStdWizardProc(HWND hwndDlg, UINT uMsg, WPARAM wPara
     switch(uMsg)
     {
         case WM_INITDIALOG:
-            ControlSetText(hwndDlg, DialogTempTitle);
-            CreateButton(DialogTempWidth - (159 + 5), DialogTempHeight - 26, 77, 23, hwndDlg, "Finish", BUTTON_STOCK_FINISH_ID, 0, 0, 0, WS_GROUP | BS_DEFPUSHBUTTON | WS_TABSTOP, _Btn_StaticEdge);
-            CreateButton(DialogTempWidth - 80, DialogTempHeight - 26, 77, 23, hwndDlg, "Cancel", BUTTON_STOCK_CANCEL_ID, 0, 0, 0, WS_TABSTOP, _Btn_StaticEdge);
-            CreateButton(DialogTempWidth - (159 + 10 + (79 * 2)), DialogTempHeight - 26, 77, 23, hwndDlg, "Previous", BUTTON_STOCK_PREVIOUS_ID, 0, 0, 0, WS_TABSTOP, _Btn_StaticEdge);
-            CreateButton(DialogTempWidth - (159 + 10 + 79), DialogTempHeight - 26, 77, 23, hwndDlg, "Next", BUTTON_STOCK_NEXT_ID, 0, 0, 0, WS_TABSTOP, _Btn_StaticEdge);
-            ControlEnable(GetDlgItem(hwndDlg, BUTTON_STOCK_PREVIOUS_ID), 0);
-            ControlEnable(GetDlgItem(hwndDlg, BUTTON_STOCK_NEXT_ID), 0);
-            CreatePictureBox(0, 0, 200, DialogTempHeight - 34, hwndDlg, LoadBitmap(ApphInstance, (char *) DialogTempExtra), IMAGE_BITMAP, 0, 0, SS_CENTERIMAGE);
-            LastDialog = hwndDlg;
+            ControlSetText(hWndDlg, DialogTempTitle);
+            CreateButton(DialogTempWidth - (159 + 5), DialogTempHeight - 26, 77, 23, hWndDlg, "Finish", BUTTON_STOCK_FINISH_ID, 0, 0, 0, WS_GROUP | BS_DEFPUSHBUTTON | WS_TABSTOP, _Btn_StaticEdge);
+            CreateButton(DialogTempWidth - 80, DialogTempHeight - 26, 77, 23, hWndDlg, "Cancel", BUTTON_STOCK_CANCEL_ID, 0, 0, 0, WS_TABSTOP, _Btn_StaticEdge);
+            CreateButton(DialogTempWidth - (159 + 10 + (79 * 2)), DialogTempHeight - 26, 77, 23, hWndDlg, "Previous", BUTTON_STOCK_PREVIOUS_ID, 0, 0, 0, WS_TABSTOP, _Btn_StaticEdge);
+            CreateButton(DialogTempWidth - (159 + 10 + 79), DialogTempHeight - 26, 77, 23, hWndDlg, "Next", BUTTON_STOCK_NEXT_ID, 0, 0, 0, WS_TABSTOP, _Btn_StaticEdge);
+            ControlEnable(GetDlgItem(hWndDlg, BUTTON_STOCK_PREVIOUS_ID), 0);
+            ControlEnable(GetDlgItem(hWndDlg, BUTTON_STOCK_NEXT_ID), 0);
+            CreatePictureBox(0, 0, 200, DialogTempHeight - 34, hWndDlg, LoadBitmap(ApphInstance, (char *) DialogTempExtra), IMAGE_BITMAP, 0, 0, SS_CENTERIMAGE);
+            LastDialog = hWndDlg;
             break;
         case WM_PAINT:
-            BeginPaint(hwndDlg, &Ps);
-            GDIDrawHorzSep(hwndDlg, 0, ControlClientHeight(hwndDlg) - 33, ControlClientWidth(hwndDlg));
-            if(DialogTempProc != 0) ReturnValue = DialogTempProc(hwndDlg, uMsg, wParam, lParam);
-            EndPaint(hwndDlg, &Ps);
+            BeginPaint(hWndDlg, &Ps);
+            GDIDrawHorzSep(hWndDlg, 0, ControlClientHeight(hWndDlg) - 33, ControlClientWidth(hWndDlg));
+            if(DialogTempProc != 0) ReturnValue = DialogTempProc(hWndDlg, uMsg, wParam, lParam);
+            EndPaint(hWndDlg, &Ps);
             return(0);
         case WM_CLOSE:
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             break;
     }
-    if(uMsg) if(DialogTempProc != 0) ReturnValue = DialogTempProc(hwndDlg, uMsg, wParam, lParam);
+    if(uMsg) if(DialogTempProc != 0) ReturnValue = DialogTempProc(hWndDlg, uMsg, wParam, lParam);
     return(ReturnValue);
 }
 

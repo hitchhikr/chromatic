@@ -51,7 +51,7 @@ extern int FRMArgsEntered;
 
 // -----------------------------------------------------------------------
 // Functions declarations
-int CALLBACK FRMArgsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMArgsProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void RefreshIniFileComboList(HWND hCombo, CStr EntryToAdd, CStr IniKey, CStr IniFile);
 
 #endif

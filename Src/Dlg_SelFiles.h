@@ -58,7 +58,7 @@ extern CList <int> FRMFilesSelArray;
 
 // -----------------------------------------------------------------------
 // Functions declarations
-int CALLBACK FRMFilesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMFilesProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 int FillFilesList(HDC hDC);
 void FillFilesSelArray(void);
 

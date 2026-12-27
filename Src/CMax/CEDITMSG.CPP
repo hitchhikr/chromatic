@@ -805,22 +805,22 @@ LRESULT CEdit::OnKeyDown( WPARAM wParam, LPARAM lParam )
 		switch ( ( int ) wParam )
 		{
 			case VK_RETURN:
-				{
-					if ( !NotifyParent( NM_RETURN ) )
-					{
-						OnChar( _T('\n'), 0 );
-						m_bEatKeyMsg = TRUE;
-					}
-					bProcessed = TRUE;
-					break;
-				}
+            {
+                if ( !NotifyParent( NM_RETURN ) )
+                {
+                    OnChar( _T('\n'), 0 );
+                    m_bEatKeyMsg = TRUE;
+                }
+                bProcessed = TRUE;
+                break;
+            }
 			case VK_ESCAPE:
-				{
-					m_nRepeatCount = 1;
-					ExecuteCommand( CMD_CLEARSELECTION, 0, FALSE, FALSE);
-					CancelMode();
-					break;
-				}
+            {
+                m_nRepeatCount = 1;
+                ExecuteCommand( CMD_CLEARSELECTION, 0, FALSE, FALSE);
+                CancelMode();
+                break;
+            }
 		}
 	}
 	if ( !bProcessed )
@@ -846,8 +846,9 @@ LRESULT CEdit::OnKeyUp( WPARAM wParam, LPARAM lParam )
 	BOOL bProcessed = ( wParam == VK_APPS );
 
 	if ( !bProcessed )
+    {
 		DefWindowProc( m_hWnd, WM_KEYUP, wParam, lParam );
-
+    }
 	return bProcessed ? 0 : 1;
 }
 

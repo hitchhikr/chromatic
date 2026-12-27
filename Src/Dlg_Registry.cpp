@@ -54,7 +54,7 @@ CStr FRMRegsLangName;
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMRegsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMRegsProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     int i = 0;
 
@@ -64,13 +64,13 @@ int CALLBACK FRMRegsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             ListViewSetBackColor(FRMRegsListview, GetSysColor(COLOR_WINDOW));
             break;
         case WM_INITDIALOG:
-            ControlSetText(hwndDlg, "Register files extensions");
-            FRMRegsCmdRegister = CreateButton(256, 1, 77, 23, hwndDlg, "Register", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
-            FRMRegsCmdUnRegister = CreateButton(256, 25, 77, 23, hwndDlg, "Unregister", 3, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMRegsCmdCancel = CreateButton(256, 49, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMRegsCmdSelAll = CreateButton(256, 75, 77, 23, hwndDlg, "Select all", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMRegsCmdUnSelAll = CreateButton(256, 99, 77, 23, hwndDlg, "Unselect all", 5, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMRegsListview = CreateListView(2, 1, 251, 211, hwndDlg, 6, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_CHECKBOXES | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | WS_TABSTOP | LVS_NOSORTHEADER, WS_EX_STATICEDGE);
+            ControlSetText(hWndDlg, "Register files extensions");
+            FRMRegsCmdRegister = CreateButton(256, 1, 77, 23, hWndDlg, "Register", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
+            FRMRegsCmdUnRegister = CreateButton(256, 25, 77, 23, hWndDlg, "Unregister", 3, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMRegsCmdCancel = CreateButton(256, 49, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMRegsCmdSelAll = CreateButton(256, 75, 77, 23, hWndDlg, "Select all", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMRegsCmdUnSelAll = CreateButton(256, 99, 77, 23, hWndDlg, "Unselect all", 5, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMRegsListview = CreateListView(2, 1, 251, 211, hWndDlg, 6, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_CHECKBOXES | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | WS_TABSTOP | LVS_NOSORTHEADER, WS_EX_STATICEDGE);
             ListViewAddCol(FRMRegsListview, "Language", 145, 1);
             ListViewAddCol(FRMRegsListview, "Extension", 83, 0);
             FillExtLanguage();
@@ -108,24 +108,24 @@ int CALLBACK FRMRegsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             {
                 RegisterExtensions();
                 SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_FLUSHNOWAIT, NULL, NULL);
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMRegsCmdUnRegister)
             {
                 UnRegisterExtensions();
                 SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_FLUSHNOWAIT, NULL, NULL);
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMRegsCmdCancel)
             {
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             break;
         case WM_CLOSE:
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             break;
     }
     return(0);

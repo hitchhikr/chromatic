@@ -59,18 +59,18 @@ int PermChkUndef;
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMProcPerms(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMProcPerms(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     PAINTSTRUCT EnterValuePerms;
     
     switch(uMsg)
     {
         case WM_INITDIALOG:
-            ControlSetText(hwndDlg, "Change directories/files permissions");
-            FRMProcPermshwnd = hwndDlg;
-            FRMPermsFrameOwner = CreateFrame(2, -1, 98, 72, hwndDlg, "Owner", 0, 0, 0);
-            FRMPermsFrameGroup = CreateFrame(2 + 101, -1, 98, 72, hwndDlg, "Group", 0, 0, 0);
-            FRMPermsFrameOther = CreateFrame(2 + (101 * 2), -1, 98, 72, hwndDlg, "Other", 0, 0, 0);
+            ControlSetText(hWndDlg, "Change directories/files permissions");
+            FRMProcPermshwnd = hWndDlg;
+            FRMPermsFrameOwner = CreateFrame(2, -1, 98, 72, hWndDlg, "Owner", 0, 0, 0);
+            FRMPermsFrameGroup = CreateFrame(2 + 101, -1, 98, 72, hWndDlg, "Group", 0, 0, 0);
+            FRMPermsFrameOther = CreateFrame(2 + (101 * 2), -1, 98, 72, hWndDlg, "Other", 0, 0, 0);
             if(PermOwnerR == 0)
             {
                 FRMPermsChkOwnerR = CreateCheckBox(14, 16, 80, 15, FRMPermsFrameOwner, "Read", 1, 0, WS_TABSTOP | WS_GROUP, 0);
@@ -197,14 +197,14 @@ int CALLBACK FRMProcPerms(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                 FRMPermsChkOtherE = CreateCheckBox(14, 16 + (17 * 2), 80, 15, FRMPermsFrameOther, "Execute", 1, 0, WS_TABSTOP, 1);
                 CheckBoxSetState(FRMPermsChkOtherE, BST_INDETERMINATE);
             }
-            FRMPermsOk = CreateButton(116 + 29, 84, 77, 23, hwndDlg, "Ok", 3, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
-            FRMPermsCancel = CreateButton(195 + 29, 84, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMPermsOk = CreateButton(116 + 29, 84, 77, 23, hWndDlg, "Ok", 3, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
+            FRMPermsCancel = CreateButton(195 + 29, 84, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
             FreezeTimer = 1;
             return(1);
         case WM_PAINT:
-            BeginPaint(hwndDlg, &EnterValuePerms);
-            GDIDrawHorzSep(hwndDlg, 0, 77, 304);
-            EndPaint(hwndDlg, &EnterValuePerms);
+            BeginPaint(hWndDlg, &EnterValuePerms);
+            GDIDrawHorzSep(hWndDlg, 0, 77, 304);
+            EndPaint(hWndDlg, &EnterValuePerms);
             break;
         case WM_COMMAND:
             if((HWND) lParam == FRMPermsOk)
@@ -290,18 +290,18 @@ int CALLBACK FRMProcPerms(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                         PermOtherX = PermNbrFiles;
                         break;
                 }
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMPermsCancel)
             {
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             break;
         case WM_CLOSE:
             FreezeTimer = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
     }
     return(0);
 }

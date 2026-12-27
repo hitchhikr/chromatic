@@ -55,7 +55,7 @@ CStr TipLine;
 
 // -----------------------------------------------------------------------
 // Private functions declarations
-int CALLBACK FRMTipProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMTipProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK FrmTipLabelHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 CStr ParseTipLine(int LineNumber);
 int GetRandomTipLine(void);
@@ -74,7 +74,7 @@ void DisplayTip(HWND hParent)
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMTipProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMTipProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     PAINTSTRUCT TipPs;
     int i = 0;
@@ -83,13 +83,13 @@ int CALLBACK FRMTipProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
     switch(uMsg)
     {
         case WM_INITDIALOG:
-            FRMTiphwnd = hwndDlg;
-            ControlSetText(hwndDlg, "Tip of the day");
-            hFRMTipTip = CreateLabel(0, 0, 354, 217, hwndDlg, "", 0, &FrmTipLabelHook, 0, 0);
-            hFRMTipDetails = CreateLabel(39, 44, 354 - 49, 217 - 50, hwndDlg, ParseTipLine(TipNumberToDisplay), 0, 0, 0, 0);
-            hFRMTipNextTip = CreateButton(195, 224, 77, 23, hwndDlg, "Next tip", 3, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            hFRMTipClose = CreateButton(274, 224, 77, 23, hwndDlg, "Close", 2, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
-            hFRMTipShow = CreateCheckBox(8, 226, 117, 19, hwndDlg, "Show tips on startup", 3, 0, WS_TABSTOP, 0);
+            FRMTiphwnd = hWndDlg;
+            ControlSetText(hWndDlg, "Tip of the day");
+            hFRMTipTip = CreateLabel(0, 0, 354, 217, hWndDlg, "", 0, &FrmTipLabelHook, 0, 0);
+            hFRMTipDetails = CreateLabel(39, 44, 354 - 49, 217 - 50, hWndDlg, ParseTipLine(TipNumberToDisplay), 0, 0, 0, 0);
+            hFRMTipNextTip = CreateButton(195, 224, 77, 23, hWndDlg, "Next tip", 3, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            hFRMTipClose = CreateButton(274, 224, 77, 23, hWndDlg, "Close", 2, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
+            hFRMTipShow = CreateCheckBox(8, 226, 117, 19, hWndDlg, "Show tips on startup", 3, 0, WS_TABSTOP, 0);
             TipsIniKey = IniReadKey("Layout", "ShowTips", MainIniFile);
             if(TipsIniKey.Len() != 0) CheckBoxSetState(hFRMTipShow, TipsIniKey.Get_Int());
             else CheckBoxSetState(hFRMTipShow, 1);
@@ -97,9 +97,9 @@ int CALLBACK FRMTipProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             FreezeTimer = 1;
             return(0);
         case WM_PAINT:
-            BeginPaint(hwndDlg, &TipPs);
-            GDIDrawHorzSep(hwndDlg, 0, 217, 354);
-            EndPaint(hwndDlg, &TipPs);
+            BeginPaint(hWndDlg, &TipPs);
+            GDIDrawHorzSep(hWndDlg, 0, 217, 354);
+            EndPaint(hWndDlg, &TipPs);
             break;
         case WM_CTLCOLORSTATIC:
             if((HWND) lParam != hFRMTipDetails) break;
@@ -114,7 +114,7 @@ int CALLBACK FRMTipProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             }
             else if((HWND) lParam == hFRMTipClose)
             {
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             break;
@@ -123,7 +123,7 @@ int CALLBACK FRMTipProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             IniWriteKey("Layout", "ShowTips", CheckBoxGetState(hFRMTipShow), MainIniFile);
             FreeMem(TipFile);
             FreezeTimer = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
     }
     return(0);
 }

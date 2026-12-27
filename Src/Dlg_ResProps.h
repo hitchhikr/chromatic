@@ -69,6 +69,6 @@ extern HTREEITEM ResTree;
 // -----------------------------------------------------------------------
 // Functions declarations
 void DisplayResProp(int Idx, int ResTp, CStr ResN, HTREEITEM hResTree);
-int CALLBACK FRMResProps(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMResProps(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 #endif

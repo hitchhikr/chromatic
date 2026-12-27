@@ -93,7 +93,6 @@ typedef struct
 } SaveMacroInfo;
 
 #define DECLARE_MESSAGE_HANDLER( fn ) LRESULT fn( WPARAM wParam, LPARAM lParam )
-#define MACRO_SIZE( pMacro ) ( * ( DWORD * ) ( pMacro + 2 ) + 6 )    // + 6 = (1 byte : version) + (1 byte : unicode) + (4 bytes : count)
 #define CMD_SELFTEST	CMD_RESERVED3
 #ifdef _UNICODE
 #define CLIP_TEXT CF_UNICODETEXT
@@ -111,10 +110,10 @@ class CEdit
 	friend class CNoHideSel;
 	friend LRESULT PASCAL EditCtrlWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 	friend BOOL ProcessWindowMessage( HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam, LRESULT& lResult, DWORD dwMsgMapID );
-	friend BOOL CALLBACK RecordMacroDlgProc( HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam );
-	friend BOOL CALLBACK SaveMacroDlgProc( HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam );
-	friend BOOL CALLBACK FindDlgProc( HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam );
-	friend BOOL CALLBACK ReplaceDlgProc( HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam );
+	friend BOOL CALLBACK RecordMacroDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam );
+	friend BOOL CALLBACK SaveMacroDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam );
+	friend BOOL CALLBACK FindDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam );
+	friend BOOL CALLBACK ReplaceDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam );
 	friend BOOL CALLBACK PageColorFontDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam );
 	friend BOOL CALLBACK PageKeyboardDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam );
 	friend BOOL CALLBACK PageTabsDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam );
@@ -290,7 +289,7 @@ class CEdit
 		int m_cxChar;
 		HDC m_hdcPaint;			// temp storage for quick paints
 		HBITMAP m_hbmPaint;			// temp storage for quick paints
-		HBITMAP m_hbmEndRecord;
+		HICON m_hIcEndRecord;
 		SIZE m_sizeOffScreenBmp;
 		HIMAGELIST m_hImageList;	// image list of line left margin images
 

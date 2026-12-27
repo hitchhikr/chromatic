@@ -526,6 +526,7 @@
 // Macros structure
 //
 //
+#define MACRO_SIZE( pMacro ) ( * ( DWORD * ) ( pMacro + 2 ) + 6 )    // + 6 = (1 byte : version) + (1 byte : unicode) + (4 bytes : count)
 typedef struct _CM_MACRO
 {
 	char sMacroName[21];

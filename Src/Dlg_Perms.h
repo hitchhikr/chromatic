@@ -55,6 +55,6 @@ extern int PermChkUndef;
 
 // -----------------------------------------------------------------------
 // Functions declarations
-int CALLBACK FRMProcPerms(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMProcPerms(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 #endif

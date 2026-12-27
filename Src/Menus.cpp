@@ -358,8 +358,9 @@ void CreateEditMenu(HMENU hParent, CStr MenuName, int BaseID)
     hEditMenuMacros = CreatePopupMenu();
     MenuAddString(hEditMenuMacros, "Start/Stop macro recording\tCtrl+Shift+R", BaseID + MENU_EDIT_RECORD_MACRO_ID, TRUE);
     MenuAddSeparator(hEditMenuMacros);
-    MenuAddString(hEditMenuMacros, "Load macros pack", BaseID + MENU_EDIT_LOAD_MACROS_PACK_ID, TRUE);
-    MenuAddString(hEditMenuMacros, "Save macros pack", BaseID + MENU_EDIT_SAVE_MACROS_PACK_ID, TRUE);
+    MenuAddString(hEditMenuMacros, "Load macros pack...", BaseID + MENU_EDIT_LOAD_MACROS_PACK_ID, TRUE);
+    MenuAddString(hEditMenuMacros, "Save macros pack as...", BaseID + MENU_EDIT_SAVE_MACROS_PACK_ID, TRUE);
+    MenuAddString(hEditMenuMacros, "Save as default macros pack", BaseID + MENU_EDIT_SAVE_DEF_MACROS_PACK_ID, TRUE);
     MenuAddSeparator(hEditMenuMacros);
     MenuAddString(hEditMenuMacros, "Play macro 1 : <unassigned>\tCtrl+Shift+1", BaseID + MENU_EDIT_PLAY_MACRO_1_ID, TRUE);
     MenuAddString(hEditMenuMacros, "Play macro 2 : <unassigned>\tCtrl+Shift+2", BaseID + MENU_EDIT_PLAY_MACRO_2_ID, TRUE);
@@ -994,6 +995,7 @@ void InitMenuToolTips(void)
     MenuEditToolTips[MENU_EDIT_RECORD_MACRO_ID] = "Start/Stop macro recorder (Ctrl+Shift+R)";
     MenuEditToolTips[MENU_EDIT_LOAD_MACROS_PACK_ID] = "Load a macros pack";
     MenuEditToolTips[MENU_EDIT_SAVE_MACROS_PACK_ID] = "Save a macros pack";
+    MenuEditToolTips[MENU_EDIT_SAVE_DEF_MACROS_PACK_ID] = "Save the default macros pack";
     MenuEditToolTips[MENU_EDIT_PLAY_MACRO_1_ID] = "Play macro 1 (Ctrl+Shift+1)";
     MenuEditToolTips[MENU_EDIT_PLAY_MACRO_2_ID] = "Play macro 2 (Ctrl+Shift+2)";
     MenuEditToolTips[MENU_EDIT_PLAY_MACRO_3_ID] = "Play macro 3 (Ctrl+Shift+3)";
@@ -1158,8 +1160,9 @@ void InitMenuComments(void)
     MenuEditComments[MENU_EDIT_BREAKPOINTS_LAST_ID] = "Jump to last code breakpoint";
     MenuEditComments[MENU_EDIT_BREAKPOINTS_CLEARALL_ID] = "Clear all code breakpoints";
     MenuEditComments[MENU_EDIT_RECORD_MACRO_ID] = "Start/Stop the macro recorder";
-    MenuEditComments[MENU_EDIT_LOAD_MACROS_PACK_ID] = "Load a pack of macros";
-    MenuEditComments[MENU_EDIT_SAVE_MACROS_PACK_ID] = "Save a pack of macros";
+    MenuEditComments[MENU_EDIT_LOAD_MACROS_PACK_ID] = "Load a pack of macros file";
+    MenuEditComments[MENU_EDIT_SAVE_MACROS_PACK_ID] = "Save a pack of macros as a file";
+    MenuEditComments[MENU_EDIT_SAVE_DEF_MACROS_PACK_ID] = "Save the default pack of macros file";
     MenuEditComments[MENU_EDIT_PLAY_MACRO_1_ID] = "Play macro 1";
     MenuEditComments[MENU_EDIT_PLAY_MACRO_2_ID] = "Play macro 2";
     MenuEditComments[MENU_EDIT_PLAY_MACRO_3_ID] = "Play macro 3";

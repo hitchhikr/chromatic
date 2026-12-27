@@ -59,7 +59,7 @@ CList <int> FRMFilesSelArray;
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMFilesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMFilesProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     int i = 0;
     int LngCol = 0;
@@ -72,36 +72,36 @@ int CALLBACK FRMFilesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
         case WM_INITDIALOG:
             InSelFile = 1;
             FRMFilesChoice = IDCANCEL;
-            ControlSetText(hwndDlg, FRMFilesTitle);
+            ControlSetText(hWndDlg, FRMFilesTitle);
             switch(FRMFilesScheme)
             {
                 case FILESSCHEME_EXTERNMODIFIED:
-                    FRMFilesCmdYes = CreateButton(424, 1, 77, 23, hwndDlg, "Reload", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
-                    FRMFilesCmdCancel = CreateButton(424, 25, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-                    FRMFilesCmdSelAll = CreateButton(424, 51, 77, 23, hwndDlg, "Select all", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-                    FRMFilesCmdUnSelAll = CreateButton(424, 75, 77, 23, hwndDlg, "Unselect all", 5, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+                    FRMFilesCmdYes = CreateButton(424, 1, 77, 23, hWndDlg, "Reload", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
+                    FRMFilesCmdCancel = CreateButton(424, 25, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+                    FRMFilesCmdSelAll = CreateButton(424, 51, 77, 23, hWndDlg, "Select all", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+                    FRMFilesCmdUnSelAll = CreateButton(424, 75, 77, 23, hWndDlg, "Unselect all", 5, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
                     break;
                 case FILESSCHEME_INTERNMODIFIED:
-                    FRMFilesCmdYes = CreateButton(424, 1, 77, 23, hwndDlg, "Yes", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
-                    FRMFilesCmdNo = CreateButton(424, 25, 77, 23, hwndDlg, "No", 3, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-                    FRMFilesCmdCancel = CreateButton(424, 49, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-                    FRMFilesCmdSelAll = CreateButton(424, 75, 77, 23, hwndDlg, "Select all", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-                    FRMFilesCmdUnSelAll = CreateButton(424, 99, 77, 23, hwndDlg, "Unselect all", 5, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+                    FRMFilesCmdYes = CreateButton(424, 1, 77, 23, hWndDlg, "Yes", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
+                    FRMFilesCmdNo = CreateButton(424, 25, 77, 23, hWndDlg, "No", 3, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+                    FRMFilesCmdCancel = CreateButton(424, 49, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+                    FRMFilesCmdSelAll = CreateButton(424, 75, 77, 23, hWndDlg, "Select all", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+                    FRMFilesCmdUnSelAll = CreateButton(424, 99, 77, 23, hWndDlg, "Unselect all", 5, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
                     break;
                 case FILESSCHEME_AUTOSAVE:
-                    FRMFilesCmdYes = CreateButton(424, 1, 77, 23, hwndDlg, "Save", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
-                    FRMFilesCmdCancel = CreateButton(424, 25, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-                    FRMFilesCmdSelAll = CreateButton(424, 51, 77, 23, hwndDlg, "Select all", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-                    FRMFilesCmdUnSelAll = CreateButton(424, 75, 77, 23, hwndDlg, "Unselect all", 5, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+                    FRMFilesCmdYes = CreateButton(424, 1, 77, 23, hWndDlg, "Save", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
+                    FRMFilesCmdCancel = CreateButton(424, 25, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+                    FRMFilesCmdSelAll = CreateButton(424, 51, 77, 23, hWndDlg, "Select all", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+                    FRMFilesCmdUnSelAll = CreateButton(424, 75, 77, 23, hWndDlg, "Unselect all", 5, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
                     break;
             }
-            FRMFilesListview = CreateListView(2, 2, 419, 340, hwndDlg, 6, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_CHECKBOXES | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
+            FRMFilesListview = CreateListView(2, 2, 419, 340, hWndDlg, 6, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_CHECKBOXES | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
             ListViewAddCol(FRMFilesListview, "", 420, 0);
-            FRMFileshDC = GetDC(hwndDlg);
+            FRMFileshDC = GetDC(hWndDlg);
             LngCol = FillFilesList(FRMFileshDC);
             if(LngCol < 414) LngCol = 414;
             ListViewSetColWidth(FRMFilesListview, 0, LngCol);
-            ReleaseDC(hwndDlg, FRMFileshDC);
+            ReleaseDC(hWndDlg, FRMFileshDC);
             FreezeTimer = 1;
             ListViewSetItemSel(FRMFilesListview, 0);
             SetFocus(FRMFilesListview);
@@ -137,19 +137,19 @@ int CALLBACK FRMFilesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             else if((HWND) lParam == FRMFilesCmdYes)
             {
                 FRMFilesChoice = IDYES;
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMFilesCmdNo)
             {
                 FRMFilesChoice = IDNO;
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMFilesCmdCancel)
             {
                 FRMFilesChoice = IDCANCEL;
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             break;
@@ -157,7 +157,7 @@ int CALLBACK FRMFilesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             FillFilesSelArray();
             FreezeTimer = 0;
             InSelFile = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
     }
     return(0);
 }

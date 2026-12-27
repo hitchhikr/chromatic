@@ -65,12 +65,12 @@ HICON EnterValueIcon;
 
 // -----------------------------------------------------------------------
 // Private functions declarations
-int CALLBACK FRMEnterValueProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMEnterValueProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 int CheckEnteredValue(void);
 
 // -----------------------------------------------------------------------
 // Initialize form
-int CALLBACK FRMEnterValueProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMEnterValueProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     PAINTSTRUCT EnterValuePs;
     int i = 0;
@@ -79,41 +79,41 @@ int CALLBACK FRMEnterValueProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
     switch(uMsg)
     {
         case WM_INITDIALOG:
-            ControlSetText(hwndDlg, "Prompt");
-            FRMEnterhwnd = hwndDlg;
-            CreatePictureBox(7, 10, 32, 32, hwndDlg, EnterValueIcon, IMAGE_ICON, 0, 0, SS_CENTERIMAGE);
-            CreateLabel(4 + 44, 8, 253, 17, hwndDlg, EnterValueTxt, 0, 0, 0, 0);
+            ControlSetText(hWndDlg, "Prompt");
+            FRMEnterhwnd = hWndDlg;
+            CreatePictureBox(7, 10, 32, 32, hWndDlg, EnterValueIcon, IMAGE_ICON, 0, 0, SS_CENTERIMAGE);
+            CreateLabel(4 + 44, 8, 253, 17, hWndDlg, EnterValueTxt, 0, 0, 0, 0);
             PassValue = PassEdValue;
             hFRMEnterValuehTB = 0;
-            hFRMEnterValueOk = CreateButton(145, 64, 77, 23, hwndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
-            hFRMEnterValueCancel = CreateButton(224, 64, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            hFRMEnterValueOk = CreateButton(145, 64, 77, 23, hWndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
+            hFRMEnterValueCancel = CreateButton(224, 64, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
             switch(EnterValueType)
             {
                 case INPUTBOX_SIMPLETEXT:
-                    hFRMEnterValueTextBox = CreateTextBox(48, 30, 252, 20, hwndDlg, PassValue, 3, 0, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
+                    hFRMEnterValueTextBox = CreateTextBox(48, 30, 252, 20, hWndDlg, PassValue, 3, 0, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
                     TextBoxSetMaxLen(hFRMEnterValueTextBox, EnterValueLen);
                     TextBoxSelText(hFRMEnterValueTextBox, -1);
-                    ControlSendMessage(hwndDlg, (EN_CHANGE << 16), (int) hFRMEnterValueTextBox);
+                    ControlSendMessage(hWndDlg, (EN_CHANGE << 16), (int) hFRMEnterValueTextBox);
                     break;
                 case INPUTBOX_PASSWORD:
-                    hFRMEnterValueTextBox = CreateTextBox(48, 30, 252, 20, hwndDlg, PassValue, 3, 0, WS_TABSTOP | ES_AUTOHSCROLL | ES_PASSWORD, WS_EX_STATICEDGE);
+                    hFRMEnterValueTextBox = CreateTextBox(48, 30, 252, 20, hWndDlg, PassValue, 3, 0, WS_TABSTOP | ES_AUTOHSCROLL | ES_PASSWORD, WS_EX_STATICEDGE);
                     TextBoxSetMaxLen(hFRMEnterValueTextBox, EnterValueLen);
                     TextBoxSelText(hFRMEnterValueTextBox, -1);
-                    ControlSendMessage(hwndDlg, (EN_CHANGE << 16), (int) hFRMEnterValueTextBox);
+                    ControlSendMessage(hWndDlg, (EN_CHANGE << 16), (int) hFRMEnterValueTextBox);
                     break;
                 case INPUTBOX_HEXA:
-                    hFRMEnterValueTextBox = CreateHexBox(48, 30, 252, 20, hwndDlg, PassValue, 3, EnterValueLen, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
+                    hFRMEnterValueTextBox = CreateHexBox(48, 30, 252, 20, hWndDlg, PassValue, 3, EnterValueLen, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
                     TextBoxSelText(hFRMEnterValueTextBox, -1);
-                    ControlSendMessage(hwndDlg, (EN_CHANGE << 16), (int) hFRMEnterValueTextBox);
+                    ControlSendMessage(hWndDlg, (EN_CHANGE << 16), (int) hFRMEnterValueTextBox);
                     break;
                 case INPUTBOX_COMBO:
-                    hFRMEnterValueTextBox = CreateComboBox(48, 30, 227, 150, hwndDlg, PassValue, 3, 0, WS_TABSTOP | CBS_DROPDOWN);
-                    hFRMEnterValuehTB = CreateToolBar(276, 29, 25, 23, hwndDlg, GlobalImageList1, 4, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
+                    hFRMEnterValueTextBox = CreateComboBox(48, 30, 227, 150, hWndDlg, PassValue, 3, 0, WS_TABSTOP | CBS_DROPDOWN);
+                    hFRMEnterValuehTB = CreateToolBar(276, 29, 25, 23, hWndDlg, GlobalImageList1, 4, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
                     ToolBarAddButton(hFRMEnterValuehTB, "", ENTERVALUE_TB_CLEAR, ICON_DELETE, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
                     ComboBoxSetMaxLen(hFRMEnterValueTextBox, EnterValueLen);
                     TextBoxSelText(hFRMEnterValueTextBox, -1);
                     if(EnterValueKey.Len() != 0) ComboBoxFillFromIniFile(hFRMEnterValueTextBox, EnterValueKey, MainIniFile);
-                    ControlSendMessage(hwndDlg, (CBN_EDITCHANGE << 16), (int) hFRMEnterValueTextBox);
+                    ControlSendMessage(hWndDlg, (CBN_EDITCHANGE << 16), (int) hFRMEnterValueTextBox);
                     break;
             }
             ValidValue = 0;
@@ -121,9 +121,9 @@ int CALLBACK FRMEnterValueProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
             SetFocus(hFRMEnterValueTextBox);
             return(0);
         case WM_PAINT:
-            BeginPaint(hwndDlg, &EnterValuePs);
-            GDIDrawHorzSep(hwndDlg, 0, 57, 304);
-            EndPaint(hwndDlg, &EnterValuePs);
+            BeginPaint(hWndDlg, &EnterValuePs);
+            GDIDrawHorzSep(hWndDlg, 0, 57, 304);
+            EndPaint(hWndDlg, &EnterValuePs);
             break;
         case WM_NOTIFY:
             if(EnterValueType == INPUTBOX_COMBO)
@@ -144,13 +144,13 @@ int CALLBACK FRMEnterValueProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
         case WM_COMMAND:
             if((HWND) lParam == hFRMEnterValueOk)
             {
-                if(CheckEnteredValue() == 1) ControlClose(hwndDlg);
+                if(CheckEnteredValue() == 1) ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == hFRMEnterValueCancel)
             {
                 PassValue = "";
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == hFRMEnterValueTextBox)
@@ -222,7 +222,7 @@ int CALLBACK FRMEnterValueProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
                         case ENTERVALUE_TB_CLEAR:
                             ComboBoxReset(hFRMEnterValueTextBox);
                             IniDeleteKey(EnterValueKey, "", MainIniFile);
-                            ControlSendMessage(hwndDlg, (CBN_EDITCHANGE << 16), (int) hFRMEnterValueTextBox);
+                            ControlSendMessage(hWndDlg, (CBN_EDITCHANGE << 16), (int) hFRMEnterValueTextBox);
                             return(0);
                     }
                 }
@@ -231,7 +231,7 @@ int CALLBACK FRMEnterValueProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
         case WM_CLOSE:
             FreezeTimer = 0;
             EnterValueType = INPUTBOX_SIMPLETEXT;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
     }
     return(0);
 }

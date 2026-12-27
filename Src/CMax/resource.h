@@ -71,7 +71,7 @@
 #define IDR_VSPLIT                      104
 #define IDR_HVSPLIT                     105
 #define IDD_RECORD_MACRO                106
-#define IDB_END_MACRO_RECORD            108
+#define IDI_END_MACRO_RECORD            108
 #define IDR_RECORD_MACRO                110
 #define IDD_SAVE_MACRO                  111
 #define IDR_LEFT_MARGIN                 112

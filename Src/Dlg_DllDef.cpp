@@ -63,7 +63,7 @@ void DisplayDefForm(CStr DefFile)
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMDllDef(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMDllDef(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     int i = 0;
 
@@ -73,15 +73,15 @@ int CALLBACK FRMDllDef(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             ListViewSetBackColor(FRMDllDefListview, GetSysColor(COLOR_WINDOW));
             break;
         case WM_INITDIALOG:
-            ControlSetText(hwndDlg, "Select procedures to export");
-            FRMDllDefCmdOk = CreateButton(263, 1 + 16, 77, 23, hwndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
-            FRMDllDefCmdCancel = CreateButton(263, 25 + 16, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMDllDefCmdSelAll = CreateButton(263, 51 + 16, 77, 23, hwndDlg, "Select all", 3, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMDllDefCmdUnSelAll = CreateButton(263, 75 + 16, 77, 23, hwndDlg, "Unselect all", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            CreateLabel(1, 2, 250, 15, hwndDlg, "Entry point :", 0, 0, 0, 0);
-            FRMDllDefComboBox = CreateComboBox(2, 17, 258, 150, hwndDlg, "", 5, 0, CBS_DROPDOWNLIST | WS_TABSTOP);
-            CreateLabel(1, 40, 250, 15, hwndDlg, "Exports :", 0, 0, 0, 0);
-            FRMDllDefListview = CreateListView(2, 55, 258, 238, hwndDlg, 6, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_CHECKBOXES | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
+            ControlSetText(hWndDlg, "Select procedures to export");
+            FRMDllDefCmdOk = CreateButton(263, 1 + 16, 77, 23, hWndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
+            FRMDllDefCmdCancel = CreateButton(263, 25 + 16, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMDllDefCmdSelAll = CreateButton(263, 51 + 16, 77, 23, hWndDlg, "Select all", 3, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMDllDefCmdUnSelAll = CreateButton(263, 75 + 16, 77, 23, hWndDlg, "Unselect all", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            CreateLabel(1, 2, 250, 15, hWndDlg, "Entry point :", 0, 0, 0, 0);
+            FRMDllDefComboBox = CreateComboBox(2, 17, 258, 150, hWndDlg, "", 5, 0, CBS_DROPDOWNLIST | WS_TABSTOP);
+            CreateLabel(1, 40, 250, 15, hWndDlg, "Exports :", 0, 0, 0, 0);
+            FRMDllDefListview = CreateListView(2, 55, 258, 238, hWndDlg, 6, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_CHECKBOXES | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
             ListViewAddCol(FRMDllDefListview, "", 300, 0);
             ComboBoxAddItem(FRMDllDefComboBox, "[None]", -1);
             FreezeTimer = 1;
@@ -104,12 +104,12 @@ int CALLBACK FRMDllDef(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             if((HWND) lParam == FRMDllDefCmdOk)
             {
                 SaveDllDef();
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMDllDefCmdCancel)
             {
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMDllDefCmdSelAll)
@@ -132,7 +132,7 @@ int CALLBACK FRMDllDef(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
         case WM_CLOSE:
             StringReleaseSplit(DllDefArray);
             FreezeTimer = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
     }
     return(0);
 }

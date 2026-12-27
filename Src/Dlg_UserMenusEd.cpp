@@ -102,7 +102,7 @@ int FRMUserMenusValidate(void);
 void SetTempUserArray(void);
 int UpdateToolbars(void);
 void DeleteToolbarEntry(CStr ToolBarName, int PrimIndex);
-int CALLBACK FRMMenusClearProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMMenusClearProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 int FillMenusArray(void);
 int FillMenusList(HDC hDC);
 void ClearSelectedMenus(void);
@@ -112,7 +112,7 @@ void SaveUserMenus(CStr FileToSave);
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMUserMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMUserMenusProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     int PosEMName = 0;
     CStr Entry;
@@ -126,30 +126,30 @@ int CALLBACK FRMUserMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
     switch(uMsg)
     {
         case WM_INITDIALOG:
-            FRMUserMenushwnd = hwndDlg;
+            FRMUserMenushwnd = hWndDlg;
             CurrentMenusFileName = UserMenusIniFile;
             SetTempUserArray();
-            FRMUserMenusCmdOk = CreateButton(371, 340, 77, 23, hwndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
-            FRMUserMenusCmdCancel = CreateButton(450, 340, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMUserMenusCmdAddCmd = CreateButton(452, 1, 77, 23, hwndDlg, "Add cmd", 3, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMUserMenusCmdAddMenu = CreateButton(452, 25, 77, 23, hwndDlg, "Add menu", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMUserMenusCmdReplaceEntry = CreateButton(452, 51, 77, 23, hwndDlg, "Repl. entry", 5, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMUserMenusCmdRemoveEntry = CreateButton(452, 77, 77, 23, hwndDlg, "Rem. entry", 6, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMUserMenusCmdUp = CreateButton(452, 103, 77, 23, hwndDlg, "Move up", 7, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMUserMenusCmdDown = CreateButton(452, 127, 77, 23, hwndDlg, "Move down", 8, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMUserMenusCmdClear = CreateButton(452, 153, 77, 23, hwndDlg, "Erase...", 10, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMUserMenusCmdLoad = CreateButton(452, 179, 77, 23, hwndDlg, "Load...", 11, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMUserMenusCmdSave = CreateButton(452, 203, 77, 23, hwndDlg, "Save as...", 12, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMUserMenusCmdShortcuts = CreateButton(452, 233, 77, 23, hwndDlg, "Shortcuts", 13, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMUserMenusCmdDirs = CreateButton(452, 257, 77, 23, hwndDlg, "Dirs", 14, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMUserMenusListbox = CreateListBox(1, 0, 450, 225 + 32 + 24, hwndDlg, 15, &FRMUserMenusLsbProc, 1, WS_TABSTOP | WS_HSCROLL, WS_EX_STATICEDGE);
-            CreateLabel(2, 230 + 32 + 24, 63, 15, hwndDlg, "Description :", 16, 0, 0, 0);
-            FRMUserMenusTxtDescription = CreateTextBox(67, 227 + 32 + 24, 461, 20, hwndDlg, "", 17, 0, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
-            CreateLabel(2, 253 + 32 + 24, 63, 15, hwndDlg, "Command :", 18, 0, 0, 0);
-            FRMUserMenusTxtDat = CreateTextBox(67, 250 + 32 + 24, 316, 20, hwndDlg, "", 19, &FRMUserMenusTxtDatProc, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
-            FRMUserMenusTbOpen = CreateToolBar(385, 249 + 32 + 24, 25, 23, hwndDlg, GlobalImageList1, 20, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
+            FRMUserMenusCmdOk = CreateButton(371, 340, 77, 23, hWndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
+            FRMUserMenusCmdCancel = CreateButton(450, 340, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMUserMenusCmdAddCmd = CreateButton(452, 1, 77, 23, hWndDlg, "Add cmd", 3, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMUserMenusCmdAddMenu = CreateButton(452, 25, 77, 23, hWndDlg, "Add menu", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMUserMenusCmdReplaceEntry = CreateButton(452, 51, 77, 23, hWndDlg, "Repl. entry", 5, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMUserMenusCmdRemoveEntry = CreateButton(452, 77, 77, 23, hWndDlg, "Rem. entry", 6, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMUserMenusCmdUp = CreateButton(452, 103, 77, 23, hWndDlg, "Move up", 7, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMUserMenusCmdDown = CreateButton(452, 127, 77, 23, hWndDlg, "Move down", 8, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMUserMenusCmdClear = CreateButton(452, 153, 77, 23, hWndDlg, "Erase...", 10, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMUserMenusCmdLoad = CreateButton(452, 179, 77, 23, hWndDlg, "Load...", 11, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMUserMenusCmdSave = CreateButton(452, 203, 77, 23, hWndDlg, "Save as...", 12, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMUserMenusCmdShortcuts = CreateButton(452, 233, 77, 23, hWndDlg, "Shortcuts", 13, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMUserMenusCmdDirs = CreateButton(452, 257, 77, 23, hWndDlg, "Dirs", 14, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMUserMenusListbox = CreateListBox(1, 0, 450, 225 + 32 + 24, hWndDlg, 15, &FRMUserMenusLsbProc, 1, WS_TABSTOP | WS_HSCROLL, WS_EX_STATICEDGE);
+            CreateLabel(2, 230 + 32 + 24, 63, 15, hWndDlg, "Description :", 16, 0, 0, 0);
+            FRMUserMenusTxtDescription = CreateTextBox(67, 227 + 32 + 24, 461, 20, hWndDlg, "", 17, 0, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
+            CreateLabel(2, 253 + 32 + 24, 63, 15, hWndDlg, "Command :", 18, 0, 0, 0);
+            FRMUserMenusTxtDat = CreateTextBox(67, 250 + 32 + 24, 316, 20, hWndDlg, "", 19, &FRMUserMenusTxtDatProc, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
+            FRMUserMenusTbOpen = CreateToolBar(385, 249 + 32 + 24, 25, 23, hWndDlg, GlobalImageList1, 20, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
             ToolBarAddButton(FRMUserMenusTbOpen, "", FRMUserMenusBUTTONOPEN, ICON_OPEN, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
-            FRMUserMenusCbRunType = CreateComboBox(410, 250 + 32 + 24, 118, 121, hwndDlg, "", 21, 0, WS_TABSTOP | CBS_DROPDOWNLIST);
+            FRMUserMenusCbRunType = CreateComboBox(410, 250 + 32 + 24, 118, 121, hWndDlg, "", 21, 0, WS_TABSTOP | CBS_DROPDOWNLIST);
             ComboBoxAddItem(FRMUserMenusCbRunType, "Windows app", -1);
             ComboBoxAddItem(FRMUserMenusCbRunType, "WinHelp file", -1);
             ComboBoxAddItem(FRMUserMenusCbRunType, "Capture DOS output", -1);
@@ -168,9 +168,9 @@ int CALLBACK FRMUserMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
             SetFocus(FRMUserMenusListbox);
             return(0);
         case WM_PAINT:
-            BeginPaint(hwndDlg, &EnterValuePs);
-            GDIDrawHorzSep(hwndDlg, 0, 333, 530);
-            EndPaint(hwndDlg, &EnterValuePs);
+            BeginPaint(hWndDlg, &EnterValuePs);
+            GDIDrawHorzSep(hWndDlg, 0, 333, 530);
+            EndPaint(hWndDlg, &EnterValuePs);
             break;
         case WM_SIZE:
             ListBoxSetHorzScrollWidth(FRMUserMenusListbox, ControlWidth(FRMUserMenusListbox) * 2);
@@ -260,12 +260,12 @@ int CALLBACK FRMUserMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
             }
             else if((HWND) lParam == FRMUserMenusCmdOk)
             {
-                if(FRMUserMenusValidate() == 1) ControlClose(hwndDlg);
+                if(FRMUserMenusValidate() == 1) ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMUserMenusCmdCancel)
             {
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMUserMenusCmdDown)
@@ -298,7 +298,7 @@ int CALLBACK FRMUserMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
                 MsgBoxStr = MsgBoxStr + (CStr) "%# - Prompt user with an open file dialog\r";
                 MsgBoxStr = MsgBoxStr + (CStr) "%& - Prompt user with a save file dialog\r";
                 MsgBoxStr = MsgBoxStr + (CStr) "%* - Prompt user with a browse for folder dialog";
-                MiscMsgBox(hwndDlg, MsgBoxStr, MB_INFORMATION, Requesters);
+                MiscMsgBox(hWndDlg, MsgBoxStr, MB_INFORMATION, Requesters);
                 return(0);
             }
             else if((HWND) lParam == FRMUserMenusCmdDirs)
@@ -332,25 +332,25 @@ int CALLBACK FRMUserMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
                 MsgBoxStr = MsgBoxStr + (CStr) "[TOOLSDIR] - Chromatic extra tools directory\n";
                 MsgBoxStr = MsgBoxStr + (CStr) "[SCRIPTSDIR] - Chromatic scripts directory";
                 MsgBoxStr = MsgBoxStr + (CStr) "[MACROSDIR] - Chromatic macros directory";
-                MiscMsgBox(hwndDlg, MsgBoxStr, MB_INFORMATION, Requesters);
+                MiscMsgBox(hWndDlg, MsgBoxStr, MB_INFORMATION, Requesters);
                 return(0);
             }
             else if((HWND) lParam == FRMUserMenusCmdClear)
             {
-                if(FillMenusArray() > 0) CreateModalDialog(-1, -1, 302, 204, hwndDlg, &FRMMenusClearProc, WS_BORDER | WS_CAPTION | WS_SYSMENU, 1);
+                if(FillMenusArray() > 0) CreateModalDialog(-1, -1, 302, 204, hWndDlg, &FRMMenusClearProc, WS_BORDER | WS_CAPTION | WS_SYSMENU, 1);
                 return(0);
             }
             else if((HWND) lParam == FRMUserMenusCmdLoad)
             {
                 OpFilters = AppTitle + (CStr) " user menus files (*.Ume)|*.Ume|Old " + (CStr) AppTitle + (CStr) " user menus files (UserMenus.ini)|UserMenus.ini";
-                LdFile = ComDlgGetOpenFileName(hwndDlg, OpFilters, Dirs[DIR_MENUS], 0, CurrentDir);
+                LdFile = ComDlgGetOpenFileName(hWndDlg, OpFilters, Dirs[DIR_MENUS], 0, CurrentDir);
                 if(LdFile.Len() != 0) LoadMenusFile(LdFile);
                 return(0);
             }
             else if((HWND) lParam == FRMUserMenusCmdSave)
             {
                 OpFilters = AppTitle + (CStr) " user menus files (*.Ume)|*.Ume";
-                LdFile = ComDlgGetSaveFileName(hwndDlg, OpFilters, Dirs[DIR_MENUS], CurrentDir);
+                LdFile = ComDlgGetSaveFileName(hWndDlg, OpFilters, Dirs[DIR_MENUS], CurrentDir);
                 if(LdFile.Len() != 0) SaveUserMenus(LdFile);
                 return(0);
             }
@@ -409,7 +409,7 @@ int CALLBACK FRMUserMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
         case WM_CLOSE:
             if(hUsrMenu != 0) DestroyMenu(hUsrMenu);
             FreezeTimer = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             break;
         default:
             ListBoxProcessDrag(FRMUserMenusListbox, uMsg, lParam, CURSOR_DRAG + CURSOR_BASE);
@@ -973,7 +973,7 @@ void DeleteToolbarEntry(CStr ToolBarName, int PrimIndex)
 
 // -----------------------------------------------------------------------
 // Initialize Menus clearing form
-int CALLBACK FRMMenusClearProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMMenusClearProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     int i = 0;
     int LngCol = 0;
@@ -984,18 +984,18 @@ int CALLBACK FRMMenusClearProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
             ListViewSetBackColor(FRMMenusListview, GetSysColor(COLOR_WINDOW));
             break;
         case WM_INITDIALOG:
-            ControlSetText(hwndDlg, "Select menus to erase");
-            FRMMenusClCmdClear = CreateButton(224, 1, 77, 23, hwndDlg, "Erase", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
-            FRMMenusClCmdCancel = CreateButton(224, 25, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMMenusClCmdSelAll = CreateButton(224, 51, 77, 23, hwndDlg, "Select all", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMMenusClCmdUnSelAll = CreateButton(224, 75, 77, 23, hwndDlg, "Unselect all", 5, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMMenusListview = CreateListView(1, 1, 221, 202, hwndDlg, 6, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_CHECKBOXES | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
+            ControlSetText(hWndDlg, "Select menus to erase");
+            FRMMenusClCmdClear = CreateButton(224, 1, 77, 23, hWndDlg, "Erase", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
+            FRMMenusClCmdCancel = CreateButton(224, 25, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMMenusClCmdSelAll = CreateButton(224, 51, 77, 23, hWndDlg, "Select all", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMMenusClCmdUnSelAll = CreateButton(224, 75, 77, 23, hWndDlg, "Unselect all", 5, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMMenusListview = CreateListView(1, 1, 221, 202, hWndDlg, 6, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_CHECKBOXES | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
             ListViewAddCol(FRMMenusListview, "", 220, 0);
-            FRMMenushDC = GetDC(hwndDlg);
+            FRMMenushDC = GetDC(hWndDlg);
             LngCol = FillMenusList(FRMMenushDC);
             if(LngCol < 314) LngCol = 214;
             ListViewSetColWidth(FRMMenusListview, 0, LngCol);
-            ReleaseDC(hwndDlg, FRMMenushDC);
+            ReleaseDC(hWndDlg, FRMMenushDC);
             ListViewSetItemSel(FRMMenusListview, 0);
             SetFocus(FRMMenusListview);
             return(0);
@@ -1030,7 +1030,7 @@ int CALLBACK FRMMenusClearProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
             else if((HWND) lParam == FRMMenusClCmdClear)
             {
                 ClearSelectedMenus();
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 if(ListBoxCount(FRMUserMenusListbox) <= 0)
                 {
                     ControlSetText(FRMUserMenusTxtDescription, "");
@@ -1046,12 +1046,12 @@ int CALLBACK FRMMenusClearProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
             }
             else if((HWND) lParam == FRMMenusClCmdCancel)
             {
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             break;
         case WM_CLOSE:
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
     }
     return(0);
 }

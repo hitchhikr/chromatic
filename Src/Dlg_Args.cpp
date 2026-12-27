@@ -53,7 +53,7 @@ int FRMArgsEntered;
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMArgsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMArgsProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     PAINTSTRUCT ArgsPs;
     int i = 0;
@@ -61,14 +61,14 @@ int CALLBACK FRMArgsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
     switch(uMsg)
     {
         case WM_INITDIALOG:
-            FRMArgshWnd = hwndDlg;
-            hFRMArgsLabel = CreateLabel(4, 2, 268, 50, hwndDlg, "Command to run: \r\n" + (CStr) CommandToEx, 0, 0, 0, 0);
-            hFRMArgsOk = CreateButton(118, 94, 77, 23, hwndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
-            hFRMArgsCancel = CreateButton(197, 94, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            hFRMArgsCombo = CreateComboBox(4, 60, 243, 150, hwndDlg, "", 3, 0, CBS_DROPDOWN | WS_TABSTOP);
-            FRMArgshTB = CreateToolBar(248, 59, 25, 23, hwndDlg, GlobalImageList1, 4, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
+            FRMArgshWnd = hWndDlg;
+            hFRMArgsLabel = CreateLabel(4, 2, 268, 50, hWndDlg, "Command to run: \r\n" + (CStr) CommandToEx, 0, 0, 0, 0);
+            hFRMArgsOk = CreateButton(118, 94, 77, 23, hWndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
+            hFRMArgsCancel = CreateButton(197, 94, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            hFRMArgsCombo = CreateComboBox(4, 60, 243, 150, hWndDlg, "", 3, 0, CBS_DROPDOWN | WS_TABSTOP);
+            FRMArgshTB = CreateToolBar(248, 59, 25, 23, hWndDlg, GlobalImageList1, 4, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
             ToolBarAddButton(FRMArgshTB, "", ARGSCLEAR, ICON_DELETE, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
-            ControlSetText(hwndDlg, "Enter command arguments");
+            ControlSetText(hWndDlg, "Enter command arguments");
             ComboBoxFillFromIniFile(hFRMArgsCombo, "Args", MainIniFile);
             EnteredArg = "";
             UserArgs = 0;
@@ -77,9 +77,9 @@ int CALLBACK FRMArgsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             SetFocus(hFRMArgsCombo);
             return(0);
         case WM_PAINT:
-            BeginPaint(hwndDlg, &ArgsPs);
-            GDIDrawHorzSep(hwndDlg, 0, 87, 277);
-            EndPaint(hwndDlg, &ArgsPs);
+            BeginPaint(hWndDlg, &ArgsPs);
+            GDIDrawHorzSep(hWndDlg, 0, 87, 277);
+            EndPaint(hWndDlg, &ArgsPs);
             break;
         case WM_NOTIFY:
             switch(ControlGetNotifiedMsg(lParam))
@@ -104,19 +104,19 @@ int CALLBACK FRMArgsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                     {
                         if(ControlGetText(hFRMArgsCombo).Len() == 0)
                         {
-                            MiscMsgBox(hwndDlg, "Arguments are required.", MB_ERROR, Requesters);
+                            MiscMsgBox(hWndDlg, "Arguments are required.", MB_ERROR, Requesters);
                             SetFocus(hFRMArgsCombo);
                             return(0);
                         }
                     }
                 }
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 FRMArgsEntered = 0;
                 return(0);
             }
             else if((HWND) lParam == hFRMArgsCancel)
             {
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMArgshTB)
@@ -134,7 +134,7 @@ int CALLBACK FRMArgsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             EnteredArg = ControlGetText(hFRMArgsCombo);
             ComboBoxSaveInIniFile(hFRMArgsCombo, EnteredArg, "Args", MainIniFile);
             FreezeTimer = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             break;
     }
     return(0);

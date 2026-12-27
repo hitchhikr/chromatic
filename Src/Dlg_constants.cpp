@@ -59,7 +59,7 @@ int LVConstantsInEdit;
 
 // -----------------------------------------------------------------------
 // Functions
-int CALLBACK FRMConstantsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMConstantsProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 int SaveConstantsFile(void);
 LRESULT CALLBACK LVConstantsHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 int CheckConstantsSymbol(char *Constant_Name);
@@ -73,7 +73,7 @@ void CreateConstants(HWND hParent)
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMConstantsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMConstantsProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     int i = 0;
     PAINTSTRUCT EnterValuePs;
@@ -89,22 +89,22 @@ int CALLBACK FRMConstantsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
             ListViewSetBackColor(FRMConstantsListview, GetSysColor(COLOR_WINDOW));
             break;
         case WM_INITDIALOG:
-            ControlSetText(hwndDlg, "Project constants");
-            FRMConstantshwnd = hwndDlg;
-            hFRMConstantsOk = CreateButton(251, 263, 77, 23, hwndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
-            hFRMConstantsCancel = CreateButton(330, 263, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMConstantsToolbar = CreateToolBar(1, 1, 410, 23, hwndDlg, GlobalImageList1, 3, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
+            ControlSetText(hWndDlg, "Project constants");
+            FRMConstantshwnd = hWndDlg;
+            hFRMConstantsOk = CreateButton(251, 263, 77, 23, hWndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
+            hFRMConstantsCancel = CreateButton(330, 263, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMConstantsToolbar = CreateToolBar(1, 1, 410, 23, hWndDlg, GlobalImageList1, 3, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
             ToolBarAddButton(FRMConstantsToolbar, "", CONSTANT_CREATE, ICON_ADDCONST, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
             ToolBarAddButton(FRMConstantsToolbar, "", CONSTANT_REPLACE, ICON_REPLACECONST, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
             ToolBarAddSeparator(FRMConstantsToolbar, 0);
             ToolBarAddButton(FRMConstantsToolbar, "", CONSTANT_DELETE, ICON_DELETE, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
-            FRMConstantsListview = CreateListView(2, 25, 406, 206, hwndDlg, 4, GlobalImageList3, &LVConstantsHook, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_NOSORTHEADER | LVS_SINGLESEL | WS_TABSTOP, WS_EX_STATICEDGE);
+            FRMConstantsListview = CreateListView(2, 25, 406, 206, hWndDlg, 4, GlobalImageList3, &LVConstantsHook, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_NOSORTHEADER | LVS_SINGLESEL | WS_TABSTOP, WS_EX_STATICEDGE);
             ListViewAddCol(FRMConstantsListview, "Name", 303, 1);
             ListViewAddCol(FRMConstantsListview, "Value", 80, 0);
             ListViewSetHeaderPosition(FRMConstantsListview, 0, 1);
             ListViewSetHeaderPosition(FRMConstantsListview, 1, 0);
-            FRMConstantsConstName = CreateTextBox(2, 232, 300, 20, hwndDlg, "", 5, 0, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
-            FRMConstantsConstValue = CreateTextBox(304, 232, 104, 20, hwndDlg, "", 6, 0, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
+            FRMConstantsConstName = CreateTextBox(2, 232, 300, 20, hWndDlg, "", 5, 0, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
+            FRMConstantsConstValue = CreateTextBox(304, 232, 104, 20, hWndDlg, "", 6, 0, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
             // Fill the list
             for(i = 0; i < 999; i++)
             {
@@ -120,9 +120,9 @@ int CALLBACK FRMConstantsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
             SetFocus(FRMConstantsListview);
             return(0);
         case WM_PAINT:
-            BeginPaint(hwndDlg, &EnterValuePs);
-            GDIDrawHorzSep(hwndDlg, 0, 256, 410);
-            EndPaint(hwndDlg, &EnterValuePs);
+            BeginPaint(hWndDlg, &EnterValuePs);
+            GDIDrawHorzSep(hWndDlg, 0, 256, 410);
+            EndPaint(hWndDlg, &EnterValuePs);
             break;
         case WM_NOTIFY:
             if(ControlGetNotifiedhWnd(lParam) == FRMConstantsListview)
@@ -168,7 +168,7 @@ int CALLBACK FRMConstantsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
                         {
                             if(CheckConstantsSymbol(Constant_Name.Get_String()) >= 0)
                             {
-                                MiscMsgBox(hwndDlg, "Constant already exists.", MB_ERROR, Requesters);
+                                MiscMsgBox(hWndDlg, "Constant already exists.", MB_ERROR, Requesters);
                                 SetFocus(FRMConstantsConstName);
                                 break;
                             }
@@ -188,7 +188,7 @@ int CALLBACK FRMConstantsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
                                 }
                                 else
                                 {
-                                    MiscMsgBox(hwndDlg, "Invalid constant value.", MB_ERROR, Requesters);
+                                    MiscMsgBox(hWndDlg, "Invalid constant value.", MB_ERROR, Requesters);
                                     SetFocus(FRMConstantsConstValue);
                                     break;
                                 }
@@ -198,7 +198,7 @@ int CALLBACK FRMConstantsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
                                 break;
                             }
                         }
-                        MiscMsgBox(hwndDlg, "Invalid constant name.", MB_ERROR, Requesters);
+                        MiscMsgBox(hWndDlg, "Invalid constant name.", MB_ERROR, Requesters);
                         SetFocus(FRMConstantsConstName);
                         break;
                     case CONSTANT_REPLACE:
@@ -210,7 +210,7 @@ int CALLBACK FRMConstantsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
                             {
                                 if(CheckConstantsSymbol(Constant_Name.Get_String()) != CurrentSelected)
                                 {
-                                    MiscMsgBox(hwndDlg, "Constant already exists.", MB_ERROR, Requesters);
+                                    MiscMsgBox(hWndDlg, "Constant already exists.", MB_ERROR, Requesters);
                                     SetFocus(FRMConstantsConstName);
                                     break;
                                 }
@@ -230,7 +230,7 @@ int CALLBACK FRMConstantsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
                                     }
                                     else
                                     {
-                                        MiscMsgBox(hwndDlg, "Invalid constant value.", MB_ERROR, Requesters);
+                                        MiscMsgBox(hWndDlg, "Invalid constant value.", MB_ERROR, Requesters);
                                         SetFocus(FRMConstantsConstValue);
                                         break;
                                     }
@@ -240,7 +240,7 @@ int CALLBACK FRMConstantsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
                                     break;
                                 }
                             }
-                            MiscMsgBox(hwndDlg, "Invalid constant name.", MB_ERROR, Requesters);
+                            MiscMsgBox(hWndDlg, "Invalid constant name.", MB_ERROR, Requesters);
                             SetFocus(FRMConstantsConstName);
                             break;
                         }
@@ -252,17 +252,17 @@ int CALLBACK FRMConstantsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
             }
             if((HWND) lParam == hFRMConstantsOk)
             {
-                if(SaveConstantsFile()) ControlClose(hwndDlg);
+                if(SaveConstantsFile()) ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == hFRMConstantsCancel)
             {
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             break;
         case WM_CLOSE:
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
     }
     return(0);
 }

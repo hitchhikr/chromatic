@@ -54,7 +54,7 @@ extern int CurrentPopupItem;
 
 // -----------------------------------------------------------------------
 // Functions declarations
-int CALLBACK FRMAddInsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMAddInsProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void FillAddinsList(void);
 void SaveAddInList(void);
 void RefreshRunningStates(void);

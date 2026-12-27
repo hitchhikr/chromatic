@@ -77,7 +77,7 @@ CStr OldToolbarName;
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMToolbarsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMToolbarsProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     PAINTSTRUCT HexPs;
     int CurrentLvItem = 0;
@@ -99,22 +99,22 @@ int CALLBACK FRMToolbarsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
             ListViewSetBackColor(FRMToolbarsListDrop, GetSysColor(COLOR_WINDOW));
             break;
         case WM_INITDIALOG:
-            FRMToolbarshwnd = hwndDlg;
+            FRMToolbarshwnd = hWndDlg;
             DeleteFile(ToolbarsTMPIniFile.Get_String());
-            ControlSetText(hwndDlg, "Toolbars manager");
-            FRMToolbarsCmdClose = CreateButton(279, 275, 77, 23, hwndDlg, "Close", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP, Buttons_StaticEdge);
-            FRMToolbarsListview = CreateListView(6 - 3, 26, 272, 236, hwndDlg, 2, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_CHECKBOXES | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
+            ControlSetText(hWndDlg, "Toolbars manager");
+            FRMToolbarsCmdClose = CreateButton(279, 275, 77, 23, hWndDlg, "Close", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP, Buttons_StaticEdge);
+            FRMToolbarsListview = CreateListView(6 - 3, 26, 272, 236, hWndDlg, 2, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_CHECKBOXES | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
             ListViewAddCol(FRMToolbarsListview, "", 250, 0);
             FillToolbarsNames();
-            FRMToolbarsCmdNew = CreateButton(279, 26, 77, 23, hwndDlg, "New", 3, 0, 0, 0, WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
-            FRMToolbarsCmdRename = CreateButton(279, 52, 77, 23, hwndDlg, "Rename", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMToolbarsCmdDelete = CreateButton(279, 76, 77, 23, hwndDlg, "Delete", 5, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMToolbarsCombo = CreateComboBox(6 - 3, 26, 188, 150, hwndDlg, "", 6, 0, WS_TABSTOP | CBS_DROPDOWNLIST);
-            FRMToolbarsCheckB = CreateCheckBox(195, 29, 130, 15, hwndDlg, "Toolbar on new line", 7, 0, WS_TABSTOP, 0);
+            FRMToolbarsCmdNew = CreateButton(279, 26, 77, 23, hWndDlg, "New", 3, 0, 0, 0, WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
+            FRMToolbarsCmdRename = CreateButton(279, 52, 77, 23, hWndDlg, "Rename", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMToolbarsCmdDelete = CreateButton(279, 76, 77, 23, hWndDlg, "Delete", 5, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMToolbarsCombo = CreateComboBox(6 - 3, 26, 188, 150, hWndDlg, "", 6, 0, WS_TABSTOP | CBS_DROPDOWNLIST);
+            FRMToolbarsCheckB = CreateCheckBox(195, 29, 130, 15, hWndDlg, "Toolbar on new line", 7, 0, WS_TABSTOP, 0);
             FRMToolbarsFillCombo();
-            FRMToolbarsLabel1 = CreateLabel(6 - 3, 50, 188, 15, hwndDlg, "Available commands :", 0, 0, 0, 0);
-            FRMToolbarsListDrag = CreateListView(6 - 3, 64, 188, 198, hwndDlg, 8, GlobalImageList1, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
-            FRMToolbarsListDrop = CreateListView(196 - 3 + 1, 51, 146 + 15, 211, hwndDlg, 9, GlobalImageList1, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
+            FRMToolbarsLabel1 = CreateLabel(6 - 3, 50, 188, 15, hWndDlg, "Available commands :", 0, 0, 0, 0);
+            FRMToolbarsListDrag = CreateListView(6 - 3, 64, 188, 198, hWndDlg, 8, GlobalImageList1, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
+            FRMToolbarsListDrop = CreateListView(196 - 3 + 1, 51, 146 + 15, 211, hWndDlg, 9, GlobalImageList1, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
             ListViewAddCol(FRMToolbarsListDrag, "", 250, 3);
             ListViewAddCol(FRMToolbarsListDrop, "", 250, 3);
             ControlVisible(FRMToolbarsCombo, 0);
@@ -122,7 +122,7 @@ int CALLBACK FRMToolbarsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
             ControlVisible(FRMToolbarsListDrag, 0);
             ControlVisible(FRMToolbarsListDrop, 0);
             ControlVisible(FRMToolbarsCheckB, 0);
-            FRMToolbarsSysTab = CreateSysTab(1, 1, 345, 266, hwndDlg, 10, 0, GlobalImageList1, WS_TABSTOP | TCS_BUTTONS | TCS_FLATBUTTONS | TCS_HOTTRACK);
+            FRMToolbarsSysTab = CreateSysTab(1, 1, 345, 266, hWndDlg, 10, 0, GlobalImageList1, WS_TABSTOP | TCS_BUTTONS | TCS_FLATBUTTONS | TCS_HOTTRACK);
             SysTabSetSeparators(FRMToolbarsSysTab, 0);
             SysTabAddItem(FRMToolbarsSysTab, "Toolbars", 0, ICON_TOOLBARS);
             SysTabAddItem(FRMToolbarsSysTab, "Customize", 1, ICON_CUSTTOOLBARS);
@@ -199,7 +199,7 @@ int CALLBACK FRMToolbarsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
                 case LVN_BEGINDRAG:
                     if(ControlGetNotifiedhWnd(lParam) == FRMToolbarsListDrag)
                     {
-                        LVDrag1 = ListViewBeginDrag(lParam, hwndDlg, &LVDragPoint);
+                        LVDrag1 = ListViewBeginDrag(lParam, hWndDlg, &LVDragPoint);
                         DragIndex = ListViewGetSelItem(FRMToolbarsListDrag, -1);
                         BegDrag = DragIndex;
                         DragIcon = ListViewGetItemIcon(FRMToolbarsListDrag, DragIndex, 0);
@@ -207,7 +207,7 @@ int CALLBACK FRMToolbarsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
                     }
                     if(ControlGetNotifiedhWnd(lParam) == FRMToolbarsListDrop)
                     {
-                        LVDrag2 = ListViewBeginDrag(lParam, hwndDlg, &LVDragPoint);
+                        LVDrag2 = ListViewBeginDrag(lParam, hWndDlg, &LVDragPoint);
                         DragIndex = ListViewGetSelItem(FRMToolbarsListDrop, -1);
                         BegDrag = DragIndex;
                         DragIcon = ListViewGetItemIcon(FRMToolbarsListDrop, DragIndex, 0);
@@ -269,7 +269,7 @@ int CALLBACK FRMToolbarsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
         case WM_LBUTTONUP:
             if(LVDrag1 == 1)
             {
-                ListViewEndDrag(hwndDlg);
+                ListViewEndDrag(hWndDlg);
                 CursorSetNormal();
                 if(ControlGetHwndFromPoint() == FRMToolbarsListDrop)
                 {
@@ -314,7 +314,7 @@ int CALLBACK FRMToolbarsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
             }
             if(LVDrag2 == 1)
             {
-                ListViewEndDrag(hwndDlg);
+                ListViewEndDrag(hWndDlg);
                 CursorSetNormal();
                 if(ControlGetHwndFromPoint() == FRMToolbarsListDrag)
                 {
@@ -344,7 +344,7 @@ int CALLBACK FRMToolbarsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
             }
             else if((HWND) lParam == FRMToolbarsCmdNew)
             {
-                ToolbarNName = MiscInputBox(hwndDlg, "Enter new toolbar name", ICON_TOOLBARS, "", 0, INPUTBOX_SIMPLETEXT, "");
+                ToolbarNName = MiscInputBox(hWndDlg, "Enter new toolbar name", ICON_TOOLBARS, "", 0, INPUTBOX_SIMPLETEXT, "");
                 if(ToolbarNName.Len() != 0)
                 {
                     if(ListViewFindItem(FRMToolbarsListview, ToolbarNName) != -1)
@@ -367,7 +367,7 @@ int CALLBACK FRMToolbarsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
                     return(0);
                 }
                 OldToolbarName = ListViewGetSelItemText(FRMToolbarsListview, 0);
-                ToolbarNName = MiscInputBox(hwndDlg, "Enter new toolbar name", ICON_TOOLBARS, OldToolbarName, 0, INPUTBOX_SIMPLETEXT, "");
+                ToolbarNName = MiscInputBox(hWndDlg, "Enter new toolbar name", ICON_TOOLBARS, OldToolbarName, 0, INPUTBOX_SIMPLETEXT, "");
                 if(ToolbarNName.Len() != 0)
                 {
                     if(ListViewFindItem(FRMToolbarsListview, ToolbarNName) != -1)
@@ -399,7 +399,7 @@ int CALLBACK FRMToolbarsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
                     MiscMsgBox(FRMToolbarshwnd, "Select a toolbar name.", MB_ERROR, Requesters);
                     return(0);
                 }
-                if(MiscMsgBox(hwndDlg, "Really want to remove toolbar '" + (CStr) OldToolbarName + (CStr) "' ?",
+                if(MiscMsgBox(hWndDlg, "Really want to remove toolbar '" + (CStr) OldToolbarName + (CStr) "' ?",
                                 MB_QUESTION, Requesters) == IDYES)
                 {
                     ListViewDeleteItem(FRMToolbarsListview, ListViewGetSelItem(FRMToolbarsListview, -1));
@@ -410,7 +410,7 @@ int CALLBACK FRMToolbarsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
             }
             else if((HWND) lParam == FRMToolbarsCmdClose)
             {
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMToolbarsCheckB)
@@ -421,9 +421,9 @@ int CALLBACK FRMToolbarsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
             }
             break;
         case WM_PAINT:
-            BeginPaint(hwndDlg, &HexPs);
-            GDIDrawHorzSep(hwndDlg, 0, 268, 359);
-            EndPaint(hwndDlg, &HexPs);
+            BeginPaint(hWndDlg, &HexPs);
+            GDIDrawHorzSep(hWndDlg, 0, 268, 359);
+            EndPaint(hWndDlg, &HexPs);
             break;
         case WM_CLOSE:
             FillToolbarsHeader();
@@ -438,7 +438,7 @@ int CALLBACK FRMToolbarsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
             RefreshToolbars();
             DeleteFile(ToolbarsTMPIniFile.Get_String());
             FreezeTimer = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
     }
     return(0);
 }

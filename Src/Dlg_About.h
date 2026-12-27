@@ -59,7 +59,7 @@ extern int LetterWidth;
 
 // -----------------------------------------------------------------------
 // Functions declarations
-int CALLBACK FRMAboutProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMAboutProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK FrmAboutTypeWriterHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void CALLBACK AboutTimerNotify(HWND hWnd, UINT uMsg, UINT_PTR idEvent, DWORD dwTime);
 void DisplayTypeWriterLine(HDC hDC, CStr TextToShow, int Position, int Col);

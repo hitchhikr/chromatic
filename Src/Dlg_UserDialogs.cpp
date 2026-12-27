@@ -210,7 +210,7 @@ void CreateUserDialog(void)
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMUserDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMUserDiagProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     int ModWidth = 0;
     int ModHeight = 0;
@@ -231,7 +231,7 @@ int CALLBACK FRMUserDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
         case WM_SYSCOLORCHANGE:
             if(hSubEditBrush != 0) DeleteObject(hSubEditBrush);
             CreateSubEditBrush(GetSysColor(COLOR_WINDOW));
-            CreateGrid(hwndDlg);
+            CreateGrid(hWndDlg);
             ResizeFromToolbar(FRMDiagTBhwnd, hDiagToolBar, ControlLeft(FRMDiagTBhwnd), ControlTop(FRMDiagTBhwnd), 15, 2, Tab_DiagTools);
             ResizeFromToolbar(FRMDiagToolhwnd, hDiagTools, ControlLeft(FRMDiagToolhwnd), ControlTop(FRMDiagToolhwnd), 18, 1, Tab_Tools);
             ControlRefresh(FRMDiagTBhwnd);
@@ -240,8 +240,8 @@ int CALLBACK FRMUserDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
         case WM_INITDIALOG:
             CurrentWidth = 390 + 8;
             CurrentHeight = 260 + 27;
-            FRMDiaghwnd = hwndDlg;
-            ControlSetText(hwndDlg, DialogTitle);
+            FRMDiaghwnd = hWndDlg;
+            ControlSetText(hWndDlg, DialogTitle);
             CreateSubEditBrush(GetSysColor(COLOR_WINDOW));
             FillPropertiesStrings();
 
@@ -279,27 +279,27 @@ int CALLBACK FRMUserDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
             PropertiesYLong = (ScreenHeight() * 70) / 100;
             ToolbarXPos = 10;
             ToolbarYPos = PropertiesYPos - 82;
-            if(ToolbarMode == 1) FRMDiagTBhwnd = CreateNonModalDialog(ToolbarXPos, ToolbarYPos, 398 + 60, 82, hwndDlg, 0, 0, "Controls", &FrmUserDiagToolBarInitProc, &FrmUserDiagToolBarProc, WS_EX_TOOLWINDOW, WS_SYSMENU, SW_SHOW);
-            FRMDiagToolhwnd = CreateNonModalDialog(10, PropertiesYLong + PropertiesYPos, 437, 47, hwndDlg, 0, 0, "Tools", &FrmUserDiagToolsInitProc, &FrmUserDiagToolsProc, WS_EX_TOOLWINDOW, 0, SW_SHOW);
+            if(ToolbarMode == 1) FRMDiagTBhwnd = CreateNonModalDialog(ToolbarXPos, ToolbarYPos, 398 + 60, 82, hWndDlg, 0, 0, "Controls", &FrmUserDiagToolBarInitProc, &FrmUserDiagToolBarProc, WS_EX_TOOLWINDOW, WS_SYSMENU, SW_SHOW);
+            FRMDiagToolhwnd = CreateNonModalDialog(10, PropertiesYLong + PropertiesYPos, 437, 47, hWndDlg, 0, 0, "Tools", &FrmUserDiagToolsInitProc, &FrmUserDiagToolsProc, WS_EX_TOOLWINDOW, 0, SW_SHOW);
             
             ResizeFromToolbar(FRMDiagTBhwnd, hDiagToolBar, ToolbarXPos, ToolbarYPos, 15, 2, Tab_DiagTools);
             ResizeFromToolbar(FRMDiagToolhwnd, hDiagTools, 10, PropertiesYLong + PropertiesYPos, 18, 1, Tab_Tools);
 
-            if(PropertiesMode == 1) FRMDiagPropshwnd = CreateNonModalDialog(PropertiesXPos, PropertiesYPos, PropertiesXLarg, PropertiesYLong, hwndDlg, 0, 0, "Properties", &FrmUserDiagPropsInitProc, &FrmUserDiagPropsProc, WS_EX_TOOLWINDOW, WS_SYSMENU | WS_SIZEBOX, SW_SHOW);
-            CreateGrid(hwndDlg);
+            if(PropertiesMode == 1) FRMDiagPropshwnd = CreateNonModalDialog(PropertiesXPos, PropertiesYPos, PropertiesXLarg, PropertiesYLong, hWndDlg, 0, 0, "Properties", &FrmUserDiagPropsInitProc, &FrmUserDiagPropsProc, WS_EX_TOOLWINDOW, WS_SYSMENU | WS_SIZEBOX, SW_SHOW);
+            CreateGrid(hWndDlg);
             // Obtain a font for IPBox
-            IPSerif = GDIObtainFont("MS Sans Serif", 8, hwndDlg, 0, 0);
+            IPSerif = GDIObtainFont("MS Sans Serif", 8, hWndDlg, 0, 0);
             FreezeTimer = 1;
             return(1);
 //        case WM_PAINT:
-  //          BeginPaint(hwndDlg, &DiagPs);
+  //          BeginPaint(hWndDlg, &DiagPs);
             //if(GridMode == 1) BitBlt(DiagPs.hdc, 0, 0, DiagPs.rcPaint.right, DiagPs.rcPaint.bottom, BackGridDC, 0, 0, SRCCOPY);
-    //        EndPaint(hwndDlg, &DiagPs);
+    //        EndPaint(hWndDlg, &DiagPs);
     //      break;
         case WM_ERASEBKGND:
             if(GridMode == 1)
             {
-                GetClientRect(hwndDlg, &CRect);
+                GetClientRect(hWndDlg, &CRect);
                 BitBlt((HDC) wParam, 0, 0, CRect.right, CRect.bottom, BackGridDC, 0, 0, SRCCOPY);
                 return(TRUE);
             }
@@ -316,7 +316,7 @@ int CALLBACK FRMUserDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
                 UnSelectControlsList();
                 DiagX1 = ControlGetXMousePos(lParam);
                 DiagY1 = ControlGetYMousePos(lParam);
-                GetClientRect(hwndDlg, &CRect);
+                GetClientRect(hWndDlg, &CRect);
                 if(DiagX1 > CRect.right) DiagX1 = CRect.right;
                 if(DiagY1 > CRect.bottom) DiagY1 = CRect.bottom;
                 if(GridAlign && DiagEditMode == MOUSE_MODE_EDIT)
@@ -330,7 +330,7 @@ int CALLBACK FRMUserDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
                 OldDiagY2 = DiagY1;
                 DiagInDrag = 1;
                 FirstDrawn = 1;
-                SetCapture(hwndDlg);
+                SetCapture(hWndDlg);
                 return(0);
             }
             break;
@@ -341,7 +341,7 @@ int CALLBACK FRMUserDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
                 {
                     DiagX2 = ControlGetXMousePos(lParam);
                     DiagY2 = ControlGetYMousePos(lParam);
-                    GetClientRect(hwndDlg, &CRect);
+                    GetClientRect(hWndDlg, &CRect);
                     if(DiagX2 > CRect.right) DiagX2 = CRect.right;
                     if(DiagY2 > CRect.bottom) DiagY2 = CRect.bottom;
                     if(GridAlign && DiagEditMode == MOUSE_MODE_EDIT)
@@ -353,9 +353,9 @@ int CALLBACK FRMUserDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
                     }
                     FillOldRectDatas();
                     FillNewRectDatas();
-                    if(FirstDrawn == 0) DrawOldSelectRect(hwndDlg);
+                    if(FirstDrawn == 0) DrawOldSelectRect(hWndDlg);
                     FirstDrawn = 0;
-                    DrawNewSelectRect(hwndDlg);
+                    DrawNewSelectRect(hWndDlg);
                     OldDiagX1 = DiagX1;
                     OldDiagY1 = DiagY1;
                     OldDiagX2 = DiagX2;
@@ -372,7 +372,7 @@ int CALLBACK FRMUserDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
                 DiagInDrag = 0;
                 DiagX2 = ControlGetXMousePos(lParam);
                 DiagY2 = ControlGetYMousePos(lParam);
-                GetClientRect(hwndDlg, &CRect);
+                GetClientRect(hWndDlg, &CRect);
                 if(DiagX2 > CRect.right) DiagX2 = CRect.right;
                 if(DiagY2 > CRect.bottom) DiagY2 = CRect.bottom;
                 if(GridAlign && DiagEditMode == MOUSE_MODE_EDIT)
@@ -383,7 +383,7 @@ int CALLBACK FRMUserDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
                     if((DiagY2 - DiagY1) <= 0) DiagY2--;
                 }
                 FillNewRectDatas();
-                if(FirstDrawn == 0) DrawNewSelectRect(hwndDlg);
+                if(FirstDrawn == 0) DrawNewSelectRect(hWndDlg);
                 ReleaseCapture();
             }
             break;
@@ -393,7 +393,7 @@ int CALLBACK FRMUserDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
                 DiagInDrag = 0;
                 DiagX2 = ControlGetXMousePos(lParam);
                 DiagY2 = ControlGetYMousePos(lParam);
-                GetClientRect(hwndDlg, &CRect);
+                GetClientRect(hWndDlg, &CRect);
                 if(DiagX2 > CRect.right) DiagX2 = CRect.right;
                 if(DiagY2 > CRect.bottom) DiagY2 = CRect.bottom;
                 if(GridAlign && DiagEditMode == MOUSE_MODE_EDIT)
@@ -404,7 +404,7 @@ int CALLBACK FRMUserDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
                     if((DiagY2 - DiagY1) <= 0) DiagY2--;
                 }
                 FillNewRectDatas();
-                if(FirstDrawn == 0) DrawNewSelectRect(hwndDlg);
+                if(FirstDrawn == 0) DrawNewSelectRect(hWndDlg);
                 ReleaseCapture();
                 // Correct coordinates
                 DiagX2--;
@@ -434,7 +434,7 @@ int CALLBACK FRMUserDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
                             ObjectY = DiagY1;
                             ObjectWidth = (DiagX2 - DiagX1) + 1;
                             ObjectHeight = (DiagY2 - DiagY1) + 1;
-                            CreateNewControl(hwndDlg);
+                            CreateNewControl(hWndDlg);
                         }
                     }
                 }
@@ -472,7 +472,7 @@ int CALLBACK FRMUserDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
                 // Fill the RECT struct
                 RequestedRect = (LPRECT) lParam;
                 GetWindowRect(SizehWnd, RequestedRect);
-                ScreenRectToClient(hwndDlg, RequestedRect);
+                ScreenRectToClient(hWndDlg, RequestedRect);
             }
             return(0);
         case GRIPBOX_MSG_ASKSTEPS:
@@ -513,7 +513,7 @@ int CALLBACK FRMUserDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
             ControlClose(FRMDiagToolhwnd);
             ControlClose(FRMDiagTBhwnd);
             FreezeTimer = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             break;
     }
     return(0);
@@ -1174,7 +1174,7 @@ void CreateSubEditBrush(int Color)
 
 // -----------------------------------------------------------------------
 // Grid settings
-int CALLBACK FRMGridDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMGridDiagProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     PAINTSTRUCT ArgsPs;
     int TmpGridWidth = 0;
@@ -1183,14 +1183,14 @@ int CALLBACK FRMGridDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
     switch(uMsg)
     {
         case WM_INITDIALOG:
-            ControlSetText(hwndDlg, "Grid settings");
-            hGridOk = CreateButton(31, 84, 77, 23, hwndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
-            hGridCancel = CreateButton(110, 84, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            CreateLabel(14, 8, 253, 17, hwndDlg, "Grid width :", 0, 0, 0, 0);
-            CreateLabel(14, 33, 253, 17, hwndDlg, "Grid height :", 0, 0, 0, 0);
-            hGridWidth = CreateTextBox(76, 5, 53, 20, hwndDlg, GridXLarg, 3, 0, WS_TABSTOP | ES_AUTOHSCROLL | ES_NUMBER, WS_EX_STATICEDGE);
-            hGridHeight = CreateTextBox(76, 30, 53, 20, hwndDlg, GridYLong, 4, 0, WS_TABSTOP | ES_AUTOHSCROLL | ES_NUMBER, WS_EX_STATICEDGE);
-            hGridAlign = CreateCheckBox(15, 55, 117, 19, hwndDlg, "Align controls to grid", 5, 0, WS_TABSTOP, 0);
+            ControlSetText(hWndDlg, "Grid settings");
+            hGridOk = CreateButton(31, 84, 77, 23, hWndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
+            hGridCancel = CreateButton(110, 84, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            CreateLabel(14, 8, 253, 17, hWndDlg, "Grid width :", 0, 0, 0, 0);
+            CreateLabel(14, 33, 253, 17, hWndDlg, "Grid height :", 0, 0, 0, 0);
+            hGridWidth = CreateTextBox(76, 5, 53, 20, hWndDlg, GridXLarg, 3, 0, WS_TABSTOP | ES_AUTOHSCROLL | ES_NUMBER, WS_EX_STATICEDGE);
+            hGridHeight = CreateTextBox(76, 30, 53, 20, hWndDlg, GridYLong, 4, 0, WS_TABSTOP | ES_AUTOHSCROLL | ES_NUMBER, WS_EX_STATICEDGE);
+            hGridAlign = CreateCheckBox(15, 55, 117, 19, hWndDlg, "Align controls to grid", 5, 0, WS_TABSTOP, 0);
             if(GridAlign) CheckBoxSetState(hGridAlign, 1);
             else CheckBoxSetState(hGridAlign, 0);
             TextBoxSetMaxLen(hGridWidth, 3);
@@ -1202,27 +1202,27 @@ int CALLBACK FRMGridDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
             {
                 if(StringIsDecimal(ControlGetText(hGridWidth), 3) == false)
                 {
-                    MiscMsgBox(hwndDlg, "Invalid width value.", MB_ERROR, Requesters);
+                    MiscMsgBox(hWndDlg, "Invalid width value.", MB_ERROR, Requesters);
                     SetFocus(hGridWidth);
                     return(0);
                 }
                 if(StringIsDecimal(ControlGetText(hGridHeight), 3) == false)
                 {
-                    MiscMsgBox(hwndDlg, "Invalid height value.", MB_ERROR, Requesters);
+                    MiscMsgBox(hWndDlg, "Invalid height value.", MB_ERROR, Requesters);
                     SetFocus(hGridHeight);
                     return(0);
                 }
                 TmpGridWidth = ControlGetText(hGridWidth).Get_Int();
                 if(TmpGridWidth < 2 || TmpGridWidth > 128)
                 {
-                    MiscMsgBox(hwndDlg, "Width value out of bounds (allowed values: 2 to 128).", MB_ERROR, Requesters);
+                    MiscMsgBox(hWndDlg, "Width value out of bounds (allowed values: 2 to 128).", MB_ERROR, Requesters);
                     SetFocus(hGridWidth);
                     return(0);
                 }
                 TmpGridHeight = ControlGetText(hGridHeight).Get_Int();
                 if(TmpGridHeight < 2 || TmpGridHeight > 128)
                 {
-                    MiscMsgBox(hwndDlg, "Height value out of bounds (allowed values: 2 to 128).", MB_ERROR, Requesters);
+                    MiscMsgBox(hWndDlg, "Height value out of bounds (allowed values: 2 to 128).", MB_ERROR, Requesters);
                     SetFocus(hGridHeight);
                     return(0);
                 }
@@ -1245,22 +1245,22 @@ int CALLBACK FRMGridDiagProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
                     CreateGrid(FRMDiaghwnd);
                     if(GridMode == 1) RefreshDialog();
                 }
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == hGridCancel)
             {
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             break;
         case WM_PAINT:
-            BeginPaint(hwndDlg, &ArgsPs);
-            GDIDrawHorzSep(hwndDlg, 0, 77, 190);
-            EndPaint(hwndDlg, &ArgsPs);
+            BeginPaint(hWndDlg, &ArgsPs);
+            GDIDrawHorzSep(hWndDlg, 0, 77, 190);
+            EndPaint(hWndDlg, &ArgsPs);
             break;
         case WM_CLOSE:
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             break;
     }
     return(0);

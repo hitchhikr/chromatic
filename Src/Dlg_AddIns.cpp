@@ -54,7 +54,7 @@ int CurrentPopupItem;
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMAddInsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMAddInsProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     PAINTSTRUCT CreatePs;
     int CurrentLvItem = 0;
@@ -75,11 +75,11 @@ int CALLBACK FRMAddInsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
             ListViewSetBackColor(FRMAddInsListView, GetSysColor(COLOR_WINDOW));
             break;
         case WM_INITDIALOG:
-            FRMAddInshWnd = hwndDlg;
-            ControlSetText(hwndDlg, "AddIns manager");
-            FRMAddInsCmdOk = CreateButton(327, 292, 77, 23, hwndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
-            FRMAddInsCmdCancel = CreateButton(406, 292, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMAddInsListView = CreateListView(2, 1, 482, 278, hwndDlg, 0, GlobalImageList1, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP | LVS_EX_CHECKBOXES, LVS_REPORT | LVS_SINGLESEL | WS_TABSTOP | LVS_NOSORTHEADER, WS_EX_STATICEDGE);
+            FRMAddInshWnd = hWndDlg;
+            ControlSetText(hWndDlg, "AddIns manager");
+            FRMAddInsCmdOk = CreateButton(327, 292, 77, 23, hWndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
+            FRMAddInsCmdCancel = CreateButton(406, 292, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMAddInsListView = CreateListView(2, 1, 482, 278, hWndDlg, 0, GlobalImageList1, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP | LVS_EX_CHECKBOXES, LVS_REPORT | LVS_SINGLESEL | WS_TABSTOP | LVS_NOSORTHEADER, WS_EX_STATICEDGE);
             ListViewAddCol(FRMAddInsListView, "Author", 198, 0);
             ListViewAddCol(FRMAddInsListView, "Version", 50, 1);
             ListViewAddCol(FRMAddInsListView, "Description", 265, 2);
@@ -96,9 +96,9 @@ int CALLBACK FRMAddInsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
             FreezeTimer = 1;
             return(0);
         case WM_PAINT:
-            BeginPaint(hwndDlg, &CreatePs);
-            GDIDrawHorzSep(hwndDlg, 0, 285, 486);
-            EndPaint(hwndDlg, &CreatePs);
+            BeginPaint(hWndDlg, &CreatePs);
+            GDIDrawHorzSep(hWndDlg, 0, 285, 486);
+            EndPaint(hWndDlg, &CreatePs);
             break;
         case WM_COMMAND:
             if((HWND) lParam == FRMAddInsCmdOk)
@@ -107,12 +107,12 @@ int CALLBACK FRMAddInsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
                 ReFillAddInsArrays();
                 FillAddInsMenu();
                 RefreshRunningStates();
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMAddInsCmdCancel)
             {
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             switch(wParam)
@@ -131,31 +131,31 @@ int CALLBACK FRMAddInsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
                     return(0);
                 case (ADDIN_UPDATE + ADDIN_IDBASE):
                     OpFilters = AppTitle + (CStr) " AddIn (*.dll)|*.dll";
-                    LdFile = ComDlgGetOpenFileName(hwndDlg, OpFilters, LastAddInDir, 0, CurrentDir);
+                    LdFile = ComDlgGetOpenFileName(hWndDlg, OpFilters, LastAddInDir, 0, CurrentDir);
                     if(LdFile.Len() != 0)
                     {
                         // Check if the AddIn is located in AddIns directory
                         if(_strcmpi(FileGetDirectory(LdFile).Get_String(), Dirs[DIR_ADDINS]) == 0)
                         {
-                            MiscMsgBox(hwndDlg, "New AddIn can't be located in AddIns directory.", MB_ERROR, Requesters);
+                            MiscMsgBox(hWndDlg, "New AddIn can't be located in AddIns directory.", MB_ERROR, Requesters);
                             return(0);
                         }
                         // Check if file exist
                         if(FileExist(Dirs[DIR_ADDINS] + (CStr) "\\" + (CStr) FileGetFileName(LdFile)) == 0)
                         {
-                            MiscMsgBox(hwndDlg, "No corresponding AddIn found.", MB_ERROR, Requesters);
+                            MiscMsgBox(hWndDlg, "No corresponding AddIn found.", MB_ERROR, Requesters);
                             return(0);
                         }
                         // Check if names are identicals
                         if(_strcmpi(LocalAddInsFiles.Get(CurrentPopupItem)->Content,
                                     FileGetFileName(LdFile).Get_String()) != 0)
                         {
-                            MiscMsgBox(hwndDlg, "AddIn name doesn't match.", MB_ERROR, Requesters);
+                            MiscMsgBox(hWndDlg, "AddIn name doesn't match.", MB_ERROR, Requesters);
                             return(0);
                         }
                         if(IsAddIn(LdFile) == 0)
                         {
-                            MiscMsgBox(hwndDlg, "Not a Chromatic AddIn.", MB_ERROR, Requesters);
+                            MiscMsgBox(hWndDlg, "Not a Chromatic AddIn.", MB_ERROR, Requesters);
                             return(0);
                         }
                         // Step 1: Shutdown it
@@ -169,7 +169,7 @@ int CALLBACK FRMAddInsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
                         RunningAddIns.Set(CurrentPopupItem, OldRunningState);
                         if(RestartAddIn(CurrentPopupItem) == 0)
                         {
-                            MiscMsgBox(hwndDlg, "Can't update this AddIn.", MB_ERROR, Requesters);
+                            MiscMsgBox(hWndDlg, "Can't update this AddIn.", MB_ERROR, Requesters);
                             return(0);
                         }
                         SetForegroundWindow(FRMAddInshWnd);
@@ -182,7 +182,7 @@ int CALLBACK FRMAddInsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
                         ListViewSetSelItemText(FRMAddInsListView, GetDLLVersion(AddInVersUpDate), 1);
                         ListViewSetSelItemText(FRMAddInsListView, GetDLLAuthor(AddInAuthUpDate), 2);
                         LastAddInDir = FileGetDirectory(LdFile);
-                        MiscMsgBox(hwndDlg, "AddIn '" + GetDLLDescription(LocalAddInsFiles.Get(CurrentPopupItem)->Content, AddInDescUpDate) + (CStr) "' updated.", MB_INFORMATION, Requesters);
+                        MiscMsgBox(hWndDlg, "AddIn '" + GetDLLDescription(LocalAddInsFiles.Get(CurrentPopupItem)->Content, AddInDescUpDate) + (CStr) "' updated.", MB_INFORMATION, Requesters);
                     }
                     return(0);
             }
@@ -214,14 +214,14 @@ int CALLBACK FRMAddInsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
                 CurrentPopupItem = ListViewGetItemUnderCursor(FRMAddInsListView);
                 SetFocus(FRMAddInsListView);
                 GetCursorPos(&PopMenuCoords);
-                TrackPopupMenu(hAddInsMenu, TPM_LEFTALIGN + TPM_LEFTBUTTON, PopMenuCoords.x, PopMenuCoords.y, 0, hwndDlg, NULL);
+                TrackPopupMenu(hAddInsMenu, TPM_LEFTALIGN + TPM_LEFTBUTTON, PopMenuCoords.x, PopMenuCoords.y, 0, hWndDlg, NULL);
             }
             return(0);
         case WM_CLOSE:
             if(hAddInsMenu != 0) DestroyMenu(hAddInsMenu);
             FreezeTimer = 0;
             FRMAddInsListView = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
     }
     return(0);
 }

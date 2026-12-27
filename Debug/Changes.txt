@@ -15,7 +15,8 @@ Version 1.4.0
 - Added a macros system for the editor.
 - Fixed a crash when using filters to files functions.
 - Horizontal mouse-wheel movements handled.
-- Various bugs fixes.
+- Macros\default.acm macros pack file will be loaded at startup if it exists.
+- & various bugs fixes.
 
 --------------------------------------------------------------------------------
 Version 1.3.8

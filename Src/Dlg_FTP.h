@@ -139,7 +139,7 @@ extern HMENU hFTPMenu;
 
 // -----------------------------------------------------------------------
 // Functions declarations
-int CALLBACK FRMFTPProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMFTPProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void FillAccount(int AccNumber);
 void WriteFTPStatus(CStr Txt);
 void DispatchFTPMessages(CStr Message);

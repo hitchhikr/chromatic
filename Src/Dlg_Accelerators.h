@@ -64,7 +64,7 @@ extern HWND FRMAcceleratorsGetKey;
 // Functions declarations
 void CreateAccelerators(void);
 void EditAcceleratorsTable(CStr AcceleratorsEditBase, CStr AcceleratorsFile);
-int CALLBACK FRMAcceleratorsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMAcceleratorsProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK LVAcceleratorsHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 int CheckAcceleratorValidity(CStr AccelToCheck);
 int CheckAcceCList(void);

@@ -380,7 +380,7 @@ void DisplayPreferences(int Tab)
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMPreferencesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMPreferencesProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     PAINTSTRUCT CreatePs;
     int i = 0;
@@ -405,23 +405,23 @@ int CALLBACK FRMPreferencesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM l
             RefreshPreferences = 0;
             OldCurFontName = CurFontName;
             OldCurFontSize = CurFontSize;
-            FRMPreferenceshwnd = hwndDlg;
-            ControlSetText(hwndDlg, AppTitle + (CStr) " preferences");
-            FRMPreferencesSysTab = CreateSysTab(2, 1, 520, 334, hwndDlg, 0, 0, GlobalImageList1, WS_TABSTOP | TCS_BUTTONS | TCS_FLATBUTTONS | TCS_HOTTRACK);
+            FRMPreferenceshwnd = hWndDlg;
+            ControlSetText(hWndDlg, AppTitle + (CStr) " preferences");
+            FRMPreferencesSysTab = CreateSysTab(2, 1, 520, 334, hWndDlg, 0, 0, GlobalImageList1, WS_TABSTOP | TCS_BUTTONS | TCS_FLATBUTTONS | TCS_HOTTRACK);
             SysTabSetSeparators(FRMPreferencesSysTab, 0);
             SysTabAddItem(FRMPreferencesSysTab, "General", 0, ICON_PROPERTIES);
             SysTabAddItem(FRMPreferencesSysTab, "Editor layouts", 1, ICON_COLORS);
             SysTabAddItem(FRMPreferencesSysTab, "Compiler/Assembler", 2, ICON_ASM);
             SysTabAddItem(FRMPreferencesSysTab, "FTP accounts", 3, ICON_EARTH);
             SysTabAddItem(FRMPreferencesSysTab, "Extras options", 4, ICON_STAR);
-            CreatePreferencesPage1(hwndDlg);
-            CreatePreferencesPage2(hwndDlg);
-            CreatePreferencesPage3(hwndDlg);
-            CreatePreferencesPage4(hwndDlg);
-            CreatePreferencesPage5(hwndDlg);
+            CreatePreferencesPage1(hWndDlg);
+            CreatePreferencesPage2(hWndDlg);
+            CreatePreferencesPage3(hWndDlg);
+            CreatePreferencesPage4(hWndDlg);
+            CreatePreferencesPage5(hWndDlg);
             BuildFTP(FRMPreferencesCbAccounts);
-            FRMPreferencesCmdOk = CreateButton(368, 344, 77, 23, hwndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
-            FRMPreferencesCmdCancel = CreateButton(447, 344, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMPreferencesCmdOk = CreateButton(368, 344, 77, 23, hWndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
+            FRMPreferencesCmdCancel = CreateButton(447, 344, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
             FillProfil();
             FillPreferences();
             Fillskins();
@@ -432,7 +432,7 @@ int CALLBACK FRMPreferencesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM l
             SysTabSetCurrentItem(FRMPreferencesSysTab, FRMPreferencesFirstTab);
             FRMPreferencesChangeCurrentTab();
             FreezeTimer = 1;
-			SetWindowMode(hwndDlg);
+			SetWindowMode(hWndDlg);
             return(1);
         case WM_SIZE:
             ListBoxSetHorzScrollWidth(FRMPreferencesLbFileExt, ControlWidth(FRMPreferencesLbFileExt) * 2);
@@ -499,22 +499,22 @@ int CALLBACK FRMPreferencesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM l
         case WM_COMMAND:
             if((HWND) lParam == FRMPreferencesCmdOk)
             {
-                if(!Save_Language_Idx(hwndDlg))
+                if(!Save_Language_Idx(hWndDlg))
                 {
                     return(0);
                 }
                 if(FRMPreferencesInFtpCreation == 1)
                 {
-                    if(MiscMsgBox(hwndDlg, "Current FTP account not saved.\rSave it now ?", MB_QUESTION, Requesters) == IDYES) SaveFTPProps();
+                    if(MiscMsgBox(hWndDlg, "Current FTP account not saved.\rSave it now ?", MB_QUESTION, Requesters) == IDYES) SaveFTPProps();
                 }
                 SavePrefs();
                 RefreshPreferences = 1;
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMPreferencesCmdCancel)
             {
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMPreferencesCmdMSDN)
@@ -774,12 +774,12 @@ AddFileExt:                     ListBoxAddItem(FRMPreferencesLbFileExt, ControlG
                                     }
                                     else
                                     {
-                                        MiscMsgBox(hwndDlg, "Invalid language extensions.", MB_ERROR, Requesters);
+                                        MiscMsgBox(hWndDlg, "Invalid language extensions.", MB_ERROR, Requesters);
                                     }
                                 }
                                 else
                                 {
-                                    MiscMsgBox(hwndDlg, "Invalid language name.", MB_ERROR, Requesters);
+                                    MiscMsgBox(hWndDlg, "Invalid language name.", MB_ERROR, Requesters);
                                 }
                             }
                         }
@@ -803,7 +803,7 @@ AddLanguage:                            ListBoxAddItem(FRMPreferencesLbLanguages
                                     }
                                     else
                                     {
-                                        MiscMsgBox(hwndDlg, "Language already exists.", MB_ERROR, Requesters);
+                                        MiscMsgBox(hWndDlg, "Language already exists.", MB_ERROR, Requesters);
                                     }
                                 }
                                 else
@@ -815,12 +815,12 @@ AddLanguage:                            ListBoxAddItem(FRMPreferencesLbLanguages
                             }
                             else
                             {
-                                MiscMsgBox(hwndDlg, "Invalid language extensions.", MB_ERROR, Requesters);
+                                MiscMsgBox(hWndDlg, "Invalid language extensions.", MB_ERROR, Requesters);
                             }
                         }
                         else
                         {
-                            MiscMsgBox(hwndDlg, "Invalid language name.", MB_ERROR, Requesters);
+                            MiscMsgBox(hWndDlg, "Invalid language name.", MB_ERROR, Requesters);
                         }
                         return(0);
                     case EXT_DELETE_LANG:
@@ -884,14 +884,14 @@ AddLanguage:                            ListBoxAddItem(FRMPreferencesLbLanguages
             }
             break;
         case WM_PAINT:
-            BeginPaint(hwndDlg, &CreatePs);
-            GDIDrawHorzSep(hwndDlg, 0, 337, 527);
-            EndPaint(hwndDlg, &CreatePs);
+            BeginPaint(hWndDlg, &CreatePs);
+            GDIDrawHorzSep(hWndDlg, 0, 337, 527);
+            EndPaint(hWndDlg, &CreatePs);
             break;
         case WM_CLOSE:
             if(LblFont != 0) DeleteObject(LblFont);
             FreezeTimer = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             FocusOnActiveChild();
             break;
     }

@@ -61,7 +61,7 @@ CList <int> FRMCreateProjectTabsNbr;
 
 // -----------------------------------------------------------------------
 // Initialize Form 
-int CALLBACK FRMCreateProjectProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMCreateProjectProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     PAINTSTRUCT CreatePs;
     int i = 0;
@@ -74,8 +74,8 @@ int CALLBACK FRMCreateProjectProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM
         case WM_INITDIALOG:
             ProjectCreate = 0;
             ProjectGather = 0;
-            ControlSetText(hwndDlg, "Select a project");
-            FRMCreateProjectSysTab = CreateSysTab(2, 1, 485, 280, hwndDlg, 0, 0, GlobalImageList1, WS_TABSTOP | TCS_BUTTONS | TCS_FLATBUTTONS | TCS_HOTTRACK);
+            ControlSetText(hWndDlg, "Select a project");
+            FRMCreateProjectSysTab = CreateSysTab(2, 1, 485, 280, hWndDlg, 0, 0, GlobalImageList1, WS_TABSTOP | TCS_BUTTONS | TCS_FLATBUTTONS | TCS_HOTTRACK);
             SysTabSetSeparators(FRMCreateProjectSysTab, 0);
             FRMCreateProjectTabs.Erase();
             FRMCreateProjectTabsNbr.Erase();
@@ -91,15 +91,15 @@ int CALLBACK FRMCreateProjectProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM
             // Recent files
             FRMCreateProjectRecentTabNbr = i;
             SysTabAddItem(FRMCreateProjectSysTab, "Recent", i, ICON_FILES);
-            FRMCreateProjectCmdOk = CreateButton(331, 326 - 26, 77, 23, hwndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
-            FRMCreateProjectCmdCancel = CreateButton(410, 326 - 26, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMCreateProjectListView = CreateListView(4, 26, 483, 237, hwndDlg, 3, GlobalImageList1, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | WS_TABSTOP | LVS_NOSORTHEADER, WS_EX_STATICEDGE);
+            FRMCreateProjectCmdOk = CreateButton(331, 326 - 26, 77, 23, hWndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
+            FRMCreateProjectCmdCancel = CreateButton(410, 326 - 26, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMCreateProjectListView = CreateListView(4, 26, 483, 237, hWndDlg, 3, GlobalImageList1, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | WS_TABSTOP | LVS_NOSORTHEADER, WS_EX_STATICEDGE);
             ListViewAddCol(FRMCreateProjectListView, "Wizard", 50, 2);
             ListViewAddCol(FRMCreateProjectListView, "Author", 210, 1);
             ListViewAddCol(FRMCreateProjectListView, "Project type", 200, 0);
             FRMCreateProjectFilCListView(0);
-            FRMCreateProjectTextBox = CreateTextBox(77, 266, 302, 20, hwndDlg, "", 4, 0, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
-            FRMCreateProjectCombo = CreateComboBox(382, 266, 106, 150, hwndDlg, "", 5, 0, CBS_DROPDOWNLIST | WS_TABSTOP);
+            FRMCreateProjectTextBox = CreateTextBox(77, 266, 302, 20, hWndDlg, "", 4, 0, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
+            FRMCreateProjectCombo = CreateComboBox(382, 266, 106, 150, hWndDlg, "", 5, 0, CBS_DROPDOWNLIST | WS_TABSTOP);
             ComboBoxAddItem(FRMCreateProjectCombo, "Gather files", -1);
             ComboBoxAddItem(FRMCreateProjectCombo, "Don't gather files", -1);
             if(IniReadBoolKey("Layout", "GatherFiles", MainIniFile) == 1)
@@ -110,31 +110,31 @@ int CALLBACK FRMCreateProjectProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM
             {
                 ComboBoxSetIndex(FRMCreateProjectCombo, 0);
             }
-            FRMCreateProjectLabel = CreateLabel(4, 268, 70, 16, hwndDlg, "Project name :", 6, 0, 0, 0);
-            FRMCreateProjectStartup = CreateCheckBox(7, 304, 170, 15, hwndDlg, "Show at startup", 7, 0, WS_TABSTOP | WS_GROUP, 0);
+            FRMCreateProjectLabel = CreateLabel(4, 268, 70, 16, hWndDlg, "Project name :", 6, 0, 0, 0);
+            FRMCreateProjectStartup = CreateCheckBox(7, 304, 170, 15, hWndDlg, "Show at startup", 7, 0, WS_TABSTOP | WS_GROUP, 0);
             ShowAtStartup = IniReadKey("Layout", "ShowProjects", MainIniFile);
             if(ShowAtStartup.Len() != 0) if(_strcmpi(ShowAtStartup.Get_String(), "1") == 0) CheckBoxSetState(FRMCreateProjectStartup, 1);
-            FRMCreateProjectRecent = CreateListView(4, 26, 483, 261, hwndDlg, 8, GlobalImageList1, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | WS_TABSTOP | LVS_NOSORTHEADER, WS_EX_STATICEDGE);
+            FRMCreateProjectRecent = CreateListView(4, 26, 483, 261, hWndDlg, 8, GlobalImageList1, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | WS_TABSTOP | LVS_NOSORTHEADER, WS_EX_STATICEDGE);
             ListViewAddCol(FRMCreateProjectRecent, "Folder", 253, 1);
             ListViewAddCol(FRMCreateProjectRecent, "File", 208, 0);
             if(FRMCreateProjectRecentTabNbr == 0)
             {
                 // No project type found: display recent projects list
-                FRMCreateProjectChangeCurrentTab(hwndDlg);
+                FRMCreateProjectChangeCurrentTab(hWndDlg);
             }
             else
             {
                 ControlVisible(FRMCreateProjectRecent, 0);
                 ListViewSetItemSel(FRMCreateProjectListView, 0);
-                ControlSendMessage(hwndDlg, EN_CHANGE << 16, (int) FRMCreateProjectTextBox);
+                ControlSendMessage(hWndDlg, EN_CHANGE << 16, (int) FRMCreateProjectTextBox);
                 SetFocus(FRMCreateProjectTextBox);
             }
             FreezeTimer = 1;
             return(0);
         case WM_PAINT:
-            BeginPaint(hwndDlg, &CreatePs);
-            GDIDrawHorzSep(hwndDlg, 0, ControlClientHeight(hwndDlg) - 33, 490);
-            EndPaint(hwndDlg, &CreatePs);
+            BeginPaint(hWndDlg, &CreatePs);
+            GDIDrawHorzSep(hWndDlg, 0, ControlClientHeight(hWndDlg) - 33, 490);
+            EndPaint(hWndDlg, &CreatePs);
             break;
         case WM_COMMAND:
             if((HWND) lParam == FRMCreateProjectCmdOk)
@@ -146,19 +146,19 @@ int CALLBACK FRMCreateProjectProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM
                     if(FRMCreateProjectSelRecent.Len() != 0)
                     {
                         ProjectCreate = 2;
-                        ControlClose(hwndDlg);
+                        ControlClose(hWndDlg);
                     }
                 }
                 else
                 {
-                    if(RetrieveProjectDatas() == 1) ControlClose(hwndDlg);
+                    if(RetrieveProjectDatas() == 1) ControlClose(hWndDlg);
                 }
                 return(0);
             }
             else if((HWND) lParam == FRMCreateProjectCmdCancel)
             {
                 ProjectCreate = 0;
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMCreateProjectTextBox)
@@ -186,7 +186,7 @@ int CALLBACK FRMCreateProjectProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM
                     {
                         if(ListViewGetItemUnderCursor(FRMCreateProjectListView) != -1)
                         {
-                            if(RetrieveProjectDatas() == 1) ControlClose(hwndDlg);
+                            if(RetrieveProjectDatas() == 1) ControlClose(hWndDlg);
                         }
                     }
                     else if(ControlGetNotifiedhWnd(lParam) == FRMCreateProjectRecent)
@@ -196,12 +196,12 @@ int CALLBACK FRMCreateProjectProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM
                         {
                             FRMCreateProjectSelRecent = RetrieveSelRecentPrj();
                             ProjectCreate = 2;
-                            ControlClose(hwndDlg);
+                            ControlClose(hWndDlg);
                         }
                     }
                     return(0);
                 case TCN_SELCHANGE:
-                    FRMCreateProjectChangeCurrentTab(hwndDlg);
+                    FRMCreateProjectChangeCurrentTab(hWndDlg);
                     return(0);
             }
             break;
@@ -213,7 +213,7 @@ int CALLBACK FRMCreateProjectProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM
             IniWriteKey("Layout", "ShowProjects", CheckBoxGetState(FRMCreateProjectStartup), MainIniFile);
             IniWriteKey("Layout", "GatherFiles", ComboBoxGetIndex(FRMCreateProjectCombo), MainIniFile);
             FreezeTimer = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             break;
     }
     return(0);
@@ -248,7 +248,7 @@ LRESULT CALLBACK FRMCreateProjectSysTabProc(HWND hWnd, UINT uMsg, WPARAM wParam,
 
 // -----------------------------------------------------------------------
 // Change the current tab
-void FRMCreateProjectChangeCurrentTab(HWND hwndDlg)
+void FRMCreateProjectChangeCurrentTab(HWND hWndDlg)
 {
     if(SysTabGetCurrentItem(FRMCreateProjectSysTab) == FRMCreateProjectRecentTabNbr)
     {
@@ -272,7 +272,7 @@ void FRMCreateProjectChangeCurrentTab(HWND hwndDlg)
         ControlVisible(FRMCreateProjectTextBox, 1);
         ControlVisible(FRMCreateProjectCombo, 1);
         ControlVisible(FRMCreateProjectLabel, 1);
-        ControlSendMessage(hwndDlg, EN_CHANGE << 16, (int) FRMCreateProjectTextBox);
+        ControlSendMessage(hWndDlg, EN_CHANGE << 16, (int) FRMCreateProjectTextBox);
         SetFocus(FRMCreateProjectTextBox);
         ControlBringToTop(FRMCreateProjectListView);
         if(ControlIsVisible(FRMCreateProjectListView) == 0) ControlVisible(FRMCreateProjectListView, 1);

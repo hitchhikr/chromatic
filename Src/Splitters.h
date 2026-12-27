@@ -72,62 +72,6 @@ extern int InContextMenu;
 extern int PreviouslySelectedWindow;
 
 // -----------------------------------------------------------------------
-// Treeview popup menu constants
-#define MENU_POP_BASEID 4000
-
-#define MENU_POP_NONE 0
-#define MENU_POP_PROJECT 1
-#define MENU_POP_NEWINCLUDE 2
-#define MENU_POP_NEWLIBRARY 3
-#define MENU_POP_NEWMODULE 4
-#define MENU_POP_NEWOBJECT 5
-#define MENU_POP_NEWRESOURCE 6
-#define MENU_POP_NEWDEF 7
-#define MENU_POP_NEWTEXT 8
-#define MENU_POP_INCLUDEDETAILS 9
-#define MENU_POP_LIBRARYDETAILS 10
-#define MENU_POP_MODULEDETAILS 11
-#define MENU_POP_OBJECTDETAILS 12
-#define MENU_POP_RESOURCEDETAILS 13
-#define MENU_POP_DEFDETAILS 14
-#define MENU_POP_TEXTDETAILS 15
-
-#define MENU_POP_NEWICON 16
-#define MENU_POP_NEWCURSOR 17
-#define MENU_POP_NEWBITMAP 18
-#define MENU_POP_NEWSTRINGS 19
-#define MENU_POP_NEWACCELERATORS 20
-#define MENU_POP_NEWMENUS 21
-#define MENU_POP_NEWDIALOG 22
-#define MENU_POP_NEWRAWDATA 23
-
-#define MENU_POP_ICONDETAILS 24
-#define MENU_POP_CURSORDETAILS 25
-#define MENU_POP_BITMAPDETAILS 26
-#define MENU_POP_STRINGDETAILS 27
-#define MENU_POP_ACCELERATORDETAILS 28
-#define MENU_POP_MENUDETAILS 29
-#define MENU_POP_DIALOGDETAILS 30
-#define MENU_POP_RAWDATADETAILS 31
-
-// -----------------------------------------------------------------------
-// Outbox contextual menu
-#define MENU_OUTBOX_SAVE_ID 1
-#define MENU_OUTBOX_NEW_ID 2
-#define MENU_OUTBOX_EMPTY_ID 3
-#define MENU_OUTBOX_GOTO_ID 4
-
-#define MENU_DEBUGBOX_SAVE_ID 1
-#define MENU_DEBUGBOX_NEW_ID 2
-#define MENU_DEBUGBOX_EMPTY_ID 3
-#define MENU_DEBUGBOX_GOTO_ID 4
-
-#define MENU_WINDOWSBOX_CLOSE_ID 1
-#define MENU_WINDOWSBOX_SAVE_ID 2
-#define MENU_WINDOWSBOX_SAVEAS_ID 3
-#define MENU_WINDOWSBOX_TOGGLE_ID 4
-
-// -----------------------------------------------------------------------
 // Functions declarations
 void CreateDockingProject(HWND hParent);
 void CreateDockingWindows(HWND hParent);

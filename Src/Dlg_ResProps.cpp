@@ -71,7 +71,7 @@ void DisplayResProp(int Idx, int ResTp, CStr ResN, HTREEITEM hResTree)
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMResProps(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMResProps(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     int i = 0;
     int j = 0;
@@ -85,16 +85,16 @@ int CALLBACK FRMResProps(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
     switch(uMsg)
     {
         case WM_INITDIALOG:
-            ControlSetText(hwndDlg, "Change resource properties");
-            FRMResPropshWnd = hwndDlg;
-            FRMResPropsOk = CreateButton(71, 87, 77, 23, hwndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
-            FRMResPropsCancel = CreateButton(150, 87, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMResPropsName = CreateTextBox(2, 2, 225, 20, hwndDlg, ResName, 3, 0, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
-            FRMResPropsLoad = CreateCheckBox(3, 25, 80, 15, hwndDlg, "Load on call", 4, 0, WS_TABSTOP | WS_GROUP, 0);
-            FRMResPropsMoveable = CreateCheckBox(3, 43, 80, 15, hwndDlg, "Moveable", 5, 0, WS_TABSTOP, 0);
-            FRMResPropsDiscardable = CreateCheckBox(3, 61, 80, 15, hwndDlg, "Discardable", 6, 0, WS_TABSTOP, 0);
-            FRMResPropsPure = CreateCheckBox(110, 25, 80, 15, hwndDlg, "Pure", 7, 0, WS_TABSTOP, 0);
-            FRMResPropsLanguage = CreateComboBox(110, 48, 108, 90, hwndDlg, "", 8, 0, CBS_DROPDOWNLIST | WS_TABSTOP);
+            ControlSetText(hWndDlg, "Change resource properties");
+            FRMResPropshWnd = hWndDlg;
+            FRMResPropsOk = CreateButton(71, 87, 77, 23, hWndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
+            FRMResPropsCancel = CreateButton(150, 87, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMResPropsName = CreateTextBox(2, 2, 225, 20, hWndDlg, ResName, 3, 0, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
+            FRMResPropsLoad = CreateCheckBox(3, 25, 80, 15, hWndDlg, "Load on call", 4, 0, WS_TABSTOP | WS_GROUP, 0);
+            FRMResPropsMoveable = CreateCheckBox(3, 43, 80, 15, hWndDlg, "Moveable", 5, 0, WS_TABSTOP, 0);
+            FRMResPropsDiscardable = CreateCheckBox(3, 61, 80, 15, hWndDlg, "Discardable", 6, 0, WS_TABSTOP, 0);
+            FRMResPropsPure = CreateCheckBox(110, 25, 80, 15, hWndDlg, "Pure", 7, 0, WS_TABSTOP, 0);
+            FRMResPropsLanguage = CreateComboBox(110, 48, 108, 90, hWndDlg, "", 8, 0, CBS_DROPDOWNLIST | WS_TABSTOP);
             switch(ResType)
             {
                 case RESPROP_ICON:
@@ -165,13 +165,13 @@ int CALLBACK FRMResProps(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             if((TmpProp & RESPROPDAT_DISCARD) != 0) CheckBoxSetState(FRMResPropsDiscardable, 1);
             if((TmpProp & RESPROPDAT_PURE) != 0) CheckBoxSetState(FRMResPropsPure, 1);
             FreezeTimer = 1;
-            ControlSendMessage(hwndDlg, (EN_CHANGE << 16), (int) FRMResPropsName);
+            ControlSendMessage(hWndDlg, (EN_CHANGE << 16), (int) FRMResPropsName);
             SetFocus(FRMResPropsName);
             return(0);
         case WM_PAINT:
-            BeginPaint(hwndDlg, &EnterValuePerms);
-            GDIDrawHorzSep(hwndDlg, 0, 80, 240);
-            EndPaint(hwndDlg, &EnterValuePerms);
+            BeginPaint(hWndDlg, &EnterValuePerms);
+            GDIDrawHorzSep(hWndDlg, 0, 80, 240);
+            EndPaint(hWndDlg, &EnterValuePerms);
             break;
         case WM_COMMAND:
             if((HWND) lParam == FRMResPropsOk)
@@ -184,62 +184,62 @@ int CALLBACK FRMResProps(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                     {
                         if(StringIsUnderLineChar(NewResName.Mid(1, 1)) == 0)
                         {
-                            MiscMsgBox(hwndDlg, "Illegal resource name.\rMust begin with an alphanumeric char or underline.", MB_ERROR, Requesters);
+                            MiscMsgBox(hWndDlg, "Illegal resource name.\rMust begin with an alphanumeric char or underline.", MB_ERROR, Requesters);
                             SetFocus(FRMResPropsName);
                             return(0);
                         }
                     }
                     if(StringIsLabel(NewResName, FALSE) == 0)
                     {
-                        MiscMsgBox(hwndDlg, "Illegal resource name.\rAllowed chars are: A-Z a-z 0-9 _", MB_ERROR, Requesters);
+                        MiscMsgBox(hWndDlg, "Illegal resource name.\rAllowed chars are: A-Z a-z 0-9 _", MB_ERROR, Requesters);
                         SetFocus(FRMResPropsName);
                         return(0);
                     }
                     if(TreeViewSearchChildPartialText(hTreeView, hTreeViewIcons, NewResName + (CStr) " (") != -1)
                     {
-                        MiscMsgBox(hwndDlg, "Resource name already exists.", MB_ERROR, Requesters);
+                        MiscMsgBox(hWndDlg, "Resource name already exists.", MB_ERROR, Requesters);
                         SetFocus(FRMResPropsName);
                         return(0);
                     }
                     if(TreeViewSearchChildPartialText(hTreeView, hTreeViewCursors, NewResName + (CStr) " (") != -1)
                     {
-                        MiscMsgBox(hwndDlg, "Resource name already exists.", MB_ERROR, Requesters);
+                        MiscMsgBox(hWndDlg, "Resource name already exists.", MB_ERROR, Requesters);
                         SetFocus(FRMResPropsName);
                         return(0);
                     }
                     if(TreeViewSearchChildPartialText(hTreeView, hTreeViewBitmaps, NewResName + (CStr) " (") != -1)
                     {
-                        MiscMsgBox(hwndDlg, "Resource name already exists.", MB_ERROR, Requesters);
+                        MiscMsgBox(hWndDlg, "Resource name already exists.", MB_ERROR, Requesters);
                         SetFocus(FRMResPropsName);
                         return(0);
                     }
                     if(TreeViewSearchChildPartialText(hTreeView, hTreeViewStrings, NewResName + (CStr) " (") != -1)
                     {
-                        MiscMsgBox(hwndDlg, "Resource name already exists.", MB_ERROR, Requesters);
+                        MiscMsgBox(hWndDlg, "Resource name already exists.", MB_ERROR, Requesters);
                         SetFocus(FRMResPropsName);
                         return(0);
                     }
                     if(TreeViewSearchChildPartialText(hTreeView, hTreeViewAccelerators, NewResName + (CStr) " (") != -1)
                     {
-                        MiscMsgBox(hwndDlg, "Resource name already exists.", MB_ERROR, Requesters);
+                        MiscMsgBox(hWndDlg, "Resource name already exists.", MB_ERROR, Requesters);
                         SetFocus(FRMResPropsName);
                         return(0);
                     }
                     if(TreeViewSearchChildPartialText(hTreeView, hTreeViewMenus, NewResName + (CStr) " (") != -1)
                     {
-                        MiscMsgBox(hwndDlg, "Resource name already exists.", MB_ERROR, Requesters);
+                        MiscMsgBox(hWndDlg, "Resource name already exists.", MB_ERROR, Requesters);
                         SetFocus(FRMResPropsName);
                         return(0);
                     }
                     if(TreeViewSearchChildPartialText(hTreeView, hTreeViewDialogs, NewResName + (CStr) " (") != -1)
                     {
-                        MiscMsgBox(hwndDlg, "Resource name already exists.", MB_ERROR, Requesters);
+                        MiscMsgBox(hWndDlg, "Resource name already exists.", MB_ERROR, Requesters);
                         SetFocus(FRMResPropsName);
                         return(0);
                     }
                     if(TreeViewSearchChildPartialText(hTreeView, hTreeViewRawdatas, NewResName + (CStr) " (") != -1)
                     {
-                        MiscMsgBox(hwndDlg, "Resource name already exists.", MB_ERROR, Requesters);
+                        MiscMsgBox(hWndDlg, "Resource name already exists.", MB_ERROR, Requesters);
                         SetFocus(FRMResPropsName);
                         return(0);
                     }
@@ -291,12 +291,12 @@ int CALLBACK FRMResProps(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                         break;
                 }
                 ProjectModified = TRUE;
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMResPropsCancel)
             {
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMResPropsName)
@@ -318,7 +318,7 @@ int CALLBACK FRMResProps(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             break;
         case WM_CLOSE:
             FreezeTimer = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             break;
     }
     return(0);

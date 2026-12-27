@@ -53,9 +53,9 @@ extern CList <int> FRMCreateProjectTabsNbr;
 
 // -----------------------------------------------------------------------
 // Functions declarations
-int CALLBACK FRMCreateProjectProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMCreateProjectProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK FRMCreateProjectSysTabProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
-void FRMCreateProjectChangeCurrentTab(HWND hwndDlg);
+void FRMCreateProjectChangeCurrentTab(HWND hWndDlg);
 void FRMCreateProjectFilCListView(int CurrentTab);
 void FRMCreateProjectFillProjectsTabs(int CurrentTab);
 int GetTabNumber(CStr TabNameToSearch);

@@ -15,36 +15,36 @@
 // Declaration of functions
 
 // Steps
-(deffunc FirstStep hwndDlg,
+(deffunc FirstStep hWndDlg,
 	(call WALib(WAControlEnable), PreviousButton_hWnd, 0)
 	(call WALib(WAControlEnable), NextButton_hWnd, 1)
 )
 
-(deffunc MiddleStep hwndDlg,
+(deffunc MiddleStep hWndDlg,
 	(call WALib(WAControlEnable), PreviousButton_hWnd, 1)
 	(call WALib(WAControlEnable), NextButton_hWnd, 1)
 )
 
-(deffunc EndStep hwndDlg,
+(deffunc EndStep hWndDlg,
 	(call WALib(WAControlEnable), PreviousButton_hWnd, 1)
 	(call WALib(WAControlEnable), NextButton_hWnd, 0)
 )
 
 // Dialog Proc
-(deffunc DialogProc hwndDlg uMsg wParam lParam,
+(deffunc DialogProc hWndDlg uMsg wParam lParam,
 	(if (= uMsg, WM_INITDIALOG),
-		(setvar PreviousButton_hWnd, (call GetDlgItem, hwndDlg, WASTOCK_BUTTON_PREVIOUS_ID))
-		(setvar NextButton_hWnd, (call GetDlgItem, hwndDlg, WASTOCK_BUTTON_NEXT_ID))
-		(FirstStep hwndDlg)
+		(setvar PreviousButton_hWnd, (call GetDlgItem, hWndDlg, WASTOCK_BUTTON_PREVIOUS_ID))
+		(setvar NextButton_hWnd, (call GetDlgItem, hWndDlg, WASTOCK_BUTTON_NEXT_ID))
+		(FirstStep hWndDlg)
 	)
 	(if (= uMsg, WM_COMMAND),
 		(if (= wParam, WASTOCK_BUTTON_CANCEL_ID),
-			(call WALib(WAControlClose), hwndDlg)
+			(call WALib(WAControlClose), hWndDlg)
 		)
 		(if (= wParam, WASTOCK_BUTTON_FINISH_ID),
 			// Proceed with creation
 			(setvar ReturnCode, PILL_ERROR_NONE)
-			(call WALib(WAControlClose), hwndDlg)
+			(call WALib(WAControlClose), hWndDlg)
 		)
 		// Next step
 /*		(if (= wParam, WASTOCK_BUTTON_NEXT_ID),

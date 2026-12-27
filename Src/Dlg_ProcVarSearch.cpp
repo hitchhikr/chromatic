@@ -75,7 +75,7 @@ WIN32_FIND_DATA ProcFindIncludeDat;
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMProcVarSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMProcVarSearchProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     int i = 0;
     PAINTSTRUCT ProcVarSearchPs;
@@ -83,22 +83,22 @@ int CALLBACK FRMProcVarSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM
     switch(uMsg)
     {
         case WM_INITDIALOG:
-            FRMProcVarSearchhwnd = hwndDlg;
+            FRMProcVarSearchhwnd = hWndDlg;
             OkSearch = 0;
-            ControlSetText(hwndDlg, "Proc/Var/Const search");
-            FRMProcVarSearchFrame = CreateFrame(2, -4, 262, 122, hwndDlg, "", 0, &FRMProcVarSearchFrameProc, 0);
+            ControlSetText(hWndDlg, "Proc/Var/Const search");
+            FRMProcVarSearchFrame = CreateFrame(2, -4, 262, 122, hWndDlg, "", 0, &FRMProcVarSearchFrameProc, 0);
             CreateLabel(5, 11, 180, 14, FRMProcVarSearchFrame, "Keyword :", 0, 0, 0, 0);
-            FRMProcVarSearchOk = CreateButton(268, 2, 77, 23, hwndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
-            FRMProcVarSearchCancel = CreateButton(268, 26, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMProcVarSearchComboKeyWord = CreateComboBox(7, 22, 225, 100, hwndDlg, "", 3, 0, WS_TABSTOP | CBS_DROPDOWN | WS_GROUP);
-            FRMProcVarSearchTBKey = CreateToolBar(234, 21, 25, 23, hwndDlg, GlobalImageList1, 5, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
+            FRMProcVarSearchOk = CreateButton(268, 2, 77, 23, hWndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
+            FRMProcVarSearchCancel = CreateButton(268, 26, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMProcVarSearchComboKeyWord = CreateComboBox(7, 22, 225, 100, hWndDlg, "", 3, 0, WS_TABSTOP | CBS_DROPDOWN | WS_GROUP);
+            FRMProcVarSearchTBKey = CreateToolBar(234, 21, 25, 23, hWndDlg, GlobalImageList1, 5, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
             ToolBarAddButton(FRMProcVarSearchTBKey, "", FRMProcVarSearchBUTTONKEY, ICON_DELETE, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
-            FRMProcVarSearchChkIncludes = CreateCheckBox(14, 55, 130, 19, hwndDlg, "Search in includes", 4, 0, WS_TABSTOP, 0);
-            FRMProcVarSearchChkCaseSens = CreateCheckBox(14, 73, 130, 19, hwndDlg, "Case sensitive", 5, 0, WS_TABSTOP, 0);
-            FRMProcVarSearchChkRaw = CreateCheckBox(14, 91, 130, 19, hwndDlg, "Raw results", 6, 0, WS_TABSTOP, 0);
-            FRMProcVarSearchRadioProc = CreateRadioButton(156, 55, 100, 19, hwndDlg, "Procedures", 7, 0, WS_TABSTOP | WS_GROUP);
-            FRMProcVarSearchRadioVar = CreateRadioButton(156, 73, 100, 19, hwndDlg, "Var/Const", 8, 0, WS_TABSTOP);
-            FRMProcVarSearchFileLabel = CreateLabel(2, 122, 345, 16, hwndDlg, "", 109, 0, 0, 0);
+            FRMProcVarSearchChkIncludes = CreateCheckBox(14, 55, 130, 19, hWndDlg, "Search in includes", 4, 0, WS_TABSTOP, 0);
+            FRMProcVarSearchChkCaseSens = CreateCheckBox(14, 73, 130, 19, hWndDlg, "Case sensitive", 5, 0, WS_TABSTOP, 0);
+            FRMProcVarSearchChkRaw = CreateCheckBox(14, 91, 130, 19, hWndDlg, "Raw results", 6, 0, WS_TABSTOP, 0);
+            FRMProcVarSearchRadioProc = CreateRadioButton(156, 55, 100, 19, hWndDlg, "Procedures", 7, 0, WS_TABSTOP | WS_GROUP);
+            FRMProcVarSearchRadioVar = CreateRadioButton(156, 73, 100, 19, hWndDlg, "Var/Const", 8, 0, WS_TABSTOP);
+            FRMProcVarSearchFileLabel = CreateLabel(2, 122, 345, 16, hWndDlg, "", 109, 0, 0, 0);
             ComboBoxFillFromIniFile(FRMProcVarSearchComboKeyWord, "SearchKeys", MainIniFile);
             switch(FRMProcVarSearchRadioVPValue)
             {
@@ -131,13 +131,13 @@ int CALLBACK FRMProcVarSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM
             ControlEnable(FRMProcVarSearchOk, 0);
             ControlBringToTop(FRMProcVarSearchTBKey);
             ControlBringToTop(FRMProcVarSearchComboKeyWord);
-            ControlSendMessage(hwndDlg, CBN_EDITCHANGE << 16, (LPARAM) FRMProcVarSearchComboKeyWord);
+            ControlSendMessage(hWndDlg, CBN_EDITCHANGE << 16, (LPARAM) FRMProcVarSearchComboKeyWord);
             SetFocus(FRMProcVarSearchComboKeyWord);
             return(0);
         case WM_PAINT:
-            BeginPaint(hwndDlg, &ProcVarSearchPs);
-            GDIDrawHorzSep(hwndDlg, 3, 50, 260);
-            EndPaint(hwndDlg, &ProcVarSearchPs);
+            BeginPaint(hWndDlg, &ProcVarSearchPs);
+            GDIDrawHorzSep(hWndDlg, 3, 50, 260);
+            EndPaint(hWndDlg, &ProcVarSearchPs);
             break;
         case WM_NOTIFY:
             switch(ControlGetNotifiedMsg(lParam))
@@ -155,13 +155,13 @@ int CALLBACK FRMProcVarSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM
         case WM_COMMAND:
             if((HWND) lParam == FRMProcVarSearchOk)
             {
-                RunProcSearch(hwndDlg);
+                RunProcSearch(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMProcVarSearchCancel)
             {
                 OkSearch = 0;
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMProcVarSearchChkIncludes)
@@ -223,7 +223,7 @@ int CALLBACK FRMProcVarSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM
                     case FRMProcVarSearchBUTTONKEY:
                         ComboBoxReset(FRMProcVarSearchComboKeyWord);
                         IniDeleteKey("SearchKeys", "", MainIniFile);
-                        ControlSendMessage(hwndDlg, (CBN_EDITCHANGE << 16), (int) FRMProcVarSearchComboKeyWord);
+                        ControlSendMessage(hWndDlg, (CBN_EDITCHANGE << 16), (int) FRMProcVarSearchComboKeyWord);
                         break;
                 }
                 return(0);
@@ -231,7 +231,7 @@ int CALLBACK FRMProcVarSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM
             break;
         case WM_CLOSE:
             FreezeTimer = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             break;
     }
     return(0);

@@ -67,7 +67,7 @@ extern CStr OldToolbarName;
 
 // -----------------------------------------------------------------------
 // Functions declarations
-int CALLBACK FRMToolbarsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMToolbarsProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void FillToolbarsNames(void);
 void FillToolbarsHeader(void);
 void AddToolbarEntry(CStr ToolBarName);

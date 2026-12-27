@@ -47,7 +47,7 @@ extern CList <char *> Chosen_Filters;
 
 // -----------------------------------------------------------------------
 // Functions declarations
-int CALLBACK FRMFiltersProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMFiltersProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void Run_Filter_Profile(int Filter_Index, int Open_Mode);
 
 #endif

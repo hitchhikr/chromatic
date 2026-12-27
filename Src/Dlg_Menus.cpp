@@ -112,7 +112,7 @@ void EditMenusTable(CStr MenusEditBase, CStr MenusFile)
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMMenusProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     HTREEITEM TemphMenu = 0;
     HTREEITEM CurrentTreeItem = 0;
@@ -132,11 +132,11 @@ int CALLBACK FRMMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             MenusTypeArray.Erase();
             MenusCmdArray.Erase();
             MenusPropsArray.Erase();
-            FRMMenushwnd = hwndDlg;
-            ControlSetText(hwndDlg, MenusTitle);
-            FRMenusOk = CreateButton(341, 289, 77, 23, hwndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
-            FRMMenusCancel = CreateButton(420, 289, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMMenusToolbar = CreateToolBar(1, 1, 460, 23, hwndDlg, GlobalImageList1, 3, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
+            FRMMenushwnd = hWndDlg;
+            ControlSetText(hWndDlg, MenusTitle);
+            FRMenusOk = CreateButton(341, 289, 77, 23, hWndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
+            FRMMenusCancel = CreateButton(420, 289, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMMenusToolbar = CreateToolBar(1, 1, 460, 23, hWndDlg, GlobalImageList1, 3, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
             ToolBarAddButton(FRMMenusToolbar, "", MENUSADDBAR, ICON_MENUED, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
             ToolBarAddButton(FRMMenusToolbar, "", MENUSADDPOPUP, ICON_POPUP, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
             ToolBarAddButton(FRMMenusToolbar, "", MENUSADDITEM, ICON_ITEM, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
@@ -148,9 +148,9 @@ int CALLBACK FRMMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             ToolBarAddButton(FRMMenusToolbar, "", MENUSDOWN, ICON_DOWN, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
             ToolBarAddSeparator(FRMMenusToolbar, 0);
             ToolBarAddButton(FRMMenusToolbar, "", MENUSVIEW, ICON_STACK, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
-            FRMMenusTreeView = CreateTreeView(2, 33, 234, 243, hwndDlg, 4, GlobalImageList1, &MenuTreeViewHook, TVS_DISABLEDRAGDROP, WS_EX_STATICEDGE);
+            FRMMenusTreeView = CreateTreeView(2, 33, 234, 243, hWndDlg, 4, GlobalImageList1, &MenuTreeViewHook, TVS_DISABLEDRAGDROP, WS_EX_STATICEDGE);
             TreeViewSetIndent(FRMMenusTreeView, 1);
-            FRMMenusFrame = CreateFrame(239, 27, 260, 250, hwndDlg, "Menu properties", 0, &MenusFrameHook, 0);
+            FRMMenusFrame = CreateFrame(239, 27, 260, 250, hWndDlg, "Menu properties", 0, &MenusFrameHook, 0);
             CreateLabel(7, 20, 50, 17, FRMMenusFrame, "Caption :", 0, 0, 0, 0);
             FRMMenusCaption = CreateTextBox(63, 17, 190 - 1, 20, FRMMenusFrame, "", 5, 0, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
             CreateLabel(7, 45, 100, 17, FRMMenusFrame, "Command :", 0, 0, 0, 0);
@@ -179,10 +179,10 @@ int CALLBACK FRMMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             SetFocus(FRMMenusTreeView);
             return(0);
         case WM_PAINT:
-            BeginPaint(hwndDlg, &EnterValuePs);
-            GDIDrawHorzSep(hwndDlg, 0, 25, 500);
-            GDIDrawHorzSep(hwndDlg, 0, 282, 500);
-            EndPaint(hwndDlg, &EnterValuePs);
+            BeginPaint(hWndDlg, &EnterValuePs);
+            GDIDrawHorzSep(hWndDlg, 0, 25, 500);
+            GDIDrawHorzSep(hWndDlg, 0, 282, 500);
+            EndPaint(hWndDlg, &EnterValuePs);
             break;
         case WM_NOTIFY:
             switch(ControlGetNotifiedMsg(lParam))
@@ -335,7 +335,7 @@ int CALLBACK FRMMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                         CurrentTreeItem = TreeViewGetSelectedItem(FRMMenusTreeView);
                         if(CurrentTreeItem == 0)
                         {
-                            MiscMsgBox(hwndDlg, "No entry selected.", MB_ERROR, Requesters);
+                            MiscMsgBox(hWndDlg, "No entry selected.", MB_ERROR, Requesters);
                             SetFocus(FRMMenusTreeView);
                             return(0);
                         }
@@ -356,7 +356,7 @@ int CALLBACK FRMMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                         CurrentTreeItem = TreeViewGetSelectedItem(FRMMenusTreeView);
                         if(CurrentTreeItem == 0)
                         {
-                            MiscMsgBox(hwndDlg, "No entry selected.", MB_ERROR, Requesters);
+                            MiscMsgBox(hWndDlg, "No entry selected.", MB_ERROR, Requesters);
                             SetFocus(FRMMenusTreeView);
                             return(0);
                         }
@@ -377,7 +377,7 @@ int CALLBACK FRMMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                         CurrentTreeItem = TreeViewGetSelectedItem(FRMMenusTreeView);
                         if(CurrentTreeItem == 0)
                         {
-                            MiscMsgBox(hwndDlg, "No entry selected.", MB_ERROR, Requesters);
+                            MiscMsgBox(hWndDlg, "No entry selected.", MB_ERROR, Requesters);
                             SetFocus(FRMMenusTreeView);
                             return(0);
                         }
@@ -420,12 +420,12 @@ int CALLBACK FRMMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                 {
                     SaveMenusFile(MenusFileToEdit);
                 }
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMMenusCancel)
             {
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             break;
@@ -434,7 +434,7 @@ int CALLBACK FRMMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
             // (It is slow enough like that)
             InCloseProcess = 1;
             FreezeTimer = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             break;
     }
     return(0);
@@ -1064,16 +1064,16 @@ void TestMenus(void)
 
 // -----------------------------------------------------------------------
 // Test Form
-int CALLBACK FRMTestMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMTestMenusProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     switch(uMsg)
     {
         case WM_INITDIALOG:
-            ControlSetText(hwndDlg, "Menus resource test");
-            ConstructTestMenus(hwndDlg);
+            ControlSetText(hWndDlg, "Menus resource test");
+            ConstructTestMenus(hWndDlg);
             return(1);
         case WM_CLOSE:
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             break;
     }
     return(0);

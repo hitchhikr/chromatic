@@ -2719,17 +2719,227 @@ void MCMD_RecordMacro(void)
 }
 
 // -----------------------------------------------------------------------
+// Load a macros pack file
+void OpenMacrosPackAuto(CStr FileName)
+{
+	CM_MACRO MacroDat;
+	char Magic[5];
+	FILE *in;
+	int i;
+	int SizeMacro;
+	int read_error = 0;
+
+	in = fopen(FileName.Get_String(), "rb");
+	if(in)
+	{
+		if(fread(Magic, 1, 4, in) == 4)
+		{
+			if((Magic[0] == 'C') &&
+			   (Magic[1] == 'M') &&
+			   (Magic[2] == 'A') &&
+			   (Magic[3] == 1)
+			  )
+			{
+				for(i = 0; i < CM_MAX_MACROS; i++)
+				{
+					memset(&MacroDat, 0, sizeof(MacroDat));
+					if(fread(Magic, 1, 4, in) != 4)
+					{
+						read_error = 1;
+						break;
+					}
+					if((Magic[0] == 'V') &&
+					   (Magic[1] == 'A') &&
+					   (Magic[2] == 'L') &&
+					   (Magic[3] == 'I')
+					  )
+					{
+						if(fread(MacroDat.sMacroName, 1, sizeof(MacroDat.sMacroName), in) != sizeof(MacroDat.sMacroName))
+						{
+							read_error = 2;
+							break;
+						}
+						if(fread(&SizeMacro, 1, sizeof(SizeMacro), in) != sizeof(SizeMacro))
+						{
+							read_error = 2;
+							break;
+						}
+						MacroDat.Buffer = (LPBYTE) malloc(SizeMacro);
+						if(fread(MacroDat.Buffer, 1, SizeMacro, in) != SizeMacro)
+						{
+							read_error = 2;
+							break;
+						}
+						hCodeMaxCMSetMacro(i, &MacroDat);
+						free(MacroDat.Buffer);
+						MacroDat.Buffer = NULL;
+						continue;
+					}
+					if((Magic[0] == 'E') &&
+					   (Magic[1] == 'M') &&
+					   (Magic[2] == 'P') &&
+					   (Magic[3] == 'T')
+					  )
+					{
+						hCodeMaxCMSetMacro(i, &MacroDat);
+						continue;
+					}
+					read_error = 2;
+					break;
+				}
+				
+			}
+			else
+			{
+				read_error = 2;
+			}			
+		}
+		else
+		{
+			read_error = 1;
+		}
+		fclose(in);
+		switch(read_error)
+		{
+			case 1:
+				MiscMsgBox(hMDIform.hWnd, "Can't read file '" + FileName + "'.", MB_ERROR, Requesters);
+				break;
+			case 2:
+				MiscMsgBox(hMDIform.hWnd, "Format error in file '" + FileName + "'.", MB_ERROR, Requesters);
+				break;
+		}
+	}
+	else
+	{
+        MiscMsgBox(hMDIform.hWnd, "Can't load file '" + FileName + "'.", MB_ERROR, Requesters);
+	}
+	RenewMacrosMenus();
+}
+
+// -----------------------------------------------------------------------
+// Save a macros pack file
+void SaveMacrosPackAuto(CStr FileName)
+{
+	CM_MACRO MacroDat;
+	char Magic[5];
+	FILE *out;
+	int i;
+	int SizeMacro;
+
+	out = fopen(FileName.Get_String(), "wb");
+	if(out)
+	{
+		Magic[0] = 'C';
+		Magic[1] = 'M';
+		Magic[2] = 'A';
+		Magic[3] = 1;
+		Magic[4] = '\0';
+		fwrite(Magic, 1, 4, out);
+		for(i = 0; i < CM_MAX_MACROS; i++)
+		{
+			memset(&MacroDat, 0, sizeof(MacroDat));
+			SizeMacro = hCodeMaxCMGetMacro(i, &MacroDat);
+			if(SizeMacro)
+			{
+				Magic[0] = 'V';
+				Magic[1] = 'A';
+				Magic[2] = 'L';
+				Magic[3] = 'I';
+				fwrite(Magic, 1, 4, out);
+				fwrite(MacroDat.sMacroName, 1, sizeof(MacroDat.sMacroName), out);
+				fwrite(&SizeMacro, 1, sizeof(SizeMacro), out);
+				fwrite(MacroDat.Buffer, 1, SizeMacro, out);
+			}
+			else
+			{
+				Magic[0] = 'E';
+				Magic[1] = 'M';
+				Magic[2] = 'P';
+				Magic[3] = 'T';
+				fwrite(Magic, 1, 4, out);
+			}
+		}
+		fclose(out);
+	}
+	else
+	{
+		MiscMsgBox(hMDIform.hWnd, "Can't save file '" + FileName + "'.", MB_ERROR, Requesters);
+	}
+}
+
+// -----------------------------------------------------------------------
 // Load a macros pack
 void MCMD_LoadMacrosPack(void)
 {
+    CStr FileName;
+    CStr Filters;
 
+	Filters = "Macros files (*.cma)|*.cma";
+    if(NbForms != 0)
+	{
+		ChildStruct = LoadStructure(CurrentForm);
+		if(!CM_IsRecordingMacro(ChildStruct->hChildCodeMax) && !CM_IsPlayingMacro(ChildStruct->hChildCodeMax))
+		{
+			FileName = ComDlgGetOpenFileName(hMDIform.hWnd, Filters, Dirs[DIR_MACROS], 0, CurrentDir);
+			if(FileName.Len() == 0) return;
+			FileName = FileReplaceExtension(FileName, "cma");
+			OpenMacrosPackAuto(FileName);
+		}
+	}
+	else
+	{
+		FileName = ComDlgGetOpenFileName(hMDIform.hWnd, Filters, Dirs[DIR_MACROS], 0, CurrentDir);
+		if(FileName.Len() == 0) return;
+		FileName = FileReplaceExtension(FileName, "cma");
+		OpenMacrosPackAuto(FileName);
+	}
 }
 
 // -----------------------------------------------------------------------
 // Save a macros pack
 void MCMD_SaveMacrosPack(void)
 {
+    CStr FileName;
+    CStr Filters;
 
+	Filters = "Macros files (*.cma)|*.cma";
+    if(NbForms != 0)
+	{
+		ChildStruct = LoadStructure(CurrentForm);
+		if(!CM_IsRecordingMacro(ChildStruct->hChildCodeMax) && !CM_IsPlayingMacro(ChildStruct->hChildCodeMax))
+		{
+			FileName = ComDlgGetSaveFileName(hMDIform.hWnd, Filters, Dirs[DIR_MACROS], CurrentDir);
+			if(FileName.Len() == 0) return;
+			SaveMacrosPackAuto(FileName);
+		}
+	}
+	else
+	{
+		FileName = ComDlgGetSaveFileName(hMDIform.hWnd, Filters, Dirs[DIR_MACROS], CurrentDir);
+		if(FileName.Len() == 0) return;
+		SaveMacrosPackAuto(FileName);
+	}
+}
+
+// -----------------------------------------------------------------------
+// Save the default macros pack
+void MCMD_SaveDefaultMacrosPack(void)
+{
+    CStr FileName;
+
+	FileName = Dirs[DIR_MACROS] + (CStr) "\\default.cma";
+    if(NbForms != 0)
+	{
+		ChildStruct = LoadStructure(CurrentForm);
+		if(!CM_IsRecordingMacro(ChildStruct->hChildCodeMax) && !CM_IsPlayingMacro(ChildStruct->hChildCodeMax))
+		{
+			SaveMacrosPackAuto(FileName);
+		}
+	}
+	else
+	{
+		SaveMacrosPackAuto(FileName);
+	}
 }
 
 // -----------------------------------------------------------------------

@@ -88,7 +88,7 @@ void EditStringsTable(CStr StringEditBase, CStr StringsFile, int Base)
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMStringsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMStringsProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     int i = 0;
     PAINTSTRUCT EnterValuePs;
@@ -101,11 +101,11 @@ int CALLBACK FRMStringsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
             ListViewSetBackColor(FRMStringsListview, GetSysColor(COLOR_WINDOW));
             break;
         case WM_INITDIALOG:
-            ControlSetText(hwndDlg, StringsTitle);
-            FRMStringshwnd = hwndDlg;
-            hFRMStringsOk = CreateButton(251, 263, 77, 23, hwndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
-            hFRMStringsCancel = CreateButton(330, 263, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMStringsListview = CreateListView(2, 1, 406, 250, hwndDlg, 3, GlobalImageList3, &LVStringsHook, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_NOSORTHEADER | LVS_EDITLABELS | LVS_SINGLESEL | WS_TABSTOP, WS_EX_STATICEDGE);
+            ControlSetText(hWndDlg, StringsTitle);
+            FRMStringshwnd = hWndDlg;
+            hFRMStringsOk = CreateButton(251, 263, 77, 23, hWndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
+            hFRMStringsCancel = CreateButton(330, 263, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMStringsListview = CreateListView(2, 1, 406, 250, hWndDlg, 3, GlobalImageList3, &LVStringsHook, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_NOSORTHEADER | LVS_EDITLABELS | LVS_SINGLESEL | WS_TABSTOP, WS_EX_STATICEDGE);
             ListViewAddCol(FRMStringsListview, "String ID", 80, 1);
             ListViewAddCol(FRMStringsListview, "Value", 303, 0);
             if(EditStrings == 0)
@@ -138,9 +138,9 @@ int CALLBACK FRMStringsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
             FreezeTimer = 1;
             return(0);
         case WM_PAINT:
-            BeginPaint(hwndDlg, &EnterValuePs);
-            GDIDrawHorzSep(hwndDlg, 0, 256, 410);
-            EndPaint(hwndDlg, &EnterValuePs);
+            BeginPaint(hWndDlg, &EnterValuePs);
+            GDIDrawHorzSep(hWndDlg, 0, 256, 410);
+            EndPaint(hWndDlg, &EnterValuePs);
             break;
         case WM_NOTIFY:
             if(ControlGetNotifiedhWnd(lParam) == FRMStringsListview)
@@ -181,18 +181,18 @@ int CALLBACK FRMStringsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
                 {
                     SaveStringsFile();
                 }
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == hFRMStringsCancel)
             {
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             break;
         case WM_CLOSE:
             FreezeTimer = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
     }
     return(0);
 }

@@ -57,7 +57,7 @@ void ReplaceMissingFile(HWND hWnd);
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMMissingFiles(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMMissingFiles(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     int LngCol = 0;
     HDC FRMMissingFileshDC = 0;
@@ -68,17 +68,17 @@ int CALLBACK FRMMissingFiles(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
             ListViewSetBackColor(FRMMissingFilesListview, GetSysColor(COLOR_WINDOW));
             break;
         case WM_INITDIALOG:
-            FRMMissingFileshwnd = hwndDlg;
-            ControlSetText(hwndDlg, "Missing files");
-            FRMMissingFilesListview = CreateListView(2, 1, 418, 301, hwndDlg, 0, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
+            FRMMissingFileshwnd = hWndDlg;
+            ControlSetText(hWndDlg, "Missing files");
+            FRMMissingFilesListview = CreateListView(2, 1, 418, 301, hWndDlg, 0, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
             ListViewAddCol(FRMMissingFilesListview, "", 420, 0);
-            FRMMissingFilesCmdClose = CreateButton(423, 1, 77, 23, hwndDlg, "Close", 2, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
-            FRMMissingFilesCmdToFile = CreateButton(423, 26, 77, 23, hwndDlg, "To file", 3, 0, 0, 0, WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
-            FRMMissingFilesCmdToDoc = CreateButton(423, 50, 77, 23, hwndDlg, "To doc", 4, 0, 0, 0, WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
-            FRMMissingFilesCmdBrowse = CreateButton(423, 75, 77, 23, hwndDlg, "Replace...", 5, 0, 0, 0, WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
-            FRMMissingFileshDC = GetDC(hwndDlg);
+            FRMMissingFilesCmdClose = CreateButton(423, 1, 77, 23, hWndDlg, "Close", 2, 0, 0, 0, BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
+            FRMMissingFilesCmdToFile = CreateButton(423, 26, 77, 23, hWndDlg, "To file", 3, 0, 0, 0, WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
+            FRMMissingFilesCmdToDoc = CreateButton(423, 50, 77, 23, hWndDlg, "To doc", 4, 0, 0, 0, WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
+            FRMMissingFilesCmdBrowse = CreateButton(423, 75, 77, 23, hWndDlg, "Replace...", 5, 0, 0, 0, WS_TABSTOP | WS_GROUP, Buttons_StaticEdge);
+            FRMMissingFileshDC = GetDC(hWndDlg);
             LngCol = FillMissingFilesList(FRMMissingFileshDC);
-            ReleaseDC(hwndDlg, FRMMissingFileshDC);
+            ReleaseDC(hWndDlg, FRMMissingFileshDC);
             if(LngCol < 414) LngCol = 414;
             ListViewSetColWidth(FRMMissingFilesListview, 0, LngCol);
             ListViewSetItemSel(FRMMissingFilesListview, 0);
@@ -88,7 +88,7 @@ int CALLBACK FRMMissingFiles(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
         case WM_COMMAND:
             if((HWND) lParam == FRMMissingFilesCmdClose)
             {
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMMissingFilesCmdToFile)
@@ -103,14 +103,14 @@ int CALLBACK FRMMissingFiles(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
             }
             else if((HWND) lParam == FRMMissingFilesCmdBrowse)
             {
-                ReplaceMissingFile(hwndDlg);
+                ReplaceMissingFile(hWndDlg);
                 return(0);
             }
             break;
         case WM_CLOSE:
             ProjectModified = TRUE;
             FreezeTimer = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             break;
     }
     return(0);

@@ -76,7 +76,7 @@ extern CStr NewIconFile;
 
 // -----------------------------------------------------------------------
 // Functions declarations
-int CALLBACK FRMPrjPropsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMPrjPropsProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void LoadUserInfos(void);
 void RegisterUserInfos(void);
 LRESULT CALLBACK FRMPrjPropsFrame1(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);

@@ -49,7 +49,7 @@ extern CStr RealProcList;
 // -----------------------------------------------------------------------
 // Functions declarations
 void DisplayDefForm(CStr DefFile);
-int CALLBACK FRMDllDef(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMDllDef(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 int DllDefFillFilesList(void);
 void SaveDllDef(void);
 

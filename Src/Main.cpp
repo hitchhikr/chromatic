@@ -156,6 +156,11 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
                     InitMenuComments();
                     InitMenuToolTips();
                     CreateMDIForm();
+					if(FileExist(Dirs[DIR_MACROS] + (CStr) "\\default.cma"))
+					{
+						FrmSplashSetState("Loading default macros pack...");
+						OpenMacrosPackAuto(Dirs[DIR_MACROS] + (CStr) "\\default.cma");
+					}
                     FrmSplashSetState("Initialization done.");
                     ControlClose(hSplash);
                     if(NotifDirStructureError == 1) MiscMsgBox(hMDIform.hWnd, "Directory structure reconstructed.", MB_INFORMATION, Requesters);

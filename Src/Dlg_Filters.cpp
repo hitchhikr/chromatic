@@ -87,7 +87,7 @@ void Load_Filter_Profil(CStr Profile_Name);
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMFiltersProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMFiltersProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     PAINTSTRUCT Ps;
     LV_KEYDOWN *lParamKey = 0;
@@ -100,27 +100,27 @@ int CALLBACK FRMFiltersProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
             break;
         case WM_INITDIALOG:
             Filter_Cancel = 1;
-            FRMFiltershWnd = hwndDlg;
+            FRMFiltershWnd = hWndDlg;
 
-            ControlSetText(hwndDlg, "Filters laboratory");
-            FRMFiltersCmdOk = CreateButton(646 - 159, 368 - 26, 77, 23, hwndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
-            FRMFiltersCmdCancel = CreateButton(646 - 80, 368 - 26, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            ControlSetText(hWndDlg, "Filters laboratory");
+            FRMFiltersCmdOk = CreateButton(646 - 159, 368 - 26, 77, 23, hWndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
+            FRMFiltersCmdCancel = CreateButton(646 - 80, 368 - 26, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
 
-            FRMFiltersCombo = CreateComboBox(2, 2, 202, 150, hwndDlg, "", 0, 0, CBS_DROPDOWN | WS_TABSTOP);
-            FRMFiltersToolbar = CreateToolBar(205, 1, 300, 23, hwndDlg, GlobalImageList1, 3, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
+            FRMFiltersCombo = CreateComboBox(2, 2, 202, 150, hWndDlg, "", 0, 0, CBS_DROPDOWN | WS_TABSTOP);
+            FRMFiltersToolbar = CreateToolBar(205, 1, 300, 23, hWndDlg, GlobalImageList1, 3, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
             ToolBarAddButton(FRMFiltersToolbar, "", OPEN_FILTER_PROFILE, ICON_OPEN, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
             ToolBarAddButton(FRMFiltersToolbar, "", SAVE_FILTER_PROFILE, ICON_SAVE, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
             ToolBarAddSeparator(FRMFiltersToolbar, 0);
             ToolBarAddButton(FRMFiltersToolbar, "", ADD_FILTERS, ICON_ADDFILTER, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
             ToolBarAddButton(FRMFiltersToolbar, "", REM_FILTERS, ICON_DELETE, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
-            FRMFiltersListView = CreateListView(2, 26, 503, 303, hwndDlg, 4, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | WS_TABSTOP | LVS_NOSORTHEADER, WS_EX_STATICEDGE);
+            FRMFiltersListView = CreateListView(2, 26, 503, 303, hWndDlg, 4, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | WS_TABSTOP | LVS_NOSORTHEADER, WS_EX_STATICEDGE);
             ListViewAddCol(FRMFiltersListView, "Author", 100, 0);
             ListViewAddCol(FRMFiltersListView, "Version", 50, 1);
             ListViewAddCol(FRMFiltersListView, "Description", 170, 2);
             ListViewAddCol(FRMFiltersListView, "Name", 110, 3);
             // Fill the list
             FillFiltersList();
-            FRMFiltersSelectedListView = CreateListView(508, 26, 136, 303, hwndDlg, 5, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
+            FRMFiltersSelectedListView = CreateListView(508, 26, 136, 303, hWndDlg, 5, 0, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | LVS_NOCOLUMNHEADER | WS_TABSTOP, WS_EX_STATICEDGE);
             ListViewAddCol(FRMFiltersSelectedListView, "", 130, 0);
             Filter_Output_Type = FILTER_OUTPUT_WINDOW;
             // Fill the combo   
@@ -145,12 +145,12 @@ int CALLBACK FRMFiltersProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
                     Filter_Output_Type = FILTER_OUTPUT_FILE;
                 }
                 Filter_Cancel = 0;
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMFiltersCmdCancel)
             {
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMFiltersToolbar)
@@ -245,16 +245,16 @@ int CALLBACK FRMFiltersProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
             }
             break;
         case WM_PAINT:
-            BeginPaint(hwndDlg, &Ps);
-            GDIDrawHorzSep(hwndDlg, 0, ControlClientHeight(hwndDlg) - 33, 646);
-            EndPaint(hwndDlg, &Ps);
+            BeginPaint(hWndDlg, &Ps);
+            GDIDrawHorzSep(hWndDlg, 0, ControlClientHeight(hWndDlg) - 33, 646);
+            EndPaint(hWndDlg, &Ps);
             break;
         case WM_CLOSE:
             // Refresh the filters quick menus (both in "open" and in "include")
             CreateFiltersMenu(hFileMenuFilters, SUBMENU_FILEMENUFILTERS, MENU_FILE_IDBASE + MENU_FILE_FILTERS_ID, "Laboratory...\tCtrl+Shift+O", 0);
             CreateFiltersMenu(hFileMenuIncludeFilters, SUBMENU_FILEMENUINCLUDEFILTERS, MENU_FILE_IDBASE + MENU_FILE_INCLUDEFILTERS_ID, "Laboratory...\tCtrl+Shift+I", 1);
             FreezeTimer = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             break;
     }
     return(0);

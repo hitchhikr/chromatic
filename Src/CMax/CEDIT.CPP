@@ -76,7 +76,7 @@ CEdit::CEdit( HWND hWnd )
 	m_pMacroRecordBuffer = NULL;
 	m_cbMacroRecordBuffer = 0;
 	m_hDlgRecord = NULL;
-	m_hbmEndRecord = NULL;
+	m_hIcEndRecord = NULL;
 
 	// default text colors
 	m_Colors.crWindow				= DEF_CLRWINDOW;

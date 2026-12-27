@@ -82,7 +82,7 @@ CStr NewIconFile;
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMPrjPropsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMPrjPropsProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     PAINTSTRUCT CreatePs;
     CStr BufString;
@@ -90,18 +90,18 @@ int CALLBACK FRMPrjPropsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
     switch(uMsg)
     {
         case WM_INITDIALOG:
-            FRMPrjPropshWnd = hwndDlg;
-            ControlSetText(hwndDlg, "Project properties");
-            FRMPrjPropsFr1 = CreateFrame(2, -1, 202, 108, hwndDlg, "Application", 0, 0, 0);
-            FRMPrjPropsFr2 = CreateFrame(206, -1, 194, 108, hwndDlg, "Version", 0, 0, 0);
-            FRMPrjPropsFr3 = CreateFrame(2, 108, 398, 94, hwndDlg, "Version informations", 14, &FRMPrjPropsFrame3, 0);
+            FRMPrjPropshWnd = hWndDlg;
+            ControlSetText(hWndDlg, "Project properties");
+            FRMPrjPropsFr1 = CreateFrame(2, -1, 202, 108, hWndDlg, "Application", 0, 0, 0);
+            FRMPrjPropsFr2 = CreateFrame(206, -1, 194, 108, hWndDlg, "Version", 0, 0, 0);
+            FRMPrjPropsFr3 = CreateFrame(2, 108, 398, 94, hWndDlg, "Version informations", 14, &FRMPrjPropsFrame3, 0);
             CreateLabel(5, 21 + 20, 35, 15, FRMPrjPropsFr1, "Title :", 0, 0, 0, 0);
             CreateLabel(5, 41 + 25, 52, 15, FRMPrjPropsFr1, "File type :", 0, 0, 0, 0);
             CreateLabel(131, 41 + 25, 34, 15, FRMPrjPropsFr1, "Icon :", 0, 0, 0, 0);
-            FRMPrjPropsOk = CreateButton(243, 214, 77, 23, hwndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
-            FRMPrjPropsCancel = CreateButton(322, 214, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMPrjPropsReg = CreateButton(159, 214, 77, 23, hwndDlg, "Register", 3, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMPrjPropsConstants = CreateButton(3, 214, 77, 23, hwndDlg, "Constants", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMPrjPropsOk = CreateButton(243, 214, 77, 23, hWndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
+            FRMPrjPropsCancel = CreateButton(322, 214, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMPrjPropsReg = CreateButton(159, 214, 77, 23, hWndDlg, "Register", 3, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMPrjPropsConstants = CreateButton(3, 214, 77, 23, hWndDlg, "Constants", 4, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
             FRMPrjPropsIncludeVersion = CreateCheckBox(7, 18, 140, 15, FRMPrjPropsFr1, "Include version resource", 5, 0, WS_TABSTOP | WS_GROUP, 0);
             FRMPrjPropsTxtTitle = CreateTextBox(36, 18 + 20, 159, 20, FRMPrjPropsFr1, "", 6, 0, WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_STATICEDGE);
             FRMPrjPropsFileType = CreateComboBox(5, 56 + 25, 123, 150, FRMPrjPropsFr1, "", 7, 0, CBS_DROPDOWNLIST | WS_TABSTOP);
@@ -113,7 +113,7 @@ int CALLBACK FRMPrjPropsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
             ComboBoxAddItem(FRMPrjPropsFileType, "VXD", -1);
             ComboBoxAddItem(FRMPrjPropsFileType, "STATIC_LIB", -1);
             ComboBoxSetIndex(FRMPrjPropsFileType, 0);
-            FRMPrjPropsSetIcon = CreateButton(133, 56 + 25, 25, 21, hwndDlg, "...", 8, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMPrjPropsSetIcon = CreateButton(133, 56 + 25, 25, 21, hWndDlg, "...", 8, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
             // Current icon
             if(ProjectTypeScheduledImg.Len()) BufString = ProjectTypeScheduledImg;
             else BufString = ProjectDir + (CStr) "\\" + (CStr) ProjectTypeImg;
@@ -173,17 +173,17 @@ int CALLBACK FRMPrjPropsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
             {
                 ProjectTypeScheduledImg = NewIconFile;
                 SaveProjectProperties();
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMPrjPropsCancel)
             {
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMPrjPropsConstants)
             {
-                CreateConstants(hwndDlg);
+                CreateConstants(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMPrjPropsReg)
@@ -198,13 +198,13 @@ int CALLBACK FRMPrjPropsProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
             }
             break;
         case WM_PAINT:
-            BeginPaint(hwndDlg, &CreatePs);
-            GDIDrawHorzSep(hwndDlg, 0, 207, 402);
-            EndPaint(hwndDlg, &CreatePs);
+            BeginPaint(hWndDlg, &CreatePs);
+            GDIDrawHorzSep(hWndDlg, 0, 207, 402);
+            EndPaint(hWndDlg, &CreatePs);
             break;
         case WM_CLOSE:
             FreezeTimer = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             break;
     }
     return(0);

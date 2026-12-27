@@ -60,7 +60,7 @@ extern WIN32_FIND_DATA ProcFindIncludeDat;
 
 // -----------------------------------------------------------------------
 // Functions declarations
-int CALLBACK FRMProcVarSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int CALLBACK FRMProcVarSearchProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void RunProcSearch(HWND hwnd);
 LRESULT CALLBACK FRMProcVarSearchFrameProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 

@@ -54,7 +54,7 @@ HWND FRMFavToolbar;
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMFavoritesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMFavoritesProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     PAINTSTRUCT Ps;
     int i = 0;
@@ -71,18 +71,18 @@ int CALLBACK FRMFavoritesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
             ListViewSetBackColor(FRMFavListView, GetSysColor(COLOR_WINDOW));
             break;
         case WM_INITDIALOG:
-            ControlSetText(hwndDlg, "Favorite files");
-            FRMFavCmdSave = CreateButton(327, 292, 77, 23, hwndDlg, "Save", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
-            FRMFavCmdCancel = CreateButton(406, 292, 77, 23, hwndDlg, "Close", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMFavCmdOpen = CreateButton(243, 292, 77, 23, hwndDlg, "Open", 3, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMFavToolbar = CreateToolBar(2, 1, 449, 23, hwndDlg, GlobalImageList1, 4, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
+            ControlSetText(hWndDlg, "Favorite files");
+            FRMFavCmdSave = CreateButton(327, 292, 77, 23, hWndDlg, "Save", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
+            FRMFavCmdCancel = CreateButton(406, 292, 77, 23, hWndDlg, "Close", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMFavCmdOpen = CreateButton(243, 292, 77, 23, hWndDlg, "Open", 3, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMFavToolbar = CreateToolBar(2, 1, 449, 23, hWndDlg, GlobalImageList1, 4, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
             ToolBarAddButton(FRMFavToolbar, "", FAVADDFILES, ICON_ADDFILES, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
             ToolBarAddButton(FRMFavToolbar, "", FAVADDALLDIRECTORY, ICON_ADDDIRECTORY, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
             ToolBarAddButton(FRMFavToolbar, "", FAVADDACTIVEFILE, ICON_ADDACTIVE, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
             ToolBarAddButton(FRMFavToolbar, "", FAVADDALLACTIVEFILES, ICON_ADDALLACTIVE, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
             ToolBarAddSeparator(FRMFavToolbar, 0);
             ToolBarAddButton(FRMFavToolbar, "", FAVREMSELECTION, ICON_DELETE, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
-            FRMFavListView = CreateListView(2, 26, 482, 253, hwndDlg, 5, GlobalImageList1, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | WS_TABSTOP | LVS_NOSORTHEADER, WS_EX_STATICEDGE);
+            FRMFavListView = CreateListView(2, 26, 482, 253, hWndDlg, 5, GlobalImageList1, 0, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_REPORT | WS_TABSTOP | LVS_NOSORTHEADER, WS_EX_STATICEDGE);
             ListViewAddCol(FRMFavListView, "Path", 280, 0);
             ListViewAddCol(FRMFavListView, "Name", 180, 1);
             LoadFavList();
@@ -97,12 +97,12 @@ int CALLBACK FRMFavoritesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
             else if((HWND) lParam == FRMFavCmdSave)
             {
                 SaveFavList();
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMFavCmdCancel)
             {
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMFavToolbar)
@@ -110,11 +110,11 @@ int CALLBACK FRMFavoritesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
                 switch(wParam)
                 {
                     case FAVADDFILES:
-                        SelFavFiles = ComDlgGetOpenFileName(hwndDlg, "All files (*.*)|*.*","", 1, CurrentDir);
+                        SelFavFiles = ComDlgGetOpenFileName(hWndDlg, "All files (*.*)|*.*","", 1, CurrentDir);
                         ComDlgParseMultiFilesSelection(SelFavFiles, &EnumFavFiles, MULTIFILESENUM_FORWARD, 0);
                         return(0);
                     case FAVADDALLDIRECTORY:
-                        NameToAdd = ComDlgBrowseForFolder(hwndDlg, "Select the directory to add...");
+                        NameToAdd = ComDlgBrowseForFolder(hWndDlg, "Select the directory to add...");
                         if(NameToAdd.Len() != 0)
                         {
                             if(ListViewFindSubItem(FRMFavListView, NameToAdd, 1, CASE_UNSENSITIVE) == -1)
@@ -198,14 +198,14 @@ int CALLBACK FRMFavoritesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
             }
             break;
         case WM_PAINT:
-            BeginPaint(hwndDlg, &Ps);
-            GDIDrawHorzSep(hwndDlg, 0, ControlClientHeight(hwndDlg) - 33, 486);
-            EndPaint(hwndDlg, &Ps);
+            BeginPaint(hWndDlg, &Ps);
+            GDIDrawHorzSep(hWndDlg, 0, ControlClientHeight(hWndDlg) - 33, 486);
+            EndPaint(hWndDlg, &Ps);
             break;
         case WM_CLOSE:
             CreateFavoritesMenu();
             FreezeTimer = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             break;
     }
     return(0);

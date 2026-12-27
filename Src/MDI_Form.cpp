@@ -967,6 +967,10 @@ LRESULT CALLBACK MDIProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                     MCMD_SaveMacrosPack();
                     return(0);
 
+                case MENU_EDIT_IDBASE + MENU_EDIT_SAVE_DEF_MACROS_PACK_ID:
+                    MCMD_SaveDefaultMacrosPack();
+                    return(0);
+
                 case MENU_EDIT_IDBASE + MENU_EDIT_PLAY_MACRO_1_ID:
                     MCMD_PlayMacro1();
                     return(0);

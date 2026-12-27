@@ -89,7 +89,7 @@ int FRMFileSearchChkRawValue;
 
 // -----------------------------------------------------------------------
 // Initialize Form
-int CALLBACK FRMFileSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int CALLBACK FRMFileSearchProc(HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     int i = 0;
     CStr ExtToAdd;
@@ -100,32 +100,32 @@ int CALLBACK FRMFileSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
     switch(uMsg)
     {
         case WM_INITDIALOG:
-            FRMFileSearchhWnd = hwndDlg;
+            FRMFileSearchhWnd = hWndDlg;
             OkSearch = 0;
-            ControlSetText(hwndDlg, "Search in files");
-            FRMFileSearchhFrame = CreateFrame(2, -4, 262, 196, hwndDlg, "", 0, 0, 0);
+            ControlSetText(hWndDlg, "Search in files");
+            FRMFileSearchhFrame = CreateFrame(2, -4, 262, 196, hWndDlg, "", 0, 0, 0);
             CreateLabel(5, 11, 180, 14, FRMFileSearchhFrame, "Keyword :", 0, 0, 0, 0);
             CreateLabel(5, 49, 180, 14, FRMFileSearchhFrame, "Extensions :", 0, 0, 0, 0);
             CreateLabel(5, 87, 180, 14, FRMFileSearchhFrame, "Directory :", 0, 0, 0, 0);
-            FRMFileSearchFileLabel = CreateLabel(2, 194, 345, 16, hwndDlg, "", 103, 0, 0, 0);
-            FRMFileSearchOk = CreateButton(268, 2, 77, 23, hwndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
-            FRMFileSearchCancel = CreateButton(268, 26, 77, 23, hwndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
-            FRMFileSearchComboKeyWord = CreateComboBox(7, 22, 225, 100, hwndDlg, "", 3, 0, WS_TABSTOP | CBS_DROPDOWN | WS_GROUP);
-            FRMFileSearchTBKey = CreateToolBar(234, 21, 25, 23, hwndDlg, GlobalImageList1, 5, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
+            FRMFileSearchFileLabel = CreateLabel(2, 194, 345, 16, hWndDlg, "", 103, 0, 0, 0);
+            FRMFileSearchOk = CreateButton(268, 2, 77, 23, hWndDlg, "Ok", 1, 0, 0, 0, BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP, Buttons_StaticEdge);
+            FRMFileSearchCancel = CreateButton(268, 26, 77, 23, hWndDlg, "Cancel", 2, 0, 0, 0, WS_TABSTOP, Buttons_StaticEdge);
+            FRMFileSearchComboKeyWord = CreateComboBox(7, 22, 225, 100, hWndDlg, "", 3, 0, WS_TABSTOP | CBS_DROPDOWN | WS_GROUP);
+            FRMFileSearchTBKey = CreateToolBar(234, 21, 25, 23, hWndDlg, GlobalImageList1, 5, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
             ToolBarAddButton(FRMFileSearchTBKey, "", FRMFileSearchBUTTONCLEARKEY, ICON_DELETE, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
-            FRMFileSearchComboExt = CreateComboBox(7, 60, 201, 100, hwndDlg, LastWild, 4, 0, WS_TABSTOP | CBS_DROPDOWN);
-            FRMFileSearchTBExt = CreateToolBar(210, 59, 50, 23, hwndDlg, GlobalImageList1, 5, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
+            FRMFileSearchComboExt = CreateComboBox(7, 60, 201, 100, hWndDlg, LastWild, 4, 0, WS_TABSTOP | CBS_DROPDOWN);
+            FRMFileSearchTBExt = CreateToolBar(210, 59, 50, 23, hWndDlg, GlobalImageList1, 5, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
             ToolBarAddButton(FRMFileSearchTBExt, "", FRMFileSearchBUTTONEXT, ICON_MENUDROPDOWN, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
             ToolBarAddButton(FRMFileSearchTBExt, "", FRMFileSearchBUTTONCLEAREXT, ICON_DELETE, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
-            FRMFileSearchComboDir = CreateComboBox(7, 98, 201, 100, hwndDlg, IniReadKey("Layout", "SearchDir", MainIniFile), 6, 0, WS_TABSTOP | CBS_DROPDOWN);
-            FRMFileSearchTBSel = CreateToolBar(210, 97, 50, 23, hwndDlg, GlobalImageList1, 7, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
+            FRMFileSearchComboDir = CreateComboBox(7, 98, 201, 100, hWndDlg, IniReadKey("Layout", "SearchDir", MainIniFile), 6, 0, WS_TABSTOP | CBS_DROPDOWN);
+            FRMFileSearchTBSel = CreateToolBar(210, 97, 50, 23, hWndDlg, GlobalImageList1, 7, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | WS_TABSTOP, 0);
             ToolBarAddButton(FRMFileSearchTBSel, "", FRMFileSearchBUTTONOPEN, ICON_DIRSEARCH, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
             ToolBarAddButton(FRMFileSearchTBSel, "", FRMFileSearchBUTTONCLEAROPEN, ICON_DELETE, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
-            FRMFileSearchChkVariables = CreateCheckBox(14, 131, 117, 19, hwndDlg, "Search for variables", 8, 0, WS_TABSTOP, 0);
-            FRMFileSearchChkCaseSens = CreateCheckBox(14, 150, 117, 19, hwndDlg, "Case sensitive", 9, 0, WS_TABSTOP, 0);
-            FRMFileSearchChkRaw = CreateCheckBox(14, 169, 117, 19, hwndDlg, "Raw results", 10, 0, WS_TABSTOP, 0);
-            FRMFileSearchChkIncludes = CreateCheckBox(138, 131, 117, 19, hwndDlg, "Search in includes", 11, 0, WS_TABSTOP, 0);
-            FRMFileSearchChkSubDirs = CreateCheckBox(138, 150, 117, 19, hwndDlg, "Sub directories", 12, 0, WS_TABSTOP, 0);
+            FRMFileSearchChkVariables = CreateCheckBox(14, 131, 117, 19, hWndDlg, "Search for variables", 8, 0, WS_TABSTOP, 0);
+            FRMFileSearchChkCaseSens = CreateCheckBox(14, 150, 117, 19, hWndDlg, "Case sensitive", 9, 0, WS_TABSTOP, 0);
+            FRMFileSearchChkRaw = CreateCheckBox(14, 169, 117, 19, hWndDlg, "Raw results", 10, 0, WS_TABSTOP, 0);
+            FRMFileSearchChkIncludes = CreateCheckBox(138, 131, 117, 19, hWndDlg, "Search in includes", 11, 0, WS_TABSTOP, 0);
+            FRMFileSearchChkSubDirs = CreateCheckBox(138, 150, 117, 19, hWndDlg, "Sub directories", 12, 0, WS_TABSTOP, 0);
             if(NbForms != 0)
             {
                 ChildStruct = LoadStructure(CurrentForm);
@@ -145,7 +145,7 @@ int CALLBACK FRMFileSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
             ControlBringToTop(FRMFileSearchTBKey);
             ControlBringToTop(FRMFileSearchComboKeyWord);
             ControlEnable(FRMFileSearchOk, 0);
-            ControlSendMessage(hwndDlg, CBN_EDITCHANGE << 16, (int) FRMFileSearchComboKeyWord);
+            ControlSendMessage(hWndDlg, CBN_EDITCHANGE << 16, (int) FRMFileSearchComboKeyWord);
             // Create the extensions menus
             hExtensionsMenu = CreatePopupMenu();
             ExtensionsNumber = 0;
@@ -172,13 +172,13 @@ int CALLBACK FRMFileSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
         case WM_COMMAND:
             if((HWND) lParam == FRMFileSearchOk)
             {
-                RunfileSearch(hwndDlg);
+                RunfileSearch(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMFileSearchCancel)
             {
                 OkSearch = 0;
-                ControlClose(hwndDlg);
+                ControlClose(hWndDlg);
                 return(0);
             }
             else if((HWND) lParam == FRMFileSearchTBKey)
@@ -188,7 +188,7 @@ int CALLBACK FRMFileSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
                     case FRMFileSearchBUTTONCLEARKEY:
                         ComboBoxReset(FRMFileSearchComboKeyWord);
                         IniDeleteKey("SearchKeys", "", MainIniFile);
-                        ControlSendMessage(hwndDlg, (CBN_EDITCHANGE << 16), (int) FRMFileSearchComboKeyWord);
+                        ControlSendMessage(hWndDlg, (CBN_EDITCHANGE << 16), (int) FRMFileSearchComboKeyWord);
                         break;
                 }
                 return(0);
@@ -199,12 +199,12 @@ int CALLBACK FRMFileSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
                 {
                     case FRMFileSearchBUTTONEXT:
                         GetCursorPos(&PopMenuCoords);
-                        ToolBarDisplayPopupMenu(FRMFileSearchTBExt, FRMFileSearchBUTTONEXT, hExtensionsMenu, hwndDlg);
+                        ToolBarDisplayPopupMenu(FRMFileSearchTBExt, FRMFileSearchBUTTONEXT, hExtensionsMenu, hWndDlg);
                         break;
                     case FRMFileSearchBUTTONCLEAREXT:
                         ComboBoxReset(FRMFileSearchComboExt);
                         IniDeleteKey("SearchExts", "", MainIniFile);
-                        ControlSendMessage(hwndDlg, (CBN_EDITCHANGE << 16), (int) FRMFileSearchComboExt);
+                        ControlSendMessage(hWndDlg, (CBN_EDITCHANGE << 16), (int) FRMFileSearchComboExt);
                         break;
                 }
                 return(0);
@@ -220,7 +220,7 @@ int CALLBACK FRMFileSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
                         ComboBoxReset(FRMFileSearchComboDir);
                         IniDeleteKey("SearchDirs", "", MainIniFile);
                         IniDeleteKey("Layout", "SearchDir", MainIniFile);
-                        ControlSendMessage(hwndDlg, (CBN_EDITCHANGE << 16), (int) FRMFileSearchComboDir);
+                        ControlSendMessage(hWndDlg, (CBN_EDITCHANGE << 16), (int) FRMFileSearchComboDir);
                         break;
                 }
                 return(0);
@@ -375,9 +375,9 @@ int CALLBACK FRMFileSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
             }
             break;
         case WM_PAINT:
-            BeginPaint(hwndDlg, &FileSearchPs);
-            GDIDrawHorzSep(hwndDlg, 3, 126, 260);
-            EndPaint(hwndDlg, &FileSearchPs);
+            BeginPaint(hWndDlg, &FileSearchPs);
+            GDIDrawHorzSep(hWndDlg, 3, 126, 260);
+            EndPaint(hWndDlg, &FileSearchPs);
             break;
         case WM_NOTIFY:
             switch(ControlGetNotifiedMsg(lParam))
@@ -406,7 +406,7 @@ int CALLBACK FRMFileSearchProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
         case WM_CLOSE:
             if(hExtensionsMenu != 0) DestroyMenu(hExtensionsMenu);
             FreezeTimer = 0;
-            EndDialog(hwndDlg, 0);
+            EndDialog(hWndDlg, 0);
             break;
     }
     return(0);
