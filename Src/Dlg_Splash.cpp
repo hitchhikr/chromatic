@@ -64,8 +64,7 @@ void CALLBACK FrmSplashInitProc(HWND hWnd)
                      LoadBitmap(ApphInstance,
                      MAKEINTRESOURCE(MBMP_BASE + MBMP_TITLE)),
                      IMAGE_BITMAP, 0, 0, SS_CENTERIMAGE);
-    //441
-    FRMSplashVersionLabel = CreateLabel(436, 198, 58, 16, hWnd, "", 2, &FrmSplashLabelVersionHook, 0, 0);
+    FRMSplashVersionLabel = CreateLabel(432, 198, 58, 16, hWnd, "", 2, &FrmSplashLabelVersionHook, 0, 0);
     FRMSplashStatusLabel = CreateLabel(6, 198, 264, 16, hWnd, "", 3, &FrmSplashLabelInfoHook, 0, 0);
     FrmSplashSetState("");
     hBandBrush = GDICreateColorBrush(SPLASH_BANDCOLOR);

@@ -29,7 +29,7 @@
 ; SUCH DAMAGE.
 ; -----------------------------------------------------------------------
 ; Installation script
-; To be used with Inno Setup 4.2.7 (or later)
+; To be used with Inno Setup 7.1.1 (or later)
 ; -----------------------------------------------------------------------
 
 [Setup]
@@ -50,6 +50,7 @@ VersionInfoTextVersion=Chromatic IDE v1.4.0
 VersionInfoVersion=1.4.0
 OutputBaseFilename=Chromatic
 OutputDir=.\
+PrivilegesRequired=lowest
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
