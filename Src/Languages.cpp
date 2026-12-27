@@ -37,7 +37,6 @@
 #include "Globals.h"
 #include "Languages.h"
 #include "MiscFunctions.h"
-#include "ConstCodeMax.h"
 #include "MDI_Childs.h"
 #include "AddIns.h"
 

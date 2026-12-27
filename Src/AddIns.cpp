@@ -44,7 +44,6 @@
 #include "Languages.h"
 #include "CmdMenus.h"
 #include "ProjectsBuilder.h"
-#include "ConstCodeMax.h"
 #include "ConstRes.h"
 #include "Main.h"
 #include "Toolbars.h"

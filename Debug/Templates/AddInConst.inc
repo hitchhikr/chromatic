@@ -1146,7 +1146,8 @@ CMD_OVERTYPEOFF                 equ     (CMD_FIRST + 147)
 CMD_ALLOPENED                   equ     (CMD_FIRST + 148)
 CMD_SETALLOPENED				equ     (CMD_FIRST + 149)
 CMD_RESETALLOPENED				equ     (CMD_FIRST + 150)
-CMD_LAST                        equ     (CMD_FIRST + 151)
+CMD_UPDATECARETPOSITION         equ     (CMD_FIRST + 151)
+CMD_LAST                        equ     (CMD_FIRST + 152)
 
 CMD_USER_BASE                   equ     (CMD_FIRST + 900)
 

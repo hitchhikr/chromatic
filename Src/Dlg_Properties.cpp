@@ -43,7 +43,6 @@
 #include "Languages.h"
 #include "ImageLists.h"
 #include "ConstRes.h"
-#include "ConstCodeMax.h"
 #include "Splitters.h"
 #include "APIDb.h"
 #include "Crypt.h"

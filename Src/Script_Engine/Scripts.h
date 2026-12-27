@@ -46,7 +46,6 @@
 #include "../MDI_Form.h"
 #include "../ConstMenus.h"
 #include "../Debugger.h"
-#include "../ConstCodeMax.h"
 
 extern "C"
 {

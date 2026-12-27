@@ -1179,6 +1179,7 @@ void CEdit::ExecuteCommand( WORD wCmd, DWORD dwData, BOOL bApplyDefaultParam, BO
 				case CMD_TOGGLEALLOPENED:			ToggleAllOpened(); break;
 				case CMD_SETALLOPENED:				SetAllOpened(); break;
 				case CMD_RESETALLOPENED:			ResetAllOpened(); break;
+                case CMD_UPDATECARETPOSITION:       UpdateCaretPosition(); break;
 				case CMD_SELFTEST:					break;
 
 				default:

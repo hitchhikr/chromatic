@@ -831,6 +831,7 @@ class CEdit
 		void ToggleAllOpened();
 		void SetAllOpened();
 		void ResetAllOpened();
+		void UpdateCaretPosition();
 		void TogglePreserveCase();
 		void ToggleCaseSensitive();
 		void SetRepeatCount( int nCount );

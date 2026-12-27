@@ -52,7 +52,7 @@ void ResizeMDIform(void);
 void WriteComment(CStr Comment);
 void CloseAllChilds(HWND hWnd);
 int CALLBACK EnumCloseChildProc(HWND hWnd, int lParam);
-void ChFontAllChilds(HWND hWnd);
+void ChReFontAllChilds(HWND hWnd);
 int CALLBACK EnumChFontChildProc(HWND hWnd, int lParam);
 void SearchOpenedFile(HWND hWnd, CStr FileName);
 int CALLBACK EnumSearchFileProc(HWND hWnd, int lParam);

@@ -45,7 +45,6 @@
 #include "ProjectsBuilder.h"
 #include "Menus.h"
 #include "ConstRes.h"
-#include "ConstCodeMax.h"
 #include "Languages.h"
 #include "Statusbar.h"
 #include "Debugger.h"

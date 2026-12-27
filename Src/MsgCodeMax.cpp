@@ -34,7 +34,6 @@
 // -----------------------------------------------------------------------
 // Includes
 #include "Classes/WALib.h"
-#include "ConstCodeMax.h"
 #include "MsgCodeMax.h"
 #include "Globals.h"
 

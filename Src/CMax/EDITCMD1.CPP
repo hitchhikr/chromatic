@@ -433,6 +433,14 @@ void CEdit::GoToIndentation()
 	}
 }
 
+void CEdit::UpdateCaretPosition()
+{
+	if ( !m_Buffer.IsEmpty() )
+	{
+        m_Selection.UpdateCaretPosition();
+    }
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 //
 //  Extended Selection

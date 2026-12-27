@@ -42,7 +42,6 @@
 #include "Languages.h"
 #include "MsgCodeMax.h"
 #include "ConstMenus.h"
-#include "ConstCodeMax.h"
 #include "ConstMisc.h"
 #include "CmdMenus.h"
 #include "Menus.h"

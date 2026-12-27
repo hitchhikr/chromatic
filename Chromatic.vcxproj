@@ -804,7 +804,6 @@
     <ClInclude Include="Src\AddIns.h" />
     <ClInclude Include="Src\APIDb.h" />
     <ClInclude Include="Src\CmdMenus.h" />
-    <ClInclude Include="Src\ConstCodeMax.h" />
     <ClInclude Include="Src\ConstMenus.h" />
     <ClInclude Include="Src\ConstMisc.h" />
     <ClInclude Include="Src\ConstRes.h" />

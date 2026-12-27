@@ -52,7 +52,6 @@
 #include "Languages.h"
 #include "ProjectsBuilder.h"
 #include "Debugger.h"
-#include "ConstCodeMax.h"
 #include "MDI_Form.h"
 #include "MDI_Childs.h"
 #include "Dlg_Splash.h"
@@ -1616,14 +1615,14 @@ BOOL CALLBACK EnumChFontChildProc(HWND hWnd, LPARAM lParam)
             {
                 ChildStruct = LoadStructure(hWnd);
                 SetCodeMaxFontRedraw(ChildStruct->hChildCodeMax);
-				CM_ExecuteCmd(ChildStruct->hChildCodeMax, CMD_HOME, 0);
+				CM_ExecuteCmd(ChildStruct->hChildCodeMax, CMD_UPDATECARETPOSITION, 0);
             }
         }
         return(TRUE);
     }
 }
 
-void ChFontAllChilds(HWND hWnd)
+void ChReFontAllChilds(HWND hWnd)
 {
     if(NbForms != 0) EnumChildWindows(hWnd, &EnumChFontChildProc, 0);
 }

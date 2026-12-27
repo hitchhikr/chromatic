@@ -45,7 +45,6 @@
 #include "AddIns.h"
 #include "ConstRes.h"
 #include "ConstMisc.h"
-#include "ConstCodeMax.h"
 #include "ConstMenus.h"
 #include "CmdMenus.h"
 #include "Splitters.h"

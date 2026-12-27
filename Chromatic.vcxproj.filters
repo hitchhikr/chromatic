@@ -257,9 +257,6 @@
     <ClInclude Include="Src\CmdMenus.h">
       <Filter>Main headers</Filter>
     </ClInclude>
-    <ClInclude Include="Src\ConstCodeMax.h">
-      <Filter>Main headers</Filter>
-    </ClInclude>
     <ClInclude Include="Src\ConstMenus.h">
       <Filter>Main headers</Filter>
     </ClInclude>

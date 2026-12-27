@@ -36,6 +36,8 @@
 
 // -----------------------------------------------------------------------
 // Constants
+#include "CMax/CodeMaxConst.h"
+
 #define POS_BEFORE 0
 #define POS_AFTER 1
 

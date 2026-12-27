@@ -16,7 +16,6 @@
 #include "Globals.h"
 #include "MDI_Form.h"
 #include "MsgCodeMax.h"
-#include "ConstCodeMax.h"
 #include "MDI_Childs.h"
 #include "Splitters.h"
 #include <string>
@@ -269,6 +268,6 @@ void TextReFont(void)
 {
 	if(CurFontHandle != 0) DeleteObject(CurFontHandle);
     CurFontHandle = TextEditorFont(CurFontName, CurFontSize);
-	if(NbForms != 0) ChFontAllChilds(hMDIform.hClient);
+	if(NbForms != 0) ChReFontAllChilds(hMDIform.hClient);
 
 }
