@@ -16,6 +16,7 @@ Version 1.4.0
 - Fixed a crash when using filters to files functions.
 - Horizontal mouse-wheel movements handled.
 - Macros\default.acm macros pack file will be loaded at startup if it exists.
+- Smaller icons looks less crappy.
 - & various bugs fixes.
 
 --------------------------------------------------------------------------------

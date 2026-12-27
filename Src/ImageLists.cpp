@@ -48,15 +48,15 @@ HIMAGELIST GlobalImageList5;
 // Create main imagelist
 void InitImageList1(void)
 {
-    GlobalImageList3 = ImageList_Create(1, 18, ILC_MASK + ILC_COLOR16, 0, 0);
+    GlobalImageList3 = ImageList_Create(1, 18, ILC_MASK + ILC_COLOR32, 0, 0);
     if(MiscGetOSClass() & 8)
     {
         // Needs exact size
-        GlobalImageList1 = ImageList_Create(16, 16, ILC_MASK + ILC_COLOR16, ICON_NBR, 0);
+        GlobalImageList1 = ImageList_Create(16, 16, ILC_MASK + ILC_COLOR32, ICON_NBR, 0);
     }
     else
     {
-        GlobalImageList1 = ImageList_Create(17, 17, ILC_MASK + ILC_COLOR16, ICON_NBR, 0);
+        GlobalImageList1 = ImageList_Create(17, 17, ILC_MASK + ILC_COLOR32, ICON_NBR, 0);
     }
     ImageListAddIcon(GlobalImageList1, ICON_BASE + ICON_ASKDIR);
     ImageListAddIcon(GlobalImageList1, ICON_BASE + ICON_ASM);
@@ -255,11 +255,11 @@ void InitImageList2(void)
     // Init the second imagelist
     if(MiscGetOSClass() & 8)
     {
-        GlobalImageList2 = ImageList_Create(10, 9, ILC_MASK + ILC_COLOR16, ICON_NBR, 0);
+        GlobalImageList2 = ImageList_Create(10, 10, ILC_MASK + ILC_COLOR32, ICON_NBR, 0);
     }
     else
     {
-        GlobalImageList2 = ImageList_Create(10, 9, ILC_MASK + ILC_COLOR16, ICON_NBR, 0);
+        GlobalImageList2 = ImageList_Create(10, 10, ILC_MASK + ILC_COLOR32, ICON_NBR, 0);
     }
     ImageListAddIcon(GlobalImageList2, ICON_BASE + ICON_ASSEMBLE);
     ImageListAddIcon(GlobalImageList2, ICON_BASE + ICON_SAVELITTLE);
@@ -280,11 +280,11 @@ void InitImageList4(void)
 {
     if(MiscGetOSClass() & 8)
     {
-        GlobalImageList4 = ImageList_Create(24, 24, ILC_MASK + ILC_COLOR16, ICON_NBR, 0);
+        GlobalImageList4 = ImageList_Create(24, 24, ILC_MASK + ILC_COLOR32, ICON_NBR, 0);
     }
     else
     {
-        GlobalImageList4 = ImageList_Create(23, 23, ILC_MASK + ILC_COLOR16, ICON_NBR, 0);
+        GlobalImageList4 = ImageList_Create(23, 23, ILC_MASK + ILC_COLOR32, ICON_NBR, 0);
     }
     ImageListAddIcon(GlobalImageList4, ICON_RES_BASE + ICON_RES_ANIMATION);
     ImageListAddIcon(GlobalImageList4, ICON_RES_BASE + ICON_RES_BUTTON);
@@ -326,11 +326,11 @@ void InitImageList5(void)
 {
     if(MiscGetOSClass() & 8)
     {
-        GlobalImageList5 = ImageList_Create(16, 16, ILC_MASK + ILC_COLOR16, ICON_NBR, 0);
+        GlobalImageList5 = ImageList_Create(16, 16, ILC_MASK + ILC_COLOR32, ICON_NBR, 0);
     }
     else
     {
-        GlobalImageList5 = ImageList_Create(17, 17, ILC_MASK + ILC_COLOR16, ICON_NBR, 0);
+        GlobalImageList5 = ImageList_Create(17, 17, ILC_MASK + ILC_COLOR32, ICON_NBR, 0);
     }
     ImageListAddIcon(GlobalImageList5, ICON_RES_TOOL_BASE + ICON_RES_TOOL_LOCKCTRL);
     ImageListAddIcon(GlobalImageList5, ICON_RES_TOOL_BASE + ICON_RES_TOOL_ALIGNBOTTOM);

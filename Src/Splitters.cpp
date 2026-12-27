@@ -176,19 +176,19 @@ void CreateDockingOutput(HWND hParent)
     hOutputSysTab = CreateSysTab(17, 0, 600, 70, hOutputContainer, 0, 0, 0, WS_TABSTOP | TCS_HOTTRACK);
     SysTabAddItem(hOutputSysTab, "Misc.", 0, 0);
     SysTabAddItem(hOutputSysTab, "Debug", 1, 0);
-    SysTabAddItem(hOutputSysTab, "Errors && Warnings", 2, 0);
+//    SysTabAddItem(hOutputSysTab, "Errors && Warnings", 2, 0);
     hStatusBox = CreateListBox(0, 0, 600, 70, hOutputSysTab, 0, &StatusBoxHook, 0, LBS_USETABSTOPS | WS_HSCROLL, WS_EX_STATICEDGE);
     hDebugBox = CreateListBox(0, 0, 600, 70, hOutputSysTab, 0, &DebugBoxHook, 0, LBS_USETABSTOPS | WS_HSCROLL, WS_EX_STATICEDGE);
     ControlVisible(hStatusBox, 1);
     ControlVisible(hDebugBox, 0);
 //    X68Msg_Create(hOutputSysTab);s                                 
     StatusDebugMode = FALSE;
-    hStatusToolBar = CreateToolBar(1, 0, 17, 0, hOutputContainer, GlobalImageList2, 1, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | TBS_VERT | TBSTYLE_WRAPABLE, 0);
+    hStatusToolBar = CreateToolBar(0, 0, 15, 0, hOutputContainer, GlobalImageList2, 1, -1, 0, TBSTYLE_TOOLTIPS | CCS_NORESIZE | TBSTYLE_FLAT | TBS_FIXEDLENGTH | TBS_VERT | TBSTYLE_WRAPABLE, 0);
     ToolBarAddButton(hStatusToolBar, "", STATUSTOOLBAR_SAVE, ICON_SMALL_SAVELITTLE, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
     ToolBarAddButton(hStatusToolBar, "", STATUSTOOLBAR_NEW, ICON_SMALL_TOWIN, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
     ToolBarAddSeparator(hStatusToolBar, 0);
     ToolBarAddButton(hStatusToolBar, "", STATUSTOOLBAR_CLEAR, ICON_SMALL_DELSTATUS, TBSTYLE_BUTTON, TBSTATE_ENABLED, 1);
-    hStatusPager = CreatePager(0, 0, 17, 0, hOutputContainer, hStatusToolBar, 0, PGS_VERT);
+    hStatusPager = CreatePager(0, 0, 15, 0, hOutputContainer, hStatusToolBar, 0, PGS_VERT);
     StatusToolbarToolTip[STATUSTOOLBAR_SAVE] = "Save content to file";
     StatusToolbarToolTip[STATUSTOOLBAR_NEW] = "Create new window with content";
     StatusToolbarToolTip[STATUSTOOLBAR_CLEAR] = "Empty output window";
@@ -1053,7 +1053,7 @@ LRESULT CALLBACK OutputContainerProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM
                             ToolBarSetButtonEnabled(hStatusToolBar, STATUSTOOLBAR_NEW, TRUE);
                             ToolBarSetButtonEnabled(hStatusToolBar, STATUSTOOLBAR_CLEAR, TRUE);
                             break;
-                        default:
+/*                        default:
                             // the Errors & Warnings pane
                             ControlVisible(hStatusBox, FALSE);
                             ControlVisible(hDebugBox, FALSE);
@@ -1063,7 +1063,7 @@ LRESULT CALLBACK OutputContainerProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM
                             ToolBarSetButtonEnabled(hStatusToolBar, STATUSTOOLBAR_SAVE, FALSE);
                             ToolBarSetButtonEnabled(hStatusToolBar, STATUSTOOLBAR_NEW, FALSE);
                             ToolBarSetButtonEnabled(hStatusToolBar, STATUSTOOLBAR_CLEAR, FALSE);
-                            break;
+                            break;*/
                     }
                     return(0);
             }
