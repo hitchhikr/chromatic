@@ -140,6 +140,7 @@ Source: "..\Debug\Projects\TestOglC\OGLStartup.cpp"; DestDir: "{app}\Projects\Te
 Source: "..\Debug\Projects\TestOglC\OGLMain.cpp"; DestDir: "{app}\Projects\TestOglC"; Flags: ignoreversion
 Source: "..\Debug\Tools\*.*"; DestDir: "{app}\Tools"; Flags: ignoreversion
 Source: "..\Debug\Scripts\*.*"; DestDir: "{app}\Scripts"; Flags: ignoreversion
+Source: "..\Debug\Macros\*.*"; DestDir: "{app}\Macros"; Flags: ignoreversion
 Source: "..\Debug\Codemax.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\Debug\MakeDll.bat"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\Debug\MakeLib.bat"; DestDir: "{app}"; Flags: ignoreversion
