@@ -78,7 +78,6 @@ Editor:
 - Include a hex editor mode for windows childs (Maybe an AddIn)
   (it could be interesting to be able to paste unknown data from clipboard
    in hex form directly into these windows for further editing).
-- Re-enable the macros recorder.
 
 Coding help:
 
@@ -96,7 +95,7 @@ Projects:
 - Hierarchic organigram of procedures (inter-connexions in diagrams form).
 - Create a full project explorer.
 - A tasks scheduler for projects (with auto-reminder and so on... a la gantt).
-- Add a svn/cvs manager.
+- Add a git manager.
 - Create a MDI project type (never had the time to include this).
 - Add the ability to create new sub folders.
 - Projects templates editor (just add the ability to save a project as a template

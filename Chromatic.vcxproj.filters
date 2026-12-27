@@ -144,7 +144,7 @@
     <ClCompile Include="Src\Dlg_ProcVarSearch.cpp">
       <Filter>Dialogs</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Dlg_Properties.cpp">
+    <ClCompile Include="Src\Dlg_Preferences.cpp">
       <Filter>Dialogs</Filter>
     </ClCompile>
     <ClCompile Include="Src\Dlg_Registers.cpp">
@@ -380,7 +380,7 @@
     <ClInclude Include="Src\Dlg_ProcVarSearch.h">
       <Filter>Dialogs</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Dlg_Properties.h">
+    <ClInclude Include="Src\Dlg_Preferences.h">
       <Filter>Dialogs</Filter>
     </ClInclude>
     <ClInclude Include="Src\Dlg_Registers.h">

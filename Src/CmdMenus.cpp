@@ -50,7 +50,7 @@
 #include "Debugger.h"
 #include "Toolbars.h"
 #include "Dlg_Filters.h"
-#include "Dlg_Properties.h"
+#include "Dlg_Preferences.h"
 #include "Dlg_FTP.h"
 #include "Dlg_EnterValue.h"
 #include "Dlg_Favorites.h"
@@ -145,6 +145,12 @@ void MCMD_Reload(void)
 
 // -----------------------------------------------------------------------
 // File/Open file
+int CALLBACK EnumOpenFiles(char *FileToAdd, int UserValue)
+{
+    OpenFileNorm(FileToAdd, 0, 0, 0, 0);
+    return(1);
+}
+
 void MCMD_OpenFile(void)
 {
     CStr OpFilters;
@@ -174,12 +180,6 @@ void MCMD_OpenFile(void)
         LdFile = &ComDlgGetOpenFileName(hMDIform.hWnd, OpFilters, LastLoadDir, 1, CurrentDir);
     }
     LastLoadDir = &ComDlgParseMultiFilesSelection(LdFile, &EnumOpenFiles, MULTIFILESENUM_FORWARD, 0);
-}
-
-int CALLBACK EnumOpenFiles(char *FileToAdd, int UserValue)
-{
-    OpenFileNorm(FileToAdd, 0, 0, 0, 0);
-    return(1);
 }
 
 // -----------------------------------------------------------------------
@@ -669,9 +669,8 @@ void MCMD_FTPManager(void)
             case IDNO:
                 return;
             case IDYES:
-                // Launch properties with ftp accounts displayed at first
-                FRMPropertiesFirstTab = 3;
-                DisplayProperties();
+                // Launch preferences with ftp accounts displayed at first
+                DisplayPreferences(3);
                 return;
         }
     }
@@ -2896,12 +2895,11 @@ void SetFullScreenMode(void)
 }
 
 // -----------------------------------------------------------------------
-// View/Properties
-void MCMD_Properties(void)
+// View/Preferences
+void MCMD_Preferences(void)
 {
     // Open with first tab
-    FRMPropertiesFirstTab = 0;
-    DisplayProperties();
+    DisplayPreferences(0);
 }
 
 // -----------------------------------------------------------------------
@@ -3756,8 +3754,7 @@ void MCMD_ContextHelp(void)
     {
         switch(MiscMsgBox(hMDIform.hWnd, "Processor mnemonics help directory not specified.\rDo you want to set it now ?", MB_ICONQUESTION | MB_YESNO, Requesters)) {
             case IDYES:
-                FRMPropertiesFirstTab = 1;
-                DisplayProperties();
+                DisplayPreferences(1);
                 return;
             case IDNO:
                 if(NbForms != 0) if(ControlIsVisible(CurrentForm) != 0) SetFocus(CurrentForm);
@@ -3784,8 +3781,7 @@ void MCMD_MSDNHelp(void)
         switch(MiscMsgBox(hMDIform.hWnd, "MSDN/Platform SDK directory not specified.\rDo you want to set it now ?", MB_ICONQUESTION | MB_YESNO, Requesters))
         {
             case IDYES:
-                FRMPropertiesFirstTab = 1;
-                DisplayProperties();
+                DisplayPreferences(1);
                 return;
             case IDNO:
                 break;
@@ -3816,8 +3812,7 @@ void MCMD_DDKHelp(void)
         switch(MiscMsgBox(hMDIform.hWnd, "Windows DDK directory not specified.\rDo you want to set it now ?", MB_ICONQUESTION | MB_YESNO, Requesters))
         {
             case IDYES:
-                FRMPropertiesFirstTab = 1;
-                DisplayProperties();
+                DisplayPreferences(1);
                 return;
             case IDNO:
                 break;
@@ -3848,8 +3843,7 @@ void MCMD_DirectXSDKHelp(void)
         switch(MiscMsgBox(hMDIform.hWnd, "DirectX SDK directory not specified.\rDo you want to set it now ?", MB_ICONQUESTION | MB_YESNO, Requesters))
         {
             case IDYES:
-                FRMPropertiesFirstTab = 1;
-                DisplayProperties();
+                DisplayPreferences(1);
                 return;
             case IDNO:
                 break;

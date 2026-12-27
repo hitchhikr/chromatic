@@ -737,8 +737,8 @@ LRESULT CEdit::OnVScroll( WPARAM wParam, LPARAM lParam )
 
 LRESULT CEdit::OnMouseWheel( WPARAM wParam, LPARAM lParam )
 {
-	int xPos = ( short ) LOWORD( lParam );
-	int yPos = ( short ) HIWORD( lParam );
+	int xPos = ( short ) GET_X_LPARAM( lParam );
+	int yPos = ( short ) GET_Y_LPARAM( lParam );
 
 	// Help for WM_MOUSEWHEEL claims xPos, yPos is in client coords -- not TRUE.  They
 	// are in window coords.
@@ -748,8 +748,29 @@ LRESULT CEdit::OnMouseWheel( WPARAM wParam, LPARAM lParam )
 	int nView;
 	if ( HitTest( pt.x, pt.y, nView ) == eEditSpace )
 	{
-		int cyDelta = ( short ) HIWORD( wParam );
-		m_Views[ nView ]->Scroll( 0, ( cyDelta > 0 ) ? -3 : 3 );
+		int cyDelta = ( short ) GET_WHEEL_DELTA_WPARAM( wParam );
+		m_Views[ nView ]->Scroll( 0, ( cyDelta > 0 ) ? -1 : 1 );
+		m_Selection.UpdateCaretPosition();
+	}
+	
+	return 0;
+}
+
+LRESULT CEdit::OnMouseHWheel( WPARAM wParam, LPARAM lParam )
+{
+	int xPos = ( short ) GET_X_LPARAM( lParam );
+	int yPos = ( short ) GET_Y_LPARAM( lParam );
+
+	// Help for WM_MOUSEHWHEEL claims xPos, yPos is in client coords -- not TRUE.  They
+	// are in window coords.
+	POINT pt = { xPos, yPos };
+	ScreenToClient( m_hWnd, &pt );
+
+	int nView;
+	if ( HitTest( pt.x, pt.y, nView ) == eEditSpace )
+	{
+		int cxDelta = ( short ) GET_WHEEL_DELTA_WPARAM( wParam );
+		m_Views[ nView ]->Scroll( ( cxDelta > 0 ) ? 1 : -1, 0 );
 		m_Selection.UpdateCaretPosition();
 	}
 	
@@ -1172,7 +1193,7 @@ LRESULT CEdit::OnInsertFile( WPARAM wParam, LPARAM lParam )
 						int cbFile = GetFileSize( hFile, NULL );
 						// presize the buffer to prevent too many reallocs
 						m_Buffer.EnsureLineArraySize( cbFile / 30 );	// figure 30 characters per line (just a guess)
-						#ifdef _UNICODE
+                    #ifdef _UNICODE
 						// must convert ASCII file contents to Unicode
 						LPTSTR pszWText = new TCHAR[ cbFile + 1 ];
 						if ( pszWText )
@@ -1187,7 +1208,7 @@ LRESULT CEdit::OnInsertFile( WPARAM wParam, LPARAM lParam )
 						{
 							lResult = CME_FAILURE;
 						}
-						#else
+                    #else
 						/////////////////////////////////////////////////////////////////////
 						// we cannot trust the MapViewOfFile() function
 						// to properly null-terminate the file image string if the file
@@ -1203,7 +1224,7 @@ LRESULT CEdit::OnInsertFile( WPARAM wParam, LPARAM lParam )
 							lResult = OnInsertText( wParam, ( LPARAM ) pszImage );
 							delete pszImage;
 						}
-						#endif
+                    #endif
 						// trim any buffer space that was overly-preallocated
 						m_Buffer.FlushExtraLines();
 						UnmapViewOfFile( pszText );

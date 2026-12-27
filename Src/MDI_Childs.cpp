@@ -54,7 +54,7 @@
 #include "Script_Engine/Scripts.h"
 #include "Languages.h"
 #include "Dlg_Filters.h"
-#include "Dlg_Properties.h"
+#include "Dlg_Preferences.h"
 
 // -----------------------------------------------------------------------
 // Variables
@@ -610,7 +610,7 @@ void SetCodeMaxFont(HWND hWnd)
 void SetCodeMaxFontRedraw(HWND hWnd)
 {
     ControlSetFont(hWnd, CurFontHandle);
-	//FRMPropertiesSetItalicComments(hWnd, ItalicFont);
+	//FRMPreferencesSetItalicComments(hWnd, ItalicFont);
     InvalidateRect(hWnd, NULL, TRUE);
 }
 
@@ -1564,7 +1564,7 @@ int GetFontSizeKeys(UINT uMsg, WPARAM wParam, LPARAM lParam)
 }
 
 // -----------------------------------------------------------------------
-void SetFontSize(int Delta)
+void SetFontSize(HWND hWnd, int Delta)
 {
 	int Size;
 
@@ -1573,7 +1573,7 @@ void SetFontSize(int Delta)
 	if(Size < FB_MIN_SIZE) Size = FB_MIN_SIZE;
     if(Size > FB_MAX_SIZE) Size = FB_MAX_SIZE;
 	CurFontSize = Size;
-	TextReFont();
+	TextReFont(hWnd);
 }
 
 // -----------------------------------------------------------------------
@@ -1632,7 +1632,7 @@ LRESULT CALLBACK CodeMaxProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
     int c = GetFontSizeKeys(uMsg, wParam, lParam);
     if(c)
     {
-        SetFontSize((c == 1) ? +1 : (c == 2) ? -1 : 0);
+        SetFontSize(NULL, (c == 1) ? +1 : (c == 2) ? -1 : 0);
         return(0);
     }
 
@@ -1794,7 +1794,7 @@ LRESULT CALLBACK CodeMaxProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                 MenuAddString(hPop, "Duplicate file", MENU_CONTEXT_DUPLICATEFILE_ID + MENU_CONTEXT_IDBASE, TRUE);
                 MenuAddString(hPop, "Reload file\tCtrl+Shift+N", MENU_CONTEXT_RELOADFILE_ID + MENU_CONTEXT_IDBASE, TRUE);
                 MenuAddSeparator(hPop);
-                MenuAddString(hPop, "Properties...\tF8", MENU_CONTEXT_PROPERTIES_ID + MENU_CONTEXT_IDBASE, TRUE);
+                MenuAddString(hPop, "Preferences...\tF8", MENU_CONTEXT_PREFERENCES_ID + MENU_CONTEXT_IDBASE, TRUE);
                 if(lParam == -1) lParam = (WAMMGetCaretRealYCoordinate(hWnd) * 0x10000) | (WAMMGetCaretRealXCoordinate(hWnd) & 0xFFFF);
                 TrackPopupMenu(hPop, TPM_LEFTALIGN | TPM_LEFTBUTTON, lParam & 0xFFFF, ((lParam & 0xFFFF0000) >> 16), 0, hWnd, NULL);
                 return(0);
@@ -2174,8 +2174,8 @@ LRESULT CALLBACK CodeMaxProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                     case MENU_CONTEXT_RELOADFILE_ID + MENU_CONTEXT_IDBASE:
                         MCMD_Reload();
                         return(0);
-                    case MENU_CONTEXT_PROPERTIES_ID + MENU_CONTEXT_IDBASE:
-                        MCMD_Properties();
+                    case MENU_CONTEXT_PREFERENCES_ID + MENU_CONTEXT_IDBASE:
+                        MCMD_Preferences();
                         return(0);
                 }
                 if(wParamCMD >= MENU_SNIPPET_IDBASE)

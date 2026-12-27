@@ -1038,8 +1038,8 @@ LRESULT CALLBACK MDIProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                     MCMD_FullScreen();
                     return(0);
 
-                case MENU_VIEW_IDBASE + MENU_VIEW_PROPERTIES_ID:
-                    MCMD_Properties();
+                case MENU_VIEW_IDBASE + MENU_VIEW_PREFERENCES_ID:
+                    MCMD_Preferences();
                     return(0);
 
                 case MENU_VIEW_IDBASE + MENU_VIEW_USERMENUSEDITOR_ID:
@@ -1601,7 +1601,7 @@ void CloseAllChilds(HWND hWnd)
                     
 // -----------------------------------------------------------------------
 // Change font in source windows
-BOOL CALLBACK EnumChFontChildProc(HWND hWnd, LPARAM lParam)
+BOOL CALLBACK EnumChReFontChildProc(HWND hWnd, LPARAM lParam)
 {
     if(NbForms == 0)
     {
@@ -1624,7 +1624,7 @@ BOOL CALLBACK EnumChFontChildProc(HWND hWnd, LPARAM lParam)
 
 void ChReFontAllChilds(HWND hWnd)
 {
-    if(NbForms != 0) EnumChildWindows(hWnd, &EnumChFontChildProc, 0);
+    if(NbForms != 0) EnumChildWindows(hWnd, &EnumChReFontChildProc, 0);
 }
                     
 // -----------------------------------------------------------------------
@@ -1835,12 +1835,12 @@ HWND CreateNewFile(CStr FileN)
     {
         case 0:
             ReturnValue = CreateMDIChildDialog(hMDIform.hClient, "", LoadIcon(ApphInstance, MAKEINTRESOURCE(ICON_BASE + ICON_NEW)),
-                                                 CurrentMDIChildInitProc, CurrentMDIChildProc, 0, 1, "");
+                                               CurrentMDIChildInitProc, CurrentMDIChildProc, 0, 1, "");
             break;
         case 1:
 ForceMaximize:
             ReturnValue = CreateMDIChildDialog(hMDIform.hClient, "", LoadIcon(ApphInstance, MAKEINTRESOURCE(ICON_BASE + ICON_NEW)),
-                                                 CurrentMDIChildInitProc, CurrentMDIChildProc, WS_MAXIMIZE, 1, "");
+                                               CurrentMDIChildInitProc, CurrentMDIChildProc, WS_MAXIMIZE, 1, "");
             break;
     }
     DrawMenuBar(hMDIform.hWnd);
@@ -2489,7 +2489,7 @@ int CheckLastModified(HWND hWnd, int CheckProject)
 
 // -----------------------------------------------------------------------
 // Refresh the timer for autosaving notifications
-// (after a modification happens in properties)
+// (after a modification happens in preferences)
 int RefreshTimer(HWND hWnd)
 {
     if(TimerHandle != 0) KillTimer(hWnd, 1);

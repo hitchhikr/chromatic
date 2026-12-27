@@ -395,7 +395,7 @@ void CreateViewMenu(HMENU hParent, CStr MenuName, int BaseID)
     AppendMenu(hViewMenu, MF_POPUP, (UINT) hViewMenuDisplay, "Display");
     MenuAddString(hViewMenu, "Full screen\tAlt+Shift+Z", BaseID + MENU_VIEW_FULLSCREEN_ID, TRUE);
     MenuAddSeparator(hViewMenu);
-    MenuAddString(hViewMenu, "Properties...\tF8", BaseID + MENU_VIEW_PROPERTIES_ID, TRUE);
+    MenuAddString(hViewMenu, "Preferences...\tF8", BaseID + MENU_VIEW_PREFERENCES_ID, TRUE);
     MenuAddString(hViewMenu, "User menus editor...\tF9", BaseID + MENU_VIEW_USERMENUSEDITOR_ID, TRUE);
     MenuAddString(hViewMenu, "Toolbars manager...\tShift+F9", BaseID + MENU_VIEW_USERTOOLBARSEDITOR_ID, TRUE);
 
@@ -1012,7 +1012,7 @@ void InitMenuToolTips(void)
     MenuViewToolTips[MENU_VIEW_DEBUGDOCK_ID] = "Process datas window on/off (Alt+4)";
     MenuViewToolTips[MENU_VIEW_REGISTERSDOCK_ID] = "Registers window on/off (Alt+5)";
     MenuViewToolTips[MENU_VIEW_FULLSCREEN_ID] = "Full screen mode on/off (Alt+Shift+Z)";
-    MenuViewToolTips[MENU_VIEW_PROPERTIES_ID] = "Properties (F8)";
+    MenuViewToolTips[MENU_VIEW_PREFERENCES_ID] = "Preferences (F8)";
     MenuViewToolTips[MENU_VIEW_USERMENUSEDITOR_ID] = "User menus editor (F9)";
     MenuViewToolTips[MENU_VIEW_USERTOOLBARSEDITOR_ID] = "Toolbars manager (Shift+F9)";
 
@@ -1178,8 +1178,8 @@ void InitMenuComments(void)
     MenuViewComments[MENU_VIEW_DEBUGDOCK_ID] = "Turn debugged process datas window on/off";
     MenuViewComments[MENU_VIEW_REGISTERSDOCK_ID] = "Turn registers window on/off";
     MenuViewComments[MENU_VIEW_FULLSCREEN_ID] = "Turn full screen mode on/off";
-    BufString = "Modify " + (CStr) AppTitle + (CStr) "'s properties";
-    MenuViewComments[MENU_VIEW_PROPERTIES_ID] = _strdup(BufString.Get_String());
+    BufString = "Modify " + (CStr) AppTitle + (CStr) "'s preferences";
+    MenuViewComments[MENU_VIEW_PREFERENCES_ID] = _strdup(BufString.Get_String());
     MenuViewComments[MENU_VIEW_USERMENUSEDITOR_ID] = "Modify user's menus";
     MenuViewComments[MENU_VIEW_USERTOOLBARSEDITOR_ID] = "Modify and create toolbars";
     
@@ -1303,8 +1303,8 @@ void InitMenuComments(void)
 
     MenuCodeMaxComments[MENU_CONTEXT_DUPLICATEFILE_ID] = "Create a new instance of the current file";
     MenuCodeMaxComments[MENU_CONTEXT_RELOADFILE_ID] = "Reload current file";
-    BufString = "Modify " + (CStr) AppTitle + (CStr) "'s properties";
-    MenuCodeMaxComments[MENU_CONTEXT_PROPERTIES_ID] = _strdup(BufString.Get_String());
+    BufString = "Modify " + (CStr) AppTitle + (CStr) "'s preferences";
+    MenuCodeMaxComments[MENU_CONTEXT_PREFERENCES_ID] = _strdup(BufString.Get_String());
     RegCodeMaxLocalCommands();
 }
 

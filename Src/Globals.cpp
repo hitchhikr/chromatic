@@ -304,7 +304,7 @@ int ForcePrj;
 STARTUPINFO MyProcStartup;
 PROCESS_INFORMATION MyProcInfos;
 
-int RefreshProperties;
+int RefreshPreferences;
 CStr RetVal;
 
 HANDLE PipeIn;

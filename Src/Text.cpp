@@ -263,11 +263,19 @@ void TextAfterSave(const char *Path)
 }
 
 // -----------------------------------------------------------------------
-// Refresh the font for all childs
-void TextReFont(void)
+// Refresh the font for all childs or a given CodeMax hWnd
+void TextReFont(HWND hWnd)
 {
 	if(CurFontHandle != 0) DeleteObject(CurFontHandle);
     CurFontHandle = TextEditorFont(CurFontName, CurFontSize);
-	if(NbForms != 0) ChReFontAllChilds(hMDIform.hClient);
-
+    if(hWnd)
+    {
+        SetCodeMaxFontRedraw(hWnd);
+        CM_ExecuteCmd(hWnd, CMD_UPDATECARETPOSITION, 0);
+    }
+    else
+    {
+        // All opened documents
+        if(NbForms != 0) ChReFontAllChilds(hMDIform.hClient);
+    }
 }

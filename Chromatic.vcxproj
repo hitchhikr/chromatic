@@ -502,7 +502,7 @@
       <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <BrowseInformation Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</BrowseInformation>
     </ClCompile>
-    <ClCompile Include="Src\Dlg_Properties.cpp">
+    <ClCompile Include="Src\Dlg_Preferences.cpp">
       <Optimization Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Disabled</Optimization>
       <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <BasicRuntimeChecks Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">EnableFastChecks</BasicRuntimeChecks>
@@ -846,7 +846,7 @@
     <ClInclude Include="Src\Dlg_Perms.h" />
     <ClInclude Include="Src\Dlg_PrjProps.h" />
     <ClInclude Include="Src\Dlg_ProcVarSearch.h" />
-    <ClInclude Include="Src\Dlg_Properties.h" />
+    <ClInclude Include="Src\Dlg_Preferences.h" />
     <ClInclude Include="Src\Dlg_Registers.h" />
     <ClInclude Include="Src\Dlg_Registry.h" />
     <ClInclude Include="Src\Dlg_ResProps.h" />

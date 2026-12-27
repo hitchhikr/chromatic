@@ -161,11 +161,11 @@ LRESULT PASCAL LineToolTipWndProc(HWND hWnd, register UINT uMsg, register WPARAM
 			_itot( pView->GetTopIndex() + 1, szTip + _tcslen(szTip), 10 );
 			CurLineCount=SendMessage( pView->GetWindow(), CMM_GETLINECOUNT, 0, 0 );
 			if(CurLineCount==0) CurLineCount=1;
-			_tcscpy( szTip + _tcslen(szTip), "/" );
+			_tcscpy( szTip + _tcslen(szTip), _T("/") );
 			_itot( CurLineCount, szTip + _tcslen(szTip), 10 );
-			_tcscpy( szTip + _tcslen(szTip), " (" );
+			_tcscpy( szTip + _tcslen(szTip), _T(" (") );
 			_itot( ((pView->GetTopIndex() + 1) * 100) / CurLineCount, szTip + _tcslen(szTip), 10 );
-			_tcscpy( szTip + _tcslen(szTip), "%)" );
+			_tcscpy( szTip + _tcslen(szTip), _T("%)") );
 			
 			SetTextColor( ps.hdc, GetSysColor( COLOR_INFOTEXT ) );
 			DrawText( ps.hdc, szTip, -1, &rc, DT_SINGLELINE | DT_VCENTER | DT_CENTER );

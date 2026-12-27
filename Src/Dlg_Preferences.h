@@ -28,21 +28,21 @@
 // OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 // SUCH DAMAGE.
 // -----------------------------------------------------------------------
-// Dlg_Properties.h: declaration of used variables / structures for Dlg_Properties.cpp
+// Dlg_Preferences.h: declaration of used variables / structures for Dlg_Properties.cpp
 // -----------------------------------------------------------------------
 
-#ifndef _DLG_PROPERTIES_H_
-#define _DLG_PROPERTIES_H_
+#ifndef _DLG_PREFERENCES_H_
+#define _DLG_PREFERENCES_H_
 
 // -----------------------------------------------------------------------
 // Variables
-extern HWND FRMPropertiesSysTab;
-extern HWND FRMPropertiesCmdOk;
-extern HWND FRMPropertiesCmdCancel;
-extern HWND FRMPropertieshwnd;
+extern HWND FRMPreferencesSysTab;
+extern HWND FRMPreferencesCmdOk;
+extern HWND FRMPreferencesCmdCancel;
+extern HWND FRMPreferenceshwnd;
 
 // Other variables
-extern CStr FRMPropertiesRetVal;
+extern CStr FRMPreferencesRetVal;
 extern HFONT LblFont;
 
 // Profiles variables
@@ -57,30 +57,30 @@ extern COLORREF Prof_CommentsColorValue;
 // Scope keywords
 extern COLORREF Prof_KeyWordsColorValue;
 extern COLORREF Prof_APIHighColor;
-// FRMPropertiesColKeywords
+// FRMPreferencesColKeywords
 extern COLORREF Prof_ColorAValue;
-// FRMPropertiesColSeparators
+// FRMPreferencesColSeparators
 extern COLORREF Prof_ColorBValue;
-// FRMPropertiesColDirectives
+// FRMPreferencesColDirectives
 extern COLORREF Prof_ColorCValue;
-// FRMPropertiesColRegisters
+// FRMPreferencesColRegisters
 extern COLORREF Prof_ColorDValue;
-// FRMPropertiesColExtraFunctions
+// FRMPreferencesColExtraFunctions
 extern COLORREF Prof_ColorEValue;
-// FRMPropertiesColExtraHighLight1
+// FRMPreferencesColExtraHighLight1
 extern COLORREF Prof_ColorFValue;
-// FRMPropertiesColExtraHighLight2
+// FRMPreferencesColExtraHighLight2
 extern COLORREF Prof_ColorGValue;
-// FRMPropertiesColExtraHighLight3
+// FRMPreferencesColExtraHighLight3
 extern COLORREF Prof_ColorHValue;
 
 extern int Prof_ItalicComment;
 
-extern int FRMPropertiesFirstTab;
+extern int FRMPreferencesFirstTab;
 
 extern CM_RANGE LineRange;
 extern CStr NewAccountName;
-extern int FRMPropertiesInFtpCreation;
+extern int FRMPreferencesInFtpCreation;
 
 extern CStr PrefsGenProg;
 extern CStr PrefsGenCmd;
@@ -95,34 +95,34 @@ extern CList <HWND> SkinListViews;
 
 // -----------------------------------------------------------------------
 // Functions declarations
-void DisplayProperties(void);
-int CALLBACK FRMPropertiesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-void CreatePropPage1(HWND hParent);
-void CreatePropPage2(HWND hParent);
-void CreatePropPage3(HWND hParent);
-void CreatePropPage4(HWND hParent);
-void CreatePropPage5(HWND hParent);
+void DisplayPreferences(int Tab);
+int CALLBACK FRMPreferencesProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+void CreatePreferencesPage1(HWND hParent);
+void CreatePreferencesPage2(HWND hParent);
+void CreatePreferencesPage3(HWND hParent);
+void CreatePreferencesPage4(HWND hParent);
+void CreatePreferencesPage5(HWND hParent);
 void FillProfil(void);
-void FillProperties(void);
+void FillPreferences(void);
 void SaveFont(void);
 void SavePrefs(void);
 void SetBackupEn(void);
 void SetFontView(void);
-void FRMPropertiesSetColor(HWND hwnd);
-void FRMPropertiesInitCodeMax(HWND hwnd);
+void FRMPreferencesSetColor(HWND hwnd);
+void FRMPreferencesInitCodeMax(HWND hwnd);
 void BuildPreview(HWND hwnd);
 void GetHelpFile(HWND hwnd);
 void GetGenProtoProg(void);
-void FRMPropertiesSelectFont(void);
-void FRMPropertiesChooseROOTDIR(HWND hwnd);
+void FRMPreferencesSelectFont(void);
+void FRMPreferencesChooseROOTDIR(HWND hwnd);
 void LoadColorsProfile(CStr ProfileName);
 int SaveColorsProfile(CStr ProfileName);
 void SetLines(HWND hWnd);
-int FRMPropertiesGetCurrentLineNumber(HWND hwnd);
-void FRMPropertiesSetItalicComments(HWND hwnd, int Italic);
-void FRMPropertiesSetCodeMaxColors(HWND hwnd);
-void FRMPropertiesSelectBakDir(void);
-void FRMProPertiesConfineCaret(void);
+int FRMPreferencesGetCurrentLineNumber(HWND hwnd);
+void FRMPreferencesSetItalicComments(HWND hwnd, int Italic);
+void FRMPreferencesSetCodeMaxColors(HWND hwnd);
+void FRMPreferencesSelectBakDir(void);
+void FRMPreferencesConfineCaret(void);
 void RefreshChilds(void);
 int CALLBACK EnumRefreshChilds(HWND hWnd, int lParam);
 void BuildFTP(HWND hComboBox);
@@ -130,7 +130,7 @@ void FillFTPProps(void);
 void ResetFTPProps(void);
 void SetAnonymousState(int DontFocus);
 void SaveFTPProps(void);
-void FRMPropertiesChangeCurrentTab(void);
+void FRMPreferencesChangeCurrentTab(void);
 void DeleteAccountFromIni(CStr AccountToDelete);
 void Fillskins(void);
 void FillCurrentSkin(void);

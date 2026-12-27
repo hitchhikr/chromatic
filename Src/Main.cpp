@@ -54,7 +54,7 @@
 #include "CmdMenus.h"
 #include "Dlg_Splash.h"
 #include "Dlg_Tips.h"
-#include "Dlg_Properties.h"
+#include "Dlg_Preferences.h"
 #include "Script_Engine/Scripts.h"
 
 // -----------------------------------------------------------------------

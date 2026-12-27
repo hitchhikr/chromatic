@@ -6,13 +6,16 @@ Version 1.4.0
 
 - Caret will always stay on the current row after 'Replace All' command.
 - Editor can now display Shift-JIS chars.
-- Font size can be modified with mouse zoom in/out gestures and Ctrl+/Ctrl-.
+- Font size can be modified with mouse zoom in/out gestures and Ctrl+/Ctrl-
+  (Also in preferences preview).
 - Next lines aren't highlighted anymore when highlighting unclosed strings. 
 - Small fix in FilterRawToDcb.dll.
 - Some fixes in Mingw32.skm.
 - Switched to Visual Studio 2010.
 - Added a macros system for the editor.
 - Fixed a crash when using filters to files functions.
+- Horizontal mouse-wheel movements handled.
+- Various bugs fixes.
 
 --------------------------------------------------------------------------------
 Version 1.3.8

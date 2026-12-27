@@ -33,6 +33,7 @@
 
 #undef STRICT
 #include <windows.h>
+#include <windowsx.h>
 #include <winuser.h>
 #include <commctrl.h>
 #include <limits.h>
@@ -43,6 +44,10 @@
 #include "codemax.h"
 #include "cedit.h"
 #include "misc.h"
+
+#ifndef WM_MOUSEHWHEEL
+#define WM_MOUSEHWHEEL 0x020E
+#endif
 
 #pragma warning ( disable : 4100 )
 #include <climits>

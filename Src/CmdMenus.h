@@ -172,7 +172,7 @@ void MCMD_DebugDock(void);
 void MCMD_RegistersDock(void);
 void MCMD_FullScreen(void);
 void SetFullScreenMode(void);
-void MCMD_Properties(void);
+void MCMD_Preferences(void);
 void MCMD_UserMenusEd(void);
 void MCMD_ToolbarsManager(void);
 void MCMD_CreateProject(void);

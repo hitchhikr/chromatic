@@ -356,7 +356,7 @@ extern int ForcePrj;
 extern STARTUPINFO MyProcStartup;
 extern PROCESS_INFORMATION MyProcInfos;
 
-extern int RefreshProperties;
+extern int RefreshPreferences;
 extern CStr RetVal;
 
 extern HANDLE PipeIn;
