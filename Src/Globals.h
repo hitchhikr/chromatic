@@ -65,7 +65,8 @@
 #define DIR_LANGSCRIPTS 23
 #define DIR_TOOLS 24
 #define DIR_SCRIPTS 25
-#define DIR_MAX 25
+#define DIR_MACROS 26
+#define DIR_MAX DIR_MACROS
 
 // Type of os passed to addin contexts
 #define OSTYPE_WINDOWS_9X 0
@@ -199,6 +200,7 @@ extern int OldCursor;
 // 23=LANGSCRIPTSDIR
 // 24=TOOLSDIR
 // 25=SCRIPTSDIR
+// 26=MACROSDIR
 extern char *Dirs[DIR_MAX + 1];
 extern char *DirsRepl[DIR_MAX + 1];
 

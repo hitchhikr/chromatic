@@ -47,6 +47,8 @@ void (* hCodeMaxCMRegisterLanguage) (char *, CM_LANGUAGE *);
 void (* hCodeMaxCMUnRegisterLanguage) (char *);
 void (* hCodeMaxCMRegisterCommand) (int, char *, char *);
 void (* hCodeMaxCMRegisterHotKey) (int, int);
+int (* hCodeMaxCMGetMacro) (int, CM_MACRO *);
+int (* hCodeMaxCMSetMacro) (int, CM_MACRO *);
 
 // -----------------------------------------------------------------------
 // Init codeMax control
@@ -62,6 +64,9 @@ void InitCodeMax(HINSTANCE hInst)
     hCodeMaxCMUnRegisterLanguage = (void (*) (char *)) GetProcAddress(hCodeMax, "CMUnregisterLanguage");
     hCodeMaxCMRegisterCommand = (void (*) (int, char *, char *)) GetProcAddress(hCodeMax, "CMRegisterCommand");
     hCodeMaxCMRegisterHotKey = (void (*) (int, int)) GetProcAddress(hCodeMax, "CMRegisterHotKey");
+    hCodeMaxCMGetMacro = (int (*) (int, CM_MACRO *)) GetProcAddress(hCodeMax, "CMGetMacro");
+    hCodeMaxCMSetMacro = (int (*) (int, CM_MACRO *)) GetProcAddress(hCodeMax, "CMSetMacro");
+
     if(WindowsXP) Cm_Flags |= CM_FLAG_WINDOWSXP;
     hCodeMaxCMRegisterControl(0x2100, Cm_Flags);
 }

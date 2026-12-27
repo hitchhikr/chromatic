@@ -2545,6 +2545,8 @@ char * CALLBACK WAMMGetQuickDirectory(int DirNumber)
             return(Dirs[DirNumber]);
         case DIR_SCRIPTS:
             return(Dirs[DirNumber]);
+        case DIR_MACROS:
+            return(Dirs[DirNumber]);
         default:
             return("");
     }

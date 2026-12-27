@@ -258,6 +258,9 @@
 // XX
 #define CMN_MARKALL 320         // Bookmark were set
 #define CMN_FOUNDTEXT 330       // Text was found
+#define CMN_NEWMACRO 340        // A macro was recorded
+// maximum number of keystroke macros supported by CodeMax
+#define CM_MAX_MACROS 10
 
 // Edit commands
 #define CMD_FIRST 100

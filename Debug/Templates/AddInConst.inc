@@ -151,6 +151,8 @@ DIR_EXTRACODE                   equ     22
 DIR_LANGSCRIPTS                 equ     23
 DIR_TOOLS                       equ     24
 DIR_SCRIPTS                     equ     25
+DIR_MACROS                      equ     26
+DIR_MAX                         equ     DIR_MACROS
 
 ; --- Misc constants
 MB_INFORMATION                  equ     MB_ICONINFORMATION + MB_OK

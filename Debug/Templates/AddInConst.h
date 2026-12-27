@@ -140,6 +140,8 @@ Version: 2.0
 #define DIR_LANGSCRIPTS 23
 #define DIR_TOOLS 24
 #define DIR_SCRIPTS 25
+#define DIR_MACROS 26
+#define DIR_MAX DIR_MACROS
 
 /* --- Misc constants */
 #define MB_INFORMATION MB_ICONINFORMATION + MB_OK

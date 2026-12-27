@@ -104,6 +104,7 @@ CStr ChangeRelativePaths(CStr Path, CStr SubsidDir)
     Path = StringReplace(Path, "[FILTERSDIR]", Dirs[DIR_FILTERS], 1, -1, Text_Compare);
     Path = StringReplace(Path, "[EXTRACODEDIR]", Dirs[DIR_EXTRACODE], 1, -1, Text_Compare);
     Path = StringReplace(Path, "[SCRIPTSDIR]", Dirs[DIR_SCRIPTS], 1, -1, Text_Compare);
+    Path = StringReplace(Path, "[MACROSDIR]", Dirs[DIR_MACROS], 1, -1, Text_Compare);
     Path = StringReplace(Path, "[MAINDIR]", Dirs[DIR_MAIN], 1, -1, Text_Compare);
     ReturnValue = Path;
     return(ReturnValue);
@@ -231,6 +232,11 @@ CStr RemoveRelativePaths(CStr Path)
         BufString = Dirs[DIR_SCRIPTS] + (CStr) "\\";
         Path = StringReplace(Path, BufString, "", 1, -1, Text_Compare);
     }
+    if(strlen(Dirs[DIR_MACROS]))
+    {
+        BufString = Dirs[DIR_MACROS] + (CStr) "\\";
+        Path = StringReplace(Path, BufString, "", 1, -1, Text_Compare);
+    }
     if(strlen(Dirs[DIR_FILTERS]))
     {
         BufString = Dirs[DIR_FILTERS] + (CStr) "\\";
@@ -342,6 +348,11 @@ CStr ChangeAbsolutePaths(CStr Path, int AvoidSource)
     {
         BufString = Dirs[DIR_SCRIPTS] + (CStr) "\\";
         Path = StringReplace(Path, BufString, "[SCRIPTSDIR]\\", 1, -1, Text_Compare);
+    }
+    if(strlen(Dirs[DIR_MACROS]))
+    {
+        BufString = Dirs[DIR_MACROS] + (CStr) "\\";
+        Path = StringReplace(Path, BufString, "[MACROSDIR]\\", 1, -1, Text_Compare);
     }
     if(strlen(Dirs[DIR_FILTERS]))
     {
@@ -2393,7 +2404,9 @@ int TestUnderFile(CStr FileName)
     FDirec = Dirs[DIR_SCRIPTS] + (CStr) "\\" + (CStr) FileName.Get_String();
     FileUnderCursor = FDirec;
     if(FileExist(FDirec) != 0) goto FileOk;
-
+    FDirec = Dirs[DIR_MACROS] + (CStr) "\\" + (CStr) FileName.Get_String();
+    FileUnderCursor = FDirec;
+    if(FileExist(FDirec) != 0) goto FileOk;
     return(0);
 FileOk:
     if(MainSplit) StringReleaseSplit(MainSplit);

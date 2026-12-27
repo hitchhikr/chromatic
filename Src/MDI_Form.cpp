@@ -961,11 +961,11 @@ LRESULT CALLBACK MDIProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                     return(0);
 
                 case MENU_EDIT_IDBASE + MENU_EDIT_LOAD_MACROS_PACK_ID:
-//                    MCMD_RecordMacro();
+                    MCMD_LoadMacrosPack();
                     return(0);
 
                 case MENU_EDIT_IDBASE + MENU_EDIT_SAVE_MACROS_PACK_ID:
-//                    MCMD_RecordMacro();
+                    MCMD_SaveMacrosPack();
                     return(0);
 
                 case MENU_EDIT_IDBASE + MENU_EDIT_PLAY_MACRO_1_ID:
@@ -1616,6 +1616,7 @@ BOOL CALLBACK EnumChFontChildProc(HWND hWnd, LPARAM lParam)
             {
                 ChildStruct = LoadStructure(hWnd);
                 SetCodeMaxFontRedraw(ChildStruct->hChildCodeMax);
+				CM_ExecuteCmd(ChildStruct->hChildCodeMax, CMD_HOME, 0);
             }
         }
         return(TRUE);

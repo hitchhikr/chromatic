@@ -4,7 +4,7 @@
 #include "hkeyctrl.h"
 
 extern HINSTANCE hInstance;
-MacroInfo CEdit::g_Macros[ CM_MAX_MACROS ];
+CM_MACRO CEdit::g_Macros[ CM_MAX_MACROS ];
 
 void CEdit::PlayMacro( int nMacro )
 {
@@ -113,6 +113,7 @@ void CEdit::RecordMacro( BOOL bAbortRecording )
 					//RegisterHotKey( cmHotKey, ( WORD ) ( CMD_PLAYMACRO1 + info.nMacro ) );
 
 					bNotifyPropsChange = TRUE;
+                    NotifyParent( CMN_NEWMACRO );
 				}
 			}
 			free( m_pMacroRecordBuffer );
@@ -289,7 +290,6 @@ BOOL CALLBACK SaveMacroDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM l
 
 			TCHAR szMacro[ 150 ];
 			TCHAR szNum[ 5 ];
-//			TCHAR szHotKey[ 100 ];
 			int nSel = -1;
 			for ( int i = 0; i < CM_MAX_MACROS; i++ )
 			{
@@ -299,24 +299,9 @@ BOOL CALLBACK SaveMacroDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM l
 				if ( pInfo->pCtrl->g_Macros[ i ].Buffer )
 				{
 					_tcscat( szMacro, pInfo->pCtrl->g_Macros[ i ].sMacroName );
-					/*int nHotKeys = CEdit::FindHotKeysForCommand( ( WORD ) ( CMD_PLAYMACRO1 + i ), NULL );
-					if ( nHotKeys )
-					{
-						CM_HOTKEY *pHotKeys = new CM_HOTKEY[ nHotKeys ];
-						CEdit::FindHotKeysForCommand( ( WORD ) ( CMD_PLAYMACRO1 + i ), pHotKeys );
-						GetHotKeyString( *pHotKeys, szHotKey );
-						delete [] pHotKeys;
-						_tcscat( szMacro, szHotKey );
-
-					}
-					else
-					{
-						goto unassigned;
-					}*/
 				}
 				else
 				{
-//					unassigned:
 					_tcscat( szMacro, LoadStringPtr( IDS_UNASSIGNED ) );
 					if ( nSel == -1 )
 					{
@@ -360,45 +345,6 @@ BOOL CALLBACK SaveMacroDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM l
 								{
 									SetFocus(GetDlgItem( hWndDlg, IDC_MACRO_NAME ));
 								}
-
-								//SendMessage( GetDlgItem( hWndDlg, IDC_MACRO_NAME ), HOTM_GETHOTKEY, 0, ( LPARAM ) &sMacroName );
-								/*BOOL bBadHotKey = FALSE;
-								int nHotKeys = CEdit::FindHotKeysForCommand( CMD_RECORDMACRO, NULL );
-								if ( nHotKeys )
-								{
-									CM_HOTKEY *pHotKeys = new CM_HOTKEY[ nHotKeys ];
-									CEdit::FindHotKeysForCommand( CMD_RECORDMACRO, pHotKeys );
-									for ( int i = 0; i < nHotKeys; i++ )
-									{
-										if ( pHotKeys[ i ] == pInfo->cmHotKey )
-										{
-											pInfo->pCtrl->MessageBox( hWndDlg, LoadStringPtr( IDS_ERR_HOTKEY_RESERVED ), LoadStringPtr( IDS_ERROR ), MB_OK | MB_ICONHAND );
-											bBadHotKey = TRUE;
-											break;
-										}
-									}
-									delete [] pHotKeys;
-
-								}
-								if ( !bBadHotKey )
-								{*/
-									// If reassigning a keystroke that once was assigned to a macro,
-									// ask the user if can delete the macro.
-									/*int nDontCare;
-									WORD wCmd;
-									if ( pInfo->pCtrl->LookupHotKey( pInfo->cmHotKey, wCmd, nDontCare ) &&
-									     wCmd >= CMD_PLAYMACRO1 &&
-										 ( wCmd < ( CMD_PLAYMACRO1 + CM_MAX_MACROS ) ) &&
-										 ( ( wCmd - CMD_PLAYMACRO1 ) != pInfo->nMacro ) &&
-										 pInfo->pCtrl->g_Macros[ pInfo->nMacro ] )
-									{
-										if ( pInfo->pCtrl->MessageBox( hWndDlg, LoadStringPtr( IDS_DELETE_DUPE_MACRO ), LoadStringPtr( IDS_SAVE_MACRO ), MB_YESNO | MB_ICONQUESTION ) == IDYES )
-										{
-											pInfo->pCtrl->SetMacro( wCmd - CMD_PLAYMACRO1, NULL );
-										}
-									}*/
-
-								//}
 								bProcessed = TRUE;
 								break;
 							}
@@ -414,37 +360,6 @@ BOOL CALLBACK SaveMacroDlgProc( HWND hWndDlg, UINT uMsg, WPARAM wParam, LPARAM l
 					}
 					break;
 				}
-/*				case EN_CHANGE:
-				{
-					if ( wID == IDC_MACRO_NAME )
-					{
-						CM_HOTKEY cmHotKey;
-						SendMessage( GetDlgItem( hWndDlg, IDC_MACRO_NAME ), HOTM_GETHOTKEY, 0, ( LPARAM ) &cmHotKey );
-						EnableWindow( GetDlgItem( hWndDlg, IDOK ), cmHotKey.nVirtKey1 != 0 );
-
-						TCHAR szHotKey[ 250 ];
-						_tcscpy( szHotKey, LoadStringPtr( IDS_CURRENTLY_ASSIGNED_TO ) );
-						int nDontCare;
-						WORD wCmd;
-						if ( pInfo->pCtrl->LookupHotKey( cmHotKey, wCmd, nDontCare ) )
-						{
-							TCHAR szCmd[ 50 ];
-							szCmd[ 0 ] = _T('\'');
-							szCmd[ 1 ] = _T('\0');
-							CEdit::GetCommandString( wCmd, FALSE, szCmd + 1, ARRAY_SIZE( szCmd ) - 1 );
-							_tcscat( szHotKey, szCmd );
-							_tcscat( szHotKey, _T("'") );
-						}
-						else
-						{
-							_tcscat( szHotKey, LoadStringPtr( IDS_UNASSIGNED ) );
-						}
-
-						SetDlgItemText(	hWndDlg, IDC_MACRO_ASSIGNMENT, szHotKey );
-						return 0;
-					}
-					break;
-				}*/
 			}
 			break;
 		}
@@ -474,7 +389,7 @@ BOOL CEdit::PromptUserToSaveMacro( SaveMacroInfo &info, HWND hMenu)
 	return bOK;
 }
 
-int CEdit::GetMacro( int nMacro, LPBYTE pMacroBuff )
+int CEdit::GetMacro( int nMacro, CM_MACRO *pDestMacro )
 {
 	int cbMacro = 0;
 	{
@@ -483,9 +398,15 @@ int CEdit::GetMacro( int nMacro, LPBYTE pMacroBuff )
 		if ( pMacro )
 		{
 			cbMacro = MACRO_SIZE( pMacro );
-			if ( pMacroBuff )
+			if ( pDestMacro )
 			{
-				memcpy( ( LPBYTE ) pMacroBuff, pMacro, cbMacro );
+				if(pDestMacro->Buffer)
+				{
+					free(pDestMacro->Buffer);
+				}
+				pDestMacro->Buffer = ( LPBYTE ) malloc( cbMacro );
+				memcpy( ( LPBYTE ) pDestMacro->Buffer, pMacro, cbMacro );
+				memcpy( ( LPBYTE ) pDestMacro->sMacroName, g_Macros[ nMacro ].sMacroName, sizeof(g_Macros[ nMacro ].sMacroName) );
 			}
 		}
 	}
@@ -493,9 +414,11 @@ int CEdit::GetMacro( int nMacro, LPBYTE pMacroBuff )
 	return cbMacro;
 }
 
-int CEdit::SetMacro( int nMacro, const LPBYTE pMacroBuff )
+int CEdit::SetMacro( int nMacro, CM_MACRO *pSourceMacro )
 {
 	int cbMacro = 0;
+    LPBYTE pMacroBuff;
+
 	if ( nMacro < CM_MAX_MACROS )
 	{
 		LPBYTE pMacro = g_Macros[ nMacro ].Buffer;
@@ -506,8 +429,9 @@ int CEdit::SetMacro( int nMacro, const LPBYTE pMacroBuff )
 			g_Macros[ nMacro ].Buffer = NULL;
 		}
 
-		if ( pMacroBuff )
+		if ( pSourceMacro )
 		{
+            pMacroBuff = pSourceMacro->Buffer;
 			// only accept macros that have the same unicode setting as this control
 			#ifdef UNICODE
 			if ( pMacroBuff[ 1 ] == 1 )	// macro is unicode-encoded
@@ -519,6 +443,7 @@ int CEdit::SetMacro( int nMacro, const LPBYTE pMacroBuff )
 				LPBYTE pMacroCopy = ( LPBYTE ) malloc( cbMacro );
 				memcpy( pMacroCopy, pMacroBuff, cbMacro );
 				g_Macros[ nMacro ].Buffer = pMacroCopy;
+				memcpy( g_Macros[ nMacro ].sMacroName, pSourceMacro->sMacroName, sizeof(g_Macros[ nMacro ].sMacroName) );
 			}
 		}
 	}

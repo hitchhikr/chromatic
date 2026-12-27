@@ -152,6 +152,7 @@ int OldCursor;
 // 23=LANGSCRIPTSDIR
 // 24=TOOLSDIR
 // 25=SCRIPTSDIR
+// 26=MACROSDIR
 char *Dirs[DIR_MAX + 1];
 char *DirsRepl[DIR_MAX + 1];
 

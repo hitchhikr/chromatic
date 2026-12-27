@@ -17,3 +17,5 @@ EXPORTS
 	CMRegisterCommand			@16
 	CMUnregisterCommand			@17
 	CMRegExpStrCmp				@18
+	CMGetMacro				    @19
+	CMSetMacro				    @20

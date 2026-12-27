@@ -243,6 +243,7 @@
 // XX
 #define CMN_MARKALL		               320      // Bookmark were set
 #define CMN_FOUNDTEXT				   330      // Text was found
+#define CMN_NEWMACRO				   340      // A macro was recorded
 
 /////////////////////////////////////////////////////////////
 //
@@ -453,6 +454,12 @@ typedef struct _CM_LANGUAGE
     DWORD   dwHighLightNbrs;
 } CM_LANGUAGE;
 
+typedef struct
+{
+	char sMacroName[21];
+	LPBYTE Buffer;
+} CM_MACRO;
+
 /////////////////////////////////////////////////////////////
 //
 // Color settings for CMM_GETCOLORS and CMM_SETCOLORS
@@ -650,7 +657,6 @@ typedef struct _CM_CMDFAILUREDATA
     DWORD dwErr;        // CMDERR_XXX failure code
 } CM_CMDFAILUREDATA;
 
-
 /////////////////////////////////////////////////////////////
 //
 // CMN_REGISTEREDCMD notification data passed to parent window
@@ -776,8 +782,8 @@ EXTERN_C int CMGetHotKeysForCmd( WORD wCmd, CM_HOTKEY *pHotKeys );
 EXTERN_C CME_CODE CMRegisterHotKey( CM_HOTKEY *pHotKey, WORD wCmd );
 EXTERN_C CME_CODE CMUnregisterHotKey( CM_HOTKEY *pHotKey );
 EXTERN_C void CMGetCommandString( WORD wCmd, BOOL bDescription, LPTSTR pszBuff, int nBuffLen );
-EXTERN_C int CMGetMacro( int nMacro, LPBYTE pMacroBuff );
-EXTERN_C int CMSetMacro( int nMacro, const LPBYTE pMacroBuff );
+EXTERN_C int CMGetMacro( int nMacro, CM_MACRO *pDestMacro );
+EXTERN_C int CMSetMacro( int nMacro, CM_MACRO *pSourceMacro );
 // 2.0
 EXTERN_C CME_CODE CMUnregisterAllLanguages();
 EXTERN_C int CMGetLanguageDef( LPCTSTR pszName, CM_LANGUAGE *pLang );

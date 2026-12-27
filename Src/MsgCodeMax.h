@@ -85,6 +85,12 @@ typedef struct _CM_LANGUAGE
     LPCTSTR pszBinType;
 } CM_LANGUAGE;
 
+typedef struct _CM_MACRO
+{
+	char sMacroName[21];
+	LPBYTE Buffer;
+} CM_MACRO;
+
 // Color settings for CMM_GETCOLORS and CMM_SETCOLORS
 // Note:  Use CLR_INVALID on background colors to specify transparent
 //        (text) or appropriate control panel setting
@@ -336,6 +342,8 @@ extern void (* hCodeMaxCMRegisterLanguage) (char *, CM_LANGUAGE *);
 extern void (* hCodeMaxCMUnRegisterLanguage) (char *);
 extern void (* hCodeMaxCMRegisterCommand) (int, char *, char *);
 extern void (* hCodeMaxCMRegisterHotKey) (int, int);
+extern int (* hCodeMaxCMGetMacro) (int, CM_MACRO *);
+extern int (* hCodeMaxCMSetMacro) (int, CM_MACRO *);
 
 // -----------------------------------------------------------------------
 // Functions declarations

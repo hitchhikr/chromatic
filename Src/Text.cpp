@@ -270,4 +270,5 @@ void TextReFont(void)
 	if(CurFontHandle != 0) DeleteObject(CurFontHandle);
     CurFontHandle = TextEditorFont(CurFontName, CurFontSize);
 	if(NbForms != 0) ChFontAllChilds(hMDIform.hClient);
+
 }

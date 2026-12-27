@@ -331,6 +331,7 @@ int CALLBACK FRMUserMenusProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
                 MsgBoxStr = MsgBoxStr + (CStr) "[EXTRACODEDIR] - Chromatic skins' extra code directory\n";
                 MsgBoxStr = MsgBoxStr + (CStr) "[TOOLSDIR] - Chromatic extra tools directory\n";
                 MsgBoxStr = MsgBoxStr + (CStr) "[SCRIPTSDIR] - Chromatic scripts directory";
+                MsgBoxStr = MsgBoxStr + (CStr) "[MACROSDIR] - Chromatic macros directory";
                 MiscMsgBox(hwndDlg, MsgBoxStr, MB_INFORMATION, Requesters);
                 return(0);
             }

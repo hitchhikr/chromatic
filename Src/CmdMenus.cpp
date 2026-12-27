@@ -2721,6 +2721,20 @@ void MCMD_RecordMacro(void)
 }
 
 // -----------------------------------------------------------------------
+// Load a macros pack
+void MCMD_LoadMacrosPack(void)
+{
+
+}
+
+// -----------------------------------------------------------------------
+// Save a macros pack
+void MCMD_SaveMacrosPack(void)
+{
+
+}
+
+// -----------------------------------------------------------------------
 // Play a macro
 void MCMD_PlayMacro(int MacroNumber)
 {

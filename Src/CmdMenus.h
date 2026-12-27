@@ -152,6 +152,8 @@ void MCMD_BlockConvertToInclude(void);
 void MCMD_BlockSave(void);
 void MCMD_BlockPrint(void);
 void MCMD_RecordMacro(void);
+void MCMD_LoadMacrosPack(void);
+void MCMD_SaveMacrosPack(void);
 void MCMD_PlayMacro1(void);
 void MCMD_PlayMacro2(void);
 void MCMD_PlayMacro3(void);

@@ -124,6 +124,36 @@ void CALLBACK MDIChildInitProc(HWND hWnd)
 }
 
 // -----------------------------------------------------------------------
+// Reconstruct the macros menus labels
+void RenewMacrosMenus(void)
+{
+	int i;
+	CM_MACRO MacroDat;
+	CStr MenuLabel;
+	CStr MacroName;
+	
+	// Renew the menus
+	for(i = 0; i < CM_MAX_MACROS; i++)
+	{
+		memset(&MacroDat, 0, sizeof(MacroDat));
+		if(hCodeMaxCMGetMacro(i, &MacroDat))
+		{
+			// Macro isn't empty
+			MacroName = MacroDat.sMacroName;
+			if(!strlen(MacroDat.sMacroName))
+			{
+				MacroName = "<unassigned>";
+			}
+			MenuLabel = "Play macro " + (CStr) (i + 1);
+			MenuLabel = MenuLabel + (CStr) " : ";
+			MenuLabel = MenuLabel + MacroName;
+			MenuLabel = MenuLabel + (CStr) "\tCtrl+Shift+" + (CStr) (((i + 1) > 9) ? 0 : (i + 1));
+			MenuSetItemText(SubMenusArray[SUBMENU_EDITMENUMACROS], MenuLabel, MENU_EDIT_IDBASE + MENU_EDIT_PLAY_MACRO_1_ID + i);
+		}
+	}
+}
+
+// -----------------------------------------------------------------------
 // MDIChild Winproc
 LRESULT CALLBACK MDIChildProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
@@ -168,9 +198,15 @@ LRESULT CALLBACK MDIChildProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
                     ChildStruct = LoadStructure(hWnd);
                     CM_EnableLeftMargin(ChildStruct->hChildCodeMax, 1);
                     break;
+
                 case CMN_FOUNDTEXT:
                     SendMessage(GetParent(GetParent(hWnd)), WM_FOUND_TEXT, 0, (LPARAM) hWnd);
                     break;
+
+                case CMN_NEWMACRO:
+					RenewMacrosMenus();
+                    break;
+
                 case CMN_MODIFIEDCHANGE:
                     ChildStruct = LoadStructure(hWnd);
                     ChildStruct->ModifFlag = CM_IsModified(ChildStruct->hChildCodeMax);
@@ -212,6 +248,7 @@ LRESULT CALLBACK MDIChildProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
     //                ChildStruct = LoadStructure(hWnd);
       //              if(ChildStruct->RFile != 0) X68Diag_Changed(ChildStruct->hChildCodeMax, ChildStruct->RFile->Get_String());
         //            break;
+
                 case CMN_SELCHANGE:
                     ChildStruct = LoadStructure(hWnd);
                     // Load the current selection
@@ -277,6 +314,7 @@ LRESULT CALLBACK MDIChildProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
                     // Save current line number
                     ChildStruct->oldCMLine = GetCurrentLineNumber(ChildStruct->hChildCodeMax);
                     break;
+
                 case CMN_VSCROLL:
                     if(CursorFollow == 1)
                     {
@@ -286,16 +324,20 @@ LRESULT CALLBACK MDIChildProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
                     if(APITTip == 1) if(APIMode == 1) MoveFncY(hWnd, FRMAPIhwnd);
                     if(APIListMode == 1) MoveFncY(hWnd, FRMAPIListhWnd);
                     break;
+
                 case CMN_HSCROLL:
                     if(APITTip == 1) if(APIMode == 1) MoveFncX(hWnd, FRMAPIhwnd);
                     if(APIListMode == 1) MoveFncX(hWnd, FRMAPIListhWnd);
                     break;
+
                 case CMN_VIEWCHANGE:
                     if(APITTip == 1) if(APIMode == 1) MoveFncXY(hWnd, FRMAPIhwnd);
                     if(APIListMode == 1) MoveFncXY(hWnd, FRMAPIListhWnd);
                     break;
+
                 case CMN_SHOWPROPS:
                     return(1);
+
                 case CMN_MOUSEUP:
                     // Trap middle mousebutton
                     RtlCopyMemory(&MyMouseData, (void *) lParam, sizeof(MyMouseData));
@@ -309,6 +351,7 @@ LRESULT CALLBACK MDIChildProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
                         }
                     }
                     break;
+
                 case CMN_REGISTEREDCMD:
                     CopyMemory(&RegCom, (void *) lParam, sizeof(RegCom));
                     switch(RegCom.wCmd)

@@ -186,6 +186,11 @@ int ReadIniFile(void)
     DirsRepl[DIR_SCRIPTS] = "SCRIPTSDIR";
     IniWriteKey("Dirs", "SCRIPTSDIR", Dirs[DIR_SCRIPTS], MainIniFile);
 
+    BufString = AppPath + (CStr) "\\Macros";
+    Dirs[DIR_MACROS] = _strdup(BufString.Get_String());
+    DirsRepl[DIR_MACROS] = "MACROSDIR";
+    IniWriteKey("Dirs", "MACROSDIR", Dirs[DIR_MACROS], MainIniFile);
+
     BufString = AppPath + (CStr) "\\Filters";
     Dirs[DIR_FILTERS] = _strdup(BufString.Get_String());
     DirsRepl[DIR_FILTERS] = "FILTERSDIR";

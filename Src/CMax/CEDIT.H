@@ -87,13 +87,6 @@ typedef struct
 
 typedef struct
 {
-	int nMacro;
-	char sMacroName[21];
-	LPBYTE Buffer;
-} MacroInfo;
-
-typedef struct
-{
 	CEdit *pCtrl;
 	int nMacro;
 	char sMacroName[21];
@@ -198,6 +191,7 @@ class CEdit
 		__forceinline Mode GetMode() const	{ return m_eMode; }
 		__forceinline void SetMode( Mode eMode )	{ m_eMode = eMode; }
 		void CancelMode();
+		static CM_MACRO g_Macros[ CM_MAX_MACROS ];
 
 		enum { CXY_SPLITTER = 7, CXY_SPLITTER_DRAG = 5, SCOPE_RADIUS = 100 };
 
@@ -383,7 +377,6 @@ class CEdit
 		static CLanguage **g_pLanguages;
 		static int g_nLanguageCount;
 		static HWND *g_phWnds;
-		static MacroInfo g_Macros[ CM_MAX_MACROS ];
 		static int g_nhWndCount;
 		static HFONT g_hFontDefault;
 		static _defhotkeyrec g_DefHotKeys[];
@@ -527,8 +520,8 @@ class CEdit
 		static int GetHotKeys( LPBYTE pBuff );
 		static BOOL SetHotKeys( const LPBYTE pBuff );
 		static void NormalizeHotKey( CM_HOTKEY &cmHotKey );
-		static int GetMacro( int nMacro, LPBYTE pMacroBuff );
-		static int SetMacro( int nMacro, const LPBYTE pMacroBuff );
+		static int GetMacro( int nMacro, CM_MACRO *pDestMacro );
+		static int SetMacro( int nMacro, CM_MACRO *pSourceMacro );
 		int MessageBox( UINT unText, UINT unCaption, UINT unType ) const;
 		int MessageBox( HWND hWndParent, LPCTSTR lpText, LPCTSTR lpCaption, UINT uType ) const;
 		int DialogBoxParam( HINSTANCE hInstance, UINT unDlg, HWND hWndParent, DLGPROC lpDialogFunc, LPARAM dwInitParam ) const;
